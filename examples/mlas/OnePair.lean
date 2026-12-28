@@ -93,6 +93,144 @@ theorem equal_iff (h : check w v m n r c p = true)
   · simp [eq, loss, Int.sub_eq_zero, saturate_eq_iff]
   · simp [eq]
 
+/-! ## Row guards and a correction at a single exposed pair -/
+
+namespace Guard
+
+open Linear
+
+def mask (z : Int) (codes : List Int) : Int :=
+  (codes.map fun x => if x = z then (1 : Int) else 0).foldr min 1
+
+theorem mask_spec (z : Int) (codes : List Int) :
+    mask z codes = if codes.all (· == z) then 1 else 0 := by
+  induction codes with
+  | nil => rfl
+  | cons x xs ih =>
+    change min (if x = z then 1 else 0) (mask z xs) = _
+    rw [ih, List.all_cons]
+    by_cases e : x = z <;> cases b : xs.all (· == z) <;> simp [e] <;> decide
+
+def guard (z : Int) (xs : List Lane) (observed : Int) :=
+  if mask z (xs.map Prod.fst) = 1 then 0 else observed
+
+variable {z : Int} {xs : List Lane}
+
+theorem trigger : mask z (xs.map Prod.fst) = 1 ↔ ∀ t ∈ xs, t.1 = z := by
+  rw [mask_spec]
+  simp [List.all_eq_true]
+
+theorem centered (h : mask z (xs.map Prod.fst) = 1) :
+    reference (params z 0) xs = 0 := by
+  rw [trigger] at h
+  induction xs with
+  | nil => simp [reference, Linear.dot, params]
+  | cons t ts ih =>
+    have tail := ih fun u hu => h u (by simp [hu])
+    simp [reference, Linear.dot, params, h t (by simp)] at tail ⊢
+    exact tail
+
+/-- Exact on an exact backend. Otherwise the error is left alone or
+    eliminated. This row guarantee holds for every weight column. -/
+theorem row (observed : Int) :
+    guard z xs (reference (params z 0) xs) = reference (params z 0) xs ∧
+    guard z xs observed - reference (params z 0) xs =
+      if mask z (xs.map Prod.fst) = 1 then 0 else observed - reference (params z 0) xs := by
+  by_cases h : mask z (xs.map Prod.fst) = 1
+  · simp [guard, h, centered h]
+  · simp [guard, h]
+
+def adjustment (x y : Int) := min 0 (32768 - (7*x + 127*y))
+
+def partialAdjustment (z x y : Int) := min 0 (32768-134*z) * mask z [x,y]
+
+theorem either (z x y : Int) :
+    partialAdjustment z x y = if x = z ∧ y = z then adjustment x y else 0 := by
+  rw [partialAdjustment, mask_spec, adjustment]
+  by_cases hx : x = z <;> by_cases hy : y = z <;> simp [hx, hy] <;> omega
+
+theorem ranges {x y : Int} (hx : U8 x) (hy : U8 y) (hz : U8 z) :
+    Fits32 (7*x) ∧ Fits32 (127*y) ∧ Fits32 (7*x+127*y) ∧ Fits32 (134*z) ∧
+    Fits32 (32768-(7*x+127*y)) ∧ Fits32 (32768-134*z) ∧
+    -1402 ≤ adjustment x y ∧ adjustment x y ≤ 0 ∧
+    -1402 ≤ partialAdjustment z x y ∧ partialAdjustment z x y ≤ 0 := by
+  rw [either]
+  unfold Fits32 U8 adjustment at *
+  split <;> omega
+
+def update (old : Word) (column target : Nat) (delta : Int) : Word :=
+  old + w32 (delta * (if column = target then 1 else 0))
+
+private theorem fixed (before after : Word) {d : Int}
+    (hd : before.toInt + d = after.toInt) :
+    Fits32 (before.toInt + d) ∧ before + w32 d = after := by
+  have lo := after.le_toInt
+  have hi := after.toInt_lt
+  constructor
+  · rw [hd]
+    exact ⟨lo, hi⟩
+  · have e : w32 (before.toInt + d) = w32 after.toInt := congrArg w32 hd
+    rw [w32, BitVec.ofInt_add, BitVec.ofInt_toInt, BitVec.ofInt_toInt] at e
+    exact e
+
+def x (a : ByteArray) (r : Nat) : Int := (a[2*r]?.getD 0).toNat
+def y (a : ByteArray) (r : Nat) : Int := (a[2*r+1]?.getD 0).toNat
+
+/-- On the saturating signed path, an unconditional correction recovers
+    the safely permuted output. A gated correction only does so for the
+    matching pair and leaves every other row unchanged. -/
+theorem repair (h : check w v m n r c p = true)
+    (hb : weight w n (2*r) c = -7) (hc : weight w n (2*r+1) c = -127)
+    (a : ByteArray) (ha : a.size = 2*m) (hj : j < n) (hz : U8 z)
+    {us vs : List Int} (hu : us.Perm (pieces rawPass (original a w m n j)))
+    (hv : vs.Perm (pieces rawPass (rewritten a v m n j p))) :
+    let old := execute z (original a w m n j) us
+    let exactDot := execute z (rewritten a v m n j p) vs
+    let delta := adjustment (x a r) (y a r)
+    Fits32 (old.toInt + delta * (if j = c then 1 else 0)) ∧
+    update old j c delta = exactDot ∧
+    update old j c (partialAdjustment z (x a r) (y a r)) =
+      if x a r = z ∧ y a r = z then exactDot else old := by
+  have d := difference h a ha hj hz hu hv
+  have vals : (execute z (original a w m n j) us).toInt +
+      adjustment (x a r) (y a r) * (if j = c then 1 else 0) =
+      (execute z (rewritten a v m n j p) vs).toInt := by
+    by_cases e : j = c
+    · subst j
+      have hx := (lane_valid a w n c (2*r)).1
+      have hy := (lane_valid a w n c (2*r+1)).1
+      simp only [loss, OnePair.dot, lanesAt, hb, hc, ↓reduceIte] at d
+      unfold U8 lanesAt at hx hy
+      simp only [x, y, adjustment, ↓reduceIte, Int.mul_one]
+      unfold saturate at d
+      omega
+    · simp [e] at d ⊢
+      omega
+  have ⟨fit, eq⟩ := fixed _ _ vals
+  refine ⟨fit, eq, ?_⟩
+  rw [either]
+  split
+  · exact eq
+  · simp [update, w32]
+
+/-- The corrected saturated path equals the centered reference, including
+    off-target columns, with no hypothesis on the activation values. -/
+theorem correct (h : check w v m n r c p = true)
+    (hb : weight w n (2*r) c = -7) (hc : weight w n (2*r+1) c = -127)
+    (a : ByteArray) (ha : a.size = 2*m) (hj : j < n) (hz : U8 z)
+    {us : List Int} (hu : us.Perm (pieces rawPass (original a w m n j))) :
+    (update (execute z (original a w m n j) us) j c (adjustment (x a r) (y a r))).toInt =
+      reference (params z 0) ((List.range a.size).map (lanesAt a w n j)) := by
+  have hp := List.Perm.refl (pieces rawPass (rewritten a v m n j p))
+  rw [(repair h hb hc a ha hj hz hu hp).2.1, from_bytes (spec h).1 a ha hj hz hp]
+
+theorem threshold {u v : Int} :
+    adjustment u v = 0 ↔ 7*u + 127*v ≤ 32768 := by
+  unfold adjustment
+  omega
+
+end Guard
+
 end Quantization.Mlas.OnePair
 
 open Quantization.Assignment Quantization.Mlas.OnePair in

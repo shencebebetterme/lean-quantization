@@ -225,6 +225,9 @@ def run(args):
     subprocess.run(["lake", "--wfail", "build", *targets], check=True, cwd=ROOT)
     with tempfile.TemporaryDirectory(prefix="arc-local-", dir=directory) as work:
         models = local(graphs, info, Path(work)) if args.adjacent else graphs
+        if args.guards:
+            from guard_run import single_site
+            single_site(Path(work))
         full = collect(args, pins, batch, models, prompts, library, directory)
     questions = info["questions"]
     widths = np.array([q["choices"] for q in questions], dtype=np.uint8)
@@ -257,6 +260,10 @@ def run(args):
         import direct_run
         report["direct"] = direct_run.run(args, graphs, directory, prompts, questions, info["answer_ids"],
                                            full, library)
+    if args.guards:
+        import guard_run
+        report["guards"] = guard_run.run(args, graphs, directory, prompts, questions, info["answer_ids"],
+                                           full, results, library)
     arc_proof.verify(report)
     protocol.write_json(directory / "trace.json", report)
     print("PASS", len(questions), "questions on", len(results), "routes")
@@ -277,6 +284,8 @@ def main():
     parser.add_argument("--adjacent", action="store_true", help="test Qwen2.5's layer 3 swap and its complement")
     parser.add_argument("--direct", action="store_true",
                         help="test individual zero rows in the original Qwen2.5 layout, includes --adjacent")
+    parser.add_argument("--guards", action="store_true",
+                        help="test automatic whole-row and pair corrections, includes --adjacent")
     parser.add_argument("--library", type=Path, help="control library for --custom")
     parser.add_argument("--protocol-check", action="store_true", help="repeat native runs through evaluate.py")
     parser.add_argument("--reference", type=Path, help="compare existing evaluate.py runs in DIR/stock etc.")
@@ -287,14 +296,14 @@ def main():
     mode.add_argument("--replay", action="store_true", help="use existing pinned vocabulary captures")
     mode.add_argument("--resume", action="store_true", help="reuse complete captures after an interruption")
     args = parser.parse_args()
-    if args.direct:
+    if args.direct or args.guards:
         args.adjacent = True
     if args.guest_only and (args.protocol_check or args.reference):
         parser.error("native reference checks require native captures")
     if args.native_only and (args.isolate or args.gain or args.adjacent):
-        parser.error("--isolate, --gain, --direct and --adjacent require the guest runs")
+        parser.error("--isolate, --gain, --direct, --guards and --adjacent require the guest runs")
     if args.adjacent and args.family != "qwen25":
-        parser.error("--adjacent and --direct require Qwen2.5")
+        parser.error("--adjacent, --direct and --guards require Qwen2.5")
     run(args)
 
 

@@ -8,6 +8,10 @@ unmodified ORT CPU provider with graph optimizations disabled. We
 localized three cases where swapping just two channels in one projection
 changed the selected letter with the surrounding layouts held fixed.
 
+Two follow-ups start with the original channel order.
+[Single-cell interventions](DIRECT.md) edit one centered row at a time.
+[Automatic corrections](GUARD.md) use only standard ONNX operators and model inputs.
+
 ## Protocol and scope
 
 We fixed the first **16 test questions from each split** of

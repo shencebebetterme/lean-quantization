@@ -6,6 +6,10 @@
 有符号通道重排使 Qwen2.5-0.5B-Instruct 改选 **23** 题，Qwen3-0.6B 改选 **12** 题。
 进一步固定周围布局，找到三组仅交换一个投影内的两个通道就能改变选项的对照。
 
+另有两组以原始通道顺序为起点的后续实验。
+[单点干预](DIRECT.zh-CN.md) 针对每个全零行单独改变一个整数，
+[自动修正](GUARD.zh-CN.md) 直接在标准 ONNX 图中应用统一规则。
+
 ## 协议与范围
 
 运行模型前，我们固定了 [AI2 ARC](https://huggingface.co/datasets/allenai/ai2_arc/tree/210d026faf9955653af8916fad021475a3f00453) 的

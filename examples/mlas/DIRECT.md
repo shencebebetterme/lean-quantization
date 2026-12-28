@@ -1,6 +1,6 @@
 # One integer changed the answer in the original channel layout
 
-[简体中文](DIRECT.zh-CN.md) · [ARC protocol](ARC.md) · [Separate prefix intervention](MERCURY.md)
+[简体中文](DIRECT.zh-CN.md) · [ARC protocol](ARC.md) · [Separate prefix intervention](MERCURY.md) · [Automatic corrections](GUARD.md)
 
 On the 62-token question **Mercury_7250058**, the published signed
 Qwen2.5-0.5B-Instruct graph chose **A**. In a diagnostic copy, changing

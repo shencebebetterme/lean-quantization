@@ -1,6 +1,6 @@
 # 原始通道顺序下，一个整数改变了作答
 
-[English](DIRECT.md) · [ARC 实验方案](ARC.zh-CN.md) · [另一组前缀干预](MERCURY.zh-CN.md)
+[English](DIRECT.md) · [ARC 实验方案](ARC.zh-CN.md) · [另一组前缀干预](MERCURY.zh-CN.md) · [自动修正](GUARD.zh-CN.md)
 
 在长 62 个词元的题目 **Mercury_7250058** 上，发布版 Qwen2.5-0.5B-Instruct
 有符号量化图选择了 **A**。在诊断副本中只把 **55,552 个整数中的一个从

@@ -17,7 +17,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mlas-proof-") as tmp:
         path = Path(tmp)
         for module in ("Softmax", "Adjacent", "Boundaries", "Projection", "Choices", "OnePair",
-                       "Correction", "Mercury", "Layouts", "Direct"):
+                       "Correction", "Mercury", "Layouts", "Direct", "GuardTrace"):
             invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
                    "-o", path / f"{module}.olean", HERE / f"{module}.lean")
         for module, namespace, names in (
@@ -27,6 +27,8 @@ def main():
             ("Projection", "Mlas.Projection", ("offsets", "sound")),
             ("Choices", "Mlas.Choices", ("offsets", "sound", "first", "swing")),
             ("OnePair", "Mlas.OnePair", ("spec", "minimum", "difference", "equal_iff")),
+            ("OnePair", "Mlas.OnePair.Guard", ("mask_spec", "trigger", "centered", "row", "either",
+                                               "ranges", "repair", "correct", "threshold")),
             ("Correction", "Mlas.Correction", ("one_bound", "bounds", "remaining", "step", "support", "offsets",
                                               "zero_row", "qwen_zero_cell")),
             ("Mercury", "Mlas.Mercury", ("sound", "centered", "defects", "one_cell", "offsets",
@@ -34,6 +36,9 @@ def main():
             ("Layouts", "Mlas.Layouts", ("sound", "pattern", "hits", "reversal")),
             ("Direct", "Mlas.Direct", ("sound", "offsets", "centered", "one_cell", "unrestricted",
                                       "selected", "answers", "direct")),
+            ("GuardTrace", "Mlas.GuardTrace", ("sound", "offsets", "centered_iff", "support_iff",
+                                               "windows", "location", "single", "verified",
+                                               "record_valid", "robust")),
             ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes",
                                                  "from_clean_bytes")),
             ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),
