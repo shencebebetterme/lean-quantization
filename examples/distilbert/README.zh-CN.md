@@ -37,7 +37,7 @@ source .work/sst-env/bin/activate
 python -m pip install --only-binary=:all: -r examples/distilbert/requirements.txt
 # 仅核验主案例
 python examples/distilbert/run.py replay
-# 运行全部离线测试并核验六张分数表
+# 运行离线测试，核验六张分数表和单个浮点数干预
 examples/distilbert/check.sh
 ```
 
@@ -78,6 +78,8 @@ python examples/distilbert/run.py all --onednn-prefix .work/onednn-3.15/install
 | 每批 1 条 | 789 | 16 | 456 |
 
 四种批次下 FP32 的所有输出字节均相同。批内逆序也保留了四条路径上的全部输出字节。单独开启全部 ORT 图优化时，重编码模型改判 6 条，3 条变对、3 条变错，准确率不变。优化后的原始有符号模型与重编码模型在本机输出相同。这些是固定运行环境的观测，尚未确定首次出现浮点差异的具体算子。
+
+同一份优化后 U8 图在两种 CPU 上还出现了另一种差异。[只改一个浮点数](THRESHOLD.zh-CN.md)，把 255 号的一个激活值改成相邻的 binary32 值，249 号就会改判。直接把精确有理数商舍入成整数会漏掉这个边界。
 
 [只交换两条样本的批次](BATCH.zh-CN.md)，就会让未被改动的 527 号改变分类。只给 522 号的一对乘积引入一次饱和误差，也能让 527 号翻转。对照追踪了批次共享的尺度，并核验了实际点积和观测分类。
 

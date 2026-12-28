@@ -7,6 +7,6 @@ export LEAN_NUM_THREADS=${LEAN_NUM_THREADS:-4}
 for suite in test test_kernel test_interventions test_compact; do
   python "$here/$suite.py"
 done
-for experiment in run localize pair context deploy signed; do
+for experiment in run localize pair context deploy signed threshold; do
   python "$here/$experiment.py" replay "$@"
 done

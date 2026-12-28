@@ -70,7 +70,7 @@ source .work/sst-env/bin/activate
 python -m pip install --only-binary=:all: -r examples/distilbert/requirements.txt
 # Main experiment only
 python examples/distilbert/run.py replay
-# All local tests and all six score tables
+# Local tests, six score tables and the one-word intervention
 examples/distilbert/check.sh
 ```
 
@@ -144,6 +144,11 @@ enabling all ORT graph optimizations changed six recoded winners, three
 in each correctness direction, with unchanged accuracy. Optimized signed
 and recoded logits matched each other on this host. These are measurements
 at fixed settings. They do not identify the first responsible float operation.
+
+[A one-word intervention](THRESHOLD.md) isolates a separate effect
+with the same optimized U8 graph on two CPUs. Moving one activation in
+ID 255 to the adjacent binary32 value changes ID 249's class. Rounding
+the exact rational quotient directly to an integer misses this boundary.
 
 [A controlled batch swap](BATCH.md) changes only ID 527's prediction.
 The same sentence also flips when a diagnostic graph saturates one pair
