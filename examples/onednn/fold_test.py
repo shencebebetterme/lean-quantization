@@ -79,6 +79,22 @@ class FoldTests(unittest.TestCase):
         self.assertEqual(oracle, run(explicit, tests))
         self.assertEqual(oracle, run(folded, tests))
 
+    def test_ort_extension_validation(self):
+        _, model = fixture()
+        restore_standard_ops(model)
+        g = model.graph
+        g.initializer.append(nh.from_array(np.ones(16, dtype=np.float32), "norm_weights"))
+        g.node.append(h.make_node("SimplifiedLayerNormalization", ["downv", "norm_weights"],
+                                  ["normalized"], axis=-1, epsilon=1.e-6))
+        g.output[0].name = "normalized"
+        with self.assertRaises(onnx.checker.ValidationError):
+            fold(model)
+        x = np.arange(48, dtype=np.float32).reshape(1, 3, 16)
+        outputs = []
+        folded = fold(model, check_model=lambda xform: outputs.extend(run(xform, [x])))
+        self.assertEqual(outputs, run(model, [x]))
+        verify(model, folded)
+
     def test_deployed_snapshot(self):
         _, base = fixture()
         model = fold(base)

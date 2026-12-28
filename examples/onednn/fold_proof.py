@@ -25,17 +25,17 @@ MODEL, = (p for p, spec in PINS.items() if spec["group"] == "qwen05" and p.endsw
 SOURCE = Path(__file__).with_name("Fold.lean")
 
 
-def producers(model, names, dest):
+def producers(model, names, dest, shape):
     by_output = {x: n for n in model.graph.node for x in n.output}
     values = {t.name: t for t in model.graph.initializer}
     with dest.open("wb") as file:
         for name in names:
             w = onnx.numpy_helper.to_array(values[by_output[name].input[1]])
-            validate(w.shape == (896, 4864) and w.dtype == np.int8, "unexpected producer")
+            validate(w.shape == shape and w.dtype == np.int8, "unexpected producer")
             w.tofile(file)
 
 
-def prove(cache, out):
+def columns(out, *, layers, hidden, width):
     subprocess.run(["lake", "--wfail", "build", "qorder"], cwd=ROOT, check=True)
     lib = subprocess.check_output(["lake", "--wfail", "query", "Quantization:static"],
                                   cwd=ROOT, text=True).strip()
@@ -52,22 +52,23 @@ def prove(cache, out):
         verify(base, target)
         blocks = plan(base.graph)
         names = [name for block in blocks for name in (block.gate, block.up)]
-        validate(len(set(names)) == len(names) == 48, "wrong set of producers")
+        validate(len(set(names)) == len(names) == 2*layers, "wrong set of producers")
         order, = (onnx.numpy_helper.to_array(t) for t in base.graph.initializer if t.name == blocks[0].table)
         a, b, table = (work / f for f in ("before.s8", "after.s8", "order.txt"))
-        producers(base, names, a)
-        producers(target, names, b)
-        del target
-        table.write_text(f"{48*896} 4864\n" + " ".join(map(str, order)) + "\n", encoding="ascii")
+        producers(base, names, a, (hidden, width))
+        producers(target, names, b, (hidden, width))
+        del base, target
+        rows = 2*layers*hidden
+        table.write_text(f"{rows} {width}\n" + " ".join(map(str, order)) + "\n", encoding="ascii")
         result = json.loads(subprocess.check_output([binary, a, b, table], text=True))
-        validate(result == dict(accepted=True, rows=48*896, width=4864, bytes=48*896*4864),
+        validate(result == dict(accepted=True, rows=rows, width=width, bytes=rows*width),
                  "producer byte verifier failed")
         report["columns"] = dict(**result, original_sha256=digest(a), folded_sha256=digest(b),
                                  table_sha256=sha256(order.astype("<i8").tobytes()).hexdigest())
 
-        # The first channel of the last row was never moved. Its original
-        # value must still be checked, even though it needs no permutation.
-        reject = (result["rows"] - 1) * result["width"]
+        # Prefer an unmoved channel. A channel left in place still needs verification.
+        unchanged = np.flatnonzero(order == np.arange(width))
+        reject = (rows - 1) * width + (int(unchanged[0]) if len(unchanged) else 0)
         with b.open("r+b") as file:
             file.seek(reject)
             value = file.read(1)
@@ -78,7 +79,15 @@ def prove(cache, out):
                  "checker missed a changed byte")
         report["columns"]["rejected_flip_offset"] = reject
 
+    return report
+
+
+def prove(cache, out):
+    report = columns(out, layers=24, hidden=896, width=4864)
+    with TemporaryDirectory(dir=out) as tmp:
+        work = Path(tmp).resolve()
         path = out / "explicit.onnx"
+        base = onnx.load(path)
         if len(base.opset_import) > 1:
             restore_standard_ops(base)
             path = work / "layout.onnx"

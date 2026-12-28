@@ -29,7 +29,7 @@ NAMES = ("explicit", "folded")
 SHAPES = {(896, 896): 48, (896, 128): 48, (896, 4864): 48, (4864, 896): 24}
 
 
-def bounds(model):
+def bounds(model, *, expected=SHAPES):
     """Check all serialized constants again after moving both rows and columns."""
     constants = {t.name: t for t in model.graph.initializer}
     shapes = Counter()
@@ -38,11 +38,11 @@ def bounds(model):
         if node.op_type != "PairDnnl":
             continue
         b = onnx.numpy_helper.to_array(constants[node.input[1]])
-        require(b.dtype == np.int8 and b.shape in SHAPES, "unexpected weight")
+        require(b.dtype == np.int8 and b.shape in expected, "unexpected weight")
         require(not np.any(np.abs(b[::2].astype(np.int16) + b[1::2]) > 128), "unsafe pair")
         shapes[b.shape] += 1
         peak = max(peak, peak_weight(b))
-    require(shapes == SHAPES and 255*peak <= 2**24, "projection profile or accumulator range")
+    require(shapes == expected and 255*peak <= 2**24, "projection profile or accumulator range")
     return dict(projections=sum(shapes.values()), weights=sum(k*n*r for (k, n), r in shapes.items()),
                 peak_magnitude=255*peak, unsafe=0)
 
@@ -137,18 +137,19 @@ def captured():
     return json.loads((Path(__file__).parent / "evidence/qwen.json").read_text())["phases"]
 
 
-def check_result(outputs, phase, reference=None):
+def check_result(outputs, phase, reference=None, *, layout=(24, 2, 64)):
     """Bind both instrumented and ordinary executions to the stock ORT capture."""
     expected = (captured() if reference is None else reference)[phase]
+    layers, heads, width = layout
     logits, *kv = outputs
     require(logits.shape == (1, expected["rows"], 151936) and logits.dtype == np.float32
             and sha256(logits).hexdigest() == expected["logits_sha256"], f"{phase} logits differ")
     present = sha256()
     for x in kv:
-        require(x.shape == (1, 2, expected["present_length"], 64) and x.dtype == np.float32,
+        require(x.shape == (1, heads, expected["present_length"], width) and x.dtype == np.float32,
                 "invalid KV cache")
         present.update(x)
-    require(len(kv) == 48 and present.hexdigest() == expected["present_sha256"],
+    require(len(kv) == 2*layers and present.hexdigest() == expected["present_sha256"],
             f"{phase} KV cache differs")
 
 
@@ -228,15 +229,18 @@ def profile(cache, out, mode):
     return report
 
 
-def dispatch(log, mode):
-    """Read actual primitive executions in the two instrumented full graphs."""
+def dispatch(log, mode, *, matrices=SHAPES, calls_by_rows=None):
+    """Match actual primitive executions to the expected matmul dimensions."""
+    if calls_by_rows is None:
+        calls_by_rows = {1: 2, 26: 2}
     require("oneDNN v3.15.0" in log and "runtime:sequential,nthr:1" in log, "unexpected build")
     calls = [s.split(",") for s in log.splitlines() if ",primitive,exec,cpu,matmul," in s]
     required = ["src:u8::blocked:ab", "wei:s8::blocked:ab", "dst:s32::blocked:ab",
                 "attr-scratchpad:user", "attr-zero-points:src0:0:s32"]
     require(all(all(key in ",".join(line) for key in required) for line in calls), "wrong descriptors")
     shapes = Counter(c[-2] for c in calls)
-    require(shapes == {f"{m}x{k}:{k}x{n}": 2*r for (k, n), r in SHAPES.items() for m in (1, 26)},
+    require(shapes == {f"{m}x{k}:{k}x{n}": count*r for (k, n), r in matrices.items()
+                       for m, count in calls_by_rows.items()},
             "unexpected matmul executions")
     implementations = Counter(c[6] for c in calls)
     require(all(x == "gemm:jit" if mode == "avx2" else "vnni" in x for x in implementations),
@@ -245,20 +249,24 @@ def dispatch(log, mode):
 
 
 def timings(cache, out, pairs, cpu, *, optimized_stock=None):
+    _, _, ids = prompts(cache, 1)[0]
+    return paired_times(out, pairs, cpu, feed(ids), lambda past: feed([785], past),
+                        reference=optimized_stock)
+
+
+def paired_times(out, pairs, cpu, payload, next_token, *, reference=None, layout=(24, 2, 64)):
     """Two independent session builds, reversed construction and execution orders."""
     os.sched_setaffinity(0, {cpu})
     require(pairs >= 4 and pairs % 4 == 0, "pairs must be a positive multiple of four")
-    _, _, ids = prompts(cache, 1)[0]
     samples = {"prefill": [], "decode": []}
-    standard = optimized_stock is not None
+    standard = reference is not None
     plugin = None if standard else out / "kernel.so"
     for creation in (NAMES, NAMES[::-1]):
         engines = {name: session(out / f"{name}.onnx", 1, plugin, optimized=standard)
                    for name in creation}
-        payload = feed(ids)
         warm = engines["explicit"].run(None, payload)
-        check_result(warm, "prefill", optimized_stock)
-        for phase, batch in (("prefill", payload), ("decode", feed([785], warm[1:]))):
+        check_result(warm, "prefill", reference, layout=layout)
+        for phase, batch in (("prefill", payload), ("decode", next_token(warm[1:]))):
             for i in range(-4, pairs//2):
                 elapsed = {}
                 results = {}
@@ -269,7 +277,7 @@ def timings(cache, out, pairs, cpu, *, optimized_stock=None):
                     results[name] = outputs
                     del outputs
                 for name in NAMES:
-                    check_result(results[name], phase, optimized_stock)
+                    check_result(results[name], phase, reference, layout=layout)
                 if i >= 0:
                     samples[phase].append([elapsed[name] for name in NAMES])
                 del results

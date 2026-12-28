@@ -104,7 +104,7 @@ def plan(graph):
     return blocks
 
 
-def fold(model):
+def fold(model, *, check_model=onnx.checker.check_model):
     """Return a new graph. Validate all sites before replacing any weights."""
     validate(not model.functions and not model.training_info and not model.graph.sparse_initializer,
              "expected a flat inference graph")
@@ -130,7 +130,7 @@ def fold(model):
         if tensor.name == table:
             del g.initializer[i]
             break
-    onnx.checker.check_model(target)
+    check_model(target)
     return target
 
 

@@ -22,6 +22,7 @@ from decode import MODEL, TEST, feed, session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mlas"))
 from qfusion import compare as compare_optimized
+from qworker import QWEN25
 
 VARIANTS = ("stock", *NAMES)
 LEVELS = ("disabled", "all")
@@ -85,6 +86,11 @@ def evaluate(cache, out, count, workers):
 
 
 def trace(cache, out, key):
+    _, _, ids = prompts(cache, 1)[0]
+    return profile_graph(path_for(cache, out, key), out, key, ids, feed, QWEN25)
+
+
+def profile_graph(path, out, key, ids, inputs, layout):
     with TemporaryDirectory(dir=out) as tmp:
         optimized = Path(tmp) / "optimized.onnx"
         opts = ort.SessionOptions()
@@ -93,12 +99,10 @@ def trace(cache, out, key):
         opts.optimized_model_filepath = str(optimized)
         opts.enable_profiling = True
         opts.profile_file_prefix = str(Path(tmp) / "ort")
-        runtime = ort.InferenceSession(str(path_for(cache, out, key)), opts,
-                                       providers=["CPUExecutionProvider"])
-        _, _, ids = prompts(cache, 1)[0]
+        runtime = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
         past, capture = None, {}
         for phase, tokens in (("prefill", ids), ("decode", [785])):
-            logits, *past = runtime.run(None, feed(tokens, past))
+            logits, *past = runtime.run(None, inputs(tokens, past))
             present = sha256()
             for x in past:
                 present.update(x)
@@ -107,9 +111,9 @@ def trace(cache, out, key):
                                   present_sha256=present.hexdigest())
         events = json.loads(Path(runtime.end_profiling()).read_text())
         del runtime
-        audit = compare_optimized(path_for(cache, out, key), optimized)
+        audit = compare_optimized(path, optimized, layout=layout)
         kinds = audit["projection_kernels"]
-        down = {f"/model/layers.{i}/mlp/down_proj/MatMul_quant" for i in range(24)}
+        down = {f"/model/layers.{i}/mlp/down_proj/MatMul_quant" for i in range(layout.layers)}
         fused = "MatMulIntegerToFloat" if key == "explicit" else "DynamicQuantizeMatMul"
         require(all(kinds[n] == "com.microsoft." + fused for n in down),
                 f"unexpected down projection in optimized {key} graph")

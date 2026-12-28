@@ -23,27 +23,27 @@ CONTROLS = json.loads((HERE / "qwen.json").read_text())
 LEVELS = {"disabled": "perm", "all": "optimized-perm"}
 
 
-def verify(folder, control):
-    ref = CONTROLS["outputs"][control]
+def verify(folder, control, *, controls=CONTROLS):
+    ref = controls["outputs"][control]
     tokens = json.loads((folder / "tokens.json").read_text())
-    require(tokens == ref["tokens"], "different guest tokens")
+    require(tokens == ref["tokens"], "different generated tokens")
     logits, kv, last = sha256(), sha256(), bytearray()
     for i in range(len(tokens)):
-        size = len(CONTROLS["prompt"]) if i == 0 else 1
+        size = len(controls["prompt"]) if i == 0 else 1
         x = np.fromfile(folder / f"{i}.logits", "<f4").reshape(size, VOCAB)
         logits.update(x)
         last.extend(x[-1].tobytes())
         kv.update((folder / f"{i}.kv").read_bytes())
     require(logits.hexdigest() == ref["logits_sha256"] and kv.hexdigest() == ref["kv_sha256"],
-            "different guest logits or KV")
+            "different logits or KV")
     for ext in ("logits", "kv"):
         require(digest(folder / f"wiki.{ext}") == ref["wiki"][ext + "_sha256"],
-                f"different guest WikiText {ext}")
+                f"different WikiText {ext}")
     binary = ROOT / ".lake/build/bin/qgreedy"
     path = folder / "last.f32"
     path.write_bytes(last)
     greedy = json.loads(subprocess.check_output([binary, path, *map(str, tokens)], text=True))
-    require(greedy["accepted"] and greedy["tokens"] == tokens, "unverified guest generation")
+    require(greedy["accepted"] and greedy["tokens"] == tokens, "unverified generation")
     x = np.fromfile(folder / "wiki.logits", "<f4").reshape(128, VOCAB)
     predictions = folder / "wiki.i32"
     x.argmax(axis=1).astype("<i4").tofile(predictions)
