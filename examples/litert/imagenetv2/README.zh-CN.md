@@ -8,7 +8,7 @@
 
 在 **TopImages** 上，LiteRT 参考内核与故意改成单次舍入的 IREE 路线均命中 **7,345/10,000**。其中 78 张由对变错，78 张由错变对，另有 137 张变成了另一个错误答案。293 次变化里有 188 次在两边均无并列。两种修正版都逐字节匹配参考输出。
 
-[离线查看同图配对结果](index.html?lang=zh) · [单字节实例](index.html?lang=zh&profile=stem&split=matched&mode=single&row=2676#witnessTitle) · [不下载模型的重放方式](#离线核验已发布的分类结果)
+[离线查看同图配对结果](index.html?lang=zh) · [下载覆盖全部 12 对差异的合成探针](index.html?lang=zh#probeTitle) · [单字节实例](index.html?lang=zh&profile=stem&split=matched&mode=single&row=2676#witnessTitle) · [不下载模型的重放方式](#离线核验已发布的分类结果)
 
 ImageNetV2 三组各含 10,000 张图、1,000 类。[重叠检查](evidence/overlap.json)基于原 JPEG 和裁剪后的 RGB 字节分别去重，均得到 **20,683 个不同输入**，其中 1,935 个同时出现在三组。相同摘要没有发现标签冲突。该检查只识别逐字节重复，无法识别近似重复。各组结果分开报告。
 
@@ -65,6 +65,21 @@ ImageNetV2 三组各含 10,000 张图、1,000 类。[重叠检查](evidence/over
 - **内核选择会改变结果。** MatchedFrequency 上，LiteRT 参考内核与优化内核的 top‑1 总命中数只差 1，赢家却变化了 385 次。算子 3 在输入相同的条件下，3,067,561 个经过截断仍可见的负数半值点解释了全部字节差异。固定优化路径的 logits，只更换后处理，最终仍有 53 个分数字节变化。
 - **并列很常见。** MatchedFrequency 的参考路径在最终 uint8 分数上有 5,013 张图的第 5、6 名同分，而有符号 logits 上只有 970 张。主指标按模型最终分数排名。报告同时列出两个边界的结果、索引较小者优先的统计，以及逐行独立调整并列顺序的命中上下界。
 - **一个字节就能改变带标签样本的对错。** 在 MatchedFrequency 上，Q31 首层与 XNNPACK 首层的 4,014,080,000 个字节中有 5,382 个不同。2,874 张恰好只差一个字节，73 张改变首选类别。其中 36 张在两边均无并列，4 张由对变错、7 张由错变对。[第 2676 行](evidence/stem/matched.json)的坐标 (38, 40, 4) 由 6 变为 5，类别 677（口套）与 152（吉娃娃）的分数从 83/78 变为 70/91。该样本也出现在 Threshold0.7 第 1676 行。容量为 32,896 字节的整数修正表完全由模型参数导出，恢复了所有实测首层字节。
+
+## 无数据集的编译探针
+
+在 Linux x86-64 上使用 CPython 3.13，从仓库根目录进入。此路线只需[固定版本的九个编译依赖](requirements-iree.txt)。安装后可完全离线运行，无需下载完整模型。下方大规模实验使用另一套环境。
+
+```sh
+python3.13 -m venv /tmp/iv2-iree
+. /tmp/iv2-iree/bin/activate
+cd examples/litert/imagenetv2
+python -m pip install --only-binary=:all: --require-hashes -r requirements-iree.txt
+python run_catalog.py --offline --export /tmp/iv2-compiled
+python -S catalog.py --check /tmp/iv2-compiled/sparse/host.bin
+```
+
+一张合成的有符号输入同时触发首层算术中**全部 12 对可达差异**。三个真实验证集都遗漏了同一对。可在[离线实验](index.html?lang=zh#probeTitle)中对比 Q31、FP32 与整数修正。
 
 ## 采集
 
@@ -196,7 +211,7 @@ python -S catalog.py --check /tmp/iv2-host/integer/host.bin
 python -S catalog.py --check /tmp/iv2-host/single/host.bin --target single
 ```
 
-以上命令无需下载模型或照片，默认编译只需固定版本的 IREE 编译器和运行时。对照图提取自纯整数图的第一次 RESCALE 及以前的部分，并对照原始编译输入摘要。外部测试请把 `input.bin` 作为张量 109 的**有符号** int8 NHWC 输入，写出张量 110 的 401,408 个有符号字节。校验器默认比较混合精度结果，任一差异都会失败。该输入覆盖此固定分区在建模算术下的所有标量差异。其他分区、参数准备、布局错误或与舍入无关的故障仍可能需要不同的探针。
+以上命令无需下载模型或照片，默认编译只需固定版本的 IREE 编译器、运行时及其依赖。对照图提取自纯整数图的第一次 RESCALE 及以前的部分，并对照原始编译输入摘要。外部测试请把 `input.bin` 作为张量 109 的**有符号** int8 NHWC 输入，写出张量 110 的 401,408 个有符号字节。校验器默认比较混合精度结果，任一差异都会失败。该输入覆盖此固定分区在建模算术下的所有标量差异。其他分区、参数准备、布局错误或与舍入无关的故障仍可能需要不同的探针。
 
 ```sh
 python run_catalog.py --litert --aarch64 --export /tmp/iv2-guest
@@ -204,6 +219,40 @@ python census.py --workers 6 --export /tmp/iv2-census
 ```
 
 可选的探针运行还核对原版 LiteRT 默认委托、Arm TOSA 和模拟 Cortex-A76 程序。逐位置清点需要原始 ImageNetV2 压缩包。两条命令都支持 `--cache DIR --offline`。
+
+### 只用 384 字节的整数修正参数
+
+可达性定理还能导出更小的[编译程序](evidence/stem/sparse.mlir)。32 个通道各有至多两个例外累加值。只有一个通道存在两个例外，方向均为加一。[sparse.py](sparse.py) 发出两次广播 EQUAL、一次逻辑或、一次 ADD 和一次 SELECT。每个通道只存两个 int32 键和一个取值 −1、0 或 +1 的 int32 修正量。空键为永远无法触发的 2³⁰。常量完全从权重、偏置和缩放参数推导，不依赖标签和图像样本。
+
+可在[离线实验页查看全部 12 对差异](index.html?lang=zh#probeTitle)，或运行 `python run_catalog.py --export /tmp/iv2-host` 编译四份 x86-64 程序。[提取器](sparse_core.py) 核验稀疏程序中的键值和修正方向。运行 `python -S certify.py --laws --export /tmp/iv2-proofs` 会生成 `Specialized.lean`。[Sparse](Sparse.lean) 证明仅在遇到可达差异时修正、加法不溢出，且**任意有符号输入**下的修正张量均与混合精度算术一致。`suffix` 定理把这一等价性传递到任意相同的确定性后续计算。建模和提取边界仍如前述。
+
+| 首层部署产物 | 完整查表 | 稀疏修正 |
+|---|---:|---:|
+| 阈值表或每通道两键一方向 | 32,896 B | 384 B |
+| 序列化 Arm TOSA | 41,656 B | 6,612 B |
+| 本次探针运行的 x86-64 IREE VMFB | 54,446 B | 18,442 B |
+| 本次探针运行的 Cortex-A76 IREE VMFB | 52,222 B | 16,746 B |
+| 每个回归样本中翻译的不同 AArch64 指令地址 | 1,500 | 883 |
+
+VMFB 大小会受嵌入路径影响。指令地址只统计 QEMU 在编译产物可执行段内翻译的位置。两者都不用于估算吞吐量。`census.py` 对稀疏实现另做了分区实验。[分组摘要](evidence/stem/sparse.json)覆盖按行排列的输入哈希、首层激活哈希以及顺序连接的最终分数字节。**每个验证集**的 4,014,080,000 个首层有符号输出字节，以及接回原始 CPU 后续网络的 10,010,000 个分数字节，均与实测默认委托一致。原有五路分数证书仍只覆盖各自的五条路径。
+
+### 交错运行的 CPU 测量
+
+[benchmark.py](benchmark.py) 先重新编译并核验四个分区，再用 `iree-benchmark-module` 在同一份合成输入上运行。程序固定到一个逻辑处理器，采用通用 x86-64 代码与 `local-sync`。每个区组都运行四个程序，每四个区组中，各程序在每个位置出现一次，并分别跟在其他每个程序后一次。上述安排重复三轮。每次调用基准工具时，预热参数为 50 毫秒，最短计时参数为 200 毫秒。
+
+| 共享 AMD EPYC 9654，墙钟毫秒 | 单次舍入 | 混合精度 | 查表 | 稀疏修正 | 区组内查表 / 稀疏 | 稀疏更快 |
+|---|---:|---:|---:|---:|---:|---:|
+| [第一次](evidence/stem/timing-a.json) | 4.54 | 6.29 | 4.76 | 4.33 | 1.24× | 11 / 12 |
+| [第二次](evidence/stem/timing-b.json) | 4.33 | 5.85 | 4.95 | 4.45 | 1.26× | 8 / 12 |
+
+表内时间为首层卷积在 12 个区组内均值的中位数。耗时比先按区组相除，再取中位数。共享主机各区组的墙钟耗时比在 0.72× 到 1.63× 之间。记录文件保留迭代次数、CPU 时间和墙钟时间。这是一个分区在一份输入上的实测，不能据此推断实体板或全模型的加速效果。
+
+```sh
+python -S benchmark.py
+python benchmark.py --export /tmp/iv2-timing
+```
+
+第一条命令只用标准库复核两次汇总，第二条在编译环境中测量本机。可用 `--cpu N` 选择允许的逻辑处理器，默认选第一个。
 
 ## 完整复现
 
@@ -242,12 +291,13 @@ python -S test_device.py
 - 比对器只需 Python 标准库，会检查输入身份、顺序、文件长度及每个分数，输出首个差异、首个赢家变化、误差和配对得失。默认与已记录的 XNNPACK 结果比对。可指定 `--target reference` 或 `--target builtin`，分别对照原版参考内核和优化内核。本地运行可传对应的 `--runtime`。发现任意数值差异即返回失败，可用 `--report-only` 查看故意对照的结果。格式错误始终失败。外部程序须保证实际输出与输入顺序对应。
 
 ```sh
-python aarch64.py --batch /tmp/iv2-panel --workers 4 --export /tmp/iv2-arm
+python aarch64.py --batch /tmp/iv2-panel --workers 5 --export /tmp/iv2-arm
 python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/integer.u8
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/sparse.u8
 python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/single.u8 --report-only
 ```
 
-此路线使用[固定摘要的 QEMU、Debian 用户态库和 AArch64 IREE 运行时](../arm64.py)，额外下载约 80 MB。四个目标模块在模拟的 Cortex‑A76 上执行**首层卷积**。每次运行的 401,408 个输出字节都须与 Arm TOSA 参考工具及独立的 x86-64 IREE 构建一致。AArch64 的输出继续送入 x86-64 上原版 LiteRT CPU 后续网络。[目标端报告](evidence/aarch64.json)核验 684 次带指令跟踪的调用，包含实际 VMFB 可执行段内的 AArch64 乘加指令地址。这里统计的是模拟器翻译过的指令地址，结果用于功能验证，不代表实体板性能。
+此路线使用[固定摘要的 QEMU、Debian 用户态库和 AArch64 IREE 运行时](../arm64.py)，额外下载约 80 MB。五个目标模块在模拟的 Cortex‑A76 上执行**首层卷积**。每次运行的 401,408 个输出字节都须与 Arm TOSA 参考工具及独立的 x86-64 IREE 构建一致。AArch64 的输出继续送入 x86-64 上原版 LiteRT CPU 后续网络。[目标端报告](evidence/aarch64.json)核验 855 次带指令跟踪的调用，包含实际 VMFB 可执行段内的 AArch64 乘加指令地址。这里统计的是模拟器翻译过的指令地址，结果用于功能验证，不代表实体板性能。
 
 | 分区 | 首层差异 / 68,640,768 | 最终分数差异 / 171,171 | 赢家切换 |
 |---|---:|---:|---:|
@@ -255,5 +305,6 @@ python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/single.u8
 | 有符号两阶段舍入 | 96,063 | 2,183 | 69 |
 | FP32 修正 | 0 | 0 | 0 |
 | 纯整数查表 | 0 | 0 | 0 |
+| 稀疏修正 | 0 | 0 | 0 |
 
-上表均以默认委托的原始结果为对照。四种 AArch64 输出还分别与对应的 x86-64 编译结果一致。本机用四个进程重放整批约需 145 秒。对 `pack`、`run` 和 `aarch64.py` 加 `--cache DIR --offline` 可复用已校验缓存。
+上表均以默认委托的原始结果为对照。五种 AArch64 输出还分别与对应的 x86-64 编译结果一致。本机用五个进程重放整批约需 145 秒。对 `pack`、`run` 和 `aarch64.py` 加 `--cache DIR --offline` 可复用已校验缓存。

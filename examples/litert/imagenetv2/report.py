@@ -6,6 +6,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+import catalog
+import sparse_core
 from audit import EVIDENCE, directory, load, same_baseline, score_rows
 from corpus import CLASSES, SPLITS, TOTAL, check
 from metrics import Measurement
@@ -99,6 +101,28 @@ def run(split, modes, document, masks):
     return results
 
 
+def probe_data():
+    trials, raw, ref, alt = catalog.catalogue()
+    summary = catalog.summary(trials, raw, ref, alt)
+    summary["observed"] = {
+        s: catalog.census(s, catalog.ROOT / f"{s}.sites.xz") for s in SPLITS
+    }
+    check(summary == load(catalog.REPORT), "stale first-layer evidence")
+    channels = load(catalog.ROOT / "channels.json")
+    left, right, change = sparse_core.constants()
+    keys = []
+    for k, (c, x, patch) in enumerate(trials):
+        event = summary["cases"][k]
+        bits, _, _, m, s, *_ = channels[c]
+        keys.append({
+            "channel": c, "acc": x, "patch": patch, "scale": real(bits), "m": m, "s": s,
+            "values": [event["mixed"], event["single"]],
+            "compare": [left[c], right[c]], "delta": change[c],
+            "counts": [summary["observed"][name]["by_key"][k] for name in SPLITS],
+        })
+    return {"keys": keys, "sha256": summary["input_i8_sha256"]}
+
+
 def data(labels=None):
     classes = EVIDENCE / "classes.json"
     names = load(classes)
@@ -113,7 +137,7 @@ def data(labels=None):
     overlap = load(EVIDENCE / "overlap.json")
     check(overlap["encoded"] == overlap["cropped"], "input overlap changed")
     result = {"layout": pinned["body"]["layout"], "names": names, "masks": [], "splits": {},
-              "overlap": overlap["cropped"]}
+              "overlap": overlap["cropped"], "probe": probe_data()}
     for name in SPLITS:
         reports = {p: load(directory(modes) / f"{name}.json") for p, modes in PROFILES.items()}
         same_baseline(reports["cpu"], reports["reference"])
@@ -186,7 +210,7 @@ def main():
             path.write_text(updated, encoding="utf-8")
         else:
             check(updated == previous, f"{name}: stale paired results")
-    print("Matched 9 runs, 36 paired comparisons and every one-byte winner change.")
+    print("Matched 9 runs, 36 comparisons, all one-byte switches and 12 reachable exceptions.")
 
 
 if __name__ == "__main__":

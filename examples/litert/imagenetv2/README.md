@@ -8,7 +8,7 @@ Reproduce the same labeled examples on the unmodified [Coral integer MobileNetV2
 
 **TopImages** gives both the LiteRT reference and a deliberately single-rounded IREE model **7,345/10,000** top-1 hits. Yet 78 examples go from right to wrong, 78 go from wrong to right and 137 change between two wrong answers. Both winners are unique on 188 of those 293 switches. The two repaired bodies match every reference output byte.
 
-[Explore the paired results offline](index.html) · [One-byte example](index.html?profile=stem&split=matched&mode=single&row=2676#witnessTitle) · [Replay without a model](#check-the-published-decisions-offline)
+[Explore the paired results offline](index.html) · [Download a probe for all 12 rounding exceptions](index.html#probeTitle) · [One-byte example](index.html?profile=stem&split=matched&mode=single&row=2676#witnessTitle) · [Replay without a model](#check-the-published-decisions-offline)
 
 Each of the three ImageNetV2 splits has 10,000 images and 1,000 classes. The [overlap audit](evidence/overlap.json) finds **20,683 distinct inputs** by both JPEG and cropped RGB digests. All three splits share 1,935 inputs. No digest has conflicting labels. This exact-byte check does not detect near duplicates. Report the splits separately.
 
@@ -65,6 +65,21 @@ The first row of each group is its baseline. Hits and directional changes are co
 - **Kernel selection matters.** On MatchedFrequency, the reference and optimized builtins differ by just one total top-1 hit but switch 385 winners. At operator 3, 3,067,561 visible negative ties account for every byte difference on identical inputs. Switching only the suffix on the optimized logits changes 53 final score bytes.
 - **Ties are common.** The MatchedFrequency reference has 5,013 tied top-5 cutoffs after the uint8 softmax output, compared with 970 on signed logits. The primary metric ranks emitted scores. The report includes both boundaries, smaller-index priority and best/worst counts over independent per-row tie orders.
 - **One byte can decide a real label.** On MatchedFrequency the Q31 stem differs from the XNNPACK stem on 5,382 of 4,014,080,000 bytes. Among 2,874 inputs with exactly one differing byte, 73 switch winners. Of those, 36 have two unique winners, including four losses and seven gains. [Row 2676](evidence/stem/matched.json) changes at coordinate (38, 40, 4) from 6 to 5. Class 677 (muzzle) and 152 (Chihuahua) score 83/78 before and 70/91 after. The same capture recurs as Threshold0.7 row 1676. The 32,896-byte integer correction restores every measured stem byte without consulting labels.
+
+## Try the compiled probe without a dataset
+
+Linux x86-64 and CPython 3.13. Start at the repository root. The nine [pinned compiler dependencies](requirements-iree.txt) suffice for this path. After package installation it runs offline without a full model download. The larger corpus experiments below have a separate environment.
+
+```sh
+python3.13 -m venv /tmp/iv2-iree
+. /tmp/iv2-iree/bin/activate
+cd examples/litert/imagenetv2
+python -m pip install --only-binary=:all: --require-hashes -r requirements-iree.txt
+python run_catalog.py --offline --export /tmp/iv2-compiled
+python -S catalog.py --check /tmp/iv2-compiled/sparse/host.bin
+```
+
+The synthetic signed input exposes all **12 mathematically possible** first-layer exceptions at once. All real test splits missed the same one. Compare Q31 and the sparse correction with the FP32 arithmetic [in the offline experiment](index.html#probeTitle).
 
 ## Capture
 
@@ -196,7 +211,7 @@ python -S catalog.py --check /tmp/iv2-host/integer/host.bin
 python -S catalog.py --check /tmp/iv2-host/single/host.bin --target single
 ```
 
-These commands work without a model download or any photographs. The default compiler run needs only the pinned IREE compiler and runtime wheels. The control graph is the integer graph up to its first RESCALE, checked against the original compiler-input digest. For external testing, feed `input.bin` as **signed** int8 NHWC at tensor 109 and write 401,408 signed bytes at tensor 110. The default checker target is the mixed result. Any mismatch fails. The check spans every scalar discrepancy for this fixed cut under the modeled arithmetic. Other cuts, parameter preparation, layout bugs and faults unrelated to rounding may need different probes.
+These commands work without a model download or any photographs. The default compiler run needs the pinned IREE compiler, runtime and their dependencies. The control graph is the integer graph up to its first RESCALE, checked against the original compiler-input digest. For external testing, feed `input.bin` as **signed** int8 NHWC at tensor 109 and write 401,408 signed bytes at tensor 110. The default checker target is the mixed result. Any mismatch fails. The check spans every scalar discrepancy for this fixed cut under the modeled arithmetic. Other cuts, parameter preparation, layout bugs and faults unrelated to rounding may need different probes.
 
 ```sh
 python run_catalog.py --litert --aarch64 --export /tmp/iv2-guest
@@ -204,6 +219,40 @@ python census.py --workers 6 --export /tmp/iv2-census
 ```
 
 The optional probe run also checks the intact LiteRT default delegate, Arm TOSA and emulated Cortex-A76 code. The census needs the original ImageNetV2 archives. Both accept `--cache DIR --offline`.
+
+### Deploy a 384-byte integer correction
+
+The reachability result also yields a smaller [compiled program](evidence/stem/sparse.mlir). Each of the 32 channels has at most two exceptional accumulator values. On the only channel with two exceptions, both require adding one. [sparse.py](sparse.py) emits two broadcast EQUAL operations, a logical OR, ADD and SELECT. Each channel stores two int32 keys and an int32 correction of −1, 0 or +1. The unused key 2³⁰ cannot match. All constants come from the weights, biases and scale parameters. No labels or image samples enter this optimization.
+
+[Inspect all twelve cases in the offline page](index.html#probeTitle) or run `python run_catalog.py --export /tmp/iv2-host` to compile the four variants for x86-64. The [reader](sparse_core.py) checks the literal keys and correction signs in the sparse program. Run `python -S certify.py --laws --export /tmp/iv2-proofs` to generate `Specialized.lean`. [Sparse](Sparse.lean) proves that each comparison fires exactly at a reachable discrepancy, that addition stays in range and that the corrected tensor equals the mixed arithmetic for **every signed input**. The `suffix` theorem carries this equality through any shared deterministic continuation. The modeling and extraction limits above still apply.
+
+| First-convolution artifact | Dense lookup | Sparse correction |
+|---|---:|---:|
+| Table vs two keys and a direction per channel | 32,896 B | 384 B |
+| Serialized Arm TOSA | 41,656 B | 6,612 B |
+| x86-64 IREE VMFB in the probe run | 54,446 B | 18,442 B |
+| Cortex-A76 IREE VMFB in the probe run | 52,222 B | 16,746 B |
+| Distinct translated AArch64 instruction addresses per panel row | 1,500 | 883 |
+
+VMFB sizes can vary with embedded paths. Instruction addresses are counted within the compiled executable segment under QEMU. Neither measure estimates throughput. The sparse implementation also runs in `census.py`. Its [per-split digests](evidence/stem/sparse.json) cover the ordered input and activation row hashes and the concatenated final score bytes. It matched the measured default-delegate output at all 4,014,080,000 signed first-layer bytes and, after rejoining the original CPU suffix, at all 10,010,000 score bytes **per split**. The sparse run is a separate cut experiment. The published five-way score certificates cover their original five modes.
+
+### Interleaved CPU measurements
+
+[benchmark.py](benchmark.py) first recompiles and checks all four partitions. It then runs `iree-benchmark-module` on the same synthetic input, one pinned logical processor, generic x86-64 and `local-sync`. Each block contains all four programs in a balanced order. Across four consecutive blocks each program occupies each position and follows each other program once. The schedule repeats three times. The configured warmup is 50 ms and the minimum timed interval is 200 ms per invocation of the benchmark tool.
+
+| Shared AMD EPYC 9654, wall ms | Single | Mixed | Lookup | Sparse | Paired lookup / sparse | Sparse faster |
+|---|---:|---:|---:|---:|---:|---:|
+| [Run A](evidence/stem/timing-a.json) | 4.54 | 6.29 | 4.76 | 4.33 | 1.24× | 11 / 12 |
+| [Run B](evidence/stem/timing-b.json) | 4.33 | 5.85 | 4.95 | 4.45 | 1.26× | 8 / 12 |
+
+Each time is the median of 12 per-block means for the first convolution. The ratio column takes the median **after** dividing within each block. Individual wall-time ratios ranged from 0.72× to 1.63× on this shared host. The files retain iteration counts and CPU and wall times. This is a measurement of one partition on one input. It cannot predict a board or full-model speedup.
+
+```sh
+python -S benchmark.py
+python benchmark.py --export /tmp/iv2-timing
+```
+
+The first command rechecks both timing summaries using the standard library. The second measures this machine using the compiler environment. Use `--cpu N` to select an allowed logical processor. By default it selects the first one.
 
 ## Full reproduction
 
@@ -242,12 +291,13 @@ python -S test_device.py
 - The standard-library checker verifies input identities, ordering, file lengths and every score. It reports the first difference, first switched winner, aggregate errors and paired transitions. The default target is the captured XNNPACK run. Set `--target reference` or `--target builtin` for pristine LiteRT reference or optimized outputs. The local control accepts the matching `--runtime`. Any numerical difference fails the command unless `--report-only` is supplied. Malformed inputs always fail. Correct pairing of external outputs with the input stream remains the runner's responsibility.
 
 ```sh
-python aarch64.py --batch /tmp/iv2-panel --workers 4 --export /tmp/iv2-arm
+python aarch64.py --batch /tmp/iv2-panel --workers 5 --export /tmp/iv2-arm
 python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/integer.u8
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/sparse.u8
 python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/single.u8 --report-only
 ```
 
-This optional path uses the [pinned QEMU, Debian user-space libraries and AArch64 IREE runtime](../arm64.py). Allow about 80 MB of additional downloads. The four guest modules execute the **first convolution** on an emulated Cortex-A76. For each row, all 401,408 bytes must agree with both Arm TOSA and a separate host IREE build. The AArch64 output goes to the original x86-64 LiteRT CPU suffix. The [guest report](evidence/aarch64.json) checks 684 traced invocations, including AArch64 multiply-accumulate sites from the actual VMFB executable segment. Counts refer to translated instruction addresses. These experiments measure functional agreement under emulation. They do not measure board throughput.
+This optional path uses the [pinned QEMU, Debian user-space libraries and AArch64 IREE runtime](../arm64.py). Allow about 80 MB of additional downloads. The five guest modules execute the **first convolution** on an emulated Cortex-A76. For each row, all 401,408 bytes must agree with both Arm TOSA and a separate host IREE build. The AArch64 output goes to the original x86-64 LiteRT CPU suffix. The [guest report](evidence/aarch64.json) checks 855 traced invocations, including AArch64 multiply-accumulate sites from the actual VMFB executable segment. Counts refer to translated instruction addresses. These experiments measure functional agreement under emulation. They do not measure board throughput.
 
 | Partition | Changed stem bytes / 68,640,768 | Changed scores / 171,171 | Winner switches |
 |---|---:|---:|---:|
@@ -255,5 +305,6 @@ This optional path uses the [pinned QEMU, Debian user-space libraries and AArch6
 | Signed two-stage | 96,063 | 2,183 | 69 |
 | FP32 correction | 0 | 0 | 0 |
 | Integer lookup | 0 | 0 | 0 |
+| Sparse correction | 0 | 0 | 0 |
 
-The numerical comparisons in this table use the original default delegate as baseline. All four guest outputs also matched their respective x86-64 compiled counterparts. Full guest replay took about 145 seconds using four workers here. Add `--cache DIR --offline` to `pack`, `run` and `aarch64.py` to reuse verified assets.
+The numerical comparisons in this table use the original default delegate as baseline. All five guest outputs also matched their respective x86-64 compiled counterparts. Full guest replay took about 145 seconds using five workers here. Add `--cache DIR --offline` to `pack`, `run` and `aarch64.py` to reuse verified assets.

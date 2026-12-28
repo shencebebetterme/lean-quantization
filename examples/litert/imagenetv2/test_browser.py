@@ -1,10 +1,12 @@
 """Optional Chromium checks for the offline paired experiment page."""
 
+from hashlib import sha256
 import os
 import unittest
 
 from playwright.sync_api import sync_playwright
 
+import catalog
 from report import PAGE, PROFILES, SPLITS, directory, load
 
 
@@ -132,6 +134,29 @@ class Browser(unittest.TestCase):
                 page.click("#language")
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), w)
                 self.assertIn("114,082", page.text_content("#arithmetic"))
+
+    def test_entire_synthetic_probe(self):
+        page = self.page
+        evidence = load(catalog.REPORT)
+        self.assertEqual(page.input_value("#exception"), "5")
+        self.assertEqual(page.locator("#seen0").text_content(), "0")
+        for i, case in enumerate(evidence["cases"]):
+            page.select_option("#exception", str(i))
+            values = page.locator("#probeCodes tbody tr").all_text_contents()
+            self.assertEqual(len(values), 3)
+            codes = page.locator("#probeCodes tr:nth-child(2) td").all_text_contents()
+            self.assertEqual(list(map(int, codes)), [case["mixed"], case["single"], case["mixed"]])
+            for j, name in enumerate(SPLITS):
+                count = page.text_content(f"#seen{j}").replace(",", "")
+                self.assertEqual(int(count), evidence["observed"][name]["by_key"][i])
+        with page.expect_download() as info:
+            page.click("#download")
+        raw = info.value.path().read_bytes()
+        self.assertEqual(len(raw), 224*224*3)
+        self.assertEqual(sha256(raw).hexdigest(), evidence["input_i8_sha256"])
+        page.click("#language")
+        self.assertEqual(page.input_value("#exception"), "11")
+        self.assertIn("239,669", page.text_content("#slotTest"))
 
     def test_without_javascript(self):
         page = self.browser.new_page(offline=True, java_script_enabled=False)

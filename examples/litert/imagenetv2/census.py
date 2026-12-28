@@ -11,7 +11,8 @@ import numpy as np
 
 import capture
 import catalog
-from audit import load, score_rows
+import sparse
+from audit import load, score_rows, write
 from corpus import SPLITS, TOTAL, archive, check, samples
 from device import CACHE, version_check
 from experiment import equal
@@ -23,7 +24,10 @@ from witnesses import COUNTS, lane_rows
 
 def start(cache, output):
     global runtime
+    from iree.runtime import load_vm_flatbuffer_file
     runtime = Runner(cache, output)
+    runtime.compiled["sparse"] = load_vm_flatbuffer_file(
+        str(output / "sparse" / "model.vmfb"), driver="local-sync")
 
 
 def measure(example):
@@ -37,6 +41,10 @@ def measure(example):
     equal(invoke(rt.tail, 110, measured), scores, "cut changed the original output")
     for name in ("mixed", "integer"):
         equal(rt.compiled[name].main(feed).to_host(), measured, name)
+    repaired = rt.compiled["sparse"].main(feed).to_host()
+    equal(repaired, measured, "sparse stem")
+    final = invoke(rt.tail, 110, repaired)
+    equal(final, scores, "sparse end-to-end scores")
     single = rt.compiled["single"].main(feed).to_host()
     variant = invoke(rt.tail, 110, single)
     sites = bytearray()
@@ -48,7 +56,7 @@ def measure(example):
         weights = rt.layer.op.weights[c, :patch.shape[0], :patch.shape[1]].astype(np.int64)
         acc = int((patch * weights).sum() + rt.layer.op.bias[c])
         sites.extend(catalog.SITE.pack(lane, acc, measured.flat[lane], single.flat[lane]))
-    return sha256(rgb).digest(), scores.tobytes(), variant.tobytes(), sites
+    return sha256(rgb).digest(), final.tobytes(), variant.tobytes(), sites, sha256(repaired).digest()
 
 
 def replay_split(name, items, output, pool):
@@ -56,11 +64,13 @@ def replay_split(name, items, output, pool):
     scores = score_rows(catalog.ROOT / f"{name}.scores.xz", source["scores_sha256"], STEM)
     lanes = lane_rows(catalog.ROOT / f"{name}.lanes.xz", source["cases"]["lane_sha256"])
     measurements = pool.map(measure, items, chunksize=4)
-    crops = sha256()
+    crops, stems, final = sha256(), sha256(), sha256()
     path = output / f"{name}.sites.xz"
     with lzma.open(path, "xb", preset=5) as stream:
         for i, (row, data, old) in enumerate(zip(measurements, scores, lanes, strict=True), 1):
-            crop, base, changed, cases = row
+            crop, base, changed, cases, digest = row
+            stems.update(digest)
+            final.update(base)
             crops.update(crop)
             check(base == data["default"] and changed == data["single"], f"changed scores at {i-1}")
             check(len(cases) == COUNTS.unpack_from(old)[0] * catalog.SITE.size,
@@ -69,7 +79,15 @@ def replay_split(name, items, output, pool):
             if i % 1000 == 0:
                 print(f"{name}: {i}/{TOTAL} inputs", flush=True)
     check(crops.hexdigest() == source["ordered_crop_hashes_sha256"], "different input order")
-    return catalog.census(name, path)
+    check(final.hexdigest() == source["scores"]["modes"]["default"]["sha256"],
+          "sparse cut drift in score bytes")
+    return catalog.census(name, path), {
+        "input_digest_of_row_digests": crops.hexdigest(),
+        "stem_digest_of_row_digests": stems.hexdigest(),
+        "score_bytes_sha256": final.hexdigest(),
+        "stem_bytes": len(items) * 112 * 112 * 32,
+        "score_bytes": len(items) * 1001,
+    }
 
 
 def main():
@@ -89,13 +107,18 @@ def main():
     examples = {key: samples(archive(args.cache, key, args.offline), key) for key in selected}
     args.export.mkdir(mode=0o700, parents=True)
     programs, _ = compile_all(args.cache, args.export, examples)
+    sparse.build(Runner(args.cache), args.export / "sparse")
+    totals = {}
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=multiprocessing.get_context("spawn"),
                              initializer=start, initargs=(args.cache, args.export)) as pool:
         for name in selected:
             check(programs == load(catalog.ROOT / f"{name}.json")["tosa_sha256"], "graphs changed")
-            report = replay_split(name, examples[name], args.export, pool)
+            report, totals[name] = replay_split(name, examples[name], args.export, pool)
             check(report == load(catalog.REPORT)["observed"][name], f"{name} census drift")
+            check(totals[name] == load(catalog.ROOT / "sparse.json")[name],
+                  f"{name} sparse activations or scores differ")
             print(name, report, flush=True)
+            write(args.export / "sparse.json", totals)
 
 
 if __name__ == "__main__":

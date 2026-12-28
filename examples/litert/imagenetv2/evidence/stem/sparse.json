@@ -1,0 +1,23 @@
+{
+  "matched": {
+    "input_digest_of_row_digests": "cc8feae82ea31ccf2c406800d2fa362dede9229afec58d0a73c5b90fcac5b9e2",
+    "score_bytes": 10010000,
+    "score_bytes_sha256": "750c57cee32654c5258c78b83bbf2fa2220bec71d87a359fbb2bf4be9ff5b0f0",
+    "stem_bytes": 4014080000,
+    "stem_digest_of_row_digests": "0be91015661fbdd75e82177904afbf6a9831d55311c8d2267b45be6bc6550e66"
+  },
+  "threshold": {
+    "input_digest_of_row_digests": "8751c052fcf0d0c17a609854c7d84652ca9f299f99dc586f5d12df62dda88f16",
+    "score_bytes": 10010000,
+    "score_bytes_sha256": "2f102a04b5132b06e5d75464e6b5d22d9b919e25789bf2289c2030c42a577bf2",
+    "stem_bytes": 4014080000,
+    "stem_digest_of_row_digests": "33f91f45b684e8685f2440e06ddc9420c3f7cb6120fd97faafb2af2edebc625b"
+  },
+  "top": {
+    "input_digest_of_row_digests": "40072389aa06c62f6afda6268d08bbcddc549639452078fe5551150e72b8df2d",
+    "score_bytes": 10010000,
+    "score_bytes_sha256": "ef787bcac356dc19a77cdc90588fa73fc0e4d21a0db5b704f9e8778f50e3196c",
+    "stem_bytes": 4014080000,
+    "stem_digest_of_row_digests": "b61ca3131721bd9b9358fcf81d0c4d43e2eaeeab0214757bdd19371837dd528a"
+  }
+}

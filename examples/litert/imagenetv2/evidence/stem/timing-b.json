@@ -1,0 +1,361 @@
+{
+  "processor": "AMD EPYC 9654 96-Core Processor",
+  "cpu": 0,
+  "device": "local-sync",
+  "target": "generic x86-64",
+  "iree_runtime": "3.15.0",
+  "iree_compiler": "3.15.0",
+  "input_sha256": "c620d55db31c22d80800f9f354d6528a2ae8a89714b18debd8d6ba54a3f8acf7",
+  "mlir": {
+    "single": "370cae16c2fb5f107fe50b5b052284a7bca589e9f90c08789ca2f06e2371ca53",
+    "mixed": "39ad519d2e36604be5b4656a9882737137ff45a46a4f9ad5c3b1255d802a2f2d",
+    "integer": "a4918b639a27dcb642bd39b2b7124473b28401608bb0dbb90ef03d03867d57f9",
+    "sparse": "4a6939bce1b35e351223bc69b1b6a0532b8539dc2f0157325f4d9d4348bc9cfc"
+  },
+  "warmup_seconds": 0.05,
+  "minimum_seconds": 0.2,
+  "blocks": [
+    [
+      {
+        "name": "single",
+        "iterations": 78,
+        "cpu_ms": 3.4817891153846143,
+        "wall_ms": 3.5693892277777195
+      },
+      {
+        "name": "mixed",
+        "iterations": 50,
+        "cpu_ms": 5.209832820000003,
+        "wall_ms": 5.347241209819913
+      },
+      {
+        "name": "sparse",
+        "iterations": 51,
+        "cpu_ms": 4.126637039215686,
+        "wall_ms": 4.201213194641705
+      },
+      {
+        "name": "integer",
+        "iterations": 45,
+        "cpu_ms": 6.151166977777775,
+        "wall_ms": 6.329339126952821
+      }
+    ],
+    [
+      {
+        "name": "mixed",
+        "iterations": 52,
+        "cpu_ms": 5.118251923076932,
+        "wall_ms": 5.242823435065265
+      },
+      {
+        "name": "integer",
+        "iterations": 87,
+        "cpu_ms": 3.8858836321839063,
+        "wall_ms": 3.962183007221112
+      },
+      {
+        "name": "single",
+        "iterations": 51,
+        "cpu_ms": 4.813584627450978,
+        "wall_ms": 4.896964699796894
+      },
+      {
+        "name": "sparse",
+        "iterations": 49,
+        "cpu_ms": 5.3704082653061205,
+        "wall_ms": 5.468192253717962
+      }
+    ],
+    [
+      {
+        "name": "integer",
+        "iterations": 77,
+        "cpu_ms": 4.466356428571428,
+        "wall_ms": 4.588085154144021
+      },
+      {
+        "name": "sparse",
+        "iterations": 82,
+        "cpu_ms": 3.359835170731706,
+        "wall_ms": 3.4410045169884476
+      },
+      {
+        "name": "mixed",
+        "iterations": 49,
+        "cpu_ms": 5.453575571428571,
+        "wall_ms": 5.603383912951971
+      },
+      {
+        "name": "single",
+        "iterations": 80,
+        "cpu_ms": 3.3820164875000023,
+        "wall_ms": 3.4642548562260345
+      }
+    ],
+    [
+      {
+        "name": "sparse",
+        "iterations": 74,
+        "cpu_ms": 3.6676886756756786,
+        "wall_ms": 3.798135641232334
+      },
+      {
+        "name": "single",
+        "iterations": 77,
+        "cpu_ms": 3.3744764415584427,
+        "wall_ms": 3.4595152738129165
+      },
+      {
+        "name": "integer",
+        "iterations": 61,
+        "cpu_ms": 4.412117163934427,
+        "wall_ms": 4.536850355015915
+      },
+      {
+        "name": "mixed",
+        "iterations": 47,
+        "cpu_ms": 5.717702361702126,
+        "wall_ms": 5.861512776662377
+      }
+    ],
+    [
+      {
+        "name": "single",
+        "iterations": 80,
+        "cpu_ms": 3.4276964125,
+        "wall_ms": 3.528305242070928
+      },
+      {
+        "name": "mixed",
+        "iterations": 48,
+        "cpu_ms": 5.922273625,
+        "wall_ms": 6.07730360449447
+      },
+      {
+        "name": "sparse",
+        "iterations": 81,
+        "cpu_ms": 3.4878601975308636,
+        "wall_ms": 3.587551492576798
+      },
+      {
+        "name": "integer",
+        "iterations": 62,
+        "cpu_ms": 4.609608016129034,
+        "wall_ms": 4.735568823713448
+      }
+    ],
+    [
+      {
+        "name": "mixed",
+        "iterations": 50,
+        "cpu_ms": 5.476918979999999,
+        "wall_ms": 5.628997688181698
+      },
+      {
+        "name": "integer",
+        "iterations": 83,
+        "cpu_ms": 5.046003108433734,
+        "wall_ms": 5.167250041793808
+      },
+      {
+        "name": "single",
+        "iterations": 67,
+        "cpu_ms": 4.942003268656716,
+        "wall_ms": 5.078168634547671
+      },
+      {
+        "name": "sparse",
+        "iterations": 51,
+        "cpu_ms": 5.540588843137255,
+        "wall_ms": 5.687806052247099
+      }
+    ],
+    [
+      {
+        "name": "integer",
+        "iterations": 39,
+        "cpu_ms": 6.995291102564102,
+        "wall_ms": 7.1772255051212435
+      },
+      {
+        "name": "sparse",
+        "iterations": 51,
+        "cpu_ms": 4.909742529411768,
+        "wall_ms": 5.0383065233701
+      },
+      {
+        "name": "mixed",
+        "iterations": 37,
+        "cpu_ms": 7.856917972972974,
+        "wall_ms": 8.063280980127889
+      },
+      {
+        "name": "single",
+        "iterations": 108,
+        "cpu_ms": 4.377053324074071,
+        "wall_ms": 4.500538541900891
+      }
+    ],
+    [
+      {
+        "name": "sparse",
+        "iterations": 70,
+        "cpu_ms": 4.4027223285714285,
+        "wall_ms": 4.514771280810237
+      },
+      {
+        "name": "single",
+        "iterations": 73,
+        "cpu_ms": 4.402743958904112,
+        "wall_ms": 4.530669722629533
+      },
+      {
+        "name": "integer",
+        "iterations": 36,
+        "cpu_ms": 6.47496183333333,
+        "wall_ms": 6.611456098552379
+      },
+      {
+        "name": "mixed",
+        "iterations": 37,
+        "cpu_ms": 6.580780243243237,
+        "wall_ms": 6.705457602652746
+      }
+    ],
+    [
+      {
+        "name": "single",
+        "iterations": 59,
+        "cpu_ms": 4.653563322033902,
+        "wall_ms": 4.7391434752587545
+      },
+      {
+        "name": "mixed",
+        "iterations": 36,
+        "cpu_ms": 6.325316750000006,
+        "wall_ms": 6.456581351812929
+      },
+      {
+        "name": "sparse",
+        "iterations": 54,
+        "cpu_ms": 5.044726407407405,
+        "wall_ms": 5.186122022914113
+      },
+      {
+        "name": "integer",
+        "iterations": 57,
+        "cpu_ms": 4.147302719298244,
+        "wall_ms": 4.221175572622502
+      }
+    ],
+    [
+      {
+        "name": "mixed",
+        "iterations": 36,
+        "cpu_ms": 5.683274555555556,
+        "wall_ms": 5.838213469057034
+      },
+      {
+        "name": "integer",
+        "iterations": 39,
+        "cpu_ms": 5.942471333333336,
+        "wall_ms": 6.05133026599502
+      },
+      {
+        "name": "single",
+        "iterations": 64,
+        "cpu_ms": 4.0626575781249965,
+        "wall_ms": 4.1569559143681545
+      },
+      {
+        "name": "sparse",
+        "iterations": 106,
+        "cpu_ms": 3.6351027358490557,
+        "wall_ms": 3.7221883001895444
+      }
+    ],
+    [
+      {
+        "name": "integer",
+        "iterations": 88,
+        "cpu_ms": 5.873985852272725,
+        "wall_ms": 6.0058758297765795
+      },
+      {
+        "name": "sparse",
+        "iterations": 76,
+        "cpu_ms": 5.172617815789473,
+        "wall_ms": 5.273945176189668
+      },
+      {
+        "name": "mixed",
+        "iterations": 38,
+        "cpu_ms": 7.100545973684212,
+        "wall_ms": 7.228738021742749
+      },
+      {
+        "name": "single",
+        "iterations": 66,
+        "cpu_ms": 4.043019393939398,
+        "wall_ms": 4.121611342821835
+      }
+    ],
+    [
+      {
+        "name": "sparse",
+        "iterations": 57,
+        "cpu_ms": 4.301830140350878,
+        "wall_ms": 4.377480992524509
+      },
+      {
+        "name": "single",
+        "iterations": 59,
+        "cpu_ms": 4.913169949152546,
+        "wall_ms": 5.024425125033674
+      },
+      {
+        "name": "integer",
+        "iterations": 46,
+        "cpu_ms": 4.278584217391309,
+        "wall_ms": 4.351352088396316
+      },
+      {
+        "name": "mixed",
+        "iterations": 50,
+        "cpu_ms": 5.182225999999999,
+        "wall_ms": 5.297488681972027
+      }
+    ]
+  ],
+  "summary": {
+    "wall_ms": {
+      "medians": {
+        "single": 4.328747228134523,
+        "mixed": 5.8498631228597056,
+        "integer": 4.951409432753628,
+        "sparse": 4.446126136667373
+      },
+      "dense_over_sparse_median": 1.2572471348016303,
+      "sparse_faster_blocks": 8,
+      "dense_over_sparse_range": [
+        0.7245873633150195,
+        1.625745335260677
+      ]
+    },
+    "cpu_ms": {
+      "medians": {
+        "single": 4.219855451099534,
+        "mixed": 5.700488458628842,
+        "integer": 4.827805562281384,
+        "sparse": 4.352276234461153
+      },
+      "dense_over_sparse_median": 1.2622921402988825,
+      "sparse_faster_blocks": 8,
+      "dense_over_sparse_range": [
+        0.7235732257615252,
+        1.6347464611465363
+      ]
+    }
+  }
+}

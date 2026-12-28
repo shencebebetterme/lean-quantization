@@ -1,0 +1,10 @@
+# Linux x86-64, CPython 3.13. Compiler-only subset of ../requirements.txt.
+dacite==1.9.3 --hash=sha256:709a5ce19b3e888ddc488aa07c3cb6c9829197645e5ecd4e517a7cc1d9f40529
+iree-base-compiler==3.15.0 --hash=sha256:dde960d8e5cd0d838009d7ca21a046661d8d6992949f6864dff267777c1cb725
+iree-base-core==3.15.0 --hash=sha256:2b53977a32967edc233384994f1ee6498133d8a1a81e1577569bc406b141695f
+iree-base-runtime==3.15.0 --hash=sha256:23d86bde7b7eccaff50d9bbac15dfce6202c99bc6379c27604136dec7a77e85c
+ml_dtypes==0.5.3 --hash=sha256:6936283b56d74fbec431ca57ce58a90a908fdbd14d4e2d22eea6d72bb208a7b7
+mpmath==1.3.0 --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
+numpy==2.1.3 --hash=sha256:5641516794ca9e5f8a4d17bb45446998c6554704d888f86df9b200e66bdcce56
+pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5

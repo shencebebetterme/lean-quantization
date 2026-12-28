@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import artifact
 import audit
+import benchmark
 import catalog
 import corpus
 import report
@@ -110,7 +111,7 @@ class Catalogue(unittest.TestCase):
     def test_incorrect_device_bytes(self):
         with self.assertRaisesRegex(ValueError, "401,408"):
             catalog.compare(self.alt[1:], self.ref, self.alt, "single")
-        with self.assertRaisesRegex(ValueError, "mismatch"):
+        with patch("builtins.print"), self.assertRaisesRegex(ValueError, "mismatch"):
             catalog.compare(self.alt, self.ref, self.alt, "mixed")
 
     def test_changed_site(self):
@@ -121,6 +122,38 @@ class Catalogue(unittest.TestCase):
             path.write_bytes(lzma.compress(data))
             with self.assertRaises(ValueError):
                 catalog.census("matched", path)
+
+
+class Deployment(unittest.TestCase):
+    def test_compiler_lock_matches_parent(self):
+        lock = (catalog.ROOT.parents[1] / "requirements-iree.txt").read_text().splitlines()
+        parent = (catalog.ROOT.parents[2] / "requirements.txt").read_text().splitlines()
+        requirements = [line for line in lock if not line.startswith("#")]
+        self.assertEqual(len(requirements), 9)
+        self.assertTrue(set(requirements).issubset(parent))
+
+    def test_public_sparse_results(self):
+        totals = artifact.read(catalog.ROOT / "sparse.json")
+        for name in corpus.SPLITS:
+            original = artifact.read(catalog.ROOT / f"{name}.json")
+            current = totals[name]
+            self.assertEqual(current["input_digest_of_row_digests"],
+                             original["ordered_crop_hashes_sha256"])
+            self.assertEqual(current["score_bytes_sha256"],
+                             original["scores"]["modes"]["default"]["sha256"])
+            self.assertEqual(current["stem_bytes"], 112*112*32*10000)
+            self.assertEqual(current["score_bytes"], 1001*10000)
+
+    def test_timing_replay(self):
+        for path in benchmark.PUBLISHED:
+            data = artifact.read(path)
+            benchmark.verify(data)
+            data["summary"]["wall_ms"]["sparse_faster_blocks"] += 1
+            with self.assertRaisesRegex(ValueError, "summary"):
+                benchmark.verify(data)
+            data["blocks"][0].reverse()
+            with self.assertRaisesRegex(ValueError, "order"):
+                benchmark.verify(data)
 
 
 class Corpus(unittest.TestCase):
