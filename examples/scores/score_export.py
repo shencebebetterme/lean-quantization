@@ -18,7 +18,7 @@ ROOTS = tuple(f"ScoreReplay.{name}" for name in (
 class Export:
     """Index lean4export 3.1 names, expressions and the declarations of interest."""
 
-    def __init__(self, stream):
+    def __init__(self, stream, *, namespace="ScoreReplay"):
         if json.loads(next(stream))["meta"]["format"]["version"] != "3.1.0":
             raise ValueError("unexpected lean4export format")
         self.names = {0: ""}
@@ -45,14 +45,14 @@ class Export:
             if "def" in entry:
                 decl = entry["def"]
                 name = self.names[decl["name"]]
-                if name and name.startswith("ScoreReplay."):
+                if name and name.startswith(namespace + "."):
                     if name in self.defs:
                         raise ValueError(f"duplicate declaration {name}")
                     self.defs[name] = decl["value"]
             if "thm" in entry:
                 decl = entry["thm"]
                 name = self.names[decl["name"]]
-                if name and name.startswith("ScoreReplay."):
+                if name and name.startswith(namespace + "."):
                     if name in self.thms:
                         raise ValueError(f"duplicate theorem {name}")
                     self.thms[name] = decl["type"]
@@ -72,15 +72,15 @@ class Export:
             raise ValueError(f"expected {head}/{arity}, got {actual}/{len(args)}")
         return args
 
-    def nat(self, i):
+    def nat(self, i, max_digits=4933):
         typ, literal, instance = self.call(i, "OfNat.ofNat", 3)
         self.call(typ, "Nat", 0)
         if self.call(instance, "instOfNatNat", 1) != [literal]:
             raise ValueError("unexpected natural number instance")
         digits = self.expr[literal]["natVal"]
-        # At most 256 binary64 words, i.e. 4933 decimal digits. Convert in
-        # chunks to avoid raising Python's process-wide int digit limit.
-        if not 1 <= len(digits) <= 4933 or not digits.isascii() or not digits.isdecimal():
+        # The default covers 256 binary64 words. Convert in chunks to avoid
+        # raising Python's process-wide int digit limit.
+        if not 1 <= len(digits) <= max_digits or not digits.isascii() or not digits.isdecimal():
             raise ValueError("malformed or oversize natural number literal")
         value = 0
         for pos in range(0, len(digits), 512):

@@ -10,7 +10,7 @@ import tempfile
 from replay import CONFIG, ROOT, confirm
 
 
-def replay_module(module: str, root: str, path: Path):
+def replay_module(module: str, root: str, path: Path, *, check_export=None):
     env = os.environ.copy()
     env["LEAN_PATH"] = os.pathsep.join([str(path), *filter(None, [env.get("LEAN_PATH")])])
 
@@ -30,6 +30,9 @@ def replay_module(module: str, root: str, path: Path):
         stream.seek(0)
         confirm(stream, [root])
         stream.seek(0)
+        if check_export is not None:
+            check_export(stream)
+            stream.seek(0)
         result = run("nanoda_bin", str(config), stdin=stream).decode()
     matched = re.search(r"Checked ([1-9][0-9]*) declarations with no errors", result)
     if not matched:
