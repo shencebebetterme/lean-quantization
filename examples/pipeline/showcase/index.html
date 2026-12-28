@@ -582,9 +582,9 @@ function digits(){
     <p class="note">${t('底色标记每列选中的类别。橙色分数比 ONNX 多 1。修正只保证恢复原预测，原有的错误也会保留。','Shading marks each winning class. Orange scores are one higher than ONNX. The repair restores the original decisions, including mistakes.')}</p>
     <p class="digit-data">E. Alpaydin &amp; C. Kaynak · <a target="_blank" rel="noopener" href="https://doi.org/10.24432/C50P49">UCI Optdigits (1998)</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a><br>${t('测试特征按灰度显示。分数来自用 3,823 行训练数据拟合的最近类中心模型。','Test features rendered by intensity. A nearest-centroid model fitted on 3,823 training rows supplies the scores.')}</p>
     </section>`;
-  refs(t(`Lean 从全部分数和标签核算 40 次变化。${number(samples.robust)} 行在各分数独立增加 0 或 1 时仍保持决策。模型训练和运行时另行复核。`,
-         `Lean checks the decision totals from all scores and labels. ${number(samples.robust)} rows keep their winner under any independent 0/+1 changes. Training and graph execution are tested separately.`),
-       'examples/digits/Cohort.lean','Optdigits.checked', `lake build\nprintf '[${codes.join(',')}]\\n' | .lake/build/bin/qaudit argmax 1073741824 31 0 0`,
+  refs(t(`Lean 从特征、标签和权重字节核算全部 1,797 行。${number(samples.robust)} 行在各分数独立增加 0 或 1 时仍保持决策。训练与后端执行另做测试。`,
+         `Lean checks all 1,797 rows from features, labels and parameter bytes. ${number(samples.robust)} decisions withstand any independent 0/+1 changes. Training and backend execution are tested separately.`),
+       'examples/pipeline/AllRows.lean','DigitAudit.Batch.measured', `lake build\nprintf '[${codes.join(',')}]\\n' | .lake/build/bin/qaudit argmax 1073741824 31 0 0`,
        'examples/digits/README.md', t('四库实验','Four-project run'),1);
 }
 

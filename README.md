@@ -26,7 +26,7 @@ The two standards make different choices at a tie. The 25% figure counts distinc
 
 [Trace a changed byte across four libraries](examples/pipeline/README.md) from a Safetensors checkpoint through an Arrow slice and a StableHLO rewrite to an integer output. This optional experiment requires the three sibling repositories. The main package builds independently.
 
-For one [misclassified digit](examples/digits/README.md#from-checkpoint-bytes-to-a-decision), Lean recomputes all ten scores from the 64 input features and 2,600 parameter bytes. It proves the direct path switches the winner from 4 to 1 and the correction restores 4.
+In the [four-project experiment](examples/digits/README.md#from-checkpoint-bytes-to-a-decision), Lean recomputes **17,970 quantized scores** from 115,008 test features and 2,600 parameter bytes. It checks i32 accumulator bounds, connects every labeled row to the original dot and proves that the correction restores every score and winner. [Test row 154](examples/pipeline/Regression.lean) shows a 4 changing to 1 and back to 4.
 
 ## Try it
 

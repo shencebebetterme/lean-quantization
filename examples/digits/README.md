@@ -92,7 +92,7 @@ It saves predictions as Parquet. Lean Arrow compares a sliced 15-chunk reference
 
 ### From checkpoint bytes to a decision
 
-The joint run writes four Lean sources to `digits/pipeline/` and checks them with Lean, leanchecker and Nanoda. You can inspect the entire witness offline.
+The joint run writes the proof sources to `digits/pipeline/` and reuses the exact `digits/Cohort.lean` checked above. Lean, leanchecker and Nanoda each check the proof chain. The larger check takes several minutes and uses several GiB of memory. The single-repository command above remains available for just the score and label audit.
 
 | Source | What it establishes |
 |---|---|
@@ -100,9 +100,13 @@ The joint run writes four Lean sources to `digits/pipeline/` and checks them wit
 | [Classifier.lean](../pipeline/Classifier.lean) | The two signed I32 readers agree on in-bounds words. For arbitrary images and complete parameter rows of this shape, the corrected decision equals the original dot's first winner under the same exact integer evaluator. |
 | `Observed.lean` | The 64 features of image 154 and the 2,600 bytes of weights and biases emitted by the [witness generator](../pipeline/classifier_proof.py) |
 | [Regression.lean](../pipeline/Regression.lean) | Lean recomputes ten scores and codes from this witness. For every batch matching image 154 at that index the original, direct and corrected winners are 4, 1 and 4. |
+| [Batch.lean](../pipeline/Batch.lean) | A recursive dot over naturals gives the same first-quantizer codes as the original ordered integer dot and the file decoder, provided the cached coefficients match the selected bytes. |
+| [BatchBounds.lean](../pipeline/BatchBounds.lean) | Each product, every sum of at most 64 terms and the biased output fit in i32 under explicit activation and parameter bounds. |
+| `BatchInputs.lean` | [Generated](../pipeline/batch_inputs.py) from the 2,600 payload bytes and all 115,008 test features with 1,797 labels. Lean checks the 650 cached words against the signed byte reader and checks the bounds and code table in 113 blocks. |
+| [AllRows.lean](../pipeline/AllRows.lean) | The original integer dot and the computation using selected I32 rows both produce the complete labeled cohort. All 17,970 corrected final scores and all 1,797 first-index winners match the reference. |
 
 To isolate the two competing classes, the script uses `safetensors-check --tensor weight --rows 1 1` and the corresponding queries for class 4 and both biases. Reading 2 × (256 + 4) bytes of the payload suffices to recover scores 862,231 and 881,269. The full ten-class proof checks every row of the parameter matrix. `audit.json` retains the file ranges, comparison results and proof roots.
 
-The cohort theorem begins with the listed input codes and labels. The byte-level case begins with the emitted bytes, image and dot request. Data acquisition, fitting, ONNX execution, file I/O, the connection between runtimes and MLIR translation are checked by reproducible experiments. The proofs do not cover those processes or establish accuracy on other data.
+The standalone cohort theorem begins with the listed codes and labels. In the joint proof, `DigitAudit.Batch.original_scores` and `file_scores` derive that very list from the test features, labels, parameter bytes and checked dot request. `accumulators` bounds every partial sum by 8,388,608 and proves it and its biased value round-trip through signed 32-bit words. These checks use integer arithmetic. Data acquisition, fitting, ONNX execution, file I/O and MLIR translation are checked by separate experiments. The proofs make no prediction about accuracy on other data.
 
 **Dataset attribution.** E. Alpaydin & C. Kaynak (1998), [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This experiment fits a classifier and derives quantized scores and predictions from the published splits. See [NOTICE.txt](NOTICE.txt).

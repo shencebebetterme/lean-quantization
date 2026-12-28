@@ -169,6 +169,7 @@ def main():
     report["proof"] = prove(root, folder, arrays, metadata)
     (folder / "audit.json").write_text(json.dumps(report, indent=2) + "\n")
     print("650 signed weights and biases matched the Safetensors file ranges")
+    print("Lean checked all 1,797 rows from features and parameter bytes, including i32 bounds")
     print("1,150,080 ordered products preserved, all 17,970 scores agree with ONNX")
     print("All 40 changed row indices match. Corrected Parquet column matched all 1,797 rows")
     print(json.dumps(report["arrow"]["sql_counts"]))

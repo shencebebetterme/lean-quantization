@@ -14,6 +14,8 @@
 
 [第 154 号样本的证明](examples/pipeline/Regression.lean)从 64 个像素特征和 2,600 字节的参数重算十个分数。类别 1 和 4 的原始得分分别为 862,231 和 881,269。直接转换将两者都舍入成 27，按首个最大值规则误选 1。修正后恢复为 4。[联合定理](examples/pipeline/Classifier.lean)还证明了固定形状、相同精确整数累加语义下，折叠权重转置和修正量化可以保留原始分类。运行 `python3.13 examples/pipeline/verify.py --all --digits --output /tmp/digits-run` 会生成对应的权重字节、改写证书与逐行比对结果。
 
+[整批证明](examples/pipeline/AllRows.lean)从 **115,008 个测试特征、1,797 个标签和 2,600 字节参数**重算 17,970 个量化分数，核对改写前后的整张分数表和分类统计。Lean 还证明了每个点积的中间累加结果可以用 i32 表示，修正后全部分数和预测都与参考值一致。证明针对精确整数模型，数据读取、训练、图解析和运行时另行核对。
+
 [跨库实验](examples/pipeline/README.md)从一个 Safetensors 文件出发，沿两次 Arrow 切片和 StableHLO 转置、重排找到原始字节。Lean 证明修正后的 RVV 数据路径与参考计算一致。复现需要另外三个私有仓库，常规构建独立运行。
 
 安装 [Elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。项目使用 Lean 4.35.0，无外部 Lean 包依赖。

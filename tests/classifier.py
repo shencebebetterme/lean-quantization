@@ -1,5 +1,6 @@
 """Offline regressions for the labeled classifier and its generated kernel certificate."""
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -13,9 +14,52 @@ from dataset import archive, fit
 from certificate import counts
 from records import check_arrays, labeled_codes
 from run import experiment
+sys.path.insert(0, str(ROOT / "examples/pipeline"))
+from batch_inputs import batch_source
 
 
 class ClassifierTest(unittest.TestCase):
+    def test_complete_batch_literals(self):
+        features = np.zeros((1797, 64), dtype=np.int32)
+        labels = np.arange(1797) % 10
+        features[-1, -1] = 16
+        # Layout validation is separate. The generator receives an already
+        # checked prefix and a little-endian payload in bias, weight order.
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"parameters"
+            params = [-4194304]*10 + [8192]*640
+            def write():
+                path.write_bytes(b"\0"*8 + struct.pack("<650i", *params))
+            write()
+            source = batch_source(path, features, labels)
+            self.assertEqual(source.count(".map (run params) = Optdigits.block"), 113)
+            self.assertEqual(source.count("_valid : valid part"), 113)
+            self.assertIn("16], 6)]", source)
+            self.assertIn("theorem coeff9 : MatchesAt", source)
+            with self.assertRaisesRegex(ValueError, "complete"):
+                batch_source(path, features[:-1], labels[:-1])
+            labels[0] = 10
+            with self.assertRaisesRegex(ValueError, "out-of-profile"):
+                batch_source(path, features, labels)
+            labels[0] = 0
+            features[0, 0] = 17
+            with self.assertRaisesRegex(ValueError, "out-of-profile"):
+                batch_source(path, features, labels)
+            features[0, 0] = 0
+            with self.assertRaises(TypeError):
+                batch_source(path, features.astype(np.float32), labels)
+            params[-1] = -1
+            write()
+            with self.assertRaisesRegex(ValueError, "coefficients"):
+                batch_source(path, features, labels)
+            params[0] = 1
+            write()
+            with self.assertRaisesRegex(ValueError, "biases"):
+                batch_source(path, features, labels)
+            path.write_bytes(path.read_bytes()[:-1])
+            with self.assertRaisesRegex(ValueError, "650"):
+                batch_source(path, features, labels)
+
     def test_digest_before_zip(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "wrong.zip"
