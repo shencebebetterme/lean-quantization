@@ -8,3 +8,4 @@ import Quantization.ArgMax
 import Quantization.Decisions
 import Quantization.Impact
 import Quantization.MaskPolicy
+import Quantization.Linear
