@@ -18,6 +18,8 @@
 
 [跨库实验](examples/pipeline/README.md)从一个 Safetensors 文件出发，沿两次 Arrow 切片和 StableHLO 转置、重排找到原始字节。Lean 证明修正后的 RVV 数据路径与参考计算一致。复现需要另外三个私有仓库，常规构建独立运行。
 
+**如果所有预测列同时发生行错位呢？** 让三列预测同时交换第 69、275 行。两行的真实标签都是 9，预测分别是 8、7。交换后准确率和 40 个差异行的位置都不变。两个 Arrow 列间比较依然成立，[逐行对应证明](examples/pipeline/PredictionAudit.lean)却能发现缓冲区的值和给定样本的模型计算不符。[回归测试](examples/pipeline/check_alignment.py)会实际执行这次交换。
+
 安装 [Elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。项目使用 Lean 4.35.0，无外部 Lean 包依赖。
 
 ```sh

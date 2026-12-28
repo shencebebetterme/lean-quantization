@@ -88,6 +88,7 @@ They use synthetic inputs and require no model download.
 | `tables/disagree/report.json` | The pinned reference evaluator and CPU runtime disagree at 64 inputs on an extreme scale. The tool withholds the target and issues no certificate. See [the measurement boundary](../../docs/Measured.md). |
 | `rewrites/convolution/` and `rewrites/reduction/` | Compare the actual `before.mlir`, `after.mlir` and `Checked.lean` side by side. The first eliminates three transposes and the second passes 512 local sums to a merge tree. These are logical graph sizes. |
 | `dictionary/stale.json` and `dictionary/report.json` | A dictionary replacement changes the interpretation of identical indices. Reusing the first dictionary changes rows 4, 5 and 6 of the eight-row slice. The remapped IPC and decoded Parquet columns both pass. |
+| `dictionary/{stale,remapped,decoded}-proof/Proof.lean` | Three physical buffer certificates establish those exact differences or their absence. The CLI, Lean kernel, leanchecker and Nanoda recheck each result. |
 
 Replay an individual artifact from a sibling checkout after building it.
 
@@ -95,6 +96,16 @@ Replay an individual artifact from a sibling checkout after building it.
 run=/tmp/lean-standards-run
 lake env lean "$run/tables/float/Proof.lean"
 (cd ../lean-stablehlo && lake env lean "$run/rewrites/convolution/Checked.lean")
+(cd ../lean-arrow && lake env lean "$run/dictionary/stale-proof/Proof.lean")
 # Expected exit 1 on the stale dictionary, with the first three differing indices
 ../lean-arrow/.lake/build/bin/arrow-slice --diff-limit 3 --trace < "$run/dictionary/stale.json"
 ```
+
+With `--digits`, inspect `digits/pipeline/direct-proof/Proof.lean` and
+`digits/pipeline/corrected-proof/Proof.lean` for the 1,797 prediction rows.
+The [model-to-column proof](PredictionAudit.lean) checks that the two
+comparisons use the same source and that every position agrees with its
+model computation. A [negative control](check_alignment.py) swaps two
+predictions in all three columns. The full list of differences stays
+unchanged. The proof catches the broken correspondence to the test inputs.
+See the [experiment](../digits/README.md#matching-the-saved-columns-to-the-model).

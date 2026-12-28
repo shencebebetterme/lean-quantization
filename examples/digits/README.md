@@ -90,6 +90,28 @@ The [integration script](../pipeline/digits.py) checks all 650 weights and biase
 
 It saves predictions as Parquet. Lean Arrow compares a sliced 15-chunk reference to the 8-chunk file columns. The first original/direct discrepancy is row 5 (3 → 9, true label 5). The comparison checks all 40 changed indices, then confirms the corrected column matches every row. Run `audit.sql` in DuckDB from the generated `digits/pipeline` directory to recompute the counts. The independent [array check](records.py) also rejects changes that preserve the first discrepancy and every summary count.
 
+### Matching the saved columns to the model
+
+The two [Arrow certificates](https://github.com/shencebebetterme/lean-arrow/blob/main/docs/protocol.md#comparison-certificates)
+in `direct-proof/` and `corrected-proof/` recheck the literal buffers after
+the Parquet read, the validity of every view, the source slice and the complete
+difference lists. The [joint proof](../pipeline/PredictionAudit.lean) goes further.
+It binds all three logical columns to their respective computations on the
+original test features and file parameters. This includes positions where all
+three predictions agree.
+
+| Test row | Label | Reference | Direct | Corrected |
+| ---: | ---: | ---: | ---: | ---: |
+| 69 | 9 | 8 | 8 | 8 |
+| 275 | 9 | 7 | 7 | 7 |
+
+Swap these two predictions in **every** column while keeping row IDs fixed.
+Both accuracy figures, all 40 differing positions and both comparison verdicts
+survive. In the [test](../pipeline/check_alignment.py) the modified comparison
+certificates still compile. Lean then rejects the claims that the saved reference
+and direct values are the predictions for these inputs. The test uses temporary
+copies. The original evidence is preserved.
+
 ### From checkpoint bytes to a decision
 
 The joint run writes the proof sources to `digits/pipeline/` and reuses the exact `digits/Cohort.lean` checked above. Lean, leanchecker and Nanoda each check the proof chain. The larger check takes several minutes and uses several GiB of memory. The single-repository command above remains available for just the score and label audit.
@@ -104,6 +126,8 @@ The joint run writes the proof sources to `digits/pipeline/` and reuses the exac
 | [BatchBounds.lean](../pipeline/BatchBounds.lean) | Each product, every sum of at most 64 terms and the biased output fit in i32 under explicit activation and parameter bounds. |
 | `BatchInputs.lean` | [Generated](../pipeline/batch_inputs.py) from the 2,600 payload bytes and all 115,008 test features with 1,797 labels. Lean checks the 650 cached words against the signed byte reader and checks the bounds and code table in 113 blocks. |
 | [AllRows.lean](../pipeline/AllRows.lean) | The original integer dot and the computation using selected I32 rows both produce the complete labeled cohort. All 17,970 corrected final scores and all 1,797 first-index winners match the reference. |
+| `Predictions.lean` and `PredictionViews.lean` | [Generated](../pipeline/prediction_inputs.py) decision pairs and the two Arrow proofs in separate namespaces. Lean recomputes each pair from its ten scores and validates the chunk buffers. |
+| [PredictionAudit.lean](../pipeline/PredictionAudit.lean) | The model and the two physical comparisons agree at every row. `DigitAudit.Output.differences` identifies the same changed positions, and `corrected_matches` proves equality with the original reference. |
 
 To isolate the two competing classes, the script uses `safetensors-check --tensor weight --rows 1 1` and the corresponding queries for class 4 and both biases. Reading 2 × (256 + 4) bytes of the payload suffices to recover scores 862,231 and 881,269. The full ten-class proof checks every row of the parameter matrix. `audit.json` retains the file ranges, comparison results and proof roots.
 

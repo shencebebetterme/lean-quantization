@@ -5,6 +5,8 @@ import tempfile
 
 from demo import HERE, independent, require, run, setup_lean
 from batch_inputs import batch_source
+from prediction_inputs import arrow_source, decisions_source
+from check_alignment import check_alignment
 
 
 def observed(path, metadata, pixels):
@@ -37,14 +39,18 @@ def prove(root, folder, arrays, metadata):
     (folder / "Observed.lean").write_text(source, encoding="utf-8")
     inputs = batch_source(folder / "weights.safetensors", arrays["x"], arrays["labels"])
     (folder / "BatchInputs.lean").write_text(inputs, encoding="utf-8")
+    predictions = decisions_source(arrays["onnx"], arrays["direct"])
+    (folder / "Predictions.lean").write_text(predictions, encoding="utf-8")
+    (folder / "PredictionViews.lean").write_text(arrow_source(folder), encoding="utf-8")
     cohort = HERE.parent / "digits/Cohort.lean"
     require((folder.parent / "Cohort.lean").read_bytes() == cohort.read_bytes(),
             "expected the original labeled score certificate")
-    for module in ("Classifier", "Regression", "Batch", "BatchBounds", "AllRows"):
+    for module in ("Classifier", "Regression", "Batch", "BatchBounds", "AllRows", "PredictionAudit"):
         shutil.copyfile(HERE / f"{module}.lean", folder / f"{module}.lean")
     # Keep generated source as evidence. Never reuse a compiled module from the case.
     modules = ["Checked", "Classifier", "Observed", "Regression", "Cohort",
-               "Batch", "BatchBounds", "BatchInputs", "AllRows"]
+               "Batch", "BatchBounds", "BatchInputs", "AllRows",
+               "Predictions", "PredictionViews", "PredictionAudit"]
     roots = ["checked", "DigitAudit.aligned", "DigitAudit.addresses", "DigitAudit.metadata",
              "DigitAudit.deploy_from_file", "DigitAudit.Example.regression",
              "DigitAudit.Example.deployed_case", "Optdigits.checked"]
@@ -52,6 +58,11 @@ def prove(root, folder, arrays, metadata):
         "dotFast_correct", "run_eq", "coefficients_ok", "valid_inputs", "verified",
         "file_scores", "count", "original_scores", "measured", "before_rewrite",
         "accumulators", "scores_fit", "restored", "winners", "row154")]
+    roots += [f"DigitAudit.Output.{name}" for name in (
+        "predictions", "reference_column", "direct_column", "corrected_matches",
+        "corrected_column", "differences", "changed_count")]
+    roots += [f"DigitAudit.{side}.{name}" for side in ("Direct", "Corrected")
+              for name in ("slice", "statistics", "checked", "positions", "decision")]
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         env, toolchain, _ = setup_lean(root, work, build=False)
@@ -68,8 +79,13 @@ def prove(root, folder, arrays, metadata):
         run([*tools, "leanchecker", *modules], work, env=env)
         print(f"Exporting {len(roots)} theorem roots for Nanoda", flush=True)
         independent(work, env, toolchain, modules, roots)
+        require(all(arrays["labels"][i] == 9 and arrays["robust"][i] for i in (69, 275)),
+                "unexpected labels for the alignment test")
+        check_alignment(root, folder, work, env, toolchain)
     return {"row": 154, "input_codes": arrays["codes"][154].tolist(),
             "source": int(arrays["onnx"][154]), "direct": int(arrays["direct"][154]),
             "corrected": int(arrays["corrected"][154]), "roots": roots,
+            "alignment_test": {"swapped": [69, 275], "diffs_unchanged": True,
+                               "model_bindings_rejected": 2},
             "batch": {"rows": len(arrays["x"]), "features": int(arrays["x"].size),
                       "scores": int(arrays["codes"].size), "parameter_bytes": 2600}}

@@ -9,7 +9,7 @@ import sys
 
 import numpy as np
 
-from demo import QUANT, require
+from demo import QUANT, arrow_certificate, require
 from classifier_proof import prove
 sys.path.insert(0, str(QUANT / "examples/digits"))
 from records import check_arrays, labeled_codes
@@ -135,6 +135,7 @@ def predictions(root, folder, arrays, summary):
         diff = comparisons[key]["lean"]["diff"]
         require(diff == dict(expected_length=n, actual_length=n, rows=expected,
                              mismatch_count=len(expected)), f"wrong {key} difference list")
+        comparisons[key]["certificate"] = arrow_certificate(root, folder / f"{key}.json", diff)
     require(error["row"] == int(indices[0]) == 5 and error["expected"]["value"] == 3 and
             error["actual"]["value"] == 9 and comparisons["corrected"]["ok"],
             "unexpected first decision mismatch")

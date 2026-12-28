@@ -16,9 +16,48 @@ from records import check_arrays, labeled_codes
 from run import experiment
 sys.path.insert(0, str(ROOT / "examples/pipeline"))
 from batch_inputs import batch_source
+from prediction_inputs import arrow_source, decisions_source
+from check_alignment import swap
 
 
 class ClassifierTest(unittest.TestCase):
+    def test_prediction_certificate_inputs(self):
+        reference = np.arange(1797, dtype=np.int64) % 10
+        direct = (reference + 1) % 10
+        source = decisions_source(reference, direct)
+        self.assertEqual(source.count(".map predict = result"), 113)
+        self.assertIn("(6, 7)]", source)
+        for a, b in ((reference[:-1], direct), (reference, direct[:-1]),
+                     (reference-1, direct), (reference, direct+1)):
+            with self.assertRaises(ValueError):
+                decisions_source(a, b)
+        with self.assertRaises(TypeError):
+            decisions_source(reference.astype(np.float64), direct)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for side in ("direct", "corrected"):
+                dest = path/(side+"-proof")
+                dest.mkdir()
+                cert = dest/"Proof.lean"
+                cert.write_text("import Arrow\nnamespace ArrowCase\nend ArrowCase\n")
+            joined = arrow_source(path)
+            self.assertIn("namespace DigitAudit.Direct", joined)
+            self.assertIn("namespace DigitAudit.Corrected", joined)
+            cert.write_text("import Arrow\n")
+            with self.assertRaisesRegex(ValueError, "generated Arrow module"):
+                arrow_source(path)
+
+    def test_alignment_control(self):
+        data = bytearray(300)
+        data[76], data[282] = 8, 7
+        chunks = [{"type": "int8", "offset": 0, "length": len(piece), "validity": None,
+                   "data": piece.hex()} for piece in (data[:127], data[127:254], data[254:])]
+        swap(chunks, 7)
+        data[76], data[282] = 7, 8
+        self.assertEqual("".join(chunk["data"] for chunk in chunks), data.hex())
+        with self.assertRaisesRegex(ValueError, "unexpected prediction"):
+            swap(chunks, 7)
+
     def test_complete_batch_literals(self):
         features = np.zeros((1797, 64), dtype=np.int32)
         labels = np.arange(1797) % 10

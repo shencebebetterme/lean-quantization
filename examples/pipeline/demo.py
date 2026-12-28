@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
@@ -43,6 +44,25 @@ def run(args, work, expected=0, env=None):
     if result.returncode != expected:
         raise SystemExit(f"{args[0]} exited {result.returncode}, expected {expected}\n{result.stdout[:2000]}")
     return result.stdout
+
+
+def arrow_certificate(root, snapshot, diff):
+    """Independently recheck the complete physical comparison in lean-arrow."""
+    folder = snapshot.with_name(snapshot.stem + "-proof")
+    project = root / "lean-arrow"
+    cmd = [sys.executable, project / "scripts/certify.py", snapshot, "--output", folder]
+    report = json.loads(run(cmd, project, expected=int(bool(diff["mismatch_count"]))))
+    require(report == json.loads((folder / "report.json").read_text(encoding="utf-8")) and
+            report["matches"] == (diff["mismatch_count"] == 0) and report["diff"] == diff and
+            report["snapshot_sha256"] == hashlib.sha256(snapshot.read_bytes()).hexdigest() and
+            report["proof_sha256"] == hashlib.sha256((folder / "Proof.lean").read_bytes()).hexdigest(),
+            f"unexpected Arrow certificate for {snapshot.name}")
+    require(report["roots"] == ["ArrowCase." + n for n in
+            ("slice", "statistics", "checked", "positions", "decision")] and report["declarations"] >= 5,
+            f"missing replay evidence for {snapshot.name}")
+    print(f"{snapshot.name}: proved {diff['mismatch_count']} differences across "
+          f"{diff['expected_length']} selected Arrow rows", flush=True)
+    return report
 
 
 def independent(work, env, toolchain, modules, roots):

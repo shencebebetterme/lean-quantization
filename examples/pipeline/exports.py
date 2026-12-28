@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 
-from demo import QUANT, require
+from demo import QUANT, arrow_certificate, require
 
 
 def save(path, value):
@@ -50,6 +50,7 @@ def dictionary(root, folder):
         result = check_candidate(source, steps, target, trace=True, diff_limit=3, save=folder/f"{key}.json")
         require(result["ok"] == (not rows) and result["lean"]["diff"]["rows"] == rows,
                 f"unexpected decoded labels in {path}")
+        result["certificate"] = arrow_certificate(root, folder / f"{key}.json", result["lean"]["diff"])
         report[key] = result
     save(folder / "report.json", report)
 

@@ -28,6 +28,8 @@ The two standards make different choices at a tie. The 25% figure counts distinc
 
 In the [four-project experiment](examples/digits/README.md#from-checkpoint-bytes-to-a-decision), Lean recomputes **17,970 quantized scores** from 115,008 test features and 2,600 parameter bytes. It checks i32 accumulator bounds, connects every labeled row to the original dot and proves that the correction restores every score and winner. [Test row 154](examples/pipeline/Regression.lean) shows a 4 changing to 1 and back to 4.
 
+**Could the results be attached to the wrong test rows?** Swapping predictions 69 and 275 in every output column leaves both accuracy figures and the entire 40-row difference list unchanged. The [model-to-column proof](examples/digits/README.md#matching-the-saved-columns-to-the-model) rejects the swap by checking the logical values of all Arrow buffers against the ordered model predictions.
+
 ## Try it
 
 Install [Elan](https://github.com/leanprover/elan) and use the pinned Lean 4.35.0 toolchain. The Lean package has no external dependencies.
