@@ -13,7 +13,7 @@ from unittest.mock import patch
 import numpy as np
 
 from certificate import prove, reconstruct, source
-from check import Q_SHA, compare, execute
+from check import Q_SHA, compare, execute, inspect_dispatch
 from reference import MODEL_SHA, Projection, demo, domain_counts, oracle
 
 EVIDENCE = Path(__file__).with_name("evidence")
@@ -109,6 +109,14 @@ class ReferenceTests(unittest.TestCase):
             changed[i, 0, 0] += 1
             with self.subTest(i=i), self.assertRaises(AssertionError):
                 compare(changed, case, ref, "avx2")
+
+    def test_reject_unexpected_dispatch(self):
+        for mode, isa, impl in [("native", "avx512_core_amx", "brg_matmul:avx512_core_amx"),
+                                ("vnni", "avx2", "gemm:jit"),
+                                ("avx2", "avx2", "ref:any")]:
+            log = f"probe 3.15.0 cpu_isa_{isa} {impl} 1"
+            with self.subTest(mode=mode), self.assertRaisesRegex(RuntimeError, "VNNI|AVX2"):
+                inspect_dispatch(log, None, mode, 1, (8, 64, 32))
 
 
 class EvidenceTests(unittest.TestCase):

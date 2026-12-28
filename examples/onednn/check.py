@@ -35,14 +35,21 @@ def inspect_dispatch(log, work, mode, unsafe, shape, calls=5):
     require(version == "3.15.0", f"unexpected oneDNN version {version}")
     if mode == "avx2":
         require(cpu == "cpu_isa_avx2" and impl == "gemm:jit", f"unexpected AVX2 path: {tag}")
-    elif mode == "vnni":
-        require(cpu == "cpu_isa_avx512_core_vnni", f"VNNI cap unavailable: {tag}")
+    else:
+        if mode == "vnni":
+            require(cpu == "cpu_isa_avx512_core_vnni", f"VNNI cap unavailable: {tag}")
+        # AMX and other kernels can also emit VNNI code for remainder tiles.
+        require("vnni" in impl, f"expected a VNNI matmul, got {impl}. "
+                "Use --isa avx2 vnni on an AMX host.")
     runs = [line for line in log.splitlines() if ",primitive,exec,cpu,matmul," in line]
     m, k, n = shape
     fields = [f",matmul,{impl},", f",{m}x{k}:{k}x{n},", "src:u8::blocked:ab", "wei:s8::blocked:ab",
-              "dst:s32::blocked:ab", "attr-zero-points:src0:0:s32"]
+              "dst:s32::blocked:ab", "attr-scratchpad:user", "attr-zero-points:src0:0:s32"]
     require(len(runs) == calls and all(all(x in r for x in fields) for r in runs),
             f"missing expected CPU matmul executions: {log[:1200]}")
+    # Retain the actual execution record, omitting only elapsed time.
+    records = {r.rsplit(",", 1)[0] for r in runs}
+    require(len(records) == 1, "matmul descriptors changed within one probe")
     # oneDNN can emit several variants. This static check alone cannot tell
     # which of them ran. The optional GDB replay samples a live dot instruction.
     target = DOTS if mode == "avx2" else ["vpdpbusd"]
@@ -53,7 +60,7 @@ def inspect_dispatch(log, work, mode, unsafe, shape, calls=5):
         ops = re.findall(r"^\s*[\da-f]+:\s+(\w+)", disassembly, re.MULTILINE)
         if any(ops[i:i + len(target)] == target for i in range(len(ops))):
             return dict(version=version, effective_isa=cpu, implementation=impl,
-                        emitted=target)
+                        emitted=target, execution=records.pop())
     raise RuntimeError(f"{target} missing from GEMM JIT dumps on {cpu}. "
                        "Use --isa avx2 alone or --isa avx2 vnni on an AMX host.")
 

@@ -10,7 +10,8 @@
           "vpmaddubsw",
           "vpmaddwd",
           "vpaddd"
-        ]
+        ],
+        "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x2:2x65536"
       },
       "direct_changes": 153563371,
       "sparse_errors": 0
@@ -23,7 +24,8 @@
         "implementation": "brg_matmul:avx512_core_vnni",
         "emitted": [
           "vpdpbusd"
-        ]
+        ],
+        "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x2:2x65536"
       },
       "direct_changes": 0,
       "sparse_errors": 0
