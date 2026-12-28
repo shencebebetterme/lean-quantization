@@ -4,8 +4,10 @@
 
 A site forbids a pair of rows if their signed weights sum outside
 [−128, 128] in any output column. The files below contain **site and
-row indices only**. They let a reader check the combinatorial lower
-bounds with Lean and Nanoda, independently of any model download.
+row indices only**. Lean and Nanoda certify **all three minima
+on these sparse graphs**, independently of any model download.
+The same values are lower bounds for all matrices containing the
+listed conflicts.
 
 | Model and indivisible unit | Listed forbidden edges | Moved entries | Nonidentity tables | Changed sites |
 |---|---:|---:|---:|---:|
@@ -15,8 +17,7 @@ bounds with Lean and Nanoda, independently of any model download.
 | [Helium-1-preview-2B, activation](orders/graph-helium-activation.json) | 8,208 | 382 | 3 | 72 |
 | [Granite-3.0-2B-Instruct, activation](orders/graph-granite-activation.json) | 0 | 0 | 0 | 0 |
 
-Each bound applies to every collection of matrices containing the
-listed conflicts. Additional forbidden edges can increase the true
+Additional forbidden edges can increase the true
 minimum or make the problem infeasible. Certifying the published
 numbers as minima on a particular export also requires verifying
 the conflicts and the attaining schedules on its weights.
@@ -104,6 +105,25 @@ the following argument.
 The dimension result concerns the integer graph representation, without
 assumptions on learned weight distributions or practical compression.
 
+## A checkable upper bound on the graph itself
+
+[OrderGraphEdges.lean](../../Quantization/Pair/OrderGraphEdges.lean)
+collects every edge from the lower-bound obligations, including the
+site-by-site routing records. [OrderGraphReplay.lean](../../Quantization/Pair/OrderGraphReplay.lean)
+uses those edges to define the represented instance. `Graph.sparse_iff`
+proves that its unordered conflicts are **exactly** the listed pairs.
+Repeated edges and reverse orientations have no effect.
+
+The proof checks that each table is a permutation and computes its
+cost. For each forbidden pair, the two inverse slots under the site's
+assigned table must have different quotients on division by two.
+This criterion avoids materializing the representative matrices.
+The resulting `OrderReplay.sparse` proves the three exact optima,
+including the feasible orders and their site assignment. On both
+small regression examples, swapping the table owners preserves the
+three totals but introduces a forbidden pair. Lean checks that the
+swapped plans are rejected.
+
 ## Proof boundary
 
 [graph_witness.py](graph_witness.py) generates a canonical witness for
@@ -115,7 +135,8 @@ with verified layouts. The reader follows the exported statement,
 checks the exact set of edges, orders and owners and sends the same
 export to Nanoda. The set need not be the smallest possible certificate.
 
-Without `--model` the result reports `model_bound: false`. With a model,
+Without `--model` the result reports `exact_sparse: true` for each
+width and `model_bound: false` for the archive. With a model,
 the script also verifies its identity, re-extracts conflicting signed
 pairs, checks the witness coordinates and the entire candidate schedule
 in NumPy. Use [witness.py --elide --layouts](WITNESS.md) for independent

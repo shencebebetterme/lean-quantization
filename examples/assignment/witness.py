@@ -16,6 +16,7 @@ from packed_export import Export, MODULE
 
 
 NS = "Quantization.Order.Cover.Witness."
+GRAPH = "Quantization.Order.Cover.Graph."
 
 
 def witnesses(index, a, b):
@@ -196,7 +197,7 @@ def source(info, records, extra, project=False):
     m = info["k"]//2
     kind = info["kind"]
     price = info["moved"]
-    module = "OrderGraph" if project else "OrderWitnessRoutes"
+    module = "OrderGraphReplay" if project else "OrderWitnessRoutes"
     header = f"""import Quantization.Pair.{module}
 
 namespace {MODULE}
@@ -274,10 +275,19 @@ theorem routes : Route.Least {m} {info['minimum_changed_sites']} visits plans ow
     if project:
         if count is None or "trace" not in info:
             raise ValueError("projected proof requires table and site minima")
+        edges = {"base": "plain", "star": "star", "family": "families"}[kind]
+        params = {"base": "", "star": " star", "family": " families"}[kind]
+        lemma = f"{GRAPH}{edges}_sufficient"
+        if kind != "base":
+            lemma = f"({lemma} (by decide +kernel))"
         fewest += f"""
 theorem graph : Quantization.Order.Cover.Graph.Decision {m} {price} {count}
     {info['minimum_changed_sites']} {binding} visits plans owners :=
   Quantization.Order.Cover.Graph.transfer (by decide +kernel) checked fewest routes (by decide +kernel)
+theorem sparse : {GRAPH}Optimal {m} {price} {count} {info['minimum_changed_sites']}
+    ({GRAPH}{edges} {m} demands visits{params}) plans owners :=
+  {GRAPH}optimal (by decide +kernel) (by decide +kernel)
+    {lemma} graph (by decide +kernel)
 """
     return header + body + f"""
 noncomputable def plans : List Plan := {tables}
@@ -366,7 +376,7 @@ class Reader(Export):
                 raise ValueError("wrong site witnesses or owners")
         if project:
             graph = self.thms[MODULE + ".graph"]
-            args = self.call(graph, "Quantization.Order.Cover.Graph.Decision", 8)
+            args = self.call(graph, GRAPH + "Decision", 8)
             if (args[:2] != [m, target] or self.nat(args[2]) != info["minimum_nonidentity"]
                     or self.nat(args[3]) != info["minimum_changed_sites"]
                     or args[4:] != [binding, visits, plans, owners]):
@@ -390,6 +400,20 @@ class Reader(Export):
             observed = None
         if self.nat(width)*2 != k:
             raise ValueError("inconsistent demand width")
+        if project:
+            sparse = self.call(self.thms[MODULE + ".sparse"], GRAPH + "Optimal", 7)
+            if sparse[:4] != args[:4] or sparse[5:] != [plans, owners]:
+                raise ValueError("wrong sparse optimum or assignment")
+            values = [m, data, visits]
+            name = "plain"
+            if info["kind"] == "star":
+                name = "star"
+                values.append(case)
+            elif info["kind"] == "family":
+                name = "families"
+                values.append(cases)
+            if self.call(sparse[4], GRAPH + name, len(values)) != values:
+                raise ValueError("the sparse graph uses different constraints")
         self.call(data, MODULE + ".demands", 0)
         return self.records(self.defs[MODULE + ".demands"], k//2), observed
 
@@ -481,7 +505,7 @@ def replay_roots(directory, info, demands, extra, bind, project=False):
     if routes:
         roots.append(MODULE + ".routes")
     if project:
-        roots.append(MODULE + ".graph")
+        roots += [MODULE + ".graph", MODULE + ".sparse"]
     with (directory / "export.jsonl").open("w+b") as stream_out:
         run(directory, "leanexport", MODULE, "--", *roots, stdout=stream_out)
         stream_out.seek(0)

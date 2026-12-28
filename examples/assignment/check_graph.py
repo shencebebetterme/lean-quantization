@@ -17,7 +17,7 @@ import witness
 class Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderGraph"],
+        subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderGraphReplay"],
                        cwd=witness.ROOT, check=True)
 
     def setUp(self):
@@ -35,6 +35,7 @@ class Tests(unittest.TestCase):
         keep = self.here / "export"
         offline = graph.replay(src, dest, keep=keep)
         self.assertEqual(offline, dict(bound, model_bound=False))
+        self.assertTrue(offline["groups"][0]["exact_sparse"])
         self.assertEqual((offline["lower_bound"], offline["minimum_nonidentity"],
                           offline["minimum_changed_sites"]), (expected, 2, 2))
         edges = json.loads(dest.read_text())["groups"][0]["edges"]
@@ -44,6 +45,11 @@ class Tests(unittest.TestCase):
         with (keep / str(entry["k"]) / "export.jsonl").open("rb") as stream:
             reader = witness.Reader(stream)
         self.assertEqual(reader.recover(info, extra, project=True), (demands, extra))
+        sparse = reader.thms["OrderReplay.sparse"]
+        reader.thms["OrderReplay.sparse"] = reader.thms["OrderReplay.graph"]
+        with self.assertRaisesRegex(ValueError, "Graph.Optimal"):
+            reader.recover(info, extra, project=True)
+        reader.thms["OrderReplay.sparse"] = sparse
         reader.thms["OrderReplay.graph"] = reader.thms["OrderReplay.checked"]
         with self.assertRaisesRegex(ValueError, "Graph.Decision"):
             reader.recover(info, extra, project=True)
@@ -53,6 +59,20 @@ class Tests(unittest.TestCase):
         swapped["owners"].reverse()
         with self.assertRaisesRegex(ValueError, "forbidden"):
             graph.select(swapped, edges)
+        # Both original tables are nonidentity. Swapping them preserves the
+        # three numerical totals while introducing a forbidden edge. Require
+        # Lean to reject this assignment independently of graph.select.
+        folder = keep / str(entry["k"])
+        lean = folder / "Swap.lean"
+        name = "star" if info["kind"] == "star" else "families"
+        m = entry["k"] // 2
+        lean.write_text(f"""import OrderReplay
+open OrderReplay
+example : {witness.GRAPH}check {m} {expected} 2 2
+    ({witness.GRAPH}{name} {m} demands visits {name}) plans owners.reverse = false :=
+  by decide +kernel
+""")
+        witness.run(folder, "lean", "-DwarningAsError=true", f"--root={folder}", lean)
         with self.assertRaisesRegex(ValueError, "canonical"):
             altered = demands.copy()
             i = next(i for i, t in enumerate(altered) if t)

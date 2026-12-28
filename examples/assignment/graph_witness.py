@@ -84,7 +84,7 @@ def prove(directory, entry, edges):
     def bind(data, detail):
         if edges_used(info, data, detail, projected=True) != edges:
             raise ValueError("the exported theorem uses a different set of forbidden edges")
-        return dict(forbidden_edges=len(edges))
+        return dict(forbidden_edges=len(edges), exact_sparse=True)
 
     return witness.replay_roots(directory, info, demands, extra, bind, project=True)
 
@@ -196,7 +196,7 @@ def main():
         p.error("--keep requires a new directory")
     if args.save and (not args.model or args.edges.exists()):
         p.error("--save requires --model and a new edge path")
-    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderGraph"], check=True,
+    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderGraphReplay"], check=True,
                    cwd=witness.ROOT, stdout=sys.stderr)
     keep = args.keep.resolve() if args.keep else None
     print(json.dumps(replay(args.cover, args.edges, args.model, keep, args.save), indent=2))
