@@ -1,8 +1,10 @@
 """Check the shared row layout and the additional producer-column permutations."""
 
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+from shutil import copyfile
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -14,9 +16,11 @@ from certificate import ROOT, kernel_check
 from fold import plan, restore_standard_ops, validate, verify
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "qwen"))
-from assets import digest
-from decode import MODEL
-from layout import check, orders
+from assets import PINS, digest, fetch
+from layout import check, orders, rewrite
+
+# Verifying an existing artifact requires neither a runtime session nor a tokenizer.
+MODEL, = (p for p, spec in PINS.items() if spec["group"] == "qwen05" and p.endswith(".onnx"))
 
 SOURCE = Path(__file__).with_name("Fold.lean")
 
@@ -88,3 +92,51 @@ def prove(cache, out):
         validate(next(t for t in layout["tables"] if t["k"] == 4864)["table_sha256"]
                  == report["columns"]["table_sha256"], "row and column orders differ")
     return report
+
+
+def snapshot(candidate, path):
+    """Keep the exact file being checked and avoid resolving any external tensor locations."""
+    copyfile(candidate, path)
+    target = onnx.load(path, load_external_data=False)
+    validate(all(t.data_location != onnx.TensorProto.EXTERNAL and not t.external_data
+                 for t in target.graph.initializer), "expected a self-contained folded export")
+    return target
+
+
+def audit(cache, candidate, engine, offline):
+    inputs = fetch(cache, set(), extra=[MODEL], offline=offline)
+    with TemporaryDirectory(prefix="lf-fold-") as tmp:
+        out = Path(tmp)
+        path = out / "folded.onnx"
+        target = snapshot(candidate, path)
+        source = onnx.load(cache / MODEL)
+        base = rewrite(source, engine=engine, orders=orders(source), share_orders=True)
+        del source
+        graph = verify(base, target)
+        del target
+        onnx.save(base, out / "explicit.onnx")
+        del base
+        proof = prove(cache, out)
+        return dict(accepted=True, engine=engine, source_sha256=inputs[MODEL],
+                    candidate_sha256=digest(path), graph=graph, proof=proof)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Check a deployed Qwen folded graph against the pinned checkpoint")
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--engine", choices=("ort", "dnnl"), default="ort")
+    parser.add_argument("--report", type=Path, help="write the verification record to a new file")
+    parser.add_argument("--offline", action="store_true")
+    args = parser.parse_args()
+    record = audit(args.cache, args.candidate, args.engine, args.offline)
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        with args.report.open("x", encoding="utf-8") as file:
+            json.dump(record, file, indent=2, sort_keys=True)
+            file.write("\n")
+    print("Verified", args.engine, record["candidate_sha256"])
+
+
+if __name__ == "__main__":
+    main()

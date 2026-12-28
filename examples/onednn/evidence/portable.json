@@ -159,7 +159,7 @@
       "table_sha256": "6954a5fe8def78ed1b18e70ada305c51a6fafb253651d22e7fb4a174a11a57a1",
       "width": 4864
     },
-    "nanoda": "Checked 3478 declarations with no errors",
+    "nanoda": "Checked 3487 declarations with no errors",
     "roots": [
       "OneDNN.Fold.columns_spec",
       "OneDNN.Fold.safe",

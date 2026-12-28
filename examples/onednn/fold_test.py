@@ -10,6 +10,7 @@ from onnx import helper as h, numpy_helper as nh, TensorProto as T
 import onnxruntime as ort
 
 from fold import fold, plan, restore_standard_ops, verify
+from fold_proof import snapshot
 from lower import projections, rewrite
 
 
@@ -77,6 +78,21 @@ class FoldTests(unittest.TestCase):
         oracle = run(source, tests)
         self.assertEqual(oracle, run(explicit, tests))
         self.assertEqual(oracle, run(folded, tests))
+
+    def test_deployed_snapshot(self):
+        _, base = fixture()
+        model = fold(base)
+        with TemporaryDirectory() as tmp:
+            candidate, saved = (Path(tmp) / f"{name}.onnx" for name in ("candidate", "snapshot"))
+            onnx.save(model, candidate)
+            actual = snapshot(candidate, saved)
+            self.assertEqual(verify(base, actual), verify(base, model))
+            self.assertEqual(candidate.read_bytes(), saved.read_bytes())
+            onnx.save(model, candidate, save_as_external_data=True, all_tensors_to_one_file=True,
+                      location="weights.raw", size_threshold=0)
+            (Path(tmp) / "weights.raw").unlink()
+            with self.assertRaisesRegex(ValueError, "self-contained"):
+                snapshot(candidate, saved)
 
     def test_runtime_recovers_fused_down_projection(self):
         _, explicit = fixture()

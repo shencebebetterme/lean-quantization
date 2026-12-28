@@ -66,6 +66,18 @@
 
 [检查程序](fold_proof.py)核验 357,826,560 个行布局字节和 **209,190,912** 个上游权重字节。后者由 48 个门控和升维矩阵纵向拼成 43,008 行。把最后一行首字节的最低位翻转后，检查器会拒绝，尽管该列没有移动。Nanoda 独立复核了八个定理根。ONNX 读取、矩阵字节抽取、编译后检查器的运行和物理 CPU 行为仍处于内核证明范围之外。逐元素运算和量化函数需满足模型中的确定性假设。具体浮点实现由上述输入实测检查。
 
+## 部署前检查模型文件
+
+[独立验证器](fold_proof.py)直接接收待部署的折叠模型。它先保存文件快照，根据固定版本的原模型重建显式重排图，比较图结构，再由 Lean 检查两组张量字节。依赖只有 NumPy、ONNX 和仓库工具链。此命令面向上文两种自包含的 Qwen 导出。其他模型系列参见[解码器部署指南](../deploy/README.zh-CN.md)。
+
+```sh
+python -m pip install --only-binary=:all: -r requirements-model.txt
+python examples/onednn/fold_proof.py /path/to/folded.onnx \
+  --cache .work/qwen-cache --report .work/release.json
+```
+
+使用新的报告文件路径。检查 oneDNN 导出时加 `--engine dnnl`，缓存齐全后可加 `--offline`。将报告的 `candidate_sha256` 与实际部署文件的哈希比对。这项检查无需加载插件或运行 CPU 推理后端。两种导出均通过。我们在标准导出副本中翻转了第一层门投影矩阵的最后一个字节，验证器按预期拒绝。遇到外置初始化张量时，验证器会直接拒绝，不读取其数据文件。
+
 ## 复现
 
 使用 CPython 3.13，在仓库根目录执行，每条命令使用新的输出目录。加 `--lean` 时需要仓库指定的 Lean 工具链。导出经过检查的标准 ONNX 模型无需构建 oneDNN。

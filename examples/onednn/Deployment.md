@@ -66,6 +66,18 @@ The [timer](deploy.py) pins the single inference thread to one logical CPU (110 
 
 The [driver](fold_proof.py) checks 357,826,560 row-layout bytes and **209,190,912** producer bytes. The latter are the 48 gate and up matrices stacked into 43,008 rows. Flipping the first byte of the last row, an unmoved channel, causes rejection. Nanoda independently rechecked eight theorem roots. The ONNX reader, extraction of those bytes, execution of the compiled checkers and physical CPU behavior remain outside the kernel proof. The pointwise and quantization functions must be deterministic as modeled. Actual floating-point implementation behavior is tested on the stated inputs.
 
+## Check a model before deployment
+
+The [standalone verifier](fold_proof.py) accepts the actual folded file. It snapshots that file, reconstructs the explicit graph from the pinned checkpoint, compares the graph and checks both sets of tensor bytes with Lean. Only NumPy, ONNX and the repository toolchain are needed. This check covers the two self-contained Qwen exports above. For other model families see the [decoder deployment guide](../deploy/).
+
+```sh
+python -m pip install --only-binary=:all: -r requirements-model.txt
+python examples/onednn/fold_proof.py /path/to/folded.onnx \
+  --cache .work/qwen-cache --report .work/release.json
+```
+
+Use a fresh report path. Add `--engine dnnl` for the oneDNN export and `--offline` for a populated cache. Compare the report's `candidate_sha256` with the file you will serve. The check runs independently of the plugin and the CPU backend. Both recorded exports passed. Flipping the last byte of the first layer's gate matrix in a copy of the standard export caused rejection. The checker refuses external initializers without opening their data files.
+
 ## Reproduce
 
 From the repository root, use CPython 3.13, a fresh output directory per command and the repository's Lean toolchain for `--lean`. The checked standard export requires no oneDNN build.
