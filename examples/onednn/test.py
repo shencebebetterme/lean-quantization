@@ -1,5 +1,6 @@
 """NumPy regression tests. Set LF_DNNL_RUNNER to also exercise the CPU JIT."""
 
+import csv
 from hashlib import sha256
 import json
 import os
@@ -13,8 +14,10 @@ from unittest.mock import patch
 import numpy as np
 
 from certificate import prove, reconstruct, source
-from check import LAYOUTS, Q_SHA, check_layout, compare, execute, inspect_dispatch
-from reference import MODEL_SHA, Projection, demo, domain_counts, oracle, pair_starts
+from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layout, compare,
+                   execute, inspect_dispatch)
+from reference import (MODEL_SHA, Projection, demo, domain_counts, oracle, pair_starts,
+                       peak_weight)
 
 EVIDENCE = Path(__file__).with_name("evidence")
 
@@ -32,7 +35,24 @@ def corners():
     return Projection.read(arrays(a, b, z=255))
 
 
+def balanced():
+    b = np.array([127, -127] * 518 + [7, -7])
+    a = np.where(b > 0, 255, 0)
+    return Projection.read(arrays([a, 255 - a], b[:, None], z=136))
+
+
 class ReferenceTests(unittest.TestCase):
+    def test_tight_binary32_range(self):
+        case = balanced()
+        self.assertEqual(255 * peak_weight(case.b), 2**24 - 1)
+        self.assertGreater(255 * np.abs(case.b.astype(int)).sum(), 2**24)
+        np.testing.assert_array_equal(oracle(case).exact, [[2**24 - 1], [1 - 2**24]])
+        for i, change in ((-1, -1), (-2, 1)):
+            b = case.b.copy()
+            b[i] += change
+            with self.assertRaisesRegex(ValueError, "accumulator"):
+                Projection.read(arrays(case.a, b))
+
     def test_all_weights(self):
         case = corners()
         ref = oracle(case)
@@ -159,6 +179,44 @@ class EvidenceTests(unittest.TestCase):
                     shapes=len(shapes), observations=total, direct_changes=direct,
                     global_errors=misses, blocked_errors=0))
 
+    def test_qwen_trace_and_totals(self):
+        table = EVIDENCE / "qwen.projections.tsv"
+        qwen = json.loads((EVIDENCE / "qwen.json").read_text())
+        self.assertEqual(sha256(table.read_bytes()).hexdigest(), qwen["projections_tsv_sha256"])
+        with table.open(newline="") as f:
+            observations = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual(len(observations), 336)
+        for phase, info in qwen["phases"].items():
+            rows = [r for r in observations if r["phase"] == phase]
+            totals = info["totals"]
+            self.assertEqual(len(rows), 168)
+            self.assertEqual(sum(int(r["n"]) for r in rows), qwen["bounds"]["columns"])
+            self.assertEqual(sum(int(r["m"])*int(r["n"]) for r in rows), totals["outputs"])
+            self.assertEqual(sum(int(r["clipped"]) for r in rows), totals["modeled_clipped_words"])
+            for mode in ("avx2", "native"):
+                self.assertEqual(sum(int(r[mode]) for r in rows), totals["direct_changes"][mode])
+            probes = [(info["first_clipped"], DECODE_SHA if phase == "decode" else PREFILL_SHA)]
+            if phase == "prefill":
+                probes.append((info["down_projection"], DOWN_SHA))
+            for site, digest in probes:
+                row = rows[site["index"]]
+                self.assertEqual(row["input_sha256"], digest)
+                a, b = (site["live_lanes"][s] for s in ("avx2", "native"))
+                products = np.array(a["a_u8"]) * np.array(a["b_s8"])
+                np.testing.assert_array_equal(a["words"],
+                                              np.clip(products.reshape(2, 2).sum(1), -32768, 32767))
+                self.assertEqual(a["after"] - a["before"], sum(a["words"]))
+                self.assertEqual(b["after"] - b["before"], products.sum())
+                self.assertEqual(a["direct"] - b["direct"], sum(a["words"]) - products.sum())
+                for lane in (a, b):
+                    self.assertEqual(lane["direct"], lane["raw"] - int(row["a_zero"]) * lane["column_sum"])
+                    self.assertEqual(lane["corrected"], b["direct"])
+                if digest == DOWN_SHA:
+                    self.assertEqual(a["store"]["destination_byte_offset"], 4*(25*896+62))
+                    self.assertEqual([a["store"]["prior"], *a["store"]["changes"]], [6, 1140])
+                    self.assertEqual(b["store"]["matrix_sha256"], row["exact_sha256"])
+                    self.assertEqual(b["store"]["changes"], [-58184, -40727, 6])
+
     def test_totals(self):
         rows, totals = self.report["projections"], self.report["totals"]
         self.assertEqual(self.report["model_sha256"], MODEL_SHA)
@@ -234,7 +292,7 @@ class BackendTests(unittest.TestCase):
                                       rng.integers(-128, 128, size=(18, 37)), z=0))
         odd = Projection.read(arrays(rng.integers(256, size=(5, 514)),
                                      rng.integers(-128, 128, size=(514, 37))))
-        for case in (demo(), corners(), tail, odd):
+        for case in (demo(), corners(), tail, odd, balanced()):
             ref = oracle(case)
             changes, *_ = execute(self.args, "avx2", 0, case, ref, {})
             self.assertEqual(changes, np.count_nonzero(ref.paired != ref.exact))

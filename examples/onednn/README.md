@@ -1,6 +1,6 @@
 # Follow a MiniLM dot product through the oneDNN JIT
 
-[中文说明](README.zh-CN.md) · [Per-projection results and live registers](evidence/minilm.json) · [Exhaustive byte test](evidence/domain.json) · [Whole-model experiment](../avx2/)
+[中文说明](README.zh-CN.md) · [MiniLM evidence](evidence/minilm.json) · [Exhaustive byte test](evidence/domain.json) · [Tile boundaries](evidence/layout.json) · [Qwen write watchpoint](Qwen.md) · [Whole-model experiment](../avx2/)
 
 The first query projection of MiniLM produces **−16,966** for the first CLS token at column 17. Under an AVX2 cap, oneDNN produces **−13,813**. A debugger caught the entire difference of 3,153 in one signed 16-bit intermediate. Both repairs recover the exact output.
 
@@ -68,6 +68,20 @@ The first [test run](test.py) needs only NumPy. It recomputes the domain counts,
 
 Each ISA runs in a fresh process. The default is `--isa avx2`. Add `native` for a host that dispatches to a VNNI matmul. For an AMX host, `--isa avx2 vnni` requests the [AVX512_CORE_VNNI cap](https://github.com/uxlfoundation/oneDNN/blob/v3.15/doc/performance/dispatcher_control.md). Both VNNI settings require an implementation name containing `vnni` and a VPDPBUSD instruction in the JIT dump.
 
+### When pairs restart at tile boundaries
+
+At K=258 the AVX2 kernel reduces two tiles of 129 bytes each. The pair at indices 129 and 130 crosses two global pairs. With weights 127 at those positions and zeros elsewhere, the global repair leaves both bytes unchanged. For activations 255 and zero point 136, the exact value is 30,226. The unguarded result is −1,777.
+
+For the sequential row-major AVX2 path, [oneDNN's blocking parameters](https://github.com/uxlfoundation/oneDNN/blob/v3.15/src/cpu/x64/gemm/gemm_info.cpp#L247-L255) and [tile selection](https://github.com/uxlfoundation/oneDNN/blob/v3.15/src/cpu/x64/gemm/gemm_driver.cpp#L189-L212) give a single tile at K ≤ 256, two equal tiles for even K between 256 and 768, and tiles of up to 384 thereafter. [Blocking.lean](Blocking.lean) proves that for positive even K the global pairing is exact **iff K ≤ 256, K ≥ 768 or 4 divides K**. It also proves that restarting the repair in each tile and leaving a final singleton alone restores the exact dot for any partition.
+
+```sh
+python examples/onednn/check.py --layout --isa avx2 native --report .work/layout.json
+lake --wfail build Quantization.Pair.Scalar
+lake env lean -DwarningAsError=true examples/onednn/Blocking.lean
+```
+
+The probe places two equal extreme weights in each column and shifts them across every possible adjacent edge. The [measured ranges](evidence/layout.json) are inclusive with stride two. For K=258 the starts are 0..126 and 129..255. A global repair misses **64 of 128** saturated outputs. Across 14 boundary shapes it misses 575. The tile-aware repair misses zero. The probe also checks all three MiniLM shapes and 30 shapes drawn from Qwen dimensions with synthetic inputs. Both repair plans agree on all 33 of these shapes.
+
 ### Exhaustive CPU test
 
 ```sh
@@ -128,6 +142,6 @@ np.savez("case.npz", a=a, b=b, a_zero=np.uint8(136), b_zero=np.int8(0),
 
 Run `python examples/onednn/check.py --input case.npz`. Expect all 256 direct AVX2 outputs to differ and both repairs to agree exactly.
 
-`a` is U8 with shape `[...,K]` and at least two axes. Its leading axes flatten into M. `b` is S8 `[K,N]`, `a_zero` is a scalar U8 and `b_zero` is all-zero S8, scalar or `[N]`. Optional `expected` is i32 `[...,N]`. The runner requires positive sizes, even K, at most 2²⁴ elements in each matrix and `255 × sum(abs(b[:,j])) ≤ 2²⁴` per column. The conservative bound keeps integers exact even through a binary32 conversion.
+`a` is U8 with shape `[...,K]` and at least two axes. Its leading axes flatten into M. `b` is S8 `[K,N]`, `a_zero` is a scalar U8 and `b_zero` is all-zero S8, scalar or `[N]`. Optional `expected` is i32 `[...,N]`. The runner requires positive sizes, even K and at most 2²⁴ elements in each supplied matrix. For each column, let P be the sum of the positive weights and N₋ the absolute sum of the negative weights. The check requires `255 × max(P,N₋) ≤ 2²⁴`. [Accumulator.lean](Accumulator.lean) proves the bound is tight over all U8 activations and shared U8 zero points. It constructs exact finite binary32 encodings for integers in this range.
 
-For each adjacent pair `(b,c)`, [the repair](matmul.cpp) sets `e = b+c − clip(b+c, −128, 128)`. It sends `(b,c−e)` to oneDNN and adds `(a_odd−z) × e` in i32. The first projection uses 1,699 edits. For column 17, four residuals add −2,985 to the guarded result of −13,981. The second repair splits both the activation and its zero point into low seven bits and the high bit, runs two unmodified-weight matmuls and combines the results as `low + 128 × high`.
+For each pair `(b,c)` inside a tile, [the repair](matmul.cpp) sets `e = b+c − clip(b+c, −128, 128)`. It sends `(b,c−e)` to oneDNN and adds `(a_second−z) × e` in i32. The first projection uses 1,699 edits. For column 17, four residuals add −2,985 to the guarded result of −13,981. The second repair splits both the activation and its zero point into low seven bits and the high bit, runs two unmodified-weight matmuls and combines the results as `low + 128 × high`.

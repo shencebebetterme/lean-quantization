@@ -9,6 +9,11 @@ import numpy as np
 MODEL_SHA = "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474"
 
 
+def peak_weight(b):
+    """Maximum per-column mass of either sign, safely including -128."""
+    return int(np.maximum(np.maximum(b, 0).sum(axis=0), -np.minimum(b, 0).sum(axis=0)).max())
+
+
 @dataclass
 class Projection:
     name: str
@@ -33,7 +38,7 @@ class Projection:
             raise ValueError("a_zero must be a scalar uint8")
         if w.dtype != np.int8 or w.shape not in ((), (n,)) or np.any(w):
             raise ValueError("b_zero must be zero int8, scalar or [N]")
-        if 255 * np.abs(b.astype(np.int16)).sum(axis=0).max() > 2**24:
+        if 255 * peak_weight(b) > 2**24:
             raise ValueError("column outside accumulator profile")
         expected, mask = data.get("expected"), data.get("attention_mask")
         if expected is not None:

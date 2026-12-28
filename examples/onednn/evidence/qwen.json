@@ -1,0 +1,688 @@
+{
+  "phases": {
+    "prefill": {
+      "rows": 26,
+      "input_ids_sha256": "c1a2d68ae2b195bb3d09e826075fb3b50cff09f47c8ac8c23ad949b89675a6eb",
+      "greedy_token": 785,
+      "logits_sha256": "6803a42c60970157f9392a6f295ffbb7e90eacb0840fad3e3fa690ee42b2acce",
+      "present_length": 26,
+      "present_sha256": "ffc06211c72dfee82485b4a6e592754c64f648f5b5c03d2abeab6910525e8e61",
+      "first_clipped": {
+        "index": 10,
+        "graph_index": 343,
+        "node": "/model/layers.1/self_attn/o_proj/MatMul_quant",
+        "live_lanes": {
+          "avx2": {
+            "kernel": "jit_avx2_gemm_s8u8s32_kern_t",
+            "sha256": "5a2b70b1bd6d74c4aceaa55bcf85299ecd4eebd6e61b8f0e15990dedd8a99991",
+            "offset": "0x8b1",
+            "lane": 3,
+            "a_u8": [
+              208,
+              168,
+              210,
+              216
+            ],
+            "b_s8": [
+              70,
+              9,
+              -29,
+              -125
+            ],
+            "instructions": [
+              "vpmaddubsw ymm6,ymm3,ymm1",
+              "vpmaddwd ymm6,ymm7,ymm6",
+              "vpaddd ymm13,ymm13,ymm6"
+            ],
+            "code": [
+              196,
+              226,
+              101,
+              4,
+              241,
+              197,
+              197,
+              245,
+              246,
+              197,
+              21,
+              254,
+              238
+            ],
+            "before": 4960,
+            "words": [
+              16072,
+              -32768
+            ],
+            "widened": -16696,
+            "after": -11736,
+            "matching_dump": "dnnl_dump_cpu_jit_avx2_gemm_s8u8s32_kern_t.11.bin",
+            "row": 1,
+            "column": 459,
+            "k": 684,
+            "accumulator_start": 384,
+            "xsave": {
+              "2": [
+                576,
+                256
+              ],
+              "6": [
+                896,
+                512
+              ],
+              "7": [
+                1408,
+                1024
+              ]
+            },
+            "direct": -36617,
+            "raw": 26899,
+            "corrected": -36939,
+            "column_sum": 316
+          },
+          "native": {
+            "kernel": "jit_brgemm_kernel_t",
+            "sha256": "bcda77c996559b28b0eea79e8a71dedef46cdd290d316ac5fe11a111f2ed096d",
+            "offset": "0x5a2",
+            "lane": 11,
+            "a_u8": [
+              208,
+              168,
+              210,
+              216
+            ],
+            "b_s8": [
+              70,
+              9,
+              -29,
+              -125
+            ],
+            "instructions": [
+              "vpdpbusd zmm27,zmm0,zmm7"
+            ],
+            "code": [
+              98,
+              98,
+              125,
+              72,
+              80,
+              223
+            ],
+            "before": -17437,
+            "after": -34455,
+            "matching_dump": "dnnl_dump_cpu_jit_brgemm_kernel_t.2.bin",
+            "row": 1,
+            "column": 459,
+            "k": 684,
+            "accumulator_start": 512,
+            "xsave": {
+              "2": [
+                576,
+                256
+              ],
+              "6": [
+                896,
+                512
+              ],
+              "7": [
+                1408,
+                1024
+              ]
+            },
+            "direct": -36939,
+            "raw": 26577,
+            "corrected": -36939,
+            "column_sum": 316
+          }
+        }
+      },
+      "down_projection": {
+        "index": 27,
+        "graph_index": 630,
+        "node": "/model/layers.3/mlp/down_proj/MatMul_quant",
+        "row_sha256": "ed40ef5b9cf6ac32a689b2462a5ce704189f9ec5ce2d69511e2215903362b4aa",
+        "column_sha256": "46036c7abf7ed5c1fdc4e05e92bae64a26f04cb246e4638949154720f7a98078",
+        "live_lanes": {
+          "avx2": {
+            "kernel": "jit_avx2_gemm_s8u8s32_kern_t",
+            "sha256": "5a2b70b1bd6d74c4aceaa55bcf85299ecd4eebd6e61b8f0e15990dedd8a99991",
+            "offset": "0x1167",
+            "lane": 6,
+            "a_u8": [
+              253,
+              253,
+              253,
+              253
+            ],
+            "b_s8": [
+              -2,
+              4,
+              -7,
+              -127
+            ],
+            "instructions": [
+              "vpmaddubsw ymm6,ymm3,ymm1",
+              "vpmaddwd ymm6,ymm7,ymm6",
+              "vpaddd ymm13,ymm13,ymm6"
+            ],
+            "code": [
+              196,
+              226,
+              101,
+              4,
+              241,
+              197,
+              197,
+              245,
+              246,
+              197,
+              21,
+              254,
+              238
+            ],
+            "before": 8349,
+            "words": [
+              506,
+              -32768
+            ],
+            "widened": -32262,
+            "after": -23913,
+            "store": {
+              "destination_byte_offset": 89848,
+              "prior": 6,
+              "changes": [
+                1140
+              ],
+              "instruction": "vmovdqu YMMWORD PTR [rbx+r11*1+0x20],ymm0",
+              "offset": "0x14b6",
+              "code": [
+                196,
+                161,
+                126,
+                127,
+                68,
+                27,
+                32
+              ],
+              "matrix_sha256": "b84ce8d953f22b6e0b5abb4c3a65939eb4bd07ae98edb050f2012575673dd8f1"
+            },
+            "matching_dump": "dnnl_dump_cpu_jit_avx2_gemm_s8u8s32_kern_t.11.bin",
+            "row": 25,
+            "column": 62,
+            "k": 2244,
+            "accumulator_start": 1920,
+            "xsave": {
+              "2": [
+                576,
+                256
+              ],
+              "6": [
+                896,
+                512
+              ],
+              "7": [
+                1408,
+                1024
+              ]
+            },
+            "direct": 1140,
+            "raw": -60339,
+            "corrected": 6,
+            "column_sum": -243
+          },
+          "native": {
+            "kernel": "jit_brgemm_kernel_t",
+            "sha256": "01f762534f459fe9cd9516104bb53265c228756747882dc2d0fcab53ddbcefc6",
+            "offset": "0xd52",
+            "lane": 14,
+            "a_u8": [
+              253,
+              253,
+              253,
+              253
+            ],
+            "b_s8": [
+              -2,
+              4,
+              -7,
+              -127
+            ],
+            "instructions": [
+              "vpdpbusd zmm24,zmm0,zmm4"
+            ],
+            "code": [
+              98,
+              98,
+              125,
+              72,
+              80,
+              196
+            ],
+            "before": 14927,
+            "after": -18469,
+            "store": {
+              "destination_byte_offset": 89848,
+              "prior": -22005,
+              "changes": [
+                -58184,
+                -40727,
+                6
+              ],
+              "instruction": "vmovups ZMMWORD PTR [r14+0xec0],zmm24",
+              "offset": "0x1040",
+              "code": [
+                98,
+                65,
+                124,
+                72,
+                17,
+                70,
+                59
+              ],
+              "matrix_sha256": "478681cfd77fb0a6838e36d5b0372ef172a04e94669df07e9f56cbe30acdf5dc"
+            },
+            "matching_dump": "dnnl_dump_cpu_jit_brgemm_kernel_t.0.bin",
+            "row": 25,
+            "column": 62,
+            "k": 2244,
+            "accumulator_start": 2048,
+            "xsave": {
+              "2": [
+                576,
+                256
+              ],
+              "6": [
+                896,
+                512
+              ],
+              "7": [
+                1408,
+                1024
+              ]
+            },
+            "direct": 6,
+            "raw": -61473,
+            "corrected": 6,
+            "column_sum": -243
+          }
+        }
+      },
+      "totals": {
+        "projections": 168,
+        "outputs": 7907328,
+        "weights": 357826560,
+        "unsafe": 715,
+        "modeled_clipped_words": 304,
+        "max_abs_pair_error": 23115,
+        "direct_changes": {
+          "avx2": 56,
+          "native": 0
+        },
+        "affected_projections": {
+          "avx2": 6,
+          "native": 0
+        },
+        "compensation_errors": 0,
+        "primary_errors": 0,
+        "sparse_errors": 0,
+        "split_errors": 0
+      }
+    },
+    "decode": {
+      "rows": 1,
+      "input_ids_sha256": "2b0d6b9a0c385331eaad729e4843dfe671257be124038713486d9adda165c318",
+      "greedy_token": 6722,
+      "logits_sha256": "91045c1195209a1830d69187b87c0ea1f15fc4376eea71d4d9beb12dcfe22d6a",
+      "present_length": 27,
+      "present_sha256": "1e21ad011650a41ecba47e23d304bfae0bb13252a7faaad64508d87a1e4c1c9e",
+      "first_clipped": {
+        "index": 0,
+        "graph_index": 84,
+        "node": "/model/layers.0/self_attn/q_proj/MatMul_quant",
+        "live_lanes": {
+          "avx2": {
+            "kernel": "jit_avx2_gemm_s8u8s32_kern_t",
+            "sha256": "5a2b70b1bd6d74c4aceaa55bcf85299ecd4eebd6e61b8f0e15990dedd8a99991",
+            "offset": "0x1592",
+            "lane": 5,
+            "a_u8": [
+              157,
+              156,
+              206,
+              176
+            ],
+            "b_s8": [
+              -78,
+              7,
+              96,
+              99
+            ],
+            "instructions": [
+              "vpmaddubsw ymm6,ymm3,ymm1",
+              "vpmaddwd ymm6,ymm7,ymm6",
+              "vpaddd ymm12,ymm12,ymm6"
+            ],
+            "code": [
+              196,
+              226,
+              101,
+              4,
+              241,
+              197,
+              197,
+              245,
+              246,
+              197,
+              29,
+              254,
+              230
+            ],
+            "before": 45433,
+            "words": [
+              -11154,
+              32767
+            ],
+            "widened": 21613,
+            "after": 67046,
+            "matching_dump": "dnnl_dump_cpu_jit_avx2_gemm_s8u8s32_kern_t.11.bin",
+            "row": 0,
+            "column": 93,
+            "k": 424,
+            "accumulator_start": 384,
+            "xsave": {
+              "2": [
+                576,
+                256
+              ],
+              "6": [
+                896,
+                512
+              ],
+              "7": [
+                1408,
+                1024
+              ]
+            },
+            "direct": 15069,
+            "raw": 55001,
+            "corrected": 19502,
+            "column_sum": 268
+          },
+          "native": {
+            "kernel": "jit_brgemm_kernel_t",
+            "sha256": "b77bd107cabcc3444ad58ccae0006a73d2416dac2eb992ec6c4d5750cf270bab",
+            "offset": "0x275",
+            "lane": 13,
+            "a_u8": [
+              157,
+              156,
+              206,
+              176
+            ],
+            "b_s8": [
+              -78,
+              7,
+              96,
+              99
+            ],
+            "instructions": [
+              "vpdpbusd zmm30,zmm0,zmm26"
+            ],
+            "code": [
+              98,
+              2,
+              125,
+              72,
+              80,
+              242
+            ],
+            "before": -32393,
+            "after": -6347,
+            "matching_dump": "dnnl_dump_cpu_jit_brgemm_kernel_t.1.bin",
+            "row": 0,
+            "column": 93,
+            "k": 424,
+            "accumulator_start": 0,
+            "xsave": {
+              "2": [
+                576,
+                256
+              ],
+              "6": [
+                896,
+                512
+              ],
+              "7": [
+                1408,
+                1024
+              ]
+            },
+            "direct": 19502,
+            "raw": 59434,
+            "corrected": 19502,
+            "column_sum": 268
+          }
+        }
+      },
+      "totals": {
+        "projections": 168,
+        "outputs": 304128,
+        "weights": 357826560,
+        "unsafe": 715,
+        "modeled_clipped_words": 24,
+        "max_abs_pair_error": 7268,
+        "direct_changes": {
+          "avx2": 7,
+          "native": 0
+        },
+        "affected_projections": {
+          "avx2": 5,
+          "native": 0
+        },
+        "compensation_errors": 0,
+        "primary_errors": 0,
+        "sparse_errors": 0,
+        "split_errors": 0
+      }
+    }
+  },
+  "backends": {
+    "avx2": {
+      "max_isa": "AVX2",
+      "dispatch": {
+        "26x896x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x896"
+        },
+        "26x896x128": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x128"
+        },
+        "26x896x4864": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x4864"
+        },
+        "26x4864x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x896"
+        },
+        "1x896x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x896"
+        },
+        "1x896x128": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x128"
+        },
+        "1x896x4864": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x4864"
+        },
+        "1x4864x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x896"
+        }
+      }
+    },
+    "native": {
+      "max_isa": null,
+      "dispatch": {
+        "26x896x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x896"
+        },
+        "26x896x128": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x128"
+        },
+        "26x896x4864": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x4864"
+        },
+        "26x4864x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x896"
+        },
+        "1x896x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x896"
+        },
+        "1x896x128": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x128"
+        },
+        "1x896x4864": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x4864"
+        },
+        "1x4864x896": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ],
+          "execution": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x896"
+        }
+      }
+    }
+  },
+  "model_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+  "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+  "onnxruntime": "1.24.4",
+  "bounds": {
+    "columns": 304128,
+    "peak_sign_mass": 36856,
+    "peak_magnitude": 9398280,
+    "rejected_by_l1": 3,
+    "rejected_by_sign": 0
+  },
+  "projections_tsv_sha256": "5c6f32e69e1c06e745f79cb6aed0d22c39614808d1316c4e681d8b017a7df4de",
+  "proof": {
+    "roots": [
+      "OneDNN.Qwen.repaired",
+      "OneDNN.Qwen.writes",
+      "OneDNN.Qwen.final_values",
+      "OneDNN.Qwen.result_prefill",
+      "OneDNN.Qwen.trace_prefill",
+      "OneDNN.Qwen.result_down",
+      "OneDNN.Qwen.trace_down",
+      "OneDNN.Qwen.result_decode",
+      "OneDNN.Qwen.trace_decode"
+    ],
+    "source_sha256": "424b00a04f601f8311c6423a88eff7fbf10bb6a0260bc052b4916947ca8eaee7",
+    "nanoda": "Checked 2191 declarations with no errors"
+  },
+  "cpu": "AMD EPYC 9654 96-Core Processor"
+}

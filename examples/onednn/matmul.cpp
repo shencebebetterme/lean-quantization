@@ -2,6 +2,7 @@
 // process, working directory and captured JIT dumps.
 #include "kernel.hpp"
 #include <oneapi/dnnl/dnnl_debug.h>
+#include <cpuid.h>
 
 #include <algorithm>
 #include <cstdint>
@@ -38,16 +39,17 @@ struct Plan {
 
     Plan(const vector<int8_t> &b, size_t K, size_t N, bool ignore_tiles = false)
         : primary(b) {
-        vector<int> norms(N);
+        vector<int> positive(N), negative(N);
         const size_t width = ignore_tiles ? K : tile_width(K);
         for (size_t k = 0; k < K; ++k) {
             const bool second = (k % width) % 2 == 1;
             for (size_t n = 0; n < N; ++n) {
                 const int right = b[k * N + n];
-                // Keep every column's absolute raw sum bound <= 2^24, even
-                // for kernels that use an intermediate f32 conversion.
-                norms[n] += std::abs(right);
-                if (norms[n] > (1 << 24) / 255)
+                // Bound each sign separately. A common U8 zero point keeps
+                // both raw and centered dots inside 255 * max(P,N).
+                auto &mass = right > 0 ? positive[n] : negative[n];
+                mass += std::abs(right);
+                if (mass > (1 << 24) / 255)
                     throw std::runtime_error("column outside accumulator profile");
                 if (!second) continue;
                 const int left = b[(k - 1) * N + n];
@@ -180,10 +182,19 @@ static int domain() {
 }
 
 int main(int argc, char **argv) try {
+    if (argc == 2 && std::string(argv[1]) == "--xsave") {
+        // GDB reads this host's standard XSAVE layout for the stopped probe.
+        for (unsigned component : {2U, 6U, 7U}) {
+            unsigned size, offset, c, d;
+            if (__get_cpuid_count(0xd, component, &size, &offset, &c, &d) && size)
+                std::cout << component << ' ' << offset << ' ' << size << '\n';
+        }
+        return 0;
+    }
     if (argc == 2 && std::string(argv[1]) == "--domain") return domain();
     if (argc == 5 && std::string(argv[1]) == "--layout")
         return layout(std::stoul(argv[2]), std::stoul(argv[3]), std::stoul(argv[4]));
-    if (argc != 1) throw std::invalid_argument("usage: matmul [--domain | --layout M K N]");
+    if (argc != 1) throw std::invalid_argument("usage: matmul [--domain | --layout M K N | --xsave]");
     std::ifstream input("input.bin", std::ios::binary);
     input.exceptions(std::ios::failbit | std::ios::badbit);
     uint32_t header[4];

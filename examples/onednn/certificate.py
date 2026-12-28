@@ -94,7 +94,13 @@ def source(case, avx, vnni):
 def prove(case, avx, vnni, artifacts, *, expected_digest=None):
     roots = [f"OneDNN.Capture.{name}" for name in
              ("shape", "results", "fixed", "split_path", "changed", "lane", "propagated")]
-    program = source(case, avx, vnni)
+    result = kernel_check(source(case, avx, vnni), roots, artifacts,
+                          "all 384 captured CLS query outputs", expected_digest=expected_digest)
+    result["changed_columns"] = [i for i, v in enumerate(avx[0][0]) if v != case.expected[0, i]]
+    return result
+
+
+def kernel_check(program, roots, artifacts, title, *, expected_digest=None):
     digest = sha256(program.encode()).hexdigest()
     if expected_digest is not None and digest != expected_digest:
         raise ValueError("reconstructed Lean source differs from the recorded CPU run")
@@ -115,7 +121,7 @@ def prove(case, avx, vnni, artifacts, *, expected_digest=None):
         def run(*args, **kwargs):
             return subprocess.run([*tools, *args], cwd=work, env=env, check=True, **kwargs)
 
-        print("Checking all 384 captured CLS query outputs in Lean", flush=True)
+        print(f"Checking {title} in Lean", flush=True)
         run("lean", "-DwarningAsError=true", "-o", "Capture.olean", "Capture.lean")
         print("Replaying the exported proof terms with Nanoda", flush=True)
         with TemporaryFile() as stream:
@@ -130,9 +136,7 @@ def prove(case, avx, vnni, artifacts, *, expected_digest=None):
             status = re.search(r"Checked ([0-9]+) declarations with no errors", check.stdout)
             if check.stderr.strip() or not status or int(status[1]) < len(roots):
                 raise RuntimeError((check.stderr or check.stdout)[-1000:])
-    return dict(roots=roots, source_sha256=digest,
-                nanoda=status[0],
-                changed_columns=[i for i, v in enumerate(avx[0][0]) if v != case.expected[0, i]])
+    return dict(roots=roots, source_sha256=digest, nanoda=status[0])
 
 
 def reconstruct(case, report):

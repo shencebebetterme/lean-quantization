@@ -1,6 +1,6 @@
 # 从 MiniLM 点积追到 oneDNN 的 JIT 指令
 
-[English](README.md) · [逐节点结果与寄存器记录](evidence/minilm.json) · [字节穷举结果](evidence/domain.json) · [完整模型实验](../avx2/)
+[English](README.md) · [MiniLM 实测](evidence/minilm.json) · [字节穷举结果](evidence/domain.json) · [分块边界](evidence/layout.json) · [Qwen 写监视点](Qwen.zh-CN.md) · [完整模型实验](../avx2/)
 
 MiniLM 第一层查询投影中，首个 CLS 位置第 17 列的精确值是 **−16,966**。将 oneDNN 的指令集上限设为 AVX2 后，结果变成 **−13,813**。在调试器中单步执行可以看到，全部 3,153 的差值都来自一次有符号 16 位中间饱和。两种修正都恢复了原值。
 
@@ -68,6 +68,20 @@ LF_DNNL_RUNNER=.work/onednn-3.15/matmul python examples/onednn/test.py
 
 各指令集使用独立进程。默认只运行 `--isa avx2`。主机默认使用 VNNI 矩阵乘法时可传入 `--isa avx2 native`。在 AMX 主机上可用 `--isa avx2 vnni` 设置 [AVX512_CORE_VNNI 上限](https://github.com/uxlfoundation/oneDNN/blob/v3.15/doc/performance/dispatcher_control.md)。两种 VNNI 设置都要求实际实现名称包含 `vnni`，且 JIT 转储中出现 VPDPBUSD 指令。
 
+### 在分块边界重新配对
+
+K=258 时，AVX2 内核把归约维切成两个 129 字节的块。下标 129、130 在第二块内组成一对，按全局配对则分属两对。若仅这两项权重为 127、其余全零，全局修正就会同时漏掉这两个字节。取激活 255、零点 136，精确结果是 30,226，未经保护的计算得到 −1,777。
+
+根据 [oneDNN 的分块参数](https://github.com/uxlfoundation/oneDNN/blob/v3.15/src/cpu/x64/gemm/gemm_info.cpp#L247-L255)和[块宽选择逻辑](https://github.com/uxlfoundation/oneDNN/blob/v3.15/src/cpu/x64/gemm/gemm_driver.cpp#L189-L212)，在本实验的单线程行优先 AVX2 路径中，K ≤ 256 时只有一块，位于 256 和 768 之间的偶数 K 拆成两等份，更大的 K 每块最多 384 字节。[Blocking.lean](Blocking.lean) 证明对正偶数 K，全局配对与内核一致的充要条件是 **K ≤ 256、K ≥ 768 或 K 能被 4 整除**。它还证明对任意分块，块内从头配对并保留末尾孤立项，即可恢复精确点积。
+
+```sh
+python examples/onednn/check.py --layout --isa avx2 native --report .work/layout.json
+lake --wfail build Quantization.Pair.Scalar
+lake env lean -DwarningAsError=true examples/onednn/Blocking.lean
+```
+
+探针为每一列设置两个相同的极值权重，逐一移过所有相邻位置。[实测配对起点区间](evidence/layout.json) 含两端，步长为二。K=258 的起点区间为 0..126 和 129..255。全局修正会漏掉 **128 个饱和输出中的 64 个**。14 种边界形状共漏掉 575 个，按块修正后全部恢复。探针还在 3 种 MiniLM 形状和 30 种取自 Qwen 维度的形状上测试了合成输入。这 33 种形状上，两种配对计划均完全正确。
+
 ### CPU 穷举
 
 ```sh
@@ -128,6 +142,6 @@ np.savez("case.npz", a=a, b=b, a_zero=np.uint8(136), b_zero=np.int8(0),
 
 执行 `python examples/onednn/check.py --input case.npz`。预期 AVX2 的 256 个直接输出全部出现差异，两种修正都将恢复精确值。
 
-`a` 为至少二维的 U8 `[...,K]`，前导维展平为 M。`b` 为 S8 `[K,N]`，`a_zero` 是 U8 标量，`b_zero` 是全零的 S8 标量或 `[N]`。可选 `expected` 为 i32 `[...,N]`。要求维度均为正，K 为偶数，每个矩阵最多含 2²⁴ 个元素，每列满足 `255 × sum(abs(b[:,j])) ≤ 2²⁴`。这一保守范围保证即使经过 binary32 转换，整数仍能精确表示。
+`a` 为至少二维的 U8 `[...,K]`，前导维展平为 M。`b` 为 S8 `[K,N]`，`a_zero` 是 U8 标量，`b_zero` 是全零的 S8 标量或 `[N]`。可选 `expected` 为 i32 `[...,N]`。要求维度均为正，K 为偶数，每个传入矩阵最多含 2²⁴ 个元素。对每一列，设 P 为正权重之和、N₋ 为负权重之和的绝对值，要求 `255 × max(P,N₋) ≤ 2²⁴`。[Accumulator.lean](Accumulator.lean) 证明这个界对全体 U8 激活和共享 U8 零点是紧的，并为范围内每一个整数构造了精确的有限 binary32 编码。
 
-对相邻权重 `(b,c)`，[修正代码](matmul.cpp)计算 `e = b+c − clip(b+c, −128, 128)`，向 oneDNN 传入 `(b,c−e)`，再以 i32 累加 `(a_odd−z) × e`。首个投影共有 1,699 处改动。第 17 列有四个残差项，共给主项 −13,981 加上 −2,985。另一种修正把激活和零点分别拆成低七位与最高位，权重不变，两次乘法的结果按 `low + 128 × high` 合并。
+对每个块内配对的权重 `(b,c)`，[修正代码](matmul.cpp)计算 `e = b+c − clip(b+c, −128, 128)`，向 oneDNN 传入 `(b,c−e)`，再以 i32 累加 `(a_second−z) × e`。首个投影共有 1,699 处改动。第 17 列有四个残差项，共给主项 −13,981 加上 −2,985。另一种修正把激活和零点分别拆成低七位与最高位，权重不变，两次乘法的结果按 `low + 128 × high` 合并。

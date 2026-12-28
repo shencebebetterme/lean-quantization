@@ -82,6 +82,24 @@
         "widened": -34678,
         "after": -17096,
         "matching_dump": "dnnl_dump_cpu_jit_avx2_gemm_s8u8s32_kern_t.15.bin",
+        "row": 0,
+        "column": 17,
+        "k": 96,
+        "accumulator_start": 0,
+        "xsave": {
+          "2": [
+            576,
+            256
+          ],
+          "6": [
+            896,
+            512
+          ],
+          "7": [
+            1408,
+            1024
+          ]
+        },
         "direct": -13813,
         "raw": -49173,
         "corrected": -16966,
@@ -150,6 +168,24 @@
         "before": 17582,
         "after": -20249,
         "matching_dump": "dnnl_dump_cpu_jit_brgemm_kernel_t.0.bin",
+        "row": 0,
+        "column": 17,
+        "k": 96,
+        "accumulator_start": 0,
+        "xsave": {
+          "2": [
+            576,
+            256
+          ],
+          "6": [
+            896,
+            512
+          ],
+          "7": [
+            1408,
+            1024
+          ]
+        },
         "direct": -16966,
         "raw": -52326,
         "corrected": -16966,
