@@ -24,3 +24,5 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y binutils-riscv64-linux-gnu qemu-user
           python3 examples/rvv/check.py
+      - name: Replay exported theorem proofs with Nanoda
+        run: python3 scripts/replay.py
