@@ -44,6 +44,65 @@ generated models and captures. The [integer proofs](WITNESS.md)
 cover arbitrary U8 activation rows within their contract. The FP32
 agreement is an observation for these prompts and this runtime.
 
+## Direct Qwen2.5 CPU timings
+
+[Raw timings and model hashes](evidence/latency-qwen.json) cover
+1,152 measured calls to `InferenceSession.run`. The table reports
+the median in ms with the empirical 10th–90th percentile range.
+The final two columns divide each time by the original `perm` time
+in the **same round**, then take the median of the 144 ratios.
+
+| Deployment | Prefill 64 | Decode one, past 64 | Prefill ratio | Decode ratio |
+|---|---:|---:|---:|---:|
+| Original `perm` | 242.15 [224.01, 311.10] | 128.03 [115.68, 150.35] | 1 | 1 |
+| `elide` | 232.69 [213.82, 288.01] | 128.56 [115.60, 149.44] | 0.956 | 0.991 |
+| `auto` | 201.59 [180.72, 249.95] | 127.96 [116.10, 148.00] | 0.818 | 0.990 |
+| `recode` | 200.73 [183.66, 250.34] | 127.92 [115.24, 147.25] | 0.820 | 0.987 |
+
+`elide` was faster in 119 of 144 prefill rounds and 76 of 144
+decode rounds. Its paired 10th–90th percentile ratios were
+[0.884, 1.026] and [0.922, 1.085]. The decoder measurements do
+not establish a consistent advantage. Medians of paired ratios can
+differ from ratios of medians. These ranges describe one shared host,
+without a guarantee of speedup. The one-minute load average changed
+from 116.79 to 96.38 and the four sibling hardware threads were busy
+5.9–11.9% of the time.
+
+[latency.py](latency.py) selected all six ARC questions encoded as
+exactly 64 tokens by **all three** tokenizers. Each graph kept an
+independent CPU session with graph optimization and thread spinning
+disabled. The caller and three workers were pinned separately to
+logical CPUs 94, 91, 93 and 95 on four physical cores sharing one
+L3 cache. We warmed all methods on every prompt and stage. Each
+prompt and stage then used all 24 permutations of the four methods
+in seeded, interleaved rounds. The timer covers a batch-one call
+returning all logits and all key/value tensors. Session construction,
+input preparation, output comparison and token selection are outside
+the timer. Every decode received the same reference prefill cache
+and its full-vocabulary greedy token. The compiled Lean `qgreedy`
+checker verified both greedy decisions for every prompt. We compared
+all returned tensors byte for byte with the recoded reference after
+each round.
+
+Only Qwen2.5 has measured latency in this record. The same script
+accepts `q3` and `he`. After preparing the [ARC models](../arc/README.md#run-the-models)
+and the ordered graph below, choose four available physical cores
+on a Linux host. The Qwen2.5 process used about 7.1 GiB at peak.
+
+```sh
+# Use this preparation step if the Qwen auto graph does not already exist.
+python examples/deploy/check.py repair "$CACHE/qwen05/onnx/model_int8.onnx" \
+  --require-all --candidate "$MODELS/qwen/auto"
+python examples/assignment/latency.py qwen --cpus 94 91 93 95 \
+  --cache "$CACHE" --qwen "$QWEN" --deploy "$MODELS" \
+  --elided "$RUN/elided-qwen/ordered" --output "$RUN/timing.json"
+python examples/assignment/check_latency.py -v
+```
+
+The tests recompute all published timing summaries from the raw rounds.
+Set `ORDER_MODELS="$CACHE"` for the test command to recompute the
+common-length prompt set from all three tokenizers and the corpus.
+
 ## Reproduce the complete check
 
 Use the [ARC setup](../arc/README.md#run-the-models), its pinned
