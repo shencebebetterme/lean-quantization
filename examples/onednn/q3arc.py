@@ -196,7 +196,8 @@ def bind_transitions(out, qs, records):
 
 
 def verify(cache, graphs, out, first):
-    subprocess.run(["lake", "--wfail", "build", "qgreedy", "Quantization.Choice"], cwd=ROOT, check=True)
+    subprocess.run(["lake", "--wfail", "build", "qgreedy", "Quantization.Choice",
+                    "Quantization.Pair.Column"], cwd=ROOT, check=True)
     paths, tokenizer, plugin = artifacts(cache, graphs, out)
     qs, selected, setup = questions(cache, tokenizer, first)
     records = (ARC / "evidence/q3.bin").read_bytes()
@@ -231,7 +232,12 @@ def verify(cache, graphs, out, first):
                                   "vocabulary and forced-choice tie rules")
     scope["tokens_sha256"] = sha256(pairs).hexdigest()
     pairs.tofile(out / "q3tokens.i32")
-    return dict(**setup, corpus=evaluate.SPLITS, split_order=list(evaluate.SIZE),
+    lengths = [len(q[4]) for q in qs]
+    inputs = dict(min=min(lengths), max=max(lengths), distinct=len(set(lengths)),
+                  sha256=sha256(np.asarray(lengths, "<i4")).hexdigest())
+    same_trace = len({d["dispatch"]["descriptors_sha256"] for d in runs.values() if "dispatch" in d}) == 1
+    return dict(**setup, corpus=evaluate.SPLITS, split_order=list(evaluate.SIZE), lengths=inputs,
+                same_primitive_sequence=same_trace, explicit_control=report.load(out / "dnnl.json"),
                 widths=Counter(q[2] for q in qs), system=systems[NAMES[0]], runs=runs, choice_scope=scope,
                 within_level=comparisons, stock_between_levels=levels, direct_control=diagnostic_run,
                 arc_records_sha256=prior["records_sha256"], selected_records_sha256=sha256(records).hexdigest(),

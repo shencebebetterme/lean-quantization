@@ -113,3 +113,37 @@ def choice_scope(data, tokens, codes, vocab):
     separate = {name: dict(outside=int(outside[:, i].sum()), earlier_tie=int(reversed_tie[:, i].sum()),
                            agreed=int(agreed[:, i].sum())) for i, name in enumerate(("folded", "direct"))}
     return dict(rows=n, changes=changes, **separate)
+
+
+def projection(a, z, b, output):
+    """Explain each observed int32 dot from the operands that actually reached this site."""
+    require(a.ndim == b.ndim == 2 and a.dtype == np.uint8 and b.dtype == np.int8
+            and isinstance(z, (int, np.integer)) and 0 <= z <= 255 and output.dtype == np.int32, "wrong projection types")
+    m, k = a.shape
+    n = b.shape[1]
+    require(b.shape[0] == k and min(m, n, k) > 0 and k % 2 == 0 and 2*k*255*128 < 2**31
+            and output.shape == (m, n), "unsupported projection dimensions")
+    # Every centered product has magnitude at most 255*128. No signed overflow occurs.
+    # The same absolute bound on accumulated clipping error also protects exact + diff.
+    exact = np.einsum("ik,jk->ij", a.astype("<i4")-int(z), np.ascontiguousarray(b.T, "<i4"),
+                      dtype="<i4", optimize=False)
+    slots, cols = np.nonzero(np.abs(b[::2].astype("<i2") + b[1::2]) > 128)
+    pos = 2*slots
+    raw = a[:, pos].astype("<i4") * b[pos, cols] + a[:, pos+1].astype("<i4") * b[pos+1, cols]
+    errors = np.clip(raw, -32768, 32767) - raw
+    rows, locations = np.nonzero(errors)
+    diff = np.zeros_like(output)
+    np.add.at(diff, (rows, cols[locations]), errors[rows, locations])
+    require(np.array_equal(output, exact + diff), "oneDNN discrepancy outside adjacent-pair clipping")
+    stats = dict(cells=output.size, potential=len(slots), clipped=len(rows),
+                 changed=int(np.count_nonzero(diff)), peak=int(np.abs(diff).max()))
+    if not stats["changed"]:
+        return stats, None
+    index = np.flatnonzero(diff[rows, cols[locations]])[0]
+    r, slot = int(rows[index]), int(locations[index])
+    j, p = int(cols[slot]), int(pos[slot])
+    return stats, dict(m=m, k=k, n=n, row=r, column=j, start=p, z=int(z),
+                       a=a[r, p:p+2].tolist(), b=b[p:p+2, j].tolist(), raw=int(raw[r, slot]),
+                       clipped=int(raw[r, slot]+errors[r, slot]), exact=int(exact[r, j]),
+                       observed=int(output[r, j]), activation_sha256=sha256(a[r]).hexdigest(),
+                       weight_sha256=sha256(b[:, j].tobytes()).hexdigest())

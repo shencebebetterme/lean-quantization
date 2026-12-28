@@ -1,4 +1,5 @@
 import Quantization.ArgMax
+import Quantization.Pair.Column
 
 /-!
 # First-index argmax before and after restricting the vocabulary
@@ -77,3 +78,64 @@ theorem changes (distinct : Function.Injective c)
   exact ⟨fun h eq => h (distinct eq), fun h eq => h (congrArg c eq)⟩
 
 end OneDNN.ChoiceScope
+
+/-!
+## Testing a single projection cell
+
+Fix every other input to the downstream graph. Its result is an arbitrary
+deterministic function of this projection's output. The same argument applies
+in either direction of the experiment, with either branch as the baseline.
+-/
+namespace OneDNN.Intervention
+open Quantization.Pair
+
+variable {ι α : Type} [DecidableEq ι]
+variable (base other : ι → Int) (observe : (ι → Int) → α)
+
+def toggle (i j : ι) := if j = i then other j else base j
+
+theorem toggle_eq (i : ι) : toggle base other i = base ↔ base i = other i := by
+  constructor
+  · intro same
+    simpa [toggle] using (congrFun same i).symm
+  · intro eq
+    funext j
+    by_cases h : j = i <;> simp [toggle, h, eq]
+
+/-- Omitting every cell where the branches agree preserves the complete ordered
+list of indices whose individual switch changes the downstream result. -/
+theorem prune [DecidableEq α] (cells : List ι) :
+    let changes := fun i => decide (observe (toggle base other i) ≠ observe base)
+    (cells.filter fun i => decide (base i ≠ other i)).filter changes = cells.filter changes := by
+  dsimp only
+  rw [List.filter_filter]
+  apply List.filter_congr
+  intro i _
+  by_cases eq : base i = other i
+  · simp [eq, (toggle_eq base other i).mpr eq]
+  · simp [eq]
+
+/-- A changed downstream decision implies a real word overflow on these inputs.
+Several overflows in a single dot may still cancel. -/
+theorem requires_clip (i : ι) (z bias : Int) (ts : List Block)
+    (branch :
+      (base i = ideal z bias ts ∧ other i = corrected z bias rawPair ts) ∨
+      (other i = ideal z bias ts ∧ base i = corrected z bias rawPair ts))
+    (changed : observe (toggle base other i) ≠ observe base) :
+    ∃ t ∈ ts, unbounded t < -32768 ∨ 32767 < unbounded t := by
+  apply Classical.byContradiction
+  intro none
+  have same : ts.map rawPair = ts.map unbounded := by
+    apply List.map_congr_left
+    intro t ht
+    apply (saturate_eq_iff (unbounded t)).mpr
+    exact ⟨Int.le_of_not_gt (fun h => none ⟨t, ht, .inl h⟩),
+           Int.le_of_not_gt (fun h => none ⟨t, ht, .inr h⟩)⟩
+  have equal : corrected z bias rawPair ts = ideal z bias ts := by
+    rw [← corrected_unbounded, corrected, corrected, same]
+  apply changed
+  apply congrArg observe
+  rw [toggle_eq]
+  rcases branch with h|h <;> omega
+
+end OneDNN.Intervention

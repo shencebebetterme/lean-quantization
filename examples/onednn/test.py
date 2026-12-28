@@ -15,6 +15,7 @@ from unittest.mock import patch
 import numpy as np
 
 import arc_capture
+import arc_replay
 from certificate import prove, reconstruct, source
 from threshold_test import ThresholdTests as ThresholdTests
 from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layout, compare,
@@ -48,6 +49,34 @@ def balanced():
 
 
 class ArcCaptureTests(unittest.TestCase):
+    def test_projection_diagnostic(self):
+        cancel = Projection.read(arrays([[255, 255, 255, 128]], [[127], [2], [-128], [-2]]))
+        for case in (cancel, corners()):
+            ref = oracle(case)
+            observed = ref.paired.astype("<i4")
+            stats, event = arc_capture.projection(case.a, case.z, case.b, observed)
+            self.assertEqual(stats["potential"], ref.unsafe)
+            self.assertEqual(stats["clipped"], ref.saturated)
+            self.assertEqual(stats["changed"], int(np.count_nonzero(ref.paired != ref.exact)))
+            if case is cancel:
+                self.assertIsNone(event)
+            else:
+                self.assertEqual(event["raw"], sum(x*y for x, y in zip(event["a"], event["b"], strict=True)))
+                self.assertEqual(event["observed"] - event["exact"], event["clipped"] - event["raw"])
+            observed[0, -1] += 1
+            with self.assertRaisesRegex(RuntimeError, "outside adjacent-pair"):
+                arc_capture.projection(case.a, case.z, case.b, observed)
+
+    def test_binary32_units(self):
+        for word, expected in ((0, 0), (0x80000000, 0), (1, 1), (0x80000001, -1),
+                               (0x7fffff, 0x7fffff), (0x800000, 0x800000),
+                               (0x3f800000, 2**149), (0xbf800000, -2**149),
+                               (0x7f7fffff, 0xffffff << 253)):
+            self.assertEqual(arc_replay.units(word), expected)
+        for word in (0x7fc12345, 0x7f800000, 0xff800000):
+            with self.assertRaises(ValueError):
+                arc_replay.units(word)
+
     def test_compare_full_rows(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
