@@ -1,0 +1,9 @@
+# Tested in a clean CPython 3.13 environment, no PyTorch or GPU.
+-r ../../requirements-model.txt
+onnxruntime==1.24.4
+pyarrow==27.0.0
+tokenizers==0.22.2
+protobuf==7.37.1
+soundfile==0.13.1
+transformers==4.57.3
+regex==2026.12.31

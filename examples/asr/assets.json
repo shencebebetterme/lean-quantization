@@ -1,0 +1,56 @@
+{
+  "clean/test/0000.parquet": {
+    "bytes": 350452636,
+    "group": "data",
+    "sha256": "7113aa4c3cf963fb54697145719a7725f984c8836d1c494a554cbb9f1a017df0",
+    "url": "https://huggingface.co/datasets/openslr/librispeech_asr/resolve/71cacbfb7e2354c4226d01e70d77d5fca3d04ba1/clean/test/0000.parquet"
+  },
+  "config.json": {
+    "bytes": 2197,
+    "group": "tiny",
+    "sha256": "251ea843b5901a99efa58c0b99b8052c6019aa3e7d2baf46693a1128ff606233",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/config.json"
+  },
+  "generation_config.json": {
+    "bytes": 1646,
+    "group": "tiny",
+    "sha256": "7b2e8451ed5f118e75fdd991409d72119d21d2fef1eba9723f68fb9c57fe5dc9",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/generation_config.json"
+  },
+  "normalizer.json": {
+    "bytes": 52666,
+    "group": "tiny",
+    "sha256": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/normalizer.json"
+  },
+  "onnx/decoder_model.onnx": {
+    "bytes": 118395947,
+    "group": "tiny",
+    "sha256": "14f1d425a4821feeba77cf93eeeaf812ca816f2e3fec382b4f0fa93d29de710e",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/onnx/decoder_model.onnx"
+  },
+  "onnx/decoder_with_past_model.onnx": {
+    "bytes": 113637462,
+    "group": "tiny",
+    "sha256": "0ed76a8f8b9448c9eb74ad07549b65285d29dd36f4e42911fc65d67becbe9458",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/onnx/decoder_with_past_model.onnx"
+  },
+  "onnx/encoder_model.onnx": {
+    "bytes": 32904992,
+    "group": "tiny",
+    "sha256": "8c361b9430a5ef6619ee64b7fe06c725df19f36d508cc8b847064b34a888a3fe",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/onnx/encoder_model.onnx"
+  },
+  "preprocessor_config.json": {
+    "bytes": 339,
+    "group": "tiny",
+    "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/preprocessor_config.json"
+  },
+  "tokenizer.json": {
+    "bytes": 2405679,
+    "group": "tiny",
+    "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0",
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en/resolve/794207fec2761281fe63a23a94b7e9f53a4efbc1/tokenizer.json"
+  }
+}

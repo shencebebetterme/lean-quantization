@@ -77,10 +77,10 @@ class TestEdits(unittest.TestCase):
             for t in c["observed"].values():
                 t["words"] = []
             save(d, [a, b, c], {})
-            verify = prove(d, d, False)
+            verify = prove(d, d / "proof", False)
             self.assertTrue(verify["root"].endswith(".checked"))
             # Changing a claimed edit count without changing the rows fails inside Lean.
-            module = d / "WhisperCapture.lean"
+            module = d / "proof/WhisperCapture.lean"
             source = module.read_text()
             original = "Verified run0 128 3 5 9 5"
             self.assertIn(original, source)

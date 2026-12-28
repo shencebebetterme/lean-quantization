@@ -13,7 +13,7 @@ open Quantization
 
 /-- A suppressed index cannot win, and ties among eligible indices are
     resolved by the original vocabulary order, including signed zero ties. -/
-theorem admitted {n rows i : Nat} {logits predictions : ByteArray}
+theorem eligible {n rows i : Nat} {logits predictions : ByteArray}
     (ok : Greedy.Rows.check logits predictions (n+1) rows = true) (hi : i < rows)
     (allowed : Fin (n+1) → Bool) (score : Fin (n+1) → Int) (sentinel : Int)
     (existsToken : ∃ j, allowed j = true)
@@ -44,5 +44,5 @@ theorem admitted {n rows i : Nat} {logits predictions : ByteArray}
   rw [← e]
   exact bound j hj
 
-#print axioms admitted
+#print axioms eligible
 end ASR
