@@ -112,3 +112,257 @@ theorem unique (ht : check c a t = true) (hu : check c a u = true) : t = u := by
   simpa [Array.getD, hi, hi'] using he
 
 end Quantization.Greedy
+
+namespace Quantization.Greedy.Rows
+
+/-!
+## Streaming teacher-forced rows
+
+A block has one little-endian signed 32-bit prediction per vocabulary row.
+Rows are independent. A token that would stop generation has no special
+meaning here. The inner loop uses bounded word operations, with comparisons
+proved equivalent to those on exact integers in units of 2⁻¹⁴⁹.
+-/
+
+@[inline] def read (a : @& ByteArray) (i : USize) (h : i.toNat+3 < a.size) : UInt32 :=
+  have next (offset : USize) (small : offset.toNat ≤ 3) : (i+offset).toNat < a.size := by
+    rw [USize.toNat_add]
+    exact Nat.lt_of_le_of_lt (Nat.mod_le _ _) (by omega)
+  (a.uget i (by omega)).toUInt32 + 256 * ((a.uget (i+1) (next _ (by simp))).toUInt32 +
+    256 * ((a.uget (i+2) (next _ (by simp))).toUInt32 +
+      256 * (a.uget (i+3) (next _ (by simp))).toUInt32))
+
+/-- A monotone key with both encodings of zero at 2³¹. -/
+@[inline] def rank (u : UInt32) := if u < 0x80000000 then 0x80000000 + u else 0 - u
+@[inline] def good (u best : UInt32) (earlier : Bool) : Bool :=
+  decide (u % 0x80000000 < 0x7f800000) &&
+    (if earlier then decide (rank u < best) else decide (rank u ≤ best))
+
+private theorem prev {base stop : USize} (h : base < stop)
+    (aligned : ∃ n : Nat, stop.toNat = base.toNat + 4*n) :
+    (stop-4).toNat + 4 = stop.toNat := by
+  obtain ⟨n, hn⟩ := aligned
+  have gap := USize.lt_iff_toNat_lt.mp h
+  have enough : (4:USize) ≤ stop := USize.le_iff_toNat_le.mpr (by simp; omega)
+  rw [USize.toNat_sub_of_le _ _ enough]
+  simp
+  omega
+
+/-- Inspect the half-open interval in reverse, one word per tail call. -/
+def scan (a : @& ByteArray) (base winner : USize) (best : UInt32)
+    (stop : USize) (bound : stop.toNat ≤ a.size)
+    (aligned : ∃ n : Nat, stop.toNat = base.toNat + 4*n) : Bool :=
+  if h : base < stop then
+    have step := prev h aligned
+    let u := read a (stop-4) (by omega)
+    good u best (decide (stop-4 < winner)) && scan a base winner best (stop-4) (by omega)
+      (by have gap := USize.lt_iff_toNat_lt.mp h; obtain ⟨n, hn⟩ := aligned; exact ⟨n-1, by omega⟩)
+  else true
+termination_by stop.toNat
+decreasing_by omega
+
+def row (a : ByteArray) (base vocab winner : Nat) : Bool :=
+  if h : winner < vocab ∧ base + 4*vocab ≤ a.size ∧ a.size < USize.size then
+    let s := USize.ofNatLT base (by omega)
+    let t := USize.ofNatLT (base+4*winner) (by omega)
+    let e := USize.ofNatLT (base+4*vocab) (by omega)
+    scan a s t (rank (read a t (by simp only [t, USize.toNat_ofNatLT]; omega))) e
+      (by simp only [e, USize.toNat_ofNatLT]; omega)
+      ⟨vocab, by simp only [s,e, USize.toNat_ofNatLT]⟩
+  else false
+
+def Fits (a pred : ByteArray) (vocab rows : Nat) : Prop :=
+  0 < vocab ∧ vocab ≤ 2^31 ∧ 0 < rows ∧ a.size = rows*vocab*4 ∧
+    pred.size = rows*4 ∧ a.size < USize.size
+
+instance (a pred : ByteArray) (vocab rows : Nat) : Decidable (Fits a pred vocab rows) := by
+  unfold Fits
+  infer_instance
+
+def check (a pred : ByteArray) (vocab rows : Nat) : Bool :=
+  decide (Fits a pred vocab rows) &&
+    (List.range rows).all fun i => row a (i*vocab*4) vocab (Head.le32 pred (i*4))
+
+private def mag (m : Nat) : Nat :=
+  if m/2^23 = 0 then m%2^23 else (2^23 + m%2^23) <<< (m/2^23-1)
+
+/-- Append 29 zero fraction bits, retaining the exponent field. This
+    reuses the exact order proof for 52-bit significand fractions. -/
+private theorem scale (m : Nat) : Score.units (m*2^29) = mag m * 2^29 := by
+  unfold Score.units mag
+  rw [show Score.bin = 2^23*2^29 by decide, Nat.mul_div_mul_right _ _ (by decide),
+    Nat.mul_mod_mul_right, Nat.shiftLeft_eq]
+  by_cases h : m < 2^23
+  · rw [ite_eq_left (by omega), Nat.div_eq_of_lt h, ite_eq_left rfl, Nat.mod_eq_of_lt h]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), ← Nat.add_mul, Nat.mul_right_comm]
+
+private theorem mag_lt (x y : Nat) : mag x < mag y ↔ x < y := by
+  have h := Score.units_lt_iff (x*2^29) (y*2^29)
+  rw [scale, scale] at h
+  omega
+
+private theorem mag_zero (m : Nat) : mag m = 0 ↔ m = 0 := by
+  have h := mag_lt 0 m
+  rw [show mag 0 = 0 by decide] at h
+  omega
+
+private theorem rank_nat (u : UInt32) :
+    (rank u).toNat = if u.toNat < 2^31 then 2^31+u.toNat%2^31 else 2^31-u.toNat%2^31 := by
+  have := u.toNat_lt
+  unfold rank
+  split
+  · rename_i h
+    have := UInt32.lt_iff_toNat_lt.mp h
+    simp only [UInt32.toNat_add, UInt32.toNat_ofNat] at *
+    split <;> omega
+  · rename_i h
+    rw [UInt32.lt_iff_toNat_lt] at h
+    simp only [UInt32.toNat_sub, UInt32.toNat_ofNat] at *
+    split <;> omega
+
+theorem rank_le (u v : UInt32) :
+    rank u ≤ rank v ↔ Head.decode32 u.toNat ≤ Head.decode32 v.toNat := by
+  have dec (b : UInt32) : Head.decode32 b.toNat =
+      if b.toNat < 2^31 then (mag (b.toNat%2^31) : Int) else -(mag (b.toNat%2^31) : Int) := rfl
+  rw [UInt32.le_iff_toNat_le, rank_nat, rank_nat, dec, dec]
+  have hu := mag_zero (u.toNat%2^31)
+  have hv := mag_zero (v.toNat%2^31)
+  have huv := mag_lt (u.toNat%2^31) (v.toNat%2^31)
+  have hvu := mag_lt (v.toNat%2^31) (u.toNat%2^31)
+  split <;> split <;> omega
+
+theorem rank_lt (u v : UInt32) :
+    rank u < rank v ↔ Head.decode32 u.toNat < Head.decode32 v.toNat := by
+  rw [← Int.not_le, ← rank_le, UInt32.lt_iff_toNat_lt, UInt32.le_iff_toNat_le]
+  omega
+
+theorem finite_iff (u : UInt32) : u % 0x80000000 < 0x7f800000 ↔ Head.finite32 u.toNat := by
+  have := u.toNat_lt
+  simp only [UInt32.lt_iff_toNat_lt, UInt32.toNat_mod, UInt32.toNat_ofNat, Head.finite32]
+  change u.toNat % 2^31 < 255 * 2^23 ↔ _
+  omega
+
+private theorem get_eq (a : ByteArray) (i : USize) (h : i.toNat < a.size) :
+    (a.uget i h).toNat = Head.byte a i.toNat := by
+  simp only [Head.byte, getElem?_pos a i.toNat h]
+  rfl
+
+/-- Every byte used by the unboxed reader agrees with the specification.
+    The interval bounds rule out wraparound of the machine index. -/
+theorem read_eq (a : ByteArray) (i : USize) (h : i.toNat+3 < a.size)
+    (hs : a.size < USize.size) : (read a i h).toNat = Head.le32 a i.toNat := by
+  have next (j : USize) (small : j.toNat ≤ 3) : (i+j).toNat = i.toNat+j.toNat := by
+    rw [USize.toNat_add, Nat.mod_eq_of_lt (show i.toNat+j.toNat < USize.size by omega)]
+  have byte (k : Nat) : Head.byte a k < 256 := UInt8.toNat_lt _
+  have b0 := byte i.toNat
+  have b1 := byte (i.toNat+1)
+  have b2 := byte (i.toNat+2)
+  have b3 := byte (i.toNat+3)
+  simp only [read, UInt32.toNat_add, UInt32.toNat_mul, UInt32.toNat_ofNat,
+    UInt8.toNat_toUInt32, get_eq, next 1 (by simp), next 2 (by simp), next 3 (by simp),
+    Head.le32]
+  simp
+  omega
+
+private theorem good_iff (u v : UInt32) (i w : USize) :
+    good u (rank v) (decide (i < w)) = true ↔
+      Head.finite32 u.toNat ∧ Head.decode32 u.toNat ≤ Head.decode32 v.toNat ∧
+      (i.toNat < w.toNat → Head.decode32 u.toNat < Head.decode32 v.toNat) := by
+  simp only [good, Bool.and_eq_true, decide_eq_true_eq, USize.lt_iff_toNat_lt, finite_iff]
+  apply and_congr_right
+  intro _
+  split <;> simp only [decide_eq_true_eq, rank_lt, rank_le] <;> omega
+
+private theorem scan_iff (a : ByteArray) (base winner : USize) (best : UInt32)
+    (n : Nat) (hs : a.size < USize.size) (stop : USize) (bound : stop.toNat ≤ a.size)
+    (aligned : ∃ k : Nat, stop.toNat = base.toNat + 4*k)
+    (len : stop.toNat = base.toNat + 4*n) :
+    scan a base winner (rank best) stop bound aligned = true ↔
+      ∀ j < n, let u := Head.le32 a (base.toNat + 4*j)
+               Head.finite32 u ∧ Head.decode32 u ≤ Head.decode32 best.toNat ∧
+                 (base.toNat + 4*j < winner.toNat → Head.decode32 u < Head.decode32 best.toNat) := by
+  induction n generalizing stop with
+  | zero =>
+    have gap : ¬ base < stop := by rw [USize.lt_iff_toNat_lt]; omega
+    rw [scan, dite_eq_right gap]
+    simp
+  | succ n ih =>
+    have gap : base < stop := USize.lt_iff_toNat_lt.mpr (by omega)
+    have step := prev gap aligned
+    have eq : (stop-4).toNat = base.toNat + 4*n := by omega
+    rw [scan, dite_eq_left gap]
+    dsimp only
+    rw [Bool.and_eq_true, ih (stop-4) _ _ eq, good_iff, read_eq _ _ _ hs, eq,
+      Nat.forall_lt_succ_right, and_comm]
+
+private theorem row_iff (a : ByteArray) (base vocab winner : Nat)
+    (bound : base + 4*vocab ≤ a.size) (hs : a.size < USize.size) :
+    row a base vocab winner = true ↔
+      winner < vocab ∧ ∀ j < vocab, let u := Head.le32 a (base + 4*j)
+                                    let best := Head.decode32 (Head.le32 a (base + 4*winner))
+                                    Head.finite32 u ∧ Head.decode32 u ≤ best ∧
+                                      (j < winner → Head.decode32 u < best) := by
+  unfold row
+  split
+  · rename_i h
+    dsimp only
+    rw [scan_iff _ _ _ _ vocab hs _ _ _ (by simp only [USize.toNat_ofNatLT]),
+      read_eq _ _ _ hs]
+    simp only [USize.toNat_ofNatLT, h.1, true_and, Nat.add_lt_add_iff_left,
+      Nat.mul_lt_mul_left (by decide : 0 < 4)]
+  · rename_i h
+    simp [show ¬ winner < vocab by omega]
+
+/-- A row is accepted exactly when every cell is finite and the claim
+    equals the recursively specified earliest maximum. -/
+theorem row_argmax (a : ByteArray) (base n winner : Nat)
+    (bound : base + 4*(n+1) ≤ a.size) (hs : a.size < USize.size) :
+    row a base (n+1) winner = true ↔
+      (∀ j < n+1, Head.finite32 (Head.le32 a (base+4*j))) ∧
+      (ArgMax.first (n := n) fun j => Head.decode32 (Head.le32 a (base+4*j.val))).val = winner := by
+  rw [row_iff _ _ _ _ bound hs]
+  let f : Fin (n+1) → Int := fun j => Head.decode32 (Head.le32 a (base+4*j.val))
+  let w := ArgMax.first f
+  constructor
+  · rintro ⟨ht, h⟩
+    refine ⟨fun j hj => (h j hj).1, ?_⟩
+    have hv := ArgMax.first_spec f ⟨winner, ht⟩
+    have hw := (h w.val w.isLt).2
+    change w.val = winner
+    exact Nat.le_antisymm (Nat.le_of_not_lt fun he => Int.not_lt.mpr hw.1 (hv.2 he))
+      (Nat.le_of_not_lt fun he => Int.not_lt.mpr hv.1 (hw.2 he))
+  · rintro ⟨finite, rfl⟩
+    exact ⟨w.isLt, fun j hj => ⟨finite j hj, ArgMax.first_spec f ⟨j, hj⟩⟩⟩
+
+variable {a pred : ByteArray} {vocab rows n : Nat}
+
+/-- Both raw buffers are read within their true extents. The fallback
+    zero of the total byte specification cannot affect any accepted cell. -/
+theorem offset_lt (h : Fits a pred vocab rows) {i j : Nat}
+    (hi : i < rows) (hj : j < vocab) :
+    i*4+3 < pred.size ∧ (i*vocab+j)*4+3 < a.size := by
+  obtain ⟨_, _, _, ha, hp, _⟩ := h
+  have := Head.matrix_lt hi hj
+  omega
+
+/-- Full equivalence for any positive vocabulary, including every byte
+    of each logit and prediction, with no generation stopping condition. -/
+theorem check_iff : check a pred (n+1) rows = true ↔
+    Fits a pred (n+1) rows ∧ ∀ i < rows,
+      (∀ j < n+1, Head.finite32 (Head.le32 a ((i*(n+1)+j)*4))) ∧
+      (ArgMax.first (n := n) fun j =>
+        Head.decode32 (Head.le32 a ((i*(n+1)+j.val)*4))).val = Head.le32 pred (i*4) := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range]
+  apply and_congr_right
+  intro h
+  apply forall_congr'
+  intro i
+  apply forall_congr'
+  intro hi
+  have bound : i*(n+1)*4 + 4*(n+1) ≤ a.size := by
+    have := (offset_lt h hi (Nat.lt_succ_self n)).2
+    omega
+  rw [row_argmax _ _ _ _ bound h.2.2.2.2.2]
+  simp only [Nat.add_mul, Nat.mul_comm 4]
+
+end Quantization.Greedy.Rows

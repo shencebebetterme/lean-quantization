@@ -112,3 +112,28 @@ Cross-entropy uses float64 arithmetic after reading the FP32 logits.
 
 These are single-block measurements. They do not estimate whole-corpus
 quality or performance on physical Haswell hardware.
+
+## Streaming teacher-forced predictions
+
+The same executable checks independent decisions without a stop rule.
+Supply a row-major file of little-endian binary32 logits, followed by a
+file of the claimed **predictions** as little-endian signed int32 values.
+These IDs are the model's choices, separate from the reference next tokens.
+
+```bash
+.lake/build/bin/qgreedy --rows "$LOGITS" "$PREDICTIONS" 151936 128
+```
+
+The last two arguments are optional. They default to 151,936 columns and
+128 rows per block, or 77,791,232 logit bytes. A shorter final block is
+allowed. The driver rejects empty inputs, extra bytes and truncated files.
+It returns 0 on success, 1 for rejected data or 2 on usage or I/O errors.
+The JSON fields `rows` and `blocks` count fully accepted blocks and their rows.
+
+For each block, `Quantization.Greedy.Rows.check_iff` proves equivalence to
+the byte extents, finiteness of every cell and exact agreement with
+`ArgMax.first`. The native loop loads four bytes into a bounded word.
+Both signs of zero have the same key, ties favor the earliest index, and
+negative or out-of-range IDs fail. The proof links this comparison to
+integer values scaled by 2⁻¹⁴⁹. File I/O, block scheduling, reference-token
+alignment and perplexity remain outside the theorem.
