@@ -1,0 +1,160 @@
+"""Replay fixed MiniLM graphs on the ORT CPU EP with and without AVX-512 VNNI."""
+
+import argparse
+import filecmp
+import hashlib
+import os
+import shlex
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+import onnx
+import onnxruntime as ort
+
+from audit import audit, check, check_trace, dynamic_names, expose
+
+HERE = Path(__file__).resolve().parent
+MODEL = "mini/onnx/model_qint8_avx512_vnni.onnx"
+GRAPHS = {
+    "original": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474",
+    "recode": "0ac1cc07023a1cb1ae57c725c2b621304e8efb754b7f27b56479af9b98149824",
+    "halves": "fa70c5d5dbe6e8506a293bf7736fb74b41daacd1dc32d72f97a798570815e43e",
+    "residual": "aef700edc359013e6730578fd9e177caf18e90c4ce9709f725c24b4e194ff58e",
+}
+INPUTS = {
+    16: "8f912c700af5d6a9f4a73b00bce39ac74da6877d2fe249fa8245b9459b9f61fd",
+    3080: "05d6251d34ed386cc51b8ead262eaab79fdf6d31870e5afd3ce478afde72317a",
+}
+# False is the widened path. True is the path with possible pair saturation.
+HIDDEN = {
+    False: "566bb55b0c056f77f654c3f02406434307818c4dc53a44332075c0421438bbc4",
+    True: "d1378e5ddeba4852b1f959b52ffd0c94fdb408c8491f9e3b30a8c0170fdbd03c",
+}
+BOUNDARIES = {
+    False: "0f79e7ce2009c29c352d78b08d9440e4c7c8c8cb4709b4e39ab5dac364c3fa23",
+    True: "867cdb20ff92c6930267fa30f779d66bb709de9c1605c77b729ca9d0a83ff628",
+}
+
+
+def sha256(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def validate_inputs(path, rows):
+    with np.load(path, allow_pickle=False) as data:
+        check(sorted(data) == ["attention_mask", "input_ids", "token_type_ids"], "input names")
+        digest = hashlib.sha256()
+        for name in sorted(data):
+            value = data[name]
+            check(value.shape == (rows, 64) and value.dtype == np.int64, "input shape or type")
+            digest.update(value.tobytes())
+        check(digest.hexdigest() == INPUTS[rows], f"unexpected input bytes in {path}")
+        return data["attention_mask"][:16].astype(bool)
+
+
+def check_cpu(work, guest, guest_only):
+    exe = work / "cpu"
+    subprocess.run(["cc", "-O2", HERE / "cpu.c", "-o", exe], check=True)
+    for prefix in ([guest] if guest_only else [guest, []]):
+        line = subprocess.check_output([*prefix, exe], text=True).strip()
+        print("guest" if prefix else "host", line, flush=True)
+        cpu = dict(field.split("=") for field in line.split())
+        if prefix:
+            check(all(cpu[key] == "0" for key in
+                      ["avx512f", "avx512vnni", "avxvnni", "avxvnniint8", "amxtile"]),
+                  "expected a guest without AVX-512, VNNI or AMX")
+        else:
+            check(cpu["avx512vnni"] == "1" and cpu["amxtile"] == "0",
+                  "native comparison needs AVX-512 VNNI without AMX, or use --guest-only")
+
+
+def run(prefix, model, data, out, *, trace=None, taps=None, library=None):
+    cmd = list(prefix)
+    if trace:
+        cmd.extend(["-d", "in_asm", "-D", trace])
+    cmd.extend([sys.executable, HERE / "replay.py", model, data, out])
+    if taps:
+        cmd.extend(["--taps", taps])
+    if library:
+        cmd.extend(["--library", library])
+    print(shlex.join(map(str, cmd)), flush=True)
+    subprocess.run(cmd, env={**os.environ, "OPENBLAS_NUM_THREADS": "1"}, check=True)
+
+
+def fixtures(args, work):
+    guest = [args.qemu, "-cpu", "Haswell-v2"]
+    print(ort.get_build_info(), flush=True)
+    subprocess.run([args.qemu, "--version"], check=True)
+    check_cpu(work, guest, args.guest_only)
+    paths = {k: args.output / f"{k}.onnx" for k in GRAPHS}
+    paths["original"] = args.cache / MODEL
+    for key, path in paths.items():
+        check(sha256(path) == GRAPHS[key], f"unexpected graph bytes in {path}")
+
+    return guest, paths
+
+
+def verify(args, work):
+    guest, paths = fixtures(args, work)
+    ids = args.output / "ids.npz"
+    mask = validate_inputs(ids, 16)
+    reference = None
+    original = onnx.load(paths["original"]) if args.audit else None
+    cases = [(guest, k) for k in GRAPHS]
+    if not args.guest_only:
+        cases.insert(0, ([], "original"))
+    for prefix, key in cases:
+        saturated = bool(prefix) and key == "original"
+        label = key if prefix else "native"
+        out = work / f"{label}.bin"
+        trace = work / "guest.asm" if args.audit and prefix else None
+        run(prefix, paths[key], ids, out, trace=trace)
+        check(sha256(out) == HIDDEN[saturated], f"{label} hidden state mismatch")
+        if not saturated:
+            if reference is None:
+                reference = out
+            elif not filecmp.cmp(reference, out, shallow=False):
+                raise ValueError(f"{label} differs from {reference.name}")
+
+        if trace:
+            check_trace(trace, signed=key != "recode")
+            trace.unlink()
+        if args.audit:
+            model = original if key == "original" else onnx.load(paths[key])
+            exposed, taps, hidden = work / "inspect.onnx", work / "taps.npz", work / "inspect.bin"
+            names = sorted(dynamic_names(original) | dynamic_names(model))
+            expose(model, names, exposed)
+            run(prefix, exposed, ids, hidden, taps=taps)
+            check(sha256(hidden) == HIDDEN[saturated], "extra outputs changed the graph result")
+            digest = audit(original, model, names, taps, mask, saturated=saturated)
+            check(digest == BOUNDARIES[saturated], f"{label} intermediate mismatch")
+            taps.unlink()
+
+    if args.custom:
+        for variant in ["raw", "split", "sparse"]:
+            for prefix in ([guest] if args.guest_only else [guest, []]):
+                out = work / "control.bin"
+                run(prefix, args.output / f"{variant}.onnx", ids, out, library=args.output / "kernel.so")
+                check(sha256(out) == HIDDEN[variant == "raw"], f"custom {variant} mismatch")
+    print("PASS  first 16 examples")
+
+
+def options(description):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--cache", type=Path, required=True, help="avx2 model cache")
+    parser.add_argument("--output", type=Path, required=True, help="avx2 prepare directory")
+    parser.add_argument("--qemu", default="qemu-x86_64", help="QEMU Linux user emulator")
+    parser.add_argument("--guest-only", action="store_true", help="skip native VNNI comparison")
+    parser.add_argument("--custom", action="store_true", help="load the local avx2 control library")
+    return parser
+
+
+if __name__ == "__main__":
+    parser = options(__doc__)
+    parser.add_argument("--audit", action="store_true", help="translation log and integer outputs")
+    with tempfile.TemporaryDirectory(prefix="mlas-") as tmp:
+        verify(parser.parse_args(), Path(tmp))
