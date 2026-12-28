@@ -1,0 +1,17 @@
+{
+  "independent": {
+    "declarations": 3322,
+    "root": "ASR.Capture.checked"
+  },
+  "names": [
+    "recode",
+    "dnnl",
+    "fp32",
+    "raw",
+    "signed",
+    "split"
+  ],
+  "root": "ASR.Capture.checked",
+  "source_sha256": "f6168455532cf5d547387e94dc483df07a16db6c3d735af92509a4e54dd0bf7e",
+  "table_sha256": "91e4fe1a85e9d9cd6c17b5d3244429389439dc944c1afd9de1fcac1c2fbd34b6"
+}

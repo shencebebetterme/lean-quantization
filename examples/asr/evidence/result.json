@@ -1,0 +1,356 @@
+{
+  "metadata": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "graphs": {
+      "build": {
+        "compiler": "g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-5)",
+        "flags": [
+          "-std=c++17",
+          "-O3",
+          "-fPIC",
+          "-ffp-contract=off",
+          "-shared",
+          "-mavx2",
+          "-mno-avx512f",
+          "-Wall",
+          "-Wextra"
+        ],
+        "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+        "source_sha256": "5619b5efd11ec13f023699d4ce8920c85f6ba55c8ec8755922276e7e23296783",
+        "static_instruction_counts": {
+          "vpaddd": 30,
+          "vpdpbus": 0,
+          "vpmaddubsw": 30,
+          "vpmaddwd": 30
+        },
+        "with_onednn": true
+      },
+      "models": {
+        "decoder.dnnl.onnx": "85ba38420848039c8e6fcc2c88a3907e44d2af6e4b9d81d2e750c3cc5c55d207",
+        "decoder.raw.onnx": "1dcc852b03fa1e6dfdcb2b8913cf5de6c507523897f1581f96525eefc8202ad2",
+        "decoder.recode.onnx": "22e90adf6ffbbe745eebf31db16a8ae9a70fccbc4cc0db36872b8ca09c5fc32d",
+        "decoder.signed.onnx": "95e73ee0314ef0d3d6dec9f8605a42ae9875265ad60e6f2fbeed3fa0dd3d9be2",
+        "decoder.split.onnx": "7d61cdcbacec3b552e8178287749e8c88404cd5e4e5fcd18eba063675c3fb2e3",
+        "decoder_with_past.dnnl.onnx": "40b9b4f850a96fa54002fc796c77d31b4ec12851e3b69e81e0491f994671b15c",
+        "decoder_with_past.raw.onnx": "bfc4db6b84f90bab882c7b1d056f9c7522a9fdf1122eff4ce52a63a607effa3a",
+        "decoder_with_past.recode.onnx": "19f9c8c8e25ab1eeddd5ab733ec8a1b0b617b1aa93e9af4270e00f92ad16df4d",
+        "decoder_with_past.signed.onnx": "4e6d7f2905e186b7e8e63a63ce1f87c060d5e5ac2b2602702fd4e01620cc8923",
+        "decoder_with_past.split.onnx": "5727010f9c3c5a39a44a609266c7339e41459340013a2066d8ff54da742112fb",
+        "encoder.dnnl.onnx": "d37ebf3d32b8d67c7e5f6e7fe8ea73c0dc0bfcdee7cb298acf4bcee3c874a4b4",
+        "encoder.raw.onnx": "ed46c215e8ed4f32af9386a2c9ffbf4f9b64289b9f5ad3c3f0b42a42b42e6353",
+        "encoder.recode.onnx": "c7563de010803385c65048242815eac9b180ca11c86ed5636ec5d1ec76dcfe67",
+        "encoder.signed.onnx": "f4467801e37c1cfd17bdcde7b4c30b81750c36ceb0b67129dcc085f114712d6d",
+        "encoder.split.onnx": "3622041900359f559455516657d97cd1691d2d2f2c7096b5084e67925db26531"
+      }
+    },
+    "graphs_sha256": "367aec21cd7cdd560653f1cf8d896ec3f80789a1337e9bb71ffa9c27c3a4c0e2",
+    "n": 320,
+    "onednn": {
+      "calls": 301568,
+      "implementation": "gemm:jit",
+      "isa": "AVX2",
+      "shape_counts": {
+        "1500x1536:1536x384": 1280,
+        "1500x384:384x1536": 1280,
+        "1500x384:384x384": 7680,
+        "1x1536:1536x384": 35136,
+        "1x384:384x1536": 35136,
+        "1x384:384x384": 210816,
+        "2x1536:1536x384": 1280,
+        "2x384:384x1536": 1280,
+        "2x384:384x384": 7680
+      },
+      "version": "3.15.0"
+    },
+    "per_speaker": 8,
+    "pins": {
+      "clean/test/0000.parquet": "7113aa4c3cf963fb54697145719a7725f984c8836d1c494a554cbb9f1a017df0",
+      "config.json": "251ea843b5901a99efa58c0b99b8052c6019aa3e7d2baf46693a1128ff606233",
+      "generation_config.json": "7b2e8451ed5f118e75fdd991409d72119d21d2fef1eba9723f68fb9c57fe5dc9",
+      "normalizer.json": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
+      "onnx/decoder_model.onnx": "14f1d425a4821feeba77cf93eeeaf812ca816f2e3fec382b4f0fa93d29de710e",
+      "onnx/decoder_with_past_model.onnx": "0ed76a8f8b9448c9eb74ad07549b65285d29dd36f4e42911fc65d67becbe9458",
+      "onnx/encoder_model.onnx": "8c361b9430a5ef6619ee64b7fe06c725df19f36d508cc8b847064b34a888a3fe",
+      "preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+      "tokenizer.json": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+    },
+    "python": "3.13.2",
+    "recode": {
+      "decoder": {
+        "layers": 40,
+        "nanoda": [
+          {
+            "declarations": 2801,
+            "root": "LinearRecode.checked"
+          }
+        ],
+        "potentially_unsafe_pairs": 72979,
+        "proof_sha256": "ed68b4bf42b4cfdafa80e9fc097e7dd7138e71972b1acdfac5910ae2dba2972d",
+        "source_sha256": "95e73ee0314ef0d3d6dec9f8605a42ae9875265ad60e6f2fbeed3fa0dd3d9be2",
+        "status": "proved",
+        "target_sha256": "22e90adf6ffbbe745eebf31db16a8ae9a70fccbc4cc0db36872b8ca09c5fc32d",
+        "weights": 9437184,
+        "zero_points": 19968
+      },
+      "decoder_with_past": {
+        "layers": 32,
+        "nanoda": [
+          {
+            "declarations": 2777,
+            "root": "LinearRecode.checked"
+          }
+        ],
+        "potentially_unsafe_pairs": 62213,
+        "proof_sha256": "fa4c1bf5c15aa868c7143378887a289b8628eb465646540a7a32a88309a712ad",
+        "source_sha256": "4e6d7f2905e186b7e8e63a63ce1f87c060d5e5ac2b2602702fd4e01620cc8923",
+        "status": "proved",
+        "target_sha256": "19f9c8c8e25ab1eeddd5ab733ec8a1b0b617b1aa93e9af4270e00f92ad16df4d",
+        "weights": 8257536,
+        "zero_points": 16896
+      },
+      "encoder": {
+        "layers": 24,
+        "nanoda": [
+          {
+            "declarations": 2753,
+            "root": "LinearRecode.checked"
+          }
+        ],
+        "potentially_unsafe_pairs": 43617,
+        "proof_sha256": "7501069c803311b99bfa18e1adaf981c8f31955e324f69613ee560e00a28c6eb",
+        "source_sha256": "f4467801e37c1cfd17bdcde7b4c30b81750c36ceb0b67129dcc085f114712d6d",
+        "status": "proved",
+        "target_sha256": "c7563de010803385c65048242815eac9b180ca11c86ed5636ec5d1ec76dcfe67",
+        "weights": 7077888,
+        "zero_points": 13824
+      }
+    },
+    "runs_sha256": "3f5f29f5a630a08b75bbe011331a4af68cfdbf5ec1429d93035d6515ef2bc065",
+    "versions": {
+      "numpy": "2.1.3",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "protobuf": "7.37.1",
+      "pyarrow": "27.0.0",
+      "regex": "2026.12.31",
+      "soundfile": "0.13.1",
+      "tokenizers": "0.22.2",
+      "transformers": "4.57.3"
+    },
+    "vnni": true
+  },
+  "summary": {
+    "all_decisions": 54651,
+    "all_scores": 2834419464,
+    "identical_captures": {
+      "dnnl=fp32": 0,
+      "dnnl=raw": 320,
+      "dnnl=recode": 0,
+      "dnnl=signed": 0,
+      "dnnl=split": 0,
+      "fp32=raw": 0,
+      "fp32=recode": 0,
+      "fp32=signed": 0,
+      "fp32=split": 0,
+      "raw=recode": 0,
+      "raw=signed": 0,
+      "raw=split": 0,
+      "recode=signed": 320,
+      "recode=split": 320,
+      "signed=split": 320
+    },
+    "reference_words": 7345,
+    "samples": 44201680,
+    "speakers": 40,
+    "systems": {
+      "dnnl": {
+        "capped_without_eos": 0,
+        "checked_scores": 472169856,
+        "decisions": 9104,
+        "minimum_edits": 427,
+        "versus_recode": {
+          "changed_common_prefix_cells": 294483691,
+          "common_prefix_cells": 294483792,
+          "cross_digests": 320,
+          "different_text_equal_cost": 24,
+          "exact_to_wrong": 16,
+          "fewer_errors": 32,
+          "first_token": 17,
+          "hidden_digests": 320,
+          "history_digests": 320,
+          "masked_digests": 320,
+          "more_errors": 47,
+          "net_errors": 22,
+          "raw_digests": 320,
+          "speakers_fewer_errors": 10,
+          "speakers_more_errors": 18,
+          "texts": 103,
+          "token_lengths": 95,
+          "token_sequences": 160,
+          "tokens_digests": 160,
+          "word_edits": 172,
+          "word_lengths": 27,
+          "wrong_to_exact": 14
+        },
+        "wer_percent": 5.813479
+      },
+      "fp32": {
+        "capped_without_eos": 0,
+        "checked_scores": 472325448,
+        "decisions": 9107,
+        "minimum_edits": 410,
+        "versus_recode": {
+          "changed_common_prefix_cells": 411747886,
+          "common_prefix_cells": 411748296,
+          "cross_digests": 320,
+          "different_text_equal_cost": 9,
+          "exact_to_wrong": 3,
+          "fewer_errors": 12,
+          "first_token": 7,
+          "hidden_digests": 320,
+          "history_digests": 320,
+          "masked_digests": 320,
+          "more_errors": 13,
+          "net_errors": 5,
+          "raw_digests": 320,
+          "speakers_fewer_errors": 7,
+          "speakers_more_errors": 10,
+          "texts": 34,
+          "token_lengths": 34,
+          "token_sequences": 55,
+          "tokens_digests": 55,
+          "word_edits": 50,
+          "word_lengths": 14,
+          "wrong_to_exact": 6
+        },
+        "wer_percent": 5.582029
+      },
+      "raw": {
+        "capped_without_eos": 0,
+        "checked_scores": 472169856,
+        "decisions": 9104,
+        "minimum_edits": 427,
+        "versus_recode": {
+          "changed_common_prefix_cells": 294483691,
+          "common_prefix_cells": 294483792,
+          "cross_digests": 320,
+          "different_text_equal_cost": 24,
+          "exact_to_wrong": 16,
+          "fewer_errors": 32,
+          "first_token": 17,
+          "hidden_digests": 320,
+          "history_digests": 320,
+          "masked_digests": 320,
+          "more_errors": 47,
+          "net_errors": 22,
+          "raw_digests": 320,
+          "speakers_fewer_errors": 10,
+          "speakers_more_errors": 18,
+          "texts": 103,
+          "token_lengths": 95,
+          "token_sequences": 160,
+          "tokens_digests": 160,
+          "word_edits": 172,
+          "word_lengths": 27,
+          "wrong_to_exact": 14
+        },
+        "wer_percent": 5.813479
+      },
+      "recode": {
+        "capped_without_eos": 0,
+        "checked_scores": 472584768,
+        "decisions": 9112,
+        "minimum_edits": 405,
+        "versus_recode": {
+          "changed_common_prefix_cells": 0,
+          "common_prefix_cells": 472584768,
+          "cross_digests": 0,
+          "different_text_equal_cost": 0,
+          "exact_to_wrong": 0,
+          "fewer_errors": 0,
+          "first_token": 0,
+          "hidden_digests": 0,
+          "history_digests": 0,
+          "masked_digests": 0,
+          "more_errors": 0,
+          "net_errors": 0,
+          "raw_digests": 0,
+          "speakers_fewer_errors": 0,
+          "speakers_more_errors": 0,
+          "texts": 0,
+          "token_lengths": 0,
+          "token_sequences": 0,
+          "tokens_digests": 0,
+          "word_edits": 0,
+          "word_lengths": 0,
+          "wrong_to_exact": 0
+        },
+        "wer_percent": 5.513955
+      },
+      "signed": {
+        "capped_without_eos": 0,
+        "checked_scores": 472584768,
+        "decisions": 9112,
+        "minimum_edits": 405,
+        "versus_recode": {
+          "changed_common_prefix_cells": 0,
+          "common_prefix_cells": 472584768,
+          "cross_digests": 0,
+          "different_text_equal_cost": 0,
+          "exact_to_wrong": 0,
+          "fewer_errors": 0,
+          "first_token": 0,
+          "hidden_digests": 0,
+          "history_digests": 0,
+          "masked_digests": 0,
+          "more_errors": 0,
+          "net_errors": 0,
+          "raw_digests": 0,
+          "speakers_fewer_errors": 0,
+          "speakers_more_errors": 0,
+          "texts": 0,
+          "token_lengths": 0,
+          "token_sequences": 0,
+          "tokens_digests": 0,
+          "word_edits": 0,
+          "word_lengths": 0,
+          "wrong_to_exact": 0
+        },
+        "wer_percent": 5.513955
+      },
+      "split": {
+        "capped_without_eos": 0,
+        "checked_scores": 472584768,
+        "decisions": 9112,
+        "minimum_edits": 405,
+        "versus_recode": {
+          "changed_common_prefix_cells": 0,
+          "common_prefix_cells": 472584768,
+          "cross_digests": 0,
+          "different_text_equal_cost": 0,
+          "exact_to_wrong": 0,
+          "fewer_errors": 0,
+          "first_token": 0,
+          "hidden_digests": 0,
+          "history_digests": 0,
+          "masked_digests": 0,
+          "more_errors": 0,
+          "net_errors": 0,
+          "raw_digests": 0,
+          "speakers_fewer_errors": 0,
+          "speakers_more_errors": 0,
+          "texts": 0,
+          "token_lengths": 0,
+          "token_sequences": 0,
+          "tokens_digests": 0,
+          "word_edits": 0,
+          "word_lengths": 0,
+          "wrong_to_exact": 0
+        },
+        "wer_percent": 5.513955
+      }
+    },
+    "utterances": 320
+  },
+  "utterances_sha256": "91e4fe1a85e9d9cd6c17b5d3244429389439dc944c1afd9de1fcac1c2fbd34b6"
+}

@@ -1,0 +1,15 @@
+{
+  "independent": {
+    "declarations": 2918,
+    "root": "ASR.Capture.checked"
+  },
+  "names": [
+    "recode",
+    "both",
+    "keys",
+    "values"
+  ],
+  "root": "ASR.Capture.checked",
+  "source_sha256": "36c7dee992d931ead8792baaab4cb8b942bd9160ccda5917984570ab8999fab2",
+  "table_sha256": "0cfa7e6453177dd83e18d46a0fee47f8057acf90e0e77578e8f68b5ddb65fe10"
+}

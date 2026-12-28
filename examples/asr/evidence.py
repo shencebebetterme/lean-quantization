@@ -208,3 +208,75 @@ def load(directory):
     rows = [json.loads(line) for line in table.read_text().splitlines()]
     require(summarize(rows) == info["summary"], "inconsistent ASR summary")
     return rows, info["summary"]
+
+
+def audit_release(root):
+    """Cross-check the three published experiments without any backend dependencies."""
+    main = root / "evidence"
+    records, counts = load(main)
+    metadata = read(main / "result.json")["metadata"]
+    interventions, _ = load(root / "cross-evidence")
+    cross = read(root / "cross-evidence/result.json")["metadata"]
+    (cell,), _ = load(root / "cell-evidence")
+    extra = read(root / "cell-evidence/result.json")["metadata"]
+    require(metadata["pins"] == {k: p["sha256"] for k, p in read(root / "assets.json").items()},
+            "source pins changed")
+    require(metadata["graphs_sha256"] == cross["graphs_sha256"] == extra["graphs_sha256"] and
+            digest(main / "utterances.jsonl") == cross["baseline_sha256"], "stale controls")
+    speakers = Counter(t["uid"].split("-")[0] for t in records)
+    require(len(speakers) == 40 and set(speakers.values()) == {8} and
+            set(counts["systems"]) == {"signed", "fp32", "raw", "split", "dnnl", "recode"},
+            "incomplete release")
+    calls = 32*(len(records) + counts["systems"]["dnnl"]["decisions"])
+    require(calls == metadata["onednn"]["calls"] == sum(metadata["onednn"]["shape_counts"].values()),
+            "oneDNN call counts disagree")
+    profiles = {"encoder": (24, 7077888, 13824), "decoder": (40, 9437184, 19968),
+                "decoder_with_past": (32, 8257536, 16896)}
+    require(set(metadata["recode"]) == set(profiles), "missing graph")
+    for k, proof in metadata["recode"].items():
+        models = metadata["graphs"]["models"]
+        require(tuple(proof[x] for x in ("layers", "weights", "zero_points")) == profiles[k] and
+                proof["status"] == "proved" and proof["source_sha256"] == models[f"{k}.signed.onnx"]
+                and proof["target_sha256"] == models[f"{k}.recode.onnx"], "unbound weight proof")
+
+    def get(row, mode):
+        return row["streams"][row["route"][mode]]
+
+    selection = []
+    for a, b in zip(records, interventions, strict=True):
+        require(all(a[k] == b[k] for k in ("uid", "samples", "features", "reference")) and
+                get(a, "recode") == get(b, "recode"), "paired experiment mismatch")
+        require(get(a, "dnnl") == get(a, "raw") and
+                get(a, "recode") == get(a, "signed") == get(a, "split"),
+                "controlled trajectories differ")
+        ref = b["reference"]
+        if distance(ref, get(b, "values")["words"]) > distance(ref, get(b, "recode")["words"]):
+            selection.append((a, b))
+    a, b = selection[0]
+    require(cell["uid"] == a["uid"] and cell["features"] == a["features"] and
+            cell["reference"] == a["reference"] and get(a, "dnnl")["tokens"] == get(a, "recode")["tokens"]
+            and get(a, "recode") == get(cell, "recode") and
+            get(cell, "values")["hashes"] == get(b, "values")["hashes"], "cell controls differ")
+    locator = read(root / "cell-evidence/location.json")
+    require(locator["uid"] == cell["uid"] and
+            all(locator[k] == extra["cell"][k] for k in ("key", "position", "rank")),
+            "exploratory location mismatch")
+    start, terminal, *probes = locator["probes"]
+    lo, baseline = start
+    hi, end = terminal
+    require(lo == 0 and baseline == distance(cell["reference"], get(cell, "recode")["words"]) and
+            hi == sum(extra["cell"]["changed_values"].values()) and end > baseline and
+            end == distance(cell["reference"], get(cell, "values")["words"]),
+            "invalid bisection endpoints")
+    for n, cost in probes:
+        require(hi > lo+1 and n == (lo+hi)//2, "invalid bisection cut")
+        if cost > baseline:
+            hi = n
+        else:
+            lo = n
+    require(lo == locator["rank"] and hi == lo+1, "invalid bisection endpoint")
+    print("Three matched ASR experiments,", len(records), "paired utterances,", cell["uid"], "cell control")
+
+
+if __name__ == "__main__":
+    audit_release(HERE)

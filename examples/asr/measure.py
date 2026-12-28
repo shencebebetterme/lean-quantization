@@ -10,8 +10,6 @@ import platform
 import subprocess
 import sys
 
-import numpy as np
-
 from evidence import first_change
 import recognize as r
 
