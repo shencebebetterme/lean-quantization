@@ -1,0 +1,76 @@
+{
+  "arc": {
+    "extraction": {
+      "rows": 3548,
+      "selected": 14188,
+      "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+      "vocabulary_values": 539068928,
+      "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+    },
+    "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+    "optimized": false,
+    "plugin_sha256": null,
+    "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+    "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+    "protocol": "plain-v1",
+    "requests": 3548,
+    "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+    "stats": {
+      "ARC-Challenge": {
+        "correct": 346,
+        "rows": 1172
+      },
+      "ARC-Easy": {
+        "correct": 918,
+        "rows": 2376
+      }
+    },
+    "system": {
+      "arch": "x86_64",
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "cpu_flags": {
+        "avx2": true,
+        "avx512_vnni": true,
+        "avx512f": true,
+        "avx_vnni": false
+      },
+      "numpy": "2.1.3",
+      "onednn_isa": "AVX2",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "python": "3.13.2"
+    },
+    "threads": 4,
+    "tokenizer_sha256": "e7a95fce95bf5b0946d0ddb3f9d7caa030b7e850bbe92b0edb26bcf563e9f3d5",
+    "tokens": 208360,
+    "vocab": 151936
+  },
+  "candidate": {
+    "model.onnx": {
+      "bytes": 617753601,
+      "sha256": "c11dc1c21c1ffa607d0bdfa817d1dede36e2a9aff14d3da39580f92caad5d4fa"
+    }
+  },
+  "gathered_width": 164864,
+  "gathers": 97,
+  "model": "qwen3",
+  "moved": 639,
+  "omitted_width": 35840,
+  "plan_sha256": "32662635e5422c97a15ea8a15496fb7ca9966f6eb219c2bbbe942a4eb58d7b62",
+  "projections": 196,
+  "reference": {
+    "model.onnx": {
+      "bytes": 617687478,
+      "sha256": "d45788c56d79124902904d02ed644ac1153da44efb3e0c9292bc9c46eedc7ec6"
+    }
+  },
+  "sites": 112,
+  "source": {
+    "model_int8.onnx": {
+      "bytes": 617687478,
+      "sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75"
+    }
+  },
+  "tables": 4,
+  "witness_bytes": 2696
+}

@@ -1,6 +1,6 @@
 # How many entries must a family of shared orders move?
 
-[简体中文](WITNESS.zh-CN.md) · [Movement problem and archives](ORDER.md) · [Complete matrix checks](PACKED.md) · [Model-free replay](GRAPH.md)
+[简体中文](WITNESS.zh-CN.md) · [Movement problem and archives](ORDER.md) · [Complete matrix checks](PACKED.md) · [Model-free replay](GRAPH.md) · [Fewer gathers on ARC](ELISION.md)
 
 A site contains all projections that must use the same order. At a given
 K, any number of sites may share a table. Count a table's moved entries

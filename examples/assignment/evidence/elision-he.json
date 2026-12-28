@@ -1,0 +1,88 @@
+{
+  "arc": {
+    "extraction": {
+      "rows": 3548,
+      "selected": 14188,
+      "units_sha256": "8ba79be150a4ae015a733fedaf802d0726cd1652f73e0950f35979a23d7fec61",
+      "vocabulary_values": 170304000,
+      "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+    },
+    "final_logits_sha256": "013809dd2ed0bbfea9fb5afdeddeb671557676f09fbca9b01fa9825887b2fbeb",
+    "optimized": false,
+    "plugin_sha256": null,
+    "predicted_sha256": "7168fa444d2e8c088b12780531cef0280bb0cf2511a886ccdf199fb02d1fced3",
+    "prompts_sha256": "e7aadcc49af071ced3be12e3ef10c8f689b772d21766e44fc94666fe7ac4eae9",
+    "protocol": "plain-v1",
+    "requests": 3548,
+    "scores_sha256": "95e1a95895ae277a4511e2c06dbade5b3666e0617d85ec2f4f623f3656c5ff5e",
+    "stats": {
+      "ARC-Challenge": {
+        "correct": 434,
+        "rows": 1172
+      },
+      "ARC-Easy": {
+        "correct": 1152,
+        "rows": 2376
+      }
+    },
+    "system": {
+      "arch": "x86_64",
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "cpu_flags": {
+        "avx2": true,
+        "avx512_vnni": true,
+        "avx512f": true,
+        "avx_vnni": false
+      },
+      "numpy": "2.1.3",
+      "onednn_isa": "AVX2",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "python": "3.13.2"
+    },
+    "threads": 4,
+    "tokenizer_sha256": "9d6c0338a1750609650418d486c12be68b716c5764031050b1d2891b5944bb88",
+    "tokens": 219784,
+    "vocab": 48000
+  },
+  "candidate": {
+    "model.onnx": {
+      "bytes": 871059,
+      "sha256": "3448a1d4504e05261c968f542c82720a67434d51696f38ad4fe468206251840f"
+    },
+    "model_int8.onnx_data": {
+      "bytes": 2173022208,
+      "sha256": "3a4aaefd15062e146c1a8fdb2840e975a531503b79492c274911fa9d1dbaf170"
+    }
+  },
+  "gathered_width": 215680,
+  "gathers": 72,
+  "model": "helium",
+  "moved": 382,
+  "omitted_width": 140160,
+  "plan_sha256": "a4efd1a2e29e46a451f256ccbfcd8ffcf83b774d78d42d6b91453a37a5baeb82",
+  "projections": 169,
+  "reference": {
+    "model.onnx": {
+      "bytes": 767607,
+      "sha256": "652c0118c899afeb66b4b7e9fc0f6a8e9ece4e30c06446e4b6c8a4394eb5cd7f"
+    },
+    "model_int8.onnx_data": {
+      "bytes": 2173022208,
+      "sha256": "db9e7e3631dc531682e57278d458ce9e8fb70365f886a0d55c7108d1bc9f4bd3"
+    }
+  },
+  "sites": 97,
+  "source": {
+    "model_int8.onnx": {
+      "bytes": 767607,
+      "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01"
+    },
+    "model_int8.onnx_data": {
+      "bytes": 2173022208,
+      "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17"
+    }
+  },
+  "tables": 3,
+  "witness_bytes": 8748
+}

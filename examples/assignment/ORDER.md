@@ -1,6 +1,6 @@
 # Which zero-risk orders move the fewest entries?
 
-[简体中文](ORDER.zh-CN.md) · [Residual minimization](README.md) · [Qwen inference](../qwen/README.md) · [Model-free replay](GRAPH.md)
+[简体中文](ORDER.zh-CN.md) · [Residual minimization](README.md) · [Qwen inference](../qwen/README.md) · [Model-free replay](GRAPH.md) · [Fewer gathers on ARC](ELISION.md)
 
 Consider a signed byte matrix W with K rows. An order p gathers
 `A[p[i]]` and `W[p[i], :]` together. A pair of rows is safe when **every**
