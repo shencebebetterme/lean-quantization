@@ -19,6 +19,8 @@ Run in the lean-quantization root with Elan and Lean 4.35.0.
 ```sh
 lake build
 lake env lean -DwarningAsError=true examples/digits/Cohort.lean
+# Alternatively, run Lean, leanchecker and an independent Nanoda replay.
+python3 examples/digits/replay_cohort.py
 ```
 
 [The generated certificate](Cohort.lean) contains all 1,797 rows of **ten input codes and a label**, in official test order. There are no model weights or raw input images in the file. It computes both first-index winners and the robustness test for each row with `decide +kernel`, then proves the combined result by [`tally_append`](../../Quantization/Impact.lean). The equation for `Optdigits.checked` has the form
@@ -65,7 +67,7 @@ score[j] = x · W[j] + b[j]
 
 The smallest power-of-two scale covering the training score magnitudes within 127 codes is 16,384. Neither centroids nor calibration use test labels. The second scale is twice the first, giving the motivating ratio 1/2. Both zero points are zero. The [ONNX graph](model.py) uses opset 23 and exports scores, first-stage codes, final codes and winners. The sum of absolute products and bias stays below 2²⁴ for every allowed input, so integer partial sums are exact in binary32. The script checks the ONNX reference evaluator and ONNX Runtime CPU with optimizations on and off against an independent integer computation.
 
-Only the final DQ → Q edge and ArgMax are translated. The Arm TOSA reference model executes direct and corrected PRO-INT FlatBuffers, with and without ArgMax, on the same codes from ONNX Runtime. Each file passes MLIR validation. The script checks every output code and decision, compares the compiled Lean gate on every row and regenerates `Cohort.lean`. A byte comparison against the checked-in certificate detects changes to the input rows even if all aggregate counts stay equal.
+Only the final DQ → Q edge and ArgMax are translated. The Arm TOSA reference model executes direct and corrected PRO-INT FlatBuffers, with and without ArgMax, on the same codes from ONNX Runtime. Each file passes MLIR validation. The script checks every output code and decision, compares the compiled Lean gate on every row and regenerates `Cohort.lean`. It rechecks the proof with Lean and Nanoda. A byte comparison against the checked-in certificate detects changes to the input rows even if all aggregate counts stay equal.
 
 | Artifact | What to inspect |
 |---|---|

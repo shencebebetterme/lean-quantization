@@ -80,7 +80,7 @@ def experiment(folder, train, test, *, uci=True):
                         onnx=a, direct=b, corrected=c, robust=robust)
     print(json.dumps(result, ensure_ascii=False, indent=2), flush=True)
     print("Replaying the labeled score blocks in the Lean kernel", flush=True)
-    certificate(folder, codes, labels, a, b, robust)
+    certificate(folder, codes, labels, a, b, robust, independent=uci)
     if uci:
         for name in ("Cohort.lean", "NOTICE.txt"):
             require((folder / name).read_bytes() == Path(__file__).with_name(name).read_bytes(),

@@ -5,6 +5,7 @@ import csv
 import io
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -50,6 +51,50 @@ def read_profile(shift, iz, oz):
     require([v[0] for v in values if v[1] != v[2]] == scan["mismatch_inputs"], "bad scan")
     return {"args": args, "rows": values, "hidden": scan["hidden_by_saturation"],
             "different": scan["mismatches"], "events": flags["mismatch_inputs"]}
+
+
+def digit_report(old, case):
+    """Replay the entire checked-in cohort with the compiled gate, keeping only changes."""
+    source = (QUANT / "examples/digits/Cohort.lean").read_text(encoding="utf-8")
+    rows = [(json.loads(row), int(label))
+            for row, label in re.findall(r"^  \(#v(\[[^\n]+?\]), (\d)\)", source, re.M)]
+    require(len(rows) == 1797 and all(len(row) == 10 for row, _ in rows), "invalid cohort")
+    inputs = "".join(json.dumps(row) + "\n" for row, _ in rows)
+    result = subprocess.run([QUANT / ".lake/build/bin/qaudit", "argmax", "1073741824", "31", "0", "0"],
+                            input=inputs, text=True, capture_output=True, timeout=60)
+    require(result.returncode == 1, "expected decision changes")
+    decisions = [json.loads(line) for line in result.stdout.splitlines()]
+    features = {}
+    if case:
+        import numpy as np
+        with np.load(case / "io.npz", allow_pickle=False) as archive:
+            require(archive["codes"].tolist() == [row for row, _ in rows] and
+                    archive["labels"].tolist() == [label for _, label in rows],
+                    "unexpected cohort values")
+            for key, field in (("onnx", "onnx"), ("direct", "tosa"), ("corrected", "corrected")):
+                require(archive[key].tolist() == [d[field] for d in decisions],
+                        "cohort differs from graph outputs")
+            for i, cells in enumerate(archive["x"].tolist()):
+                features[i] = "".join("0123456789abcdefg"[x] for x in cells)
+    else:
+        features = {row[0]: row[-1] for row in old["cases"]}
+    changed, bins = [], [0, 0, 0]
+    a = b = robust = 0
+    for i, ((codes, label), row) in enumerate(zip(rows, decisions, strict=True)):
+        ref, direct = row["onnx"], row["tosa"]
+        require(row["row"] == i and ref == row["corrected"], "unexpected repaired decision")
+        a += ref == label
+        b += direct == label
+        robust += row["robust"]
+        if ref == direct:
+            continue
+        category = 0 if ref == label else 1 if direct == label else 2
+        bins[category] += 1
+        glyph = features[i]
+        require(re.fullmatch("[0-9a-g]{64}", glyph) is not None, "invalid 8 × 8 input")
+        changed.append([i, label, ref, direct, category, codes, glyph])
+    require([a, b, robust] == [1589, 1601, 1587] and bins == [12, 24, 4], "bad digit results")
+    return {"rows": len(rows), "ref": a, "direct": b, "robust": robust, "cases": changed}
 
 
 def snapshot(root, case, qwen):
@@ -108,6 +153,7 @@ def main():
     parser.add_argument("--workspace", type=Path, default=QUANT.parent)
     parser.add_argument("--case", type=Path, help="a fresh output of examples/pipeline/demo.py")
     parser.add_argument("--hub-report", type=Path, help="output of examples/hub.py qwen7b --list")
+    parser.add_argument("--digits-case", type=Path, help="check the glyphs against examples/digits/run.py output")
     parser.add_argument("--check", action="store_true", help="fail on stale results, without writing")
     args = parser.parse_args()
     page = HERE / "index.html"
@@ -123,12 +169,13 @@ def main():
         if not args.case:
             replay(root, case, build=True)
         data = snapshot(root, case, qwen)
+        data["digits"] = digit_report(json.loads(old).get("digits"), args.digits_case)
     encoded = json.dumps(data, separators=(",", ":"), sort_keys=True).replace("<", "\\u003c")
     if args.check:
         require(encoded == old, "stale evidence in the offline lab")
     else:
         page.write_text(prefix + begin + encoded + "\n</script>" + suffix)
-    print("Offline lab matches the four CLIs and the complete ArgMax witness list")
+    print("Offline lab matches the four CLIs, all ArgMax pairs and the 1,797-row labeled cohort")
 
 
 if __name__ == "__main__":

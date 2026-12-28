@@ -47,6 +47,25 @@ def check(page):
         updateFlags(x); eq(nums(),[127,127,127]);
         eq(document.querySelectorAll('#result .out .bad').length,Number(x===127));
       }
+      state.mode=3;
+      const groups=[0,1,2].map(g=>db.digits.cases.filter(row=>row[4]===g));
+      eq(groups.map(g=>g.length),[12,24,4]);
+      for(const [group,rows] of groups.entries()){
+        for(const [pos,[id,label,a,b,_,codes]] of rows.entries()){
+          Object.assign(state,{effect:group,sample:pos}); render();
+          const q=codes.map(even), d=codes.map(x=>Math.floor((x+1)/2));
+          eq([a,b],[q.indexOf(Math.max(...q)),d.indexOf(Math.max(...d))]);
+          eq(group,label===a?0:label===b?1:2);
+          eq(nums(),[a,b,a]);
+          eq(document.querySelectorAll('.glyph i').length,64);
+          eq(document.querySelectorAll('.digit-scores .won').length,3);
+          eq(Array.from(document.querySelectorAll('.digit-scores tbody tr'),row=>
+            Array.from(row.cells,c=>Number(c.textContent.replace('−','-')))),
+            codes.map((x,c)=>[c,x,q[c],d[c],q[c]]));
+          if(!$('command').textContent.includes('['+codes.join(',')+']')) throw Error('bad row '+id);
+        }
+      }
+      state.sample=0; state.effect=0;
       state.tab=1;
       for(const bad of [0,1]){
         state.bad=bad; render();
@@ -71,9 +90,9 @@ def check(page):
         for lang in ["zh", "en"]:
             errors = page.evaluate("""lang=>{
               let failed=[];
-              for(const [tab,mode,sat] of [[0,0,0],[0,0,1],[0,1,0],[0,2,0],[1,0,0],[2,0,0],[3,0,0]]){
+              for(const [tab,mode,sat] of [[0,0,0],[0,0,1],[0,1,0],[0,2,0],[0,3,0],[1,0,0],[2,0,0],[3,0,0]]){
                 Object.assign(state,{lang,tab,mode,sat});render();
-                const nodes=[...document.querySelectorAll('body,nav,section,button,.hero,.bar,.cmd,.range,.path,.out,.line,.out>div')];
+                const nodes=[...document.querySelectorAll('body,nav,section,button,.hero,.bar,.cmd,.range,.path,.out,.line,.out>div,.seg,.digit-scores td,.digit-scores th,.digit-totals')];
                 for(const el of nodes) if(el.scrollWidth>el.clientWidth+1)
                   failed.push([tab,mode,el.id||el.className,el.clientWidth,el.scrollWidth]);
                 for(const el of document.querySelectorAll('.slide>span')) if(el.offsetHeight>24)
@@ -100,6 +119,15 @@ def check(page):
     page.click("#mode-1")
     page.click("#pair-0")
     assert page.locator(".out strong").all_text_contents() == ["1", "0", "1"]
+    page.click("#mode-3")
+    assert page.locator(".out strong").all_text_contents() == ["4", "1", "4"]
+    page.click("#effect-1")
+    assert page.locator(".out strong").all_text_contents() == ["4", "7", "4"]
+    page.click("#effect-2")
+    page.click("#digit--1")
+    assert "1364" in page.locator("#digit-view").inner_text()
+    page.click("#digit-1")
+    assert page.locator(".out strong").all_text_contents() == ["3", "9", "3"]
     if failures:
         raise AssertionError(failures[:16])
     print("Passed offline browser checks across 11 widths and two languages")

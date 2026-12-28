@@ -78,6 +78,8 @@ def verify(args, output):
             summary = check("classifier-pipeline", QUANT, data, data["PYTHON"], HERE / "digits.py",
                             output / "digits", "--workspace", root)
             print(summary.strip())
+        else:
+            check("cohort", QUANT, base, sys.executable, "examples/digits/replay_cohort.py")
     lab_args = [sys.executable, HERE / "showcase/refresh.py", "--check", "--case", case,
                 "--workspace", root]
     if args.hub:
@@ -88,7 +90,10 @@ def verify(args, output):
                 r["tensor_count"] == 339 and r["file_bytes"] == 15231271888 and
                 len(r["tensors"]) == 339, "unexpected Hub result")
         lab_args.extend(["--hub-report", output / "hub.log"])
-    check("showcase", QUANT, base, *lab_args)
+    if args.digits:
+        lab_args[0] = data["PYTHON"]
+        lab_args.extend(["--digits-case", output / "digits"])
+    check("showcase", QUANT, data if args.digits else base, *lab_args)
     require(versions == {path.name: revision(path) for path in projects},
             "A checkout changed during verification. Repeat on stable revisions.")
     manifest = {"toolchain": (QUANT / "lean-toolchain").read_text().strip(),

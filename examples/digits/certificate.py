@@ -19,7 +19,7 @@ def literal(labels, a, b, robust):
     return "⟨" + ", ".join(map(str, counts(labels, a, b, robust).values())) + "⟩"
 
 
-def certificate(folder, codes, labels, a, b, robust, block_size=16):
+def certificate(folder, codes, labels, a, b, robust, block_size=16, *, independent=False):
     """Witnesses are int8 score rows after the first Q, paired with digit labels."""
     lines = [
         "import Quantization", "", "open Quantization ArgMax", "namespace Optdigits", "",
@@ -49,5 +49,9 @@ def certificate(folder, codes, labels, a, b, robust, block_size=16):
     lines += ["", "#print axioms checked", "end Optdigits", ""]
     path = folder / "Cohort.lean"
     path.write_text("\n".join(lines), encoding="utf-8")
-    subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", path.resolve()],
-                   cwd=ROOT, check=True, timeout=900)
+    if independent:
+        from replay_cohort import replay_cohort
+        replay_cohort(path)
+    else:
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", path.resolve()],
+                       cwd=ROOT, check=True, timeout=900)

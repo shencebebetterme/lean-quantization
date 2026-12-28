@@ -1,8 +1,10 @@
-# Four verification examples, offline
+# Four Lean projects, offline
 
 Download [index.html](index.html) with the **Download raw file** button and open the saved file in a browser. The script and its small data tables live in that single file. No server, login, package installation or network requests are required to use the controls. Links to source code require repository access. Switch between Chinese and English in the header.
 
-[下载 HTML](index.html) 后直接在浏览器打开。四项实验的检查结果都在同一份文件内，交互无需联网。点开代码链接则需要对应仓库的访问权限。
+[下载 HTML](index.html) 后直接在浏览器打开。四个项目的检查结果都在同一份文件内，交互无需联网。进入「量化转换 → 手写数字」，可按类型检查 40 个发生变化的预测，含原始测试行号、输入特征和逐项分数。点开代码链接则需要对应仓库的访问权限。
+
+Select **Quantization → Digits**, or append `#mode=digits` to the local file URL, to inspect all 40 changed predictions. The default example is test row 154. The page contains 8 × 8 feature intensities for just these changed rows and their derived scores. E. Alpaydin & C. Kaynak, [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI Machine Learning Repository (1998), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [cohort proof and model](../../digits/README.md).
 
 | Project | Experiment | Evidence |
 |---|---|---|
@@ -24,7 +26,7 @@ python3 ../lean-safetensors/examples/hub.py qwen7b --list > /tmp/verified-qwen.j
 python3 examples/pipeline/showcase/refresh.py --check --hub-report /tmp/verified-qwen.json
 ```
 
-The full [verification driver](../verify.py) already includes these checks, with live metadata enabled only by `--hub`. The optional browser test uses a separate Python environment with Playwright and Chromium.
+The full [verification driver](../verify.py) already includes these checks, with live metadata enabled only by `--hub`. The refresh script always replays the compiled decision gate on all 1,797 rows. Passing `--all --digits` to the driver also checks the 40 recorded glyphs against test features in the pinned archive, and all decisions against both graph runtimes. The optional browser test uses a separate Python environment with Playwright and Chromium.
 
 ```sh
 python -m pip install playwright==1.66.1
