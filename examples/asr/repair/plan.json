@@ -1,0 +1,1391 @@
+{
+  "anchors": [
+    "2830-3980-0014",
+    "237-134500-0027",
+    "1188-133604-0040",
+    "908-157963-0027",
+    "4970-29095-0002",
+    "2961-961-0006"
+  ],
+  "catalogue": [
+    {
+      "bytes": 591360,
+      "id": 0,
+      "name": "/layers.0/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 261,
+          "k": 384,
+          "n": 1536,
+          "part": "encoder",
+          "sha256": "b576bbb05213daf69a4bb532e2e5c6acade20fc7fe03adc0f60e0bd17979fa0f",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 590208,
+      "id": 1,
+      "name": "/layers.0/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 272,
+          "k": 1536,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "e8e1b91c95026f3ec9aa008588c25c53f089138fe3fcd7dfd303131eae74def9",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 2,
+      "name": "/layers.0/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 196,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "7151e3f001b7546d5e69c916cbcec339953f7aee3c139e0eb54a1361f71b05bb",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 3,
+      "name": "/layers.0/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 245,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "f06e60b8b2a911242a618472bc3144bbd836bd1f91660fb64e84db04b541dfd6",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 4,
+      "name": "/layers.0/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 195,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "10aa55412bb360e3919d9cf0a61f3228cef075cbff756210c205768ab0068488",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 5,
+      "name": "/layers.0/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 197,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "6a0a7bfbbd1471602d0baf411f83d035e2cfc02f9bdf1720516a5080e81c85f9",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 591360,
+      "id": 6,
+      "name": "/layers.1/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 360,
+          "k": 384,
+          "n": 1536,
+          "part": "encoder",
+          "sha256": "70bd54942950553e34714d42260c8fa19f173ef42dc845c603742ee659ac97d7",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 590208,
+      "id": 7,
+      "name": "/layers.1/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 371,
+          "k": 1536,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "8f6f67f69b2295656cb6534ec2c78768a34e0bc6b4e0a790b0501a915fc050c8",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 8,
+      "name": "/layers.1/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 295,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "510572d868b2554ca2f34601ad8a04f2d2231b91dfe7b599cbf980efb483bc70",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 9,
+      "name": "/layers.1/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 344,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "3c1afdf2c76ccbd1600d548c49d49c10d7f4ad338d6a63e69fb9b50414aa47c8",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 10,
+      "name": "/layers.1/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 294,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "eecc32aae618ef48c0b74a3fa281b05e59b29f4a779ea84051e68463a19897ed",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 11,
+      "name": "/layers.1/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 296,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "a4aa39daaf2a6567312cec081e0d415366984197530d820b21221478ec6591fc",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 591360,
+      "id": 12,
+      "name": "/layers.2/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 459,
+          "k": 384,
+          "n": 1536,
+          "part": "encoder",
+          "sha256": "a05746264ca3bd69e1d5ed069d0b3609a6ec7b876f15c7a9e9156f6efe4226c1",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 590208,
+      "id": 13,
+      "name": "/layers.2/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 470,
+          "k": 1536,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "af2cc3e6496c3b5c9b2b438c0d276dd89e1db209fd1b6048e520256a3a4302b4",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 14,
+      "name": "/layers.2/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 394,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "53ee72ef5d6e58b95f3186d13c3c73572f65214c1cf8940114df4c771ac0c9b6",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 15,
+      "name": "/layers.2/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 443,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "cec0811d64b79b678df590100b8e9608909b77009f021a0e611b2b5021e868c8",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 16,
+      "name": "/layers.2/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 393,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "a3f74a9925f554554e167f61bc2a3557278f4d564d4f25b1d55ce07f914a032b",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 17,
+      "name": "/layers.2/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 395,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "ce9897b240feb20201b8cb3c11d1c1df8cc931c46326c23c820f8371f55c8f0f",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 591360,
+      "id": 18,
+      "name": "/layers.3/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 558,
+          "k": 384,
+          "n": 1536,
+          "part": "encoder",
+          "sha256": "ad43a0cffabce4a7ecf8111b2a19639f786c3e18bac769f1d8379937d11c78c6",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 590208,
+      "id": 19,
+      "name": "/layers.3/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 569,
+          "k": 1536,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "506e85d297a30862c88e222c05fda89a2bf77b351165c1411e0eab15899d9822",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 20,
+      "name": "/layers.3/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 493,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "0784ffd5f366ddd454dec6269b91e31fce0860435911c268e724df708115ffc3",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 21,
+      "name": "/layers.3/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 542,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "d22dd422cea898f6c0cce4282c3d49e5625374b5da91cdd46b8b44bf582b5630",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 22,
+      "name": "/layers.3/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 492,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "61e67d158e46fd54d9a57fe5476297189a8ba9a960ccb1787d4c25788deab819",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 23,
+      "name": "/layers.3/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 494,
+          "k": 384,
+          "n": 384,
+          "part": "encoder",
+          "sha256": "4ec368d8218f6d4eb3a53c1b60f112c97f9918505d2573a80ef8217dddb14719",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 24,
+      "name": "/model/decoder/layers.0/encoder_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 371,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "df6ed0a943056f18d2a34467089b7ef26b8c65923f1a793cabc6b16aacb375fd",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 25,
+      "name": "/model/decoder/layers.0/encoder_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 588,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "311c4ff47a6a684ca64273406a09bb9c1f61991f6fee2341a4f1a973999aaeec",
+          "size": 147840
+        },
+        {
+          "index": 411,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "311c4ff47a6a684ca64273406a09bb9c1f61991f6fee2341a4f1a973999aaeec",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 26,
+      "name": "/model/decoder/layers.0/encoder_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 545,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "c05c203330c2f5eb5c6546eef8f8eb7213bd9edd409cecca93c5af43f495c9dc",
+          "size": 147840
+        },
+        {
+          "index": 376,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "c05c203330c2f5eb5c6546eef8f8eb7213bd9edd409cecca93c5af43f495c9dc",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 27,
+      "name": "/model/decoder/layers.0/encoder_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 372,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "f6f0e264f9425490fb95456060f05e4fb71e3b1a7da07fe929947319e8af695a",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 1182720,
+      "id": 28,
+      "name": "/model/decoder/layers.0/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 604,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder",
+          "sha256": "0610fd83b2e87b2dbca69e70c706bdead2f48143abeae18ec0a15c4fe4b75c01",
+          "size": 591360
+        },
+        {
+          "index": 427,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder_with_past",
+          "sha256": "0610fd83b2e87b2dbca69e70c706bdead2f48143abeae18ec0a15c4fe4b75c01",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 1180416,
+      "id": 29,
+      "name": "/model/decoder/layers.0/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 615,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "053ea555561183347c450c60350b2dfa0574248ddbbd3cfd1aea151ec918e425",
+          "size": 590208
+        },
+        {
+          "index": 438,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "053ea555561183347c450c60350b2dfa0574248ddbbd3cfd1aea151ec918e425",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 30,
+      "name": "/model/decoder/layers.0/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 463,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "bedb9f25556c5db3bb5fe5ac570d60fdf5a7070a9d295f832c548c606e5da17f",
+          "size": 147840
+        },
+        {
+          "index": 305,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "bedb9f25556c5db3bb5fe5ac570d60fdf5a7070a9d295f832c548c606e5da17f",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 31,
+      "name": "/model/decoder/layers.0/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 525,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "15879c4b5e5782044fbfc4d5f5f288db1d9cd864ba9da3a14fec8128b1bbb6f4",
+          "size": 147840
+        },
+        {
+          "index": 356,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "15879c4b5e5782044fbfc4d5f5f288db1d9cd864ba9da3a14fec8128b1bbb6f4",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 32,
+      "name": "/model/decoder/layers.0/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 462,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "87913500e90e4cddd9ed3464465647773dae20c3f121a1989d207ebf8dfd4780",
+          "size": 147840
+        },
+        {
+          "index": 304,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "87913500e90e4cddd9ed3464465647773dae20c3f121a1989d207ebf8dfd4780",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 33,
+      "name": "/model/decoder/layers.0/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 464,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "0dab0d244b763c34d8e4df8c489458a51ab71f2731271de36f7cd2a56bd2d70c",
+          "size": 147840
+        },
+        {
+          "index": 306,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "0dab0d244b763c34d8e4df8c489458a51ab71f2731271de36f7cd2a56bd2d70c",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 34,
+      "name": "/model/decoder/layers.1/encoder_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 373,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "e271707f2231bb50350cbbb4c6bc1ccfbdd563f18dbf67a2143dcb5fa1e3a45b",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 35,
+      "name": "/model/decoder/layers.1/encoder_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 763,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "6320956b2d4a0fc272f6ab9d841c7c8898cc0a384054f96656fd065c7c3dc963",
+          "size": 147840
+        },
+        {
+          "index": 567,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "6320956b2d4a0fc272f6ab9d841c7c8898cc0a384054f96656fd065c7c3dc963",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 36,
+      "name": "/model/decoder/layers.1/encoder_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 720,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "f67a992de8cad4f9ad3ab783ddd3b88e365fbff0f8aa818650f28ac75127d8eb",
+          "size": 147840
+        },
+        {
+          "index": 532,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "f67a992de8cad4f9ad3ab783ddd3b88e365fbff0f8aa818650f28ac75127d8eb",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 37,
+      "name": "/model/decoder/layers.1/encoder_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 374,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "a7f0c2b1704bf5ea62da3535d375d66dbe6fad8230449e3104afe34ab88e9daa",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 1182720,
+      "id": 38,
+      "name": "/model/decoder/layers.1/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 779,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder",
+          "sha256": "9a78ab2122bebdd7ec2961fb980248019f7061741113042971d40ee2bcd95b3d",
+          "size": 591360
+        },
+        {
+          "index": 583,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder_with_past",
+          "sha256": "9a78ab2122bebdd7ec2961fb980248019f7061741113042971d40ee2bcd95b3d",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 1180416,
+      "id": 39,
+      "name": "/model/decoder/layers.1/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 790,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "c22a33df5535d9cc23722336ffd91ca8ef9558be7ac3956d922e97106e419e0d",
+          "size": 590208
+        },
+        {
+          "index": 594,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "c22a33df5535d9cc23722336ffd91ca8ef9558be7ac3956d922e97106e419e0d",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 40,
+      "name": "/model/decoder/layers.1/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 638,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "4db7e6e6b3edfec47d2dfadb7f4c88b5d970fe8894d9ea7ef3adfcf3abf8d66b",
+          "size": 147840
+        },
+        {
+          "index": 461,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "4db7e6e6b3edfec47d2dfadb7f4c88b5d970fe8894d9ea7ef3adfcf3abf8d66b",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 41,
+      "name": "/model/decoder/layers.1/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 700,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "58aff8d61ca9b9780b7b3fd0e67b31e4fd2383b7bee5acb879ed66338db3c175",
+          "size": 147840
+        },
+        {
+          "index": 512,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "58aff8d61ca9b9780b7b3fd0e67b31e4fd2383b7bee5acb879ed66338db3c175",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 42,
+      "name": "/model/decoder/layers.1/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 637,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "fcb2a5068fe3c8d42cbbe97568b1547667d8a5db26c693a937c7c3a194d4829d",
+          "size": 147840
+        },
+        {
+          "index": 460,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "fcb2a5068fe3c8d42cbbe97568b1547667d8a5db26c693a937c7c3a194d4829d",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 43,
+      "name": "/model/decoder/layers.1/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 639,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "c40153b8b6ee9123a32e0dbe0a71b5de41093ec02e43ce3911c4b8f67ac3b76a",
+          "size": 147840
+        },
+        {
+          "index": 462,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "c40153b8b6ee9123a32e0dbe0a71b5de41093ec02e43ce3911c4b8f67ac3b76a",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 44,
+      "name": "/model/decoder/layers.2/encoder_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 375,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "70db4a4c0cf68db25ff10c322601a5d611ba0488835156bbb77735864740f7b8",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 45,
+      "name": "/model/decoder/layers.2/encoder_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 938,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "9e24724bbdda9c16159bf168b952b81d5b274f7caf6343c3f7bbe37470d98532",
+          "size": 147840
+        },
+        {
+          "index": 723,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "9e24724bbdda9c16159bf168b952b81d5b274f7caf6343c3f7bbe37470d98532",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 46,
+      "name": "/model/decoder/layers.2/encoder_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 895,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "90c0471e94dab040df7441a09958013bff05ed409e09ce6e0d838418e38fb6e9",
+          "size": 147840
+        },
+        {
+          "index": 688,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "90c0471e94dab040df7441a09958013bff05ed409e09ce6e0d838418e38fb6e9",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 47,
+      "name": "/model/decoder/layers.2/encoder_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 376,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "50c2ae5543b351d712648d8f1de0169f2ee3ab2236c3f40b7d5462bdbfb08695",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 1182720,
+      "id": 48,
+      "name": "/model/decoder/layers.2/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 954,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder",
+          "sha256": "715a51f942bb79aee1c70a9ca8e5de4773a84f05d114b0d7cfaeda90ebb5e379",
+          "size": 591360
+        },
+        {
+          "index": 739,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder_with_past",
+          "sha256": "715a51f942bb79aee1c70a9ca8e5de4773a84f05d114b0d7cfaeda90ebb5e379",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 1180416,
+      "id": 49,
+      "name": "/model/decoder/layers.2/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 965,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "0c693d07ae0aded54c254cfd2822b43c2c208318f4b100abd8213f30495a13c3",
+          "size": 590208
+        },
+        {
+          "index": 750,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "0c693d07ae0aded54c254cfd2822b43c2c208318f4b100abd8213f30495a13c3",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 50,
+      "name": "/model/decoder/layers.2/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 813,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "c91371d512e6cbf28fb1650430d0400806075eb3291491e6af837c3f43c04526",
+          "size": 147840
+        },
+        {
+          "index": 617,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "c91371d512e6cbf28fb1650430d0400806075eb3291491e6af837c3f43c04526",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 51,
+      "name": "/model/decoder/layers.2/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 875,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "21cd2a0902dafdd93afcbef2d8290c69350de5ed68f2a16696b31bfa3ffd0e7a",
+          "size": 147840
+        },
+        {
+          "index": 668,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "21cd2a0902dafdd93afcbef2d8290c69350de5ed68f2a16696b31bfa3ffd0e7a",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 52,
+      "name": "/model/decoder/layers.2/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 812,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "cc16c8facc837ea614377636d9b3753d7e6cb6f4bac331d18f77a3f903e8615c",
+          "size": 147840
+        },
+        {
+          "index": 616,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "cc16c8facc837ea614377636d9b3753d7e6cb6f4bac331d18f77a3f903e8615c",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 53,
+      "name": "/model/decoder/layers.2/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 814,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "1efae1c91542ece3f6eee71c51b2acf8497150b8acb021e8bd6f004743c1a2e1",
+          "size": 147840
+        },
+        {
+          "index": 618,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "1efae1c91542ece3f6eee71c51b2acf8497150b8acb021e8bd6f004743c1a2e1",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 54,
+      "name": "/model/decoder/layers.3/encoder_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 377,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "947a65876ef31bb91f1ccc1fcfb7bec807db74a09e24c23589e4a42856ff4a33",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 55,
+      "name": "/model/decoder/layers.3/encoder_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 1113,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "0caa14f28bbf10d6bb62f6b42faced8bb72621175008558666b2d6d739ab798f",
+          "size": 147840
+        },
+        {
+          "index": 879,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "0caa14f28bbf10d6bb62f6b42faced8bb72621175008558666b2d6d739ab798f",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 56,
+      "name": "/model/decoder/layers.3/encoder_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 1070,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "185f37a1f5fb302434ab6fb542c47a196b79361da3f7bdda3bf9c10a85b7215f",
+          "size": 147840
+        },
+        {
+          "index": 844,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "185f37a1f5fb302434ab6fb542c47a196b79361da3f7bdda3bf9c10a85b7215f",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 147840,
+      "id": 57,
+      "name": "/model/decoder/layers.3/encoder_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 378,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "7a3c3930f64986f5816015e3773159d5aeb7854fb9532336685109badd7e56d4",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 1182720,
+      "id": 58,
+      "name": "/model/decoder/layers.3/fc1/MatMul_quant",
+      "sites": [
+        {
+          "index": 1129,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder",
+          "sha256": "191f948d342a1d4d877e3d282887a94f48a0be49dd18943d0ad4188a8b489786",
+          "size": 591360
+        },
+        {
+          "index": 895,
+          "k": 384,
+          "n": 1536,
+          "part": "decoder_with_past",
+          "sha256": "191f948d342a1d4d877e3d282887a94f48a0be49dd18943d0ad4188a8b489786",
+          "size": 591360
+        }
+      ]
+    },
+    {
+      "bytes": 1180416,
+      "id": 59,
+      "name": "/model/decoder/layers.3/fc2/MatMul_quant",
+      "sites": [
+        {
+          "index": 1140,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "5fa734654ba88d53e2d077c2e8e6c38b2d096692fcd00c98fd850797a6fbe2e3",
+          "size": 590208
+        },
+        {
+          "index": 906,
+          "k": 1536,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "5fa734654ba88d53e2d077c2e8e6c38b2d096692fcd00c98fd850797a6fbe2e3",
+          "size": 590208
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 60,
+      "name": "/model/decoder/layers.3/self_attn/k_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 988,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "b98869531b10c848af7bec80124afa7d4e687b38ed7d70b84b91b643f7d94c80",
+          "size": 147840
+        },
+        {
+          "index": 773,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "b98869531b10c848af7bec80124afa7d4e687b38ed7d70b84b91b643f7d94c80",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 61,
+      "name": "/model/decoder/layers.3/self_attn/out_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 1050,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "2446b3b6532f59754f39cbf7262bbbdb5e05fdc6c53affff8153241802de9fd1",
+          "size": 147840
+        },
+        {
+          "index": 824,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "2446b3b6532f59754f39cbf7262bbbdb5e05fdc6c53affff8153241802de9fd1",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 62,
+      "name": "/model/decoder/layers.3/self_attn/q_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 987,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "be75eadc261a1ca77a1f6d1c35cc560b26e9d8d765ce4e26cd9a611770c70585",
+          "size": 147840
+        },
+        {
+          "index": 772,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "be75eadc261a1ca77a1f6d1c35cc560b26e9d8d765ce4e26cd9a611770c70585",
+          "size": 147840
+        }
+      ]
+    },
+    {
+      "bytes": 295680,
+      "id": 63,
+      "name": "/model/decoder/layers.3/self_attn/v_proj/MatMul_quant",
+      "sites": [
+        {
+          "index": 989,
+          "k": 384,
+          "n": 384,
+          "part": "decoder",
+          "sha256": "7e244690f25be4e3e20a6478ca944a6deea35877a4b2b8a50f73a437f01ca63c",
+          "size": 147840
+        },
+        {
+          "index": 774,
+          "k": 384,
+          "n": 384,
+          "part": "decoder_with_past",
+          "sha256": "7e244690f25be4e3e20a6478ca944a6deea35877a4b2b8a50f73a437f01ca63c",
+          "size": 147840
+        }
+      ]
+    }
+  ],
+  "held_out": [
+    "6930-75918-0000",
+    "6930-76324-0010",
+    "6930-76324-0017",
+    "6930-81414-0022",
+    "1320-122617-0018",
+    "1320-122617-0031",
+    "1320-122612-0012",
+    "1320-122612-0014",
+    "5639-40744-0006",
+    "5639-40744-0014",
+    "5639-40744-0029",
+    "5639-40744-0030",
+    "260-123440-0019",
+    "260-123440-0020",
+    "260-123286-0002",
+    "260-123286-0015",
+    "7729-102255-0005",
+    "7729-102255-0019",
+    "7729-102255-0023",
+    "7729-102255-0043",
+    "2094-142345-0027",
+    "2094-142345-0028",
+    "2094-142345-0045",
+    "2094-142345-0053",
+    "3575-170457-0011",
+    "3575-170457-0012",
+    "3575-170457-0037",
+    "3575-170457-0048",
+    "7127-75947-0014",
+    "7127-75947-0036",
+    "7127-75947-0039",
+    "7127-75946-0017",
+    "2961-960-0001",
+    "2961-960-0009",
+    "2961-961-0003",
+    "2961-961-0012",
+    "8463-287645-0002",
+    "8463-287645-0005",
+    "8463-294828-0015",
+    "8463-294828-0025",
+    "8230-279154-0010",
+    "8230-279154-0017",
+    "8230-279154-0029",
+    "8230-279154-0036",
+    "7176-92135-0012",
+    "7176-92135-0021",
+    "7176-92135-0029",
+    "7176-88083-0005",
+    "1995-1836-0010",
+    "1995-1837-0000",
+    "1995-1837-0009",
+    "1995-1837-0021",
+    "1284-1181-0009",
+    "1284-1181-0016",
+    "1284-1180-0004",
+    "1284-1180-0030",
+    "5142-36600-0001",
+    "5142-33396-0004",
+    "5142-33396-0021",
+    "5142-33396-0065",
+    "8455-210777-0016",
+    "8455-210777-0022",
+    "8455-210777-0029",
+    "8455-210777-0039",
+    "2830-3980-0002",
+    "2830-3980-0041",
+    "2830-3980-0057",
+    "2830-3980-0074",
+    "4446-2271-0023",
+    "4446-2273-0010",
+    "4446-2273-0020",
+    "4446-2275-0022",
+    "4077-13754-0000",
+    "4077-13754-0007",
+    "4077-13751-0012",
+    "4077-13751-0020",
+    "1221-135767-0020",
+    "1221-135766-0007",
+    "1221-135766-0009",
+    "1221-135766-0012",
+    "908-157963-0000",
+    "908-157963-0001",
+    "908-157963-0026",
+    "908-31957-0001",
+    "7021-79740-0006",
+    "7021-79740-0014",
+    "7021-85628-0003",
+    "7021-85628-0011",
+    "8224-274384-0009",
+    "8224-274381-0002",
+    "8224-274381-0006",
+    "8224-274381-0014",
+    "4507-16021-0022",
+    "4507-16021-0032",
+    "4507-16021-0038",
+    "4507-16021-0042",
+    "672-122797-0002",
+    "672-122797-0024",
+    "672-122797-0028",
+    "672-122797-0062",
+    "5105-28241-0007",
+    "5105-28241-0010",
+    "5105-28241-0016",
+    "5105-28233-0005",
+    "3729-6852-0001",
+    "3729-6852-0018",
+    "3729-6852-0022",
+    "3729-6852-0024",
+    "1089-134691-0006",
+    "1089-134691-0011",
+    "1089-134686-0014",
+    "1089-134686-0016",
+    "1188-133604-0003",
+    "1188-133604-0017",
+    "1188-133604-0020",
+    "1188-133604-0026",
+    "2300-131720-0011",
+    "2300-131720-0027",
+    "2300-131720-0029",
+    "2300-131720-0038",
+    "6829-68769-0007",
+    "6829-68771-0000",
+    "6829-68771-0003",
+    "6829-68771-0030",
+    "1580-141083-0011",
+    "1580-141083-0023",
+    "1580-141084-0008",
+    "1580-141084-0024",
+    "4970-29093-0005",
+    "4970-29093-0015",
+    "4970-29093-0018",
+    "4970-29093-0021",
+    "4992-41797-0011",
+    "4992-23283-0014",
+    "4992-41806-0001",
+    "4992-41806-0004",
+    "61-70968-0025",
+    "61-70968-0044",
+    "61-70970-0024",
+    "61-70970-0028",
+    "8555-284447-0001",
+    "8555-284447-0008",
+    "8555-284447-0012",
+    "8555-284447-0017",
+    "237-134500-0001",
+    "237-134493-0015",
+    "237-126133-0023",
+    "237-126133-0025",
+    "3570-5694-0017",
+    "3570-5694-0021",
+    "3570-5695-0011",
+    "3570-5696-0005",
+    "5683-32879-0010",
+    "5683-32879-0012",
+    "5683-32879-0018",
+    "5683-32866-0007",
+    "121-121726-0005",
+    "121-121726-0006",
+    "121-127105-0004",
+    "121-123852-0004"
+  ],
+  "source_sha256": "91e4fe1a85e9d9cd6c17b5d3244429389439dc944c1afd9de1fcac1c2fbd34b6"
+}
