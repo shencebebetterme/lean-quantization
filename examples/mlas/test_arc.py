@@ -1,20 +1,73 @@
 """ARC scoring and projection controls without model downloads or QEMU."""
 
+from hashlib import sha256
 from pathlib import Path
 from struct import unpack as fields
+import subprocess
 import tempfile
 import unittest
 
 import numpy as np
 
 from arc_exchange import permute, swaps, unsafe
+from arc_gain import certify_cell, events, verify_values
 from arc_prefix import audit_pair
 from arc_proof import captures, load, unpack, verify
 from arc_scores import compare, select, transition, units
 from projection import Query
+from qworker import VOCAB
 
 
 class TestArc(unittest.TestCase):
+    def test_single_cell(self):
+        a = np.array([[3, 4, 5, 6], [7, 8, 253, 253]], dtype="<u1")
+        b = np.array([[0, 1], [2, 3], [-7, 4], [-127, 5]], dtype="<i1")
+        after = (a.astype("<i4") - 253) @ b
+        before = after.copy()
+        before[1, 0] += 1134
+        clip = dict(position=1, channel=2, activation=[253, 253], weight=[-7, -127], pair_sum=-33902)
+        event, = events(dict(clips=1, verified=[dict(column=0, clips=[clip])]))
+        self.assertEqual(event["undo"], -1134)
+        with tempfile.TemporaryDirectory(prefix="arc-cell-") as tmp:
+            result = certify_cell(Path(tmp), event, before, after, a, b)
+            self.assertEqual(result["before"] - result["after"], 1134)
+            for args in [(dict(event, channel=0), before, after, a, b),
+                         (event, before, after, a[:-1], b),
+                         (event, before, after, a, np.zeros_like(b))]:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    certify_cell(Path(tmp), *args)
+            after[0, 1] += 1
+            with self.assertRaises(subprocess.CalledProcessError):
+                certify_cell(Path(tmp), event, before, after, a, b)
+            a[1] = 253
+            after = (a.astype("<i4") - 253) @ b
+            before = after.copy()
+            before[1, 0] = 1134
+            result = certify_cell(Path(tmp), event, before, after, a, b, zero=253)
+            self.assertEqual((result["before"], result["after"]), (1134, 0))
+            with self.assertRaises(subprocess.CalledProcessError):
+                certify_cell(Path(tmp), event, before, after, a, b, zero=254)
+
+    def test_repeat_and_accumulated_corrections(self):
+        spec = dict(corrections=[(0, 1, 3), (0, 1, 8), (0, 1, -1)], tokens=[0, 1, 2], gold=1)
+        counts = np.array([0, 3, 1, 2, 2, 1], dtype="<i4")
+        raw = np.tile(np.array([[7, 0, 0]], dtype="<i4"), (6, 1, 1))
+        changed = raw.copy()
+        changed[:, 0, 1] = [0, 10, 3, 11, 11, 3]
+        scores = np.zeros((6, VOCAB), dtype="<f4")
+        scores[:, :3] = changed[:, 0]
+        report = dict(projection=dict(rows=1, n=3, left_sha256=sha256(raw[0]).hexdigest(),
+                                      right_sha256=sha256(changed[1]).hexdigest()))
+        data = dict(counts=counts, scores=scores, raw=raw, changed=changed)
+        self.assertEqual(verify_values(data, spec, report), (1, 2, 3))
+        scores[-1, -1] = -0.
+        with self.assertRaisesRegex(ValueError, "repeated call"):
+            verify_values(data, spec, report)
+        scores[-1, -1] = 0.
+        changed[2, 0, 2] = 5
+        with self.assertRaises(AssertionError):
+            verify_values(data, spec, report)
+
     def test_unchanged_winner_does_not_hide_modified_score(self):
         for family in ("qwen25", "qwen3"):
             qs, left, right = [], [], []
@@ -46,7 +99,7 @@ class TestArc(unittest.TestCase):
         self.assertEqual(ab[20:24], bytes.fromhex("ffff7fff"))
         self.assertEqual(bb[:4], bytes([3, 2, 1, 1]))
         self.assertEqual(packed["exchange"], [bb, ab, bb, ab])
-        body = ab*32 + bb*32 + ab*32 + b"".join(packed["exchange"])
+        body = ab*32 + bb*32 + ab*32 + b"".join(packed["exchange"]) + ab*4 + bb*32 + ab*32
         self.assertEqual(unpack("qwen25", body)["exchange"], packed["exchange"])
         for data in (body[:-1], body+b"\0"):
             with self.assertRaises(ValueError):

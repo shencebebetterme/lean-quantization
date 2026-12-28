@@ -1,6 +1,6 @@
 # 在 AVX2 模拟环境中验证多项选择
 
-[English](ARC.md) · [Qwen2.5](QWEN.zh-CN.md) · [Qwen3](QWEN3.zh-CN.md)
+[English](ARC.md) · [Qwen2.5](QWEN.zh-CN.md) · [Qwen3](QWEN3.zh-CN.md) · [全零行干预](MERCURY.zh-CN.md)
 
 对固定的 **32 道 ARC 题**，原版 ORT CPU 执行提供程序关闭图优化时，
 有符号通道重排使 Qwen2.5-0.5B-Instruct 改选 **23** 题，Qwen3-0.6B 改选 **12** 题。
@@ -65,9 +65,10 @@ Qwen3 的三张图在两种 CPU 上切换该开关，最终全词表都逐字节
 
 ## 无模型权重重放
 
-[Qwen2.5](arc-qwen25.bin) 和 [Qwen3](arc-qwen3.bin) 的分数文件合计 8,976 字节。
+[Qwen2.5](arc-qwen25.bin) 和 [Qwen3](arc-qwen3.bin) 的分数文件合计 12,408 字节。
 每个文件的前 32 条比较关闭图优化时的客体 `stock` → `perm`，再 32 条比较开启优化时的相同两条路径，
-再 32 条比较关闭优化的 `perm` 在客体与原生上的结果。最后 4 条或 8 条将下文保留各个风险对的布局与全部修复的局部布局做比较。
+再 32 条比较关闭优化的 `perm` 在客体与原生上的结果。随后 4 或 8 条将不同风险子集与局部安全布局比较。
+两份文件另含 4 或 10 条针对首个增分问题的记录，Qwen2.5 再附两组各 32 条相邻交换对照。
 [每条 44 字节](../../Quantization/Choice.lean)，包含两个各 5 项的 binary32 分数行，以及四个单字节字段，
 依次为选项数减一、金标和两个预测。
 
@@ -98,13 +99,13 @@ Q3OUT="$T/arc-qwen3"
 "$PY" examples/deploy/run.py prepare qwen3 --cache "$CACHE" --output "$Q3OUT" --controls
 
 ARGS=(--cache "$CACHE" --qemu "$QEMU" --jobs 4 --custom --optimized
-      --library "$QOUT/kernel.so" --protocol-check --isolate)
-"$PY" examples/mlas/arc.py --family qwen25 --output "$QOUT" "${ARGS[@]}"
+      --library "$QOUT/kernel.so" --protocol-check --isolate --gain)
+"$PY" examples/mlas/arc.py --family qwen25 --output "$QOUT" --adjacent "${ARGS[@]}"
 "$PY" examples/mlas/arc.py --family qwen3 --output "$Q3OUT" "${ARGS[@]}"
 ```
 
 - `--guest-only` 跳过原生运行，使用时去掉 `--protocol-check`。
-- `--native-only` 跳过 QEMU，使用时去掉 `--isolate`。
+- `--native-only` 跳过 QEMU，使用时去掉 `--isolate`、`--gain` 和 `--adjacent`。
 - `--custom` 添加禁用图优化的 `raw`、`sparse` 对照路径。只使用标准图时可去掉该参数和 `--library`。
 - `--optimized` 为原图、重排图、重编码图增加默认 `ORT_ENABLE_ALL` 对照。所有会话使用 4 个算子内线程、1 个算子间线程，关闭算子内自旋。
 - `--protocol-check` 用 `evaluate.py --limit 16` 独立再跑每条原生路径。`--reference DIR` 另行核对
@@ -115,7 +116,7 @@ ARGS=(--cache "$CACHE" --qemu "$QEMU" --jobs 4 --custom --optimized
   去掉 `--protocol-check` 即可完全跳过模型推理。
 
 每个模型在输出目录的 `mlas-arc/trace.json` 中保存报告。每个全词表文件保存 32 题最后一行的
-binary32 分数，大小为 19,447,808 字节，完整运行每个模型共 16 个这样的文件。
+binary32 分数，大小为 19,447,808 字节，完整运行 Qwen2.5 有 19 个文件，Qwen3 有 16 个。
 前缀实验还需要额外临时空间，最大的一组 8 张图合计约 5 GB。
 报告记录题目 ID、提示词摘要、逐行全词表摘要、各候选的分数与位模式、分测试集计数和配对比较。
 再次运行会替换该报告。
@@ -123,7 +124,7 @@ binary32 分数，大小为 19,447,808 字节，完整运行每个模型共 16 �
 ## 从全词表检查答案
 
 ```bash
-lake --wfail build qgreedy qorder
+lake --wfail build qgreedy qorder Quantization.Pair.Zero
 python3 examples/mlas/test_choices.py
 "$PY" examples/mlas/test_arc.py
 lake env lean --run examples/mlas/Choices.lean 151936 "$QOUT/mlas-arc" stock perm
@@ -200,6 +201,55 @@ Qwen3 出现 110 次饱和，改变了 73 个单元。改变都集中在表中�
 
 在分数文件的单次交换实验分组中，即使独立地将每个布局末行的四个选项分数在 2⁻¹⁴⁹ 的整数格点上扰动 ±1/32，
 12 个布局的选择也都不会改变。
+
+## 从答错到答对的一处整数修正
+
+`--gain` 选择固定 32 题中第一道由错变对的题。两个模型均选中
+ARC-Challenge 第 3 题 `Mercury_407327`。两组相邻投影布局都使答案从 A 变为 D。
+在其中一个固定布局中插入标准 int32 Add，按行号、列号和通道对的顺序消除实测误差。
+先核对两个端点与对应布局的每个词表字节，再用二分法找到相邻两次答案变化。
+末尾先复跑较大的修正数，再复跑较小的修正数。
+
+| 模型 | 重排的投影数 | 修正事件数 | 唯一变化的单元 | 之前 | 之后 |
+|---|---:|---:|---|---:|---:|
+| Qwen2.5 | 27 → 28 | 23 → 24，共 90 | [24, 62] | 1,134 | 0 |
+| Qwen3 | 101 → 102 | 130 → 131，共 175 | [67, 35] | −5,691 | 10,670 |
+
+Qwen2.5 第 24 行的 4,864 个编码都等于零点。可[离线重放完整张量](MERCURY.zh-CN.md)，
+包括全词表 A → D 的变化。Qwen3 的相应激活行有非零值，第 14 层注意力输出投影
+的 175 次饱和改变了 91 个单元。新增的一次修正来自通道 1570 和 1571，
+其未扣零点的和为 218 × 108 + 208 × 123 = 49,128，比 32,767 大 16,361。
+
+[Correction.lean](Correction.lean) 检查整个整数张量，确认仅一处变化且变化量等于
+该对通道的饱和误差，并给出任意部分修正的 int32 上界。
+检测到全零行时还用原始权重重算全部列，证明结论适用于拓宽后部分和的任意累加顺序。
+`gain` 分数组依次比较两个重排前缀、两次相邻修正，再将每个保留风险的子集与局部安全布局比较。
+多次干预针对同一道题，不计入新样本。
+
+## 同一个相邻交换在两种布局下的效果
+
+`--adjacent` 比较原始 Qwen2.5 图和其余 167 个投影均已重排的图。
+两张图都在第 3 层 MLP 下投影应用相同的 **2247 ↔ 2248** 通道交换。
+[构图检查](arc_factor.py) 确认撤销此次改动后，两张图均逐字节恢复到各自的来源。
+
+| 其余 167 个投影 | 不交换答对 | 交换后答对 | 改答 | 得分增加 | 得分减少 |
+|---|---:|---:|---:|---:|---:|
+| 保留原样 | 5 / 32 | 13 / 32 | 17 | 8 | 0 |
+| 全部重排 | 4 / 32 | 15 / 32 | 26 | 13 | 2 |
+
+两项改动同时应用时，4,861,952 个词表分数都与 `perm` 逐字节相同。
+两者对具体题目的影响有交互。
+
+| ARC-Challenge 行号 | 金标 | 原图 | 仅交换 | 仅其余重排 | 两者同时 |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 2 | C | A | **C** | A | B |
+| 3 | D | A | A | A | **D** |
+| 4 | D | C | C | **D** | C |
+| 14 | C | B | **C** | **C** | D |
+
+[Layouts.lean](Layouts.lean) 证明上述答题正误关系。
+第 2–4 题各分数独立扰动 ±1/32，第 14 题独立扰动 ±1/128 后结论仍成立。
+其中第 14 题单独应用任一改动都答对，两项同时应用却答错。
 
 ## 数据来源
 

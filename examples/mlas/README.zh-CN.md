@@ -1,6 +1,6 @@
 # 在原版 ONNX Runtime CPU 执行提供程序上运行 MiniLM
 
-[English](README.md)
+[English](README.md) · [全零行干预](MERCURY.zh-CN.md)
 
 自回归生成见 [Qwen2.5](QWEN.zh-CN.md) 和 [Qwen3](QWEN3.zh-CN.md) 的 KV 缓存实验。
 [ARC 实验](ARC.zh-CN.md) 定位了三处单次通道交换引发的选项变化，并提供不依赖模型权重的分数证明。

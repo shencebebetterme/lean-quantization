@@ -1,6 +1,7 @@
 """Replay the Softmax, channel order, captured column and greedy theorems."""
 
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 
@@ -11,9 +12,12 @@ from replay import invoke
 
 
 def main():
+    subprocess.run(["lake", "--wfail", "build", "Quantization.Choice", "Quantization.Pair.Zero"],
+                   cwd=HERE.parents[1], check=True, stdout=sys.stderr)
     with tempfile.TemporaryDirectory(prefix="mlas-proof-") as tmp:
         path = Path(tmp)
-        for module in ("Softmax", "Adjacent", "Boundaries", "Projection", "Choices", "OnePair", "Correction"):
+        for module in ("Softmax", "Adjacent", "Boundaries", "Projection", "Choices", "OnePair",
+                       "Correction", "Mercury", "Layouts"):
             invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
                    "-o", path / f"{module}.olean", HERE / f"{module}.lean")
         for module, namespace, names in (
@@ -23,7 +27,11 @@ def main():
             ("Projection", "Mlas.Projection", ("offsets", "sound")),
             ("Choices", "Mlas.Choices", ("offsets", "sound", "first", "swing")),
             ("OnePair", "Mlas.OnePair", ("spec", "minimum", "difference", "equal_iff")),
-            ("Correction", "Mlas.Correction", ("one_bound", "bounds", "remaining", "step", "support", "offsets")),
+            ("Correction", "Mlas.Correction", ("one_bound", "bounds", "remaining", "step", "support", "offsets",
+                                              "zero_row", "qwen_zero_cell")),
+            ("Mercury", "Mlas.Mercury", ("sound", "centered", "defects", "one_cell", "offsets",
+                                        "record_valid", "unrestricted", "answers")),
+            ("Layouts", "Mlas.Layouts", ("sound", "pattern", "hits", "reversal")),
             ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes",
                                                  "from_clean_bytes")),
             ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),

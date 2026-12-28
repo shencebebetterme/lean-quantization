@@ -83,8 +83,9 @@ def graph_hash(model, path):
     return sha256(path)
 
 
-def search(guest, family, graphs, root, indices, question, codes, endpoints, *, reuse=False, replay=False):
-    """Preserve a bracket whose left endpoint agrees with the original answer."""
+def search(guest, family, graphs, root, indices, question, codes, endpoints, *,
+           reuse=False, replay=False, gain=False):
+    """Keep the original answer at the left end or a correct answer at the right."""
     root.mkdir(exist_ok=True)
     prompts = root / "ids.json"
     prompts.write_text(json.dumps([indices]), encoding="ascii")
@@ -115,12 +116,15 @@ def search(guest, family, graphs, root, indices, question, codes, endpoints, *, 
     first, old = evaluate(low)
     last, new = evaluate(high)
     check(old != new, "no answer change")
+    if gain:
+        check(new == question["gold"], "expected a gain")
     for row, expected in zip((first, last), endpoints, strict=True):
         check(row.tobytes() == expected.tobytes(), "prefix endpoint differs from its original graph")
     while high - low > 1:
         k = (low + high) // 2
         _, answer = evaluate(k)
-        if answer == old:
+        on_left = answer != new if gain else answer == old
+        if on_left:
             low = k
         else:
             high = k

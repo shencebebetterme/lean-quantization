@@ -13,6 +13,11 @@ from verify import HERE
 ROOT = HERE.parents[1]
 PAIRS = (
     ("stock", "perm"),
+    ("stock", "adjacent"),
+    ("except", "both"),
+    ("stock", "except"),
+    ("adjacent", "both"),
+    ("both", "perm"),
     ("raw", "sparse"),
     ("optimized-stock", "optimized-perm"),
     ("native-raw", "native-sparse"),

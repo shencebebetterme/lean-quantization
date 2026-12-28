@@ -32,6 +32,7 @@ MODELS = {
 }
 STANDARD = ("stock", "perm", "recode")
 CONTROL = ("raw", "sparse")
+ADJACENT = ("adjacent", "except", "both")
 LIMIT = 16
 
 
@@ -52,6 +53,9 @@ def jobs(args):
             continue
         for key in STANDARD + (CONTROL if args.custom else ()):
             yield Job(key, native, False)
+        if args.adjacent and not native:
+            for key in ADJACENT:
+                yield Job(key, native, False)
         if args.optimized:
             for key in STANDARD:
                 yield Job(key, native, True)
@@ -127,6 +131,25 @@ def collect(args, pins, batch, graphs, prompts, library, directory):
                               shape=(2 * LIMIT, VOCAB)) for j in batch}
 
 
+def local(graphs, info, directory):
+    """Reproduce the Qwen2.5 generation controls and cross both edits."""
+    from arc_factor import compose
+    from qproj import local_graphs
+
+    paths, proof = local_graphs(graphs["stock"], graphs["perm"], directory)
+    pinned = json.loads((HERE / "qwen.json").read_text())["graphs"]
+    pinned["both"] = "464b852d47ffd037210ad8bebc465405224a4756558ffa9193174845ac257a88"
+    paths["both"] = directory / "both.onnx"
+    compose(graphs["stock"], paths["adjacent"], directory / "same.onnx")
+    check(filecmp.cmp(paths["adjacent"], directory / "same.onnx", shallow=False), "wrong local edit")
+    compose(paths["except"], paths["adjacent"], paths["both"])
+    for key in ADJACENT:
+        check(sha256(paths[key]) == pinned[key], "unexpected adjacent control graph")
+        info["graphs"][key] = pinned[key]
+    info["adjacent_order"] = proof
+    return graphs | paths
+
+
 def compare_reference(where, job, info, result, directory, *, fresh):
     reference = json.loads((where / "summary.json").read_text())
     for key in ("protocol", "answer_ids", "tokenizer_sha256"):
@@ -194,9 +217,15 @@ def run(args):
     library = args.library or args.output / "kernel.so"
     if args.custom and (not args.replay or args.protocol_check):
         info["kernel_sha256"] = sha256(library)
-    targets = ["qgreedy", "qorder"] if args.isolate else ["qgreedy"]
+    targets = ["qgreedy", "qorder"] if args.isolate or args.gain or args.adjacent else ["qgreedy"]
+    if args.gain:
+        targets.append("Quantization.Pair.Zero")
+    if args.adjacent:
+        targets.append("Quantization.Choice")
     subprocess.run(["lake", "--wfail", "build", *targets], check=True, cwd=ROOT)
-    full = collect(args, pins, batch, graphs, prompts, library, directory)
+    with tempfile.TemporaryDirectory(prefix="arc-local-", dir=directory) as work:
+        models = local(graphs, info, Path(work)) if args.adjacent else graphs
+        full = collect(args, pins, batch, models, prompts, library, directory)
     questions = info["questions"]
     widths = np.array([q["choices"] for q in questions], dtype=np.uint8)
     widths.tofile(directory / "widths.u8")
@@ -218,6 +247,12 @@ def run(args):
         encoded = json.dumps(isolated, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         check(digest(encoded).hexdigest() == pins["prefix"][args.family], "prefix experiment changed")
         report["isolation"] = isolated
+    if args.gain:
+        from arc_gain import gain
+        found = gain(args, graphs, directory, prompts, questions, info["answer_ids"], full)
+        encoded = json.dumps(found, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        check(digest(encoded).hexdigest() == pins["gain"][args.family], "gain experiment changed")
+        report["gain"] = found
     arc_proof.verify(report)
     protocol.write_json(directory / "trace.json", report)
     print("PASS", len(questions), "questions on", len(results), "routes")
@@ -234,6 +269,8 @@ def main():
     parser.add_argument("--optimized", action="store_true", help="also use ORT_ENABLE_ALL")
     parser.add_argument("--custom", action="store_true", help="add raw and sparse AVX2 controls")
     parser.add_argument("--isolate", action="store_true", help="isolate one projection on the first changed answer")
+    parser.add_argument("--gain", action="store_true", help="isolate one pair correction on the first gained answer")
+    parser.add_argument("--adjacent", action="store_true", help="test Qwen2.5's layer 3 swap and its complement")
     parser.add_argument("--library", type=Path, help="control library for --custom")
     parser.add_argument("--protocol-check", action="store_true", help="repeat native runs through evaluate.py")
     parser.add_argument("--reference", type=Path, help="compare existing evaluate.py runs in DIR/stock etc.")
@@ -246,8 +283,10 @@ def main():
     args = parser.parse_args()
     if args.guest_only and (args.protocol_check or args.reference):
         parser.error("native reference checks require native captures")
-    if args.native_only and args.isolate:
-        parser.error("--isolate requires the guest runs")
+    if args.native_only and (args.isolate or args.gain or args.adjacent):
+        parser.error("--isolate, --gain and --adjacent require the guest runs")
+    if args.adjacent and args.family != "qwen25":
+        parser.error("--adjacent requires Qwen2.5")
     run(args)
 
 

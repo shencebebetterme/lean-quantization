@@ -10,20 +10,24 @@ from qworker import LAYOUTS, VOCAB, empty
 from replay import session
 
 
-def run(model, prompts, out, family, optimized=False, library=None, taps=None):
-    runtime = session(model, library, threads=4, enable_all=optimized)
+def inputs(family, ids):
     layout = LAYOUTS[family]
     past = {f"past_key_values.{name}": value
             for name, value in zip(layout.names, empty(layout), strict=True)}
+    return dict(past, input_ids=np.array([ids], np.int64),
+                attention_mask=np.ones((1, len(ids)), np.int64),
+                position_ids=np.arange(len(ids), dtype="i8")[None, :])
+
+
+def run(model, prompts, out, family, optimized=False, library=None, taps=None):
+    runtime = session(model, library, threads=4, enable_all=optimized)
     rows = json.loads(prompts.read_text(encoding="utf-8"))
     if taps and (len(rows) != 1 or optimized or library):
         raise ValueError("diagnostics expect one unoptimized prompt without a plugin")
     extra = [v.name for v in runtime.get_outputs()[-3:]] if taps else []
     with out.open("xb") as stream:
         for row, ids in enumerate(rows):
-            feeds = dict(past, input_ids=np.array([ids], np.int64),
-                         attention_mask=np.ones((1, len(ids)), np.int64),
-                         position_ids=np.arange(len(ids), dtype="i8")[None, :])
+            feeds = inputs(family, ids)
             logits, *measurements = runtime.run(["logits", *extra], feeds)
             if logits.dtype != np.dtype("<f4") or logits.shape != (1, len(ids), VOCAB):
                 raise ValueError("unexpected ARC logit tensor")

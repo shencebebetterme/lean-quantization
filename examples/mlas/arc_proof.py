@@ -12,15 +12,20 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 EXCHANGES = {"qwen25": 4, "qwen3": 8}
+GAINS = {"qwen25": 4, "qwen3": 10}
 PAIRS = {"disabled": ("stock", "perm"),
          "optimized": ("optimized-stock", "optimized-perm"),
          "cross": ("perm", "native-perm")}
+LOCAL = {"adjacent": ("stock", "adjacent"), "context": ("except", "both")}
 STRIDE = 44
 
 
 def unpack(family, data):
     groups = {}
-    for key, count in {**dict.fromkeys(PAIRS, 32), "exchange": EXCHANGES[family]}.items():
+    sizes = {**dict.fromkeys(PAIRS, 32), "exchange": EXCHANGES[family], "gain": GAINS[family]}
+    if family == "qwen25":
+        sizes.update(dict.fromkeys(LOCAL, 32))
+    for key, count in sizes.items():
         chunk, data = data[:count*STRIDE], data[count*STRIDE:]
         if len(chunk) != count*STRIDE:
             raise ValueError(f"truncated {family} score records")
@@ -49,19 +54,49 @@ def pack(question, left, right):
     return struct.pack("<4B10I", n-1, question["gold"], left["prediction"], right["prediction"], *words)
 
 
+def exchanges(question, diagnostic):
+    variants = diagnostic["exchange"]["records"]
+    clean = variants["keep-none"]["rows"][0]
+    keys = sorted(variants, key=lambda k: (k.count("-") if k != "keep-none" else 0, k))
+    return [pack(question, variants[key]["rows"][0], clean) for key in keys]
+
+
+def gains(question, found):
+    before, after = [found["steps"][f"prefix-{found[k]}"]["rows"][0] for k in ("low", "high")]
+    cell = found["cell"]
+    left, right = [cell["scores"]["rows"][cell[k]] for k in ("left", "right")]
+    return [pack(question, before, after), pack(question, left, right), *exchanges(question, found)]
+
+
 def captures(report):
     results = report["results"]
-    for section, (left, right) in PAIRS.items():
+    for section, (left, right) in (PAIRS | LOCAL).items():
         if left in results and right in results:
             yield section, [pack(*items) for items in zip(
                 report["questions"], results[left]["rows"], results[right]["rows"], strict=True)]
     if "isolation" in report:
         isolated = report["isolation"]
         question = report["questions"][isolated["sample_id"]]
-        variants = isolated["exchange"]["records"]
-        clean = variants["keep-none"]["rows"][0]
-        keys = sorted(variants, key=lambda k: (k.count("-") if k != "keep-none" else 0, k))
-        yield "exchange", [pack(question, variants[key]["rows"][0], clean) for key in keys]
+        yield "exchange", exchanges(question, isolated)
+    if "gain" in report:
+        found = report["gain"]
+        yield "gain", gains(report["questions"][found["sample_id"]], found)
+
+
+def verify_layouts(pinned):
+    records = json.loads(subprocess.check_output(
+        ["lake", "env", "lean", "-DwarningAsError=true", "--run", HERE / "Layouts.lean"],
+        cwd=ROOT, text=True))
+    expected = [[int.from_bytes(pinned[key][i], "little") for key in LOCAL] for i in [2, 3, 4, 14]]
+    if records != expected:
+        raise ValueError("layout records differ from the certified answers")
+
+
+def verify_mercury(pinned):
+    import mercury
+    manifest = mercury.unpack()[0]
+    if pinned["gain"][1] != mercury.packed(manifest):
+        raise ValueError("cell records differ from the full Mercury capture")
 
 
 def verify(report):
@@ -69,20 +104,33 @@ def verify(report):
     for section, records in captures(report):
         if pinned[section] != records:
             raise ValueError(f"score records changed in {section}")
+    if report["family"] == "qwen25":
+        if "both" in report["results"]:
+            verify_layouts(pinned)
+        if "gain" in report:
+            verify_mercury(pinned)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--family", choices=EXCHANGES)
-    parser.add_argument("--section", choices=[*PAIRS, "exchange"])
+    parser.add_argument("--section", choices=[*PAIRS, "exchange", "gain", *LOCAL])
     args = parser.parse_args()
+    if args.family == "qwen3" and args.section in LOCAL:
+        parser.error("the local swaps use Qwen2.5")
     sys.path.insert(0, str(HERE.parent / "arc"))
     import prove
 
     subprocess.run(["lake", "--wfail", "build", "Quantization.Choice"], cwd=ROOT,
                    check=True, stdout=sys.stderr)
     for family in [args.family] if args.family else EXCHANGES:
-        for section, records in load(family).items():
+        pinned = load(family)
+        if family == "qwen25":
+            if args.section is None or args.section in LOCAL:
+                verify_layouts(pinned)
+            if args.section in (None, "gain"):
+                verify_mercury(pinned)
+        for section, records in pinned.items():
             if args.section and args.section != section:
                 continue
             with tempfile.TemporaryDirectory(prefix="arc-score-") as directory:

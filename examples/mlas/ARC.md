@@ -1,6 +1,6 @@
 # Multiple choice under AVX2 emulation
 
-[简体中文](ARC.zh-CN.md) · [Qwen2.5](QWEN.md) · [Qwen3](QWEN3.md)
+[简体中文](ARC.zh-CN.md) · [Qwen2.5](QWEN.md) · [Qwen3](QWEN3.md) · [A zero row](MERCURY.md)
 
 In a fixed sample of **32 ARC questions**, reordering signed channels
 changed **23** answers from Qwen2.5-0.5B-Instruct and **12** from Qwen3-0.6B on the
@@ -85,11 +85,12 @@ and `raw` with optimizations disabled.
 ## Replay the answer changes without weights
 
 The [Qwen2.5](arc-qwen25.bin) and [Qwen3](arc-qwen3.bin) score files total
-8,976 bytes. The first 32 records compare guest `stock` → `perm` with graph
+12,408 bytes. The first 32 records compare guest `stock` → `perm` with graph
 optimizations disabled. The next 32 repeat the comparison with optimizations
 enabled. The next 32 compare guest → native `perm` with optimizations disabled.
-The last four or eight records compare each retained subset below to the
-all-safe local layout. A 44-byte record follows the
+The next four or eight records compare each retained subset below to the
+all-safe local layout. The files also include four or ten records for the
+first gain, followed in Qwen2.5 by two 32-record adjacent-swap controls. A 44-byte record follows the
 [paired-score format](../../Quantization/Choice.lean). It contains two
 five-word rows plus four bytes for width minus one, gold and both winners.
 
@@ -126,13 +127,13 @@ Q3OUT="$T/arc-qwen3"
 "$PY" examples/deploy/run.py prepare qwen3 --cache "$CACHE" --output "$Q3OUT" --controls
 
 ARGS=(--cache "$CACHE" --qemu "$QEMU" --jobs 4 --custom --optimized
-      --library "$QOUT/kernel.so" --protocol-check --isolate)
-"$PY" examples/mlas/arc.py --family qwen25 --output "$QOUT" "${ARGS[@]}"
+      --library "$QOUT/kernel.so" --protocol-check --isolate --gain)
+"$PY" examples/mlas/arc.py --family qwen25 --output "$QOUT" --adjacent "${ARGS[@]}"
 "$PY" examples/mlas/arc.py --family qwen3 --output "$Q3OUT" "${ARGS[@]}"
 ```
 
 - `--guest-only` skips native runs. Omit `--protocol-check` with this flag.
-- `--native-only` skips QEMU. Omit `--isolate` with this flag.
+- `--native-only` skips QEMU. Omit `--isolate`, `--gain` and `--adjacent` with this flag.
 - `--custom` adds the `raw` and `sparse` controls with optimizations
   disabled. Omit it and `--library` to run just the stock ORT provider.
 - `--optimized` adds `ORT_ENABLE_ALL` for the original, permuted and recoded
@@ -151,8 +152,8 @@ ARGS=(--cache "$CACHE" --qemu "$QEMU" --jobs 4 --custom --optimized
 
 The driver writes `mlas-arc/trace.json` under each output directory.
 Each raw file stores the entire last binary32 logit row per question,
-19,447,808 bytes for the 32 prompts. A complete run has 16 such files
-per model. The largest prefix experiment also uses about 5 GB
+19,447,808 bytes for the 32 prompts. A complete run has 19 such files
+for Qwen2.5 and 16 for Qwen3. The largest prefix experiment also uses about 5 GB
 of temporary space for eight graphs.
 Each report includes the question IDs, prompts' hashes, final row
 hashes, answer values and bit patterns, correct counts per split,
@@ -161,7 +162,7 @@ and paired comparisons. Rerunning the driver replaces the report.
 ## Checking decisions from the vocabulary bytes
 
 ```bash
-lake --wfail build qgreedy qorder
+lake --wfail build qgreedy qorder Quantization.Pair.Zero
 python3 examples/mlas/test_choices.py
 "$PY" examples/mlas/test_arc.py
 lake env lean --run examples/mlas/Choices.lean 151936 "$QOUT/mlas-arc" stock perm
@@ -267,6 +268,67 @@ empirical. The results supply no hardware timing claim.
 In the packed exchange section, all twelve selections survive independent
 integer score perturbations of up to ±1/32 on the 2⁻¹⁴⁹ lattice. This
 statement concerns the final four answer scores of every layout tested.
+
+## One correction changed a wrong answer to the right one
+
+`--gain` selects the first gain among the original 32 questions.
+Both models selected ARC-Challenge row 3, `Mercury_407327`.
+Each switched A → D in a pair of neighboring projection layouts.
+In one fixed layout, an extra standard int32 Add removed the measured
+errors in order of position, column and pair. The endpoint checks
+compared every vocabulary byte with the two original layouts.
+Bisection then found neighboring correction counts with different
+answers. The last two calls repeated the high count then the low count.
+
+| Model | Reordered projections | Corrections | One changed cell | Before | After |
+|---|---:|---:|---|---:|---:|
+| Qwen2.5 | 27 → 28 | 23 → 24 of 90 | [24, 62] | 1,134 | 0 |
+| Qwen3 | 101 → 102 | 130 → 131 of 175 | [67, 35] | −5,691 | 10,670 |
+
+For Qwen2.5, all 4,864 codes of row 24 equal the zero point.
+[Replay the full captured tensors](MERCURY.md) including the unrestricted
+A → D change. For Qwen3 the activation row is nonzero. Its layer 14
+attention output has 175 clipping events in 91 cells. The additional
+correction comes from channel 1570 paired with 1571. Their uncentered
+sum 218 × 108 + 208 × 123 = 49,128 exceeds 32,767 by 16,361.
+
+[Correction.lean](Correction.lean) checks the whole tensor for a
+single change by exactly the pair defect. It also bounds arbitrary
+partial corrections in int32. For a centered zero row it additionally
+recomputes every column with the original weights and proves the result
+for every ordering of the widened partial sums.
+The `gain` score records compare the two prefixes, then the two
+neighboring corrections, then each retained subset to the local safe
+layout. These investigations reuse one question, so their repeated
+measurements do not increase the sample size.
+
+## The same adjacent swap in two graph layouts
+
+`--adjacent` compares the original Qwen2.5 graph and a graph with
+the other 167 projections reordered. In each, the same two-channel
+swap **2247 ↔ 2248** is applied to layer 3's MLP down projection.
+[The graph check](arc_factor.py) restores both source files byte for
+byte after undoing that edit.
+
+| Other 167 projections | No swap | With swap | Answers changed | Gained | Lost |
+|---|---:|---:|---:|---:|---:|
+| Original | 5 / 32 | 13 / 32 | 17 | 8 | 0 |
+| Reordered | 4 / 32 | 15 / 32 | 26 | 13 | 2 |
+
+All 4,861,952 words from the combined edits equal `perm`.
+For individual questions, the two interventions can interact.
+
+| ARC-Challenge row | Gold | Original | Swap only | Others only | Both |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 2 | C | A | **C** | A | B |
+| 3 | D | A | A | A | **D** |
+| 4 | D | C | C | **D** | C |
+| 14 | C | B | **C** | **C** | D |
+
+[Layouts.lean](Layouts.lean) proves these patterns of correctness,
+including independent score changes of ±1/32 for rows 2–4 and
+±1/128 for row 14. Each edit alone gives the right answer on row 14,
+while combining the edits gives the wrong one.
 
 ## Attribution
 
