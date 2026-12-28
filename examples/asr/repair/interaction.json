@@ -1,0 +1,9 @@
+{
+  "independent": {
+    "declarations": 2054,
+    "root": "WhisperRepair.Interaction.checked"
+  },
+  "proof_sha256": "64fa8437b5fc5569eb21c83bc9862437b9a52bdd05793175a75ef697b01d4e17",
+  "root": "WhisperRepair.Interaction.checked",
+  "search_sha256": "024c319dbfe2b0836a7a2b81f72140a39cfbebb05c3c9585a055753465f33ab7"
+}

@@ -1,0 +1,14 @@
+{
+  "independent": {
+    "declarations": 1856,
+    "root": "ASR.Capture.checked"
+  },
+  "names": [
+    "recode",
+    "repair",
+    "signed"
+  ],
+  "root": "ASR.Capture.checked",
+  "source_sha256": "137f7d526071626d6849524bc9fa527dd4548c02e04886961efd2b4e6b44220c",
+  "table_sha256": "48ad19113940a173092362c481a4a37f0ba4097a5baf5d6c1cb5e9fabb95893a"
+}

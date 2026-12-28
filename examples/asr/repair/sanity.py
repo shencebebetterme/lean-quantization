@@ -56,6 +56,31 @@ class TestPlan(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_graphs(r["summary"], graphs)
 
+    def test_held_out(self):
+        from transfer import check_data, label, report
+
+        for triple, key in [((1, 1, 1), "kept"), ((1, 2, 1), "restored"),
+                            ((1, 1, 2), "lost"), ((1, 2, 2), "stuck"), ((1, 2, 3), "redirected")]:
+            self.assertEqual(label(*triple), key)
+        table = HERE / "holdout"
+        rows, counts = check_data(table)
+        metrics = report(rows)
+        for field, name in (("words", "texts"), ("tokens", "token_sequences")):
+            ledger = metrics[field]
+            remaining = ledger["stuck"] + ledger["redirected"]
+            self.assertEqual(sum(ledger.values()), len(rows))
+            for key, part in (("dnnl", "restored"), ("repair", "lost")):
+                self.assertEqual(counts["systems"][key]["versus_recode"][name], ledger[part] + remaining)
+        with tempfile.TemporaryDirectory() as tmp:
+            from plan import dump
+
+            altered = read(table / "result.json")
+            altered["metadata"]["onednn"]["calls"] -= 1
+            dump(Path(tmp) / "result.json", altered)
+            (Path(tmp) / "utterances.jsonl").write_bytes((table / "utterances.jsonl").read_bytes())
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                check_data(Path(tmp))
+
     def test_cheaper_pair(self):
         # The selected [0,2] costs 5. The cheaper [0,1] costs 4 and must be accounted for.
         fixture = """

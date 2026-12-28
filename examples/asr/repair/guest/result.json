@@ -1,0 +1,142 @@
+{
+  "metadata": {
+    "build": "ORT Build Info: git-branch=HEAD, git-commit-id=2d924974ef, build type=Release",
+    "cpu": {
+      "amxtile": "0",
+      "avx2": "1",
+      "avx512f": "0",
+      "avx512vnni": "0",
+      "avxvnni": "0",
+      "avxvnniint8": "0",
+      "fma": "1",
+      "xcr0": "0x7"
+    },
+    "decision": "98d83a9c3e4b996a6a2c00871ec8409c0875831c",
+    "fragments": {
+      "recode": [
+        "U8U8"
+      ],
+      "repair": [
+        "U8S8",
+        "U8U8"
+      ],
+      "signed": [
+        "U8S8"
+      ]
+    },
+    "guest": "Haswell-v2",
+    "ort": "1.24.4",
+    "ort_extension_sha256": "f5c9512c1826b2b4a9a3a775306c1374a3c86b21b0f7cdc815680e1f7e06c77d",
+    "qemu": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+    "qemu_sha256": "36d35ffe5363bd49bfa9c2b6a048e9fb2e798fea38285a5a45f52d34f9869089"
+  },
+  "summary": {
+    "all_decisions": 249,
+    "all_scores": 12914136,
+    "identical_captures": {
+      "recode=repair": 0,
+      "recode=signed": 0,
+      "repair=signed": 0
+    },
+    "reference_words": 65,
+    "samples": 389280,
+    "speakers": 6,
+    "systems": {
+      "recode": {
+        "capped_without_eos": 0,
+        "checked_scores": 4304712,
+        "decisions": 83,
+        "minimum_edits": 1,
+        "versus_recode": {
+          "changed_common_prefix_cells": 0,
+          "common_prefix_cells": 4304712,
+          "cross_digests": 0,
+          "different_text_equal_cost": 0,
+          "exact_to_wrong": 0,
+          "fewer_errors": 0,
+          "first_token": 0,
+          "hidden_digests": 0,
+          "history_digests": 0,
+          "masked_digests": 0,
+          "more_errors": 0,
+          "net_errors": 0,
+          "raw_digests": 0,
+          "speakers_fewer_errors": 0,
+          "speakers_more_errors": 0,
+          "texts": 0,
+          "token_lengths": 0,
+          "token_sequences": 0,
+          "tokens_digests": 0,
+          "word_edits": 0,
+          "word_lengths": 0,
+          "wrong_to_exact": 0
+        },
+        "wer_percent": 1.538462
+      },
+      "repair": {
+        "capped_without_eos": 0,
+        "checked_scores": 4408440,
+        "decisions": 85,
+        "minimum_edits": 4,
+        "versus_recode": {
+          "changed_common_prefix_cells": 2593197,
+          "common_prefix_cells": 2593200,
+          "cross_digests": 6,
+          "different_text_equal_cost": 0,
+          "exact_to_wrong": 2,
+          "fewer_errors": 0,
+          "first_token": 1,
+          "hidden_digests": 6,
+          "history_digests": 6,
+          "masked_digests": 6,
+          "more_errors": 2,
+          "net_errors": 3,
+          "raw_digests": 6,
+          "speakers_fewer_errors": 0,
+          "speakers_more_errors": 2,
+          "texts": 2,
+          "token_lengths": 2,
+          "token_sequences": 3,
+          "tokens_digests": 3,
+          "word_edits": 3,
+          "word_lengths": 0,
+          "wrong_to_exact": 0
+        },
+        "wer_percent": 6.153846
+      },
+      "signed": {
+        "capped_without_eos": 0,
+        "checked_scores": 4200984,
+        "decisions": 81,
+        "minimum_edits": 7,
+        "versus_recode": {
+          "changed_common_prefix_cells": 1711511,
+          "common_prefix_cells": 1711512,
+          "cross_digests": 6,
+          "different_text_equal_cost": 0,
+          "exact_to_wrong": 4,
+          "fewer_errors": 0,
+          "first_token": 1,
+          "hidden_digests": 6,
+          "history_digests": 6,
+          "masked_digests": 6,
+          "more_errors": 4,
+          "net_errors": 6,
+          "raw_digests": 6,
+          "speakers_fewer_errors": 0,
+          "speakers_more_errors": 4,
+          "texts": 4,
+          "token_lengths": 3,
+          "token_sequences": 5,
+          "tokens_digests": 5,
+          "word_edits": 6,
+          "word_lengths": 1,
+          "wrong_to_exact": 0
+        },
+        "wer_percent": 10.769231
+      }
+    },
+    "utterances": 6
+  },
+  "utterances_sha256": "48ad19113940a173092362c481a4a37f0ba4097a5baf5d6c1cb5e9fabb95893a"
+}

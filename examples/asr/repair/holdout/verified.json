@@ -1,0 +1,50 @@
+{
+  "independent": {
+    "declarations": 3086,
+    "root": "WhisperTransfer.Capture.checked"
+  },
+  "metadata_sha256": "2368e28ac2c0337fac5d9a540789ec7c9650ab06ef7f9ba3bf85577f56b30834",
+  "metrics": {
+    "edit_costs": {
+      "equal": 130,
+      "higher": 13,
+      "lower": 17
+    },
+    "reference": {
+      "kept": 68,
+      "lost": 7,
+      "redirected": 21,
+      "restored": 7,
+      "stuck": 57
+    },
+    "speakers": {
+      "equal": 21,
+      "fewer": 11,
+      "leave_one_max": 7,
+      "leave_one_min": -1,
+      "more": 8,
+      "without_4970": {
+        "dnnl": 189,
+        "repair": 190,
+        "words": 3361
+      }
+    },
+    "tokens": {
+      "kept": 85,
+      "lost": 13,
+      "redirected": 26,
+      "restored": 25,
+      "stuck": 11
+    },
+    "words": {
+      "kept": 112,
+      "lost": 7,
+      "redirected": 11,
+      "restored": 17,
+      "stuck": 13
+    }
+  },
+  "proof_sha256": "577745434f946b37003209fe2f38cb106872b74c7b7a6bbeb98d7ea3816f0a78",
+  "root": "WhisperTransfer.Capture.checked",
+  "table_sha256": "174cc581aa8442ad2ca86039d952512fbc88d09f3ae6dba4bf7a51bef18e7e30"
+}
