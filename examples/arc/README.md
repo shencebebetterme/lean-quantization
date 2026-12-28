@@ -55,10 +55,13 @@ differ across hosts. See the [unmodified ORT experiments](../mlas/README.md).
 | [Qwen3](evidence/q3.bin) | Challenge | 1,172 | 346 → 344 | 555 | 159 | 157 | 239 |
 | | Easy | 2,376 | 918 → 918 | 1,052 | 334 | 334 | 384 |
 | | Both | 3,548 | 1,264 → 1,262 | 1,607 | 493 | 491 | 623 |
+| [Helium](evidence/he.bin) | Challenge | 1,172 | 434 → 415 | 387 | 128 | 109 | 150 |
+| | Easy | 2,376 | 1,152 → 1,128 | 655 | 211 | 187 | 257 |
+| | Both | 3,548 | 1,586 → 1,543 | 1,042 | 339 | 296 | 407 |
 
 The full score paths also differ on rows with unchanged top choice. Within
 the measured EPYC 9654 run, each model's reordered signed graph, reordered
-AVX2 route and exact recode produced matching full final-logit digests.
+AVX2 route, hybrid `auto` and exact recode produced matching full final-logit digests.
 Capped oneDNN reproduced both Qwen2.5 paths separately. A match is scoped
 to this graph, execution policy and input set.
 
@@ -105,6 +108,8 @@ within a model.
 
 The certified simultaneous radii for both splits together are approximately
 0.0000219345 (Qwen2.5, row 1145) and 0.000220299 (Qwen3, row 2732).
+Helium has radius zero. The raw scores for A and B tie for first place
+on row 246, so every positive radius admits a change in this choice.
 Use `radius_units` in the [proof records](evidence/proofs.json) for the
 exact integers. These bounds concern scores at the input of the choice
 operator. They say nothing about the size of a change in an earlier layer.

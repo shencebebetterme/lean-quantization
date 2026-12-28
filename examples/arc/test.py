@@ -43,13 +43,18 @@ class Tests(unittest.TestCase):
         expected = {
             "qwen": (3548, 1200, 870, 2631, 904, 574, 1153),
             "q3": (3548, 1264, 1262, 1607, 493, 491, 623),
+            "he": (3548, 1586, 1543, 1042, 339, 296, 407),
         }
         for key, counts in expected.items():
             path = EVIDENCE/(key+".bin")
             rows = prove.read(path)
             self.assertEqual(prove.counts(prove.summary(rows)), counts)
             result = prove.emit(rows)[1]
-            self.assertGreater(result["radius"], 0.0002 if key == "q3" else 0.00002)
+            if key == "he":
+                self.assertEqual(result["radius_units"], "0")
+                self.assertEqual(result["first_limit"]["sample_id"], 246)
+            else:
+                self.assertGreater(result["radius"], 0.0002 if key == "q3" else 0.00002)
 
     def test_statement_binding(self):
         # A 4+3 split exercises both leaf checks and the merge theorem.
