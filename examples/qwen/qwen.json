@@ -1,0 +1,1772 @@
+{
+  "ablations_sha256": {
+    "fix167": "15f8bf9c6ad2468a26325d7d68a27cd31cd4b7073205dd38b083f85f376ea5b8",
+    "fix490": "a0e08a3fde5451eb85b370e06e2e80bc756d61d9cb42779e85ec0c4366e67999",
+    "only167": "8c59304bf6cf1403e1f7829b55017e517aa4f36c452ac2b9eaaba67108f884d7",
+    "only490": "c886a67386344f9f3226a74f52f59fcb635446200ba2eba469db331721acdb17"
+  },
+  "build": {
+    "compiler": "g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-5)",
+    "flags": [
+      "-std=c++17",
+      "-O3",
+      "-fPIC",
+      "-ffp-contract=off",
+      "-shared",
+      "-mavx2",
+      "-mno-avx512f",
+      "-Wall",
+      "-Wextra"
+    ],
+    "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+    "source_sha256": "5619b5efd11ec13f023699d4ce8920c85f6ba55c8ec8755922276e7e23296783",
+    "static_instruction_counts": {
+      "vpaddd": 30,
+      "vpdpbus": 0,
+      "vpmaddubsw": 30,
+      "vpmaddwd": 30
+    },
+    "with_onednn": true
+  },
+  "diagnosis": {
+    "changed": 2,
+    "eligible": 405,
+    "interventions": [
+      {
+        "activation": [
+          253,
+          253
+        ],
+        "after": 1136,
+        "before": 2,
+        "delta": 1134,
+        "index": 630,
+        "k": 2246,
+        "n": 62,
+        "raw": -33902,
+        "result": {
+          "divergence": true,
+          "expected": 785,
+          "gap": 0.016199111938476562,
+          "last_logits_sha256": "d8bd4f140683e640b833b09d1d6cd283190c071cd109af1c427432f82e7449bf",
+          "step": 0,
+          "token": 49000
+        },
+        "site": 167,
+        "step": 0,
+        "token": 16,
+        "weights": [
+          -7,
+          -127
+        ],
+        "zero": 253
+      },
+      {
+        "activation": [
+          253,
+          253
+        ],
+        "after": 1140,
+        "before": 6,
+        "delta": 1134,
+        "index": 630,
+        "k": 2246,
+        "n": 62,
+        "raw": -33902,
+        "result": {
+          "divergence": true,
+          "expected": 785,
+          "gap": 12.291757583618164,
+          "last_logits_sha256": "6c2b67f53863dc75451b215f8aa3422a65ae2991a92c5035c4df5cfb9fb8f6d7",
+          "step": 0,
+          "token": 290
+        },
+        "site": 167,
+        "step": 0,
+        "token": 25,
+        "weights": [
+          -7,
+          -127
+        ],
+        "zero": 253
+      }
+    ],
+    "node2963_col490": 343,
+    "node630": 25,
+    "proof": {
+      "column": 62,
+      "declarations": 2128,
+      "direct": [
+        1136,
+        1140
+      ],
+      "inputs": {
+        "column62": "46036c7abf7ed5c1fdc4e05e92bae64a26f04cb246e4638949154720f7a98078",
+        "row16": "afe4e06959aef11254ab66f1716f9533c86f7625bbd784f98955f50c583badb5",
+        "row25": "ed40ef5b9cf6ac32a689b2462a5ce704189f9ec5ce2d69511e2215903362b4aa"
+      },
+      "pair": 1123,
+      "reference": [
+        2,
+        6
+      ],
+      "root": "QwenPrefill.prefill",
+      "source_sha256": "14ec54815ee0f098536ddb03f03da937ac9979e75bee4da0489558d0420661b5",
+      "weights": [
+        -7,
+        -127
+      ],
+      "zero_point": 253
+    },
+    "sites_sha256": "a9d211a20c4cc1c49c082c67fa8f0781bfe3c1ff29b999e65da3b960bbcc4613",
+    "snapshots": {
+      "column62": "46036c7abf7ed5c1fdc4e05e92bae64a26f04cb246e4638949154720f7a98078",
+      "row16": "afe4e06959aef11254ab66f1716f9533c86f7625bbd784f98955f50c583badb5",
+      "row25": "ed40ef5b9cf6ac32a689b2462a5ce704189f9ec5ce2d69511e2215903362b4aa"
+    },
+    "steps_0_based": {
+      "0": 304,
+      "1": 24,
+      "2": 17,
+      "3": 21,
+      "4": 15,
+      "5": 24
+    },
+    "trials_sha256": "034fcd43238fae6a79a23dbd3a2b1206db3ba756154b82196e3036eaf8b1c682",
+    "unsafe_sites": 715
+  },
+  "generate": {
+    "dnnl": {
+      "changed": 128,
+      "eos": 5,
+      "first_difference_1_based": {
+        "1": 107,
+        "2": 14,
+        "3": 4,
+        "4": 2,
+        "6": 1
+      },
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 12.496692657470703,
+          "token_279": 15.451488494873047
+        },
+        "eos": false,
+        "kv_sha256": "149f10eb543046d68cd72da15592407471598fd2eb4c8b0d0fbe02f1424cd778",
+        "logits_sha256": "bea5b42a1f82b04b2aa1778b87de8c2af072d6f3265cdfa13482d00b26eeaafe",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          279,
+          6722,
+          315,
+          9625,
+          374,
+          279,
+          6722,
+          315,
+          9625,
+          374,
+          279
+        ]
+      },
+      "generations_sha256": "1abf71a98786b113ee4dc725a5db8084db44070a184eea68802227fc43ae72e0",
+      "greedy": {
+        "decisions": 16,
+        "requests": 1,
+        "sha256": "3d8ceff4fd17c43bbebb0b7e3a9c1576fe6d556ac4ef1671dcaf839b7184b19d"
+      },
+      "kv_commitment": "8b4039f0023c7ecb7f18a45b2b7dead114cb876c28ff8df9b5919cd77a11bfe0",
+      "logits_commitment": "dfd82e92d74ca08f89efa86b9eca2f05ae11489acdb255af8c22172ce0234244",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 2024
+    },
+    "dnnl-safe": {
+      "changed": 0,
+      "eos": 59,
+      "first_difference_1_based": {},
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 20.724531173706055,
+          "token_279": 12.035370826721191
+        },
+        "eos": true,
+        "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+        "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "ae5e480234caff2fc0cd25fb244f91c17064af0bd8de6bf28a2b968fe7b8e0fb",
+      "greedy": {
+        "decisions": 8,
+        "requests": 1,
+        "sha256": "305257d83960634087d023d7a609cfbcaa77a31c60368a70754a95ecf8e60b3e"
+      },
+      "kv_commitment": "008a63ab73eb85ab0e45962b5abb79a6526f85feff538fb63eb85130410841c3",
+      "logits_commitment": "67eb5daec18a373b4f3102feecce9cbdd5758e58d45070f608e7c7a61bea2961",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1760
+    },
+    "fix167": {
+      "changed": 92,
+      "eos": 58,
+      "first_difference_1_based": {
+        "1": 46,
+        "2": 9,
+        "3": 4,
+        "4": 3,
+        "5": 3,
+        "6": 4,
+        "7": 5,
+        "8": 4,
+        "9": 4,
+        "10": 2,
+        "11": 1,
+        "12": 3,
+        "13": 2,
+        "14": 1,
+        "15": 1
+      },
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 21.204315185546875,
+          "token_279": 12.022859573364258
+        },
+        "eos": true,
+        "kv_sha256": "5fb27c11a39fc0ba591d59fe65335c9939268b44af5b70ac82259bc332218efc",
+        "logits_sha256": "949b03017e283b8e3c10d885a51ba03acc8924e5092022f420b113e15d4aacfe",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "d4465a538e0fb7b0c00c55cdaaeb76b9ff82810fd964043350bb29e9026ff173",
+      "greedy": {
+        "decisions": 8,
+        "requests": 1,
+        "sha256": "deabfcbb70a4034192649429822c25957e7f7b8c5786024dde5c237424a5fa61"
+      },
+      "kv_commitment": "055768f2f979cde55df51d0b738e7df6a90823fb1b6530bcd4602095cdb0a4bb",
+      "logits_commitment": "643e4f03a598191a487b4efbaeef45ce9745b33d126559238830f72a593b6af4",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1778
+    },
+    "fix490": {
+      "changed": 128,
+      "eos": 5,
+      "first_difference_1_based": {
+        "1": 107,
+        "2": 13,
+        "3": 5,
+        "4": 2,
+        "6": 1
+      },
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 12.298237800598145,
+          "token_279": 15.208070755004883
+        },
+        "eos": false,
+        "kv_sha256": "92390d6d3d49fb146eed4e0c8abddc4ac13c2dd15d6b790716cf3bca4d1cf342",
+        "logits_sha256": "45d71de6846893b0f5039dbbad59161616227a3e02eb2ca2d44ecdecb3a27b1a",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          279,
+          6722,
+          315,
+          9625,
+          374,
+          279,
+          6722,
+          315,
+          9625,
+          374,
+          279
+        ]
+      },
+      "generations_sha256": "7e9d06953d990644772bafa161e2dbc3d92a0f37d235782fe68d6befca347874",
+      "greedy": {
+        "decisions": 16,
+        "requests": 1,
+        "sha256": "8b2d00b834cea7ce49d0029f1a6b165aae4ab0fb7b3bfb5da08fde198144291e"
+      },
+      "kv_commitment": "8c3ee7269b0acb760f902293eb2ac3d621c422c1bab0e51cafa93a9c3481df23",
+      "logits_commitment": "95a4af04804b045bb90f68450a20157a45142961d0c4dc5723090e184b8f549d",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 2030
+    },
+    "only167": {
+      "changed": 128,
+      "eos": 3,
+      "first_difference_1_based": {
+        "1": 110,
+        "2": 11,
+        "3": 6,
+        "4": 1
+      },
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 9.188724517822266,
+          "token_279": 7.073098182678223
+        },
+        "eos": false,
+        "kv_sha256": "1733f2287c2f212e3e11b2bd531c9a20ed33d185e78eaf12722b22c093798f3e",
+        "logits_sha256": "539e28c4f67556a09140170eab3990d7db77bc288e8f9b5ba12b685c612516d9",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          2701,
+          374,
+          504,
+          279,
+          2311,
+          330,
+          785,
+          5166,
+          315,
+          22079,
+          11473,
+          4405,
+          11,
+          220,
+          18
+        ]
+      },
+      "generations_sha256": "b4a0372a6928f964bbd82d703e53cd15fd23dd3a73a04f8f088c51303fbd5250",
+      "greedy": {
+        "decisions": 16,
+        "requests": 1,
+        "sha256": "539c5a151adb729ea06143a34583584583897bc1753a5eebec848fd174dfa83a"
+      },
+      "kv_commitment": "9d0e57da7301613d3ccb979e9c79ec3648b75240262126cf6ebbb0f29b654a91",
+      "logits_commitment": "3f39666e20401f907fc5cedc9b7aef1ff6760d2786488693f97259b750821dda",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 2043
+    },
+    "only490": {
+      "changed": 51,
+      "eos": 55,
+      "first_difference_1_based": {
+        "1": 14,
+        "2": 4,
+        "3": 6,
+        "4": 3,
+        "5": 2,
+        "6": 3,
+        "7": 4,
+        "8": 1,
+        "9": 2,
+        "10": 2,
+        "11": 2,
+        "12": 2,
+        "13": 2,
+        "14": 2,
+        "15": 1,
+        "16": 1
+      },
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 21.12057876586914,
+          "token_279": 12.2722806930542
+        },
+        "eos": true,
+        "kv_sha256": "2ef5c430cb7ad626144cf109d206107eab1430bb6582a35bf29509f12969bed9",
+        "logits_sha256": "a9ce331a06be9e17f9e0293ef52f34f82dfa9e09e9d5bd469725d670d1075251",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "250e0fb029b662221f06d920cb2b1e6850cc15d3b69e28dafe6ad5e454359926",
+      "greedy": {
+        "decisions": 8,
+        "requests": 1,
+        "sha256": "19db8da21fe7d3aedc15805ff2a1aea6a9c571196603727daddc53a782d04b44"
+      },
+      "kv_commitment": "49d103b9c51a4362582628ab330c59a439dbca27da3547d8dd884d2c00ac4d2d",
+      "logits_commitment": "cf507119034f3b830a13b77da43e78fd4903de68fcdd7d4ab6378225b37d72e0",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1764
+    },
+    "perm": {
+      "changed": 0,
+      "eos": 59,
+      "first_difference_1_based": {},
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 20.724531173706055,
+          "token_279": 12.035370826721191
+        },
+        "eos": true,
+        "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+        "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "ae5e480234caff2fc0cd25fb244f91c17064af0bd8de6bf28a2b968fe7b8e0fb",
+      "greedy": {
+        "decisions": 8,
+        "requests": 1,
+        "sha256": "305257d83960634087d023d7a609cfbcaa77a31c60368a70754a95ecf8e60b3e"
+      },
+      "kv_commitment": "008a63ab73eb85ab0e45962b5abb79a6526f85feff538fb63eb85130410841c3",
+      "logits_commitment": "67eb5daec18a373b4f3102feecce9cbdd5758e58d45070f608e7c7a61bea2961",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1760
+    },
+    "raw": {
+      "changed": 128,
+      "eos": 5,
+      "first_difference_1_based": {
+        "1": 107,
+        "2": 14,
+        "3": 4,
+        "4": 2,
+        "6": 1
+      },
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 12.496692657470703,
+          "token_279": 15.451488494873047
+        },
+        "eos": false,
+        "kv_sha256": "149f10eb543046d68cd72da15592407471598fd2eb4c8b0d0fbe02f1424cd778",
+        "logits_sha256": "bea5b42a1f82b04b2aa1778b87de8c2af072d6f3265cdfa13482d00b26eeaafe",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          279,
+          6722,
+          315,
+          9625,
+          374,
+          279,
+          6722,
+          315,
+          9625,
+          374,
+          279
+        ],
+        "trace": [
+          {
+            "length": 26,
+            "logits": [
+              18.642728805541992,
+              17.480178833007812,
+              17.207910537719727,
+              16.668516159057617,
+              16.428937911987305
+            ],
+            "logits_sha256": "37f8d028e6d7d316d3c83a755ff79613f3a9bf27cfd43de5456f95e8d0c62921",
+            "pos": 0,
+            "token": 785,
+            "top": [
+              785,
+              2610,
+              1986,
+              16,
+              40
+            ]
+          },
+          {
+            "length": 27,
+            "logits": [
+              14.989399909973145,
+              14.230696678161621,
+              13.594084739685059,
+              13.400999069213867,
+              13.367819786071777
+            ],
+            "logits_sha256": "961c15a4daea09b8917f1a3cd1018f66c5fe3b9bf7c9cda6050c511c83136b9d",
+            "pos": 1,
+            "token": 6722,
+            "top": [
+              6722,
+              2701,
+              4226,
+              18374,
+              2038
+            ]
+          },
+          {
+            "length": 28,
+            "logits": [
+              18.387096405029297,
+              17.146587371826172,
+              16.236541748046875,
+              14.854113578796387,
+              14.46613597869873
+            ],
+            "logits_sha256": "c46e1817e915486bcbfac2c09245b792a7d40de71324723697db88ddbc304ebb",
+            "pos": 2,
+            "token": 315,
+            "top": [
+              315,
+              374,
+              1849,
+              11,
+              323
+            ]
+          },
+          {
+            "length": 29,
+            "logits": [
+              19.3189640045166,
+              14.531837463378906,
+              14.512065887451172,
+              14.33454704284668,
+              12.606420516967773
+            ],
+            "logits_sha256": "2592420d01a4a179bdd384214b3df9fdf0edc4dae826602e43deeedf22dbd16c",
+            "pos": 3,
+            "token": 9625,
+            "top": [
+              9625,
+              279,
+              47587,
+              264,
+              8585
+            ]
+          },
+          {
+            "length": 30,
+            "logits": [
+              19.770238876342773,
+              17.73611068725586,
+              17.33985137939453,
+              16.533580780029297,
+              16.025508880615234
+            ],
+            "logits_sha256": "855b65ff6b2ca07ab0b4224b314b06a704dad0cc212cb502c0ade57bfb05fece",
+            "pos": 4,
+            "token": 374,
+            "top": [
+              374,
+              11,
+              572,
+              702,
+              320
+            ]
+          },
+          {
+            "length": 31,
+            "logits": [
+              15.451488494873047,
+              14.118555068969727,
+              13.050607681274414,
+              12.787858963012695,
+              12.731629371643066
+            ],
+            "logits_sha256": "9e6bcab2803bd0ae80a7924166aee05d966744212b5c8cbd79cef17061e1558d",
+            "pos": 5,
+            "token": 279,
+            "top": [
+              279,
+              264,
+              2598,
+              7407,
+              3881
+            ]
+          },
+          {
+            "length": 32,
+            "logits": [
+              16.901321411132812,
+              14.510954856872559,
+              14.162975311279297,
+              14.123664855957031,
+              14.087797164916992
+            ],
+            "logits_sha256": "587e0779993c3936c48b4e209c2717a78bbcb1fe893f7e7c7285babd7677336f",
+            "pos": 6,
+            "token": 6722,
+            "top": [
+              6722,
+              3283,
+              7772,
+              8426,
+              3146
+            ]
+          },
+          {
+            "length": 33,
+            "logits": [
+              19.98749542236328,
+              18.283618927001953,
+              17.380346298217773,
+              16.56559944152832,
+              15.91112232208252
+            ],
+            "logits_sha256": "8240e8d9e9011cf92aecf0d047a89342f0bbb8277a556aca17f7320df2c2bf87",
+            "pos": 7,
+            "token": 315,
+            "top": [
+              315,
+              3283,
+              11,
+              13,
+              624
+            ]
+          },
+          {
+            "length": 34,
+            "logits": [
+              17.23311424255371,
+              16.10832977294922,
+              14.744379997253418,
+              14.450200080871582,
+              13.504385948181152
+            ],
+            "logits_sha256": "5fbe13794bea8d896c116edd3917a0c78545ce29132fdcf2e28444d395b64a0b",
+            "pos": 8,
+            "token": 9625,
+            "top": [
+              9625,
+              279,
+              264,
+              678,
+              892
+            ]
+          },
+          {
+            "length": 35,
+            "logits": [
+              19.260379791259766,
+              18.839256286621094,
+              18.636186599731445,
+              17.76801300048828,
+              16.367603302001953
+            ],
+            "logits_sha256": "2ec2b7934a3ae2daf583206cdae024f9464069a59567d9ce07032f344c4d5e55",
+            "pos": 9,
+            "token": 374,
+            "top": [
+              374,
+              11,
+              13,
+              624,
+              198
+            ]
+          },
+          {
+            "length": 36,
+            "logits": [
+              18.32459259033203,
+              15.238250732421875,
+              15.205860137939453,
+              14.923068046569824,
+              14.909357070922852
+            ],
+            "logits_sha256": "9e67de311b24d4cbc176d24ecf59b3ff2bc878c698bb417d3b08998e3711f1c2",
+            "pos": 10,
+            "token": 279,
+            "top": [
+              279,
+              1083,
+              264,
+              2677,
+              2598
+            ]
+          },
+          {
+            "length": 37,
+            "logits": [
+              22.136262893676758,
+              15.208778381347656,
+              14.312095642089844,
+              14.22973918914795,
+              13.753938674926758
+            ],
+            "logits_sha256": "d49075c39728c0d32922cb9733fce8eea89d787ce677f82878160a507ef1f262",
+            "pos": 11,
+            "token": 6722,
+            "top": [
+              6722,
+              2062,
+              3283,
+              198,
+              3146
+            ]
+          },
+          {
+            "length": 38,
+            "logits": [
+              22.474836349487305,
+              16.232803344726562,
+              15.480956077575684,
+              15.406214714050293,
+              15.358969688415527
+            ],
+            "logits_sha256": "05db955009eca0d6303d9675f5af1514dbc3e203ccca4654d014a7687f6987ac",
+            "pos": 12,
+            "token": 315,
+            "top": [
+              315,
+              13,
+              624,
+              198,
+              11
+            ]
+          },
+          {
+            "length": 39,
+            "logits": [
+              19.553939819335938,
+              14.556316375732422,
+              14.087003707885742,
+              13.483509063720703,
+              13.347211837768555
+            ],
+            "logits_sha256": "1c238d715cc6b2811a5014322b160c3a03387f09156734975b659e0247db2027",
+            "pos": 13,
+            "token": 9625,
+            "top": [
+              9625,
+              279,
+              47587,
+              264,
+              12095
+            ]
+          },
+          {
+            "length": 40,
+            "logits": [
+              20.23879623413086,
+              16.774972915649414,
+              16.576757431030273,
+              16.47932243347168,
+              16.148550033569336
+            ],
+            "logits_sha256": "d761efe11177189090f051a2bf5c7d335a5ce4fdf9bf1174f12b01a7fcd3851f",
+            "pos": 14,
+            "token": 374,
+            "top": [
+              374,
+              13,
+              624,
+              198,
+              11
+            ]
+          },
+          {
+            "length": 41,
+            "logits": [
+              19.89023780822754,
+              13.694253921508789,
+              13.661116600036621,
+              13.57216739654541,
+              13.059213638305664
+            ],
+            "logits_sha256": "48ac30071521a7876f7bd71ff71b8733db107a55b9af220a341a2b19957e4e50",
+            "pos": 15,
+            "token": 279,
+            "top": [
+              279,
+              264,
+              1112,
+              198,
+              576
+            ]
+          }
+        ]
+      },
+      "generations_sha256": "1abf71a98786b113ee4dc725a5db8084db44070a184eea68802227fc43ae72e0",
+      "greedy": {
+        "decisions": 2024,
+        "requests": 128,
+        "sha256": "af085334a0b1b63a11ef746be1f3e8a279b24ba1166d732c944242669f9219e9"
+      },
+      "kv_commitment": "8b4039f0023c7ecb7f18a45b2b7dead114cb876c28ff8df9b5919cd77a11bfe0",
+      "logits_commitment": "dfd82e92d74ca08f89efa86b9eca2f05ae11489acdb255af8c22172ce0234244",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 2024
+    },
+    "recode": {
+      "changed": 0,
+      "eos": 59,
+      "first_difference_1_based": {},
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 20.724531173706055,
+          "token_279": 12.035370826721191
+        },
+        "eos": true,
+        "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+        "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ],
+        "trace": [
+          {
+            "length": 26,
+            "logits": [
+              22.818801879882812,
+              17.577251434326172,
+              17.07362937927246,
+              17.031641006469727,
+              16.976377487182617
+            ],
+            "logits_sha256": "6803a42c60970157f9392a6f295ffbb7e90eacb0840fad3e3fa690ee42b2acce",
+            "pos": 0,
+            "token": 785,
+            "top": [
+              785,
+              2121,
+              11190,
+              28715,
+              49000
+            ]
+          },
+          {
+            "length": 27,
+            "logits": [
+              23.620254516601562,
+              16.795907974243164,
+              16.66853904724121,
+              16.52936553955078,
+              15.827086448669434
+            ],
+            "logits_sha256": "91045c1195209a1830d69187b87c0ea1f15fc4376eea71d4d9beb12dcfe22d6a",
+            "pos": 1,
+            "token": 6722,
+            "top": [
+              6722,
+              3146,
+              18374,
+              3946,
+              1482
+            ]
+          },
+          {
+            "length": 28,
+            "logits": [
+              26.115991592407227,
+              23.721128463745117,
+              20.508535385131836,
+              18.6205997467041,
+              17.060884475708008
+            ],
+            "logits_sha256": "28e3416736a37bc08c1dff52a1fd3be4d885e43ab3ab11dea7fc108b0314df5f",
+            "pos": 2,
+            "token": 315,
+            "top": [
+              315,
+              3283,
+              323,
+              320,
+              9720
+            ]
+          },
+          {
+            "length": 29,
+            "logits": [
+              24.92596435546875,
+              18.33559226989746,
+              15.090937614440918,
+              14.838976860046387,
+              14.213610649108887
+            ],
+            "logits_sha256": "764219c1016b7632f36aa085261e86144dc09d337c50463b43e615b1a24f093e",
+            "pos": 3,
+            "token": 9625,
+            "top": [
+              9625,
+              279,
+              17689,
+              6864,
+              8585
+            ]
+          },
+          {
+            "length": 30,
+            "logits": [
+              24.800151824951172,
+              21.812896728515625,
+              17.95257568359375,
+              15.607126235961914,
+              15.597747802734375
+            ],
+            "logits_sha256": "641269b56721126d812b543f0dc0f73c0bdb8d3be26c02bdee063e79afca131b",
+            "pos": 4,
+            "token": 374,
+            "top": [
+              374,
+              11,
+              320,
+              323,
+              572
+            ]
+          },
+          {
+            "length": 31,
+            "logits": [
+              20.724531173706055,
+              13.597469329833984,
+              13.586137771606445,
+              13.538326263427734,
+              13.44044017791748
+            ],
+            "logits_sha256": "9da7e34de25b4560cab27681c47337f0808767eee5237290f061c2151a176da3",
+            "pos": 5,
+            "token": 12095,
+            "top": [
+              12095,
+              24081,
+              55201,
+              12824,
+              106004
+            ]
+          },
+          {
+            "length": 32,
+            "logits": [
+              24.206789016723633,
+              21.1832275390625,
+              19.838537216186523,
+              18.332048416137695,
+              18.321857452392578
+            ],
+            "logits_sha256": "d26aec30d908c3901abf534d00e518fa18d03587c1ad0e379aaf5e6c514071c6",
+            "pos": 6,
+            "token": 13,
+            "top": [
+              13,
+              11,
+              382,
+              624,
+              320
+            ]
+          },
+          {
+            "length": 33,
+            "logits": [
+              18.73916244506836,
+              15.560151100158691,
+              14.50554084777832,
+              13.719697952270508,
+              13.494416236877441
+            ],
+            "logits_sha256": "a0becedc36989029585cc8194f56e905af929c015856a36b0861cdc7342f6dfd",
+            "pos": 7,
+            "token": 151645,
+            "top": [
+              151645,
+              1084,
+              12095,
+              1096,
+              576
+            ]
+          }
+        ]
+      },
+      "generations_sha256": "ae5e480234caff2fc0cd25fb244f91c17064af0bd8de6bf28a2b968fe7b8e0fb",
+      "greedy": {
+        "decisions": 1760,
+        "requests": 128,
+        "sha256": "91b25059d189cb1fad793fc654e4d9f907bb415960d100107f497e400f57bf4d"
+      },
+      "kv_commitment": "008a63ab73eb85ab0e45962b5abb79a6526f85feff538fb63eb85130410841c3",
+      "logits_commitment": "67eb5daec18a373b4f3102feecce9cbdd5758e58d45070f608e7c7a61bea2961",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1760
+    },
+    "safe": {
+      "changed": 0,
+      "eos": 59,
+      "first_difference_1_based": {},
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 20.724531173706055,
+          "token_279": 12.035370826721191
+        },
+        "eos": true,
+        "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+        "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "ae5e480234caff2fc0cd25fb244f91c17064af0bd8de6bf28a2b968fe7b8e0fb",
+      "greedy": {
+        "decisions": 1760,
+        "requests": 128,
+        "sha256": "91b25059d189cb1fad793fc654e4d9f907bb415960d100107f497e400f57bf4d"
+      },
+      "kv_commitment": "008a63ab73eb85ab0e45962b5abb79a6526f85feff538fb63eb85130410841c3",
+      "logits_commitment": "67eb5daec18a373b4f3102feecce9cbdd5758e58d45070f608e7c7a61bea2961",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1760
+    },
+    "sparse": {
+      "changed": 0,
+      "eos": 59,
+      "first_difference_1_based": {},
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 20.724531173706055,
+          "token_279": 12.035370826721191
+        },
+        "eos": true,
+        "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+        "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "ae5e480234caff2fc0cd25fb244f91c17064af0bd8de6bf28a2b968fe7b8e0fb",
+      "greedy": {
+        "decisions": 8,
+        "requests": 1,
+        "sha256": "305257d83960634087d023d7a609cfbcaa77a31c60368a70754a95ecf8e60b3e"
+      },
+      "kv_commitment": "008a63ab73eb85ab0e45962b5abb79a6526f85feff538fb63eb85130410841c3",
+      "logits_commitment": "67eb5daec18a373b4f3102feecce9cbdd5758e58d45070f608e7c7a61bea2961",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1760
+    },
+    "stock": {
+      "changed": 0,
+      "eos": 59,
+      "first_difference_1_based": {},
+      "france": {
+        "banking77_row": -1,
+        "decision_6": {
+          "token_12095": 20.724531173706055,
+          "token_279": 12.035370826721191
+        },
+        "eos": true,
+        "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+        "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+        "prompt_length": 26,
+        "prompt_sha256": "640cc878636e3068c28d33b06e9603a481f523fd70925d454301489a791fe964",
+        "sample_id": 0,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ]
+      },
+      "generations_sha256": "ae5e480234caff2fc0cd25fb244f91c17064af0bd8de6bf28a2b968fe7b8e0fb",
+      "greedy": {
+        "decisions": 8,
+        "requests": 1,
+        "sha256": "305257d83960634087d023d7a609cfbcaa77a31c60368a70754a95ecf8e60b3e"
+      },
+      "kv_commitment": "008a63ab73eb85ab0e45962b5abb79a6526f85feff538fb63eb85130410841c3",
+      "logits_commitment": "67eb5daec18a373b4f3102feecce9cbdd5758e58d45070f608e7c7a61bea2961",
+      "requests": 128,
+      "threads": 4,
+      "tokens": 1760
+    }
+  },
+  "graphs": {
+    "model_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+    "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+    "scan": {
+      "checked": 168,
+      "columns": 304128,
+      "columns_at_risk": 539,
+      "groups": 96,
+      "pairs": 178913280,
+      "runtime_rhs_outside_scope": 0,
+      "scope": "adjacent pairs of constant symmetric S8 MatMulInteger, free U8 row",
+      "sites_at_risk": 123,
+      "unsafe": 715,
+      "witness": {
+        "activation": [
+          255,
+          255
+        ],
+        "column": 95,
+        "error": 892,
+        "index": 84,
+        "k": [
+          198,
+          199
+        ],
+        "raw": -33660,
+        "weights": [
+          -95,
+          -37
+        ]
+      }
+    },
+    "variants": {
+      "dnnl": {
+        "bytes": 512099439,
+        "engine": "dnnl",
+        "nodes": 3264,
+        "ordered": false,
+        "sha256": "5bb3c4fae80ada87613022a7bdfc7cdcb51938976b4668b45d90b11b35fae189",
+        "transform": "none"
+      },
+      "dnnl-safe": {
+        "bytes": 512152728,
+        "engine": "dnnl",
+        "nodes": 3360,
+        "ordered": true,
+        "sha256": "0a8f02dd5c0262b2c117d399da65f0ba32568f59d7c614b2ea994123caf1440b",
+        "transform": "none"
+      },
+      "perm": {
+        "bytes": 512149846,
+        "engine": "ort",
+        "nodes": 3360,
+        "ordered": true,
+        "sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+        "transform": "none"
+      },
+      "raw": {
+        "bytes": 512099271,
+        "engine": "raw",
+        "nodes": 3264,
+        "ordered": false,
+        "sha256": "e33977e2068d5f9260f152b0790ab3acdcc48e1720a1c627d5b4ca73bea21a8b",
+        "transform": "none"
+      },
+      "recode": {
+        "bytes": 512090649,
+        "engine": "ort",
+        "nodes": 3264,
+        "ordered": false,
+        "sha256": "4d62ad3e0fd295d008a673724cbe444f60e72cbce4c183266dfc361b527c60e3",
+        "transform": "recode"
+      },
+      "safe": {
+        "bytes": 512152560,
+        "engine": "raw",
+        "nodes": 3360,
+        "ordered": true,
+        "sha256": "7528c628e3196ed55c7aedf9ac9e31276a8b2b9f32933ea941e5e03dbbf4dffe",
+        "transform": "none"
+      },
+      "sparse": {
+        "bytes": 512099775,
+        "engine": "sparse",
+        "nodes": 3264,
+        "ordered": false,
+        "sha256": "189e73e84e28107ef3a3f502e85b6b46928f6f1788531c218387ac6b2c8bf19c",
+        "transform": "none"
+      }
+    }
+  },
+  "layout": {
+    "bytes": 357826560,
+    "groups": 96,
+    "rewritten_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+    "tables": [
+      {
+        "accepted": true,
+        "candidate_sha256": "dd411ceb15f166227855ecbe5e3dfd290a5590aa9c67af4feae82563b47e489f",
+        "indices": [
+          84,
+          88,
+          92,
+          212,
+          225,
+          229,
+          251,
+          255,
+          259,
+          343,
+          356,
+          360,
+          382,
+          386,
+          390,
+          474,
+          487,
+          491,
+          513,
+          517,
+          521,
+          605,
+          618,
+          622,
+          644,
+          648,
+          652,
+          736,
+          749,
+          753,
+          775,
+          779,
+          783,
+          867,
+          880,
+          884,
+          906,
+          910,
+          914,
+          998,
+          1011,
+          1015,
+          1037,
+          1041,
+          1045,
+          1129,
+          1142,
+          1146,
+          1168,
+          1172,
+          1176,
+          1260,
+          1273,
+          1277,
+          1299,
+          1303,
+          1307,
+          1391,
+          1404,
+          1408,
+          1430,
+          1434,
+          1438,
+          1522,
+          1535,
+          1539,
+          1561,
+          1565,
+          1569,
+          1653,
+          1666,
+          1670,
+          1692,
+          1696,
+          1700,
+          1784,
+          1797,
+          1801,
+          1823,
+          1827,
+          1831,
+          1915,
+          1928,
+          1932,
+          1954,
+          1958,
+          1962,
+          2046,
+          2059,
+          2063,
+          2085,
+          2089,
+          2093,
+          2177,
+          2190,
+          2194,
+          2216,
+          2220,
+          2224,
+          2308,
+          2321,
+          2325,
+          2347,
+          2351,
+          2355,
+          2439,
+          2452,
+          2456,
+          2478,
+          2482,
+          2486,
+          2570,
+          2583,
+          2587,
+          2609,
+          2613,
+          2617,
+          2701,
+          2714,
+          2718,
+          2740,
+          2744,
+          2748,
+          2832,
+          2845,
+          2849,
+          2871,
+          2875,
+          2879,
+          2963,
+          2976,
+          2980,
+          3002,
+          3006,
+          3010,
+          3094,
+          3107,
+          3111,
+          3133,
+          3137,
+          3141,
+          3225,
+          3238,
+          3242
+        ],
+        "initial": 696,
+        "k": 896,
+        "lower_bound": 335,
+        "moved": 335,
+        "n": 282624,
+        "remaining": 0,
+        "sites": 144,
+        "source_sha256": "f5add472406e53364eba1c9008ac830ed5739bec33e7b1dec65388d1eff0d885",
+        "table_sha256": "37f50666193e7bdbe53ec1f0e644cbd9544fe5d801b3f0d4f915723388f50f4e"
+      },
+      {
+        "accepted": true,
+        "candidate_sha256": "4d9cfe00fcea4a510d811c954e8669e0cd4da1b7bae25af98083d4badaf5d799",
+        "indices": [
+          237,
+          368,
+          499,
+          630,
+          761,
+          892,
+          1023,
+          1154,
+          1285,
+          1416,
+          1547,
+          1678,
+          1809,
+          1940,
+          2071,
+          2202,
+          2333,
+          2464,
+          2595,
+          2726,
+          2857,
+          2988,
+          3119,
+          3250
+        ],
+        "initial": 19,
+        "k": 4864,
+        "lower_bound": 19,
+        "moved": 19,
+        "n": 21504,
+        "remaining": 0,
+        "sites": 24,
+        "source_sha256": "9fa8743943782a681913673c73a86b0dd34e38114a90a4013e95993cf92da1bb",
+        "table_sha256": "6954a5fe8def78ed1b18e70ada305c51a6fafb253651d22e7fb4a174a11a57a1"
+      }
+    ]
+  },
+  "prompt_commitment": "6b375062ba85e4fa4468d5001957135d1e01c13c7336ad9be5fe2d9f965423d7",
+  "prompt_ids": [
+    151644,
+    8948,
+    198,
+    2610,
+    525,
+    264,
+    10950,
+    17847,
+    13,
+    151645,
+    198,
+    151644,
+    872,
+    198,
+    3838,
+    374,
+    279,
+    6722,
+    315,
+    9625,
+    30,
+    151645,
+    198,
+    151644,
+    77091,
+    198
+  ],
+  "reference": "recode",
+  "source": {
+    "bank/data/test-00000-of-00001.parquet": {
+      "bytes": 92409,
+      "group": "workload",
+      "sha256": "1f40f777c33f0edfa6c530ff84fe2878db6490838c12d22d036f626948905341",
+      "url": "https://huggingface.co/datasets/PolyAI/banking77/resolve/1846984189f2bc0ac51c6fc3a600fa9e1714e0c6/data/test-00000-of-00001.parquet"
+    },
+    "qwen05/config.json": {
+      "bytes": 678,
+      "group": "qwen05",
+      "sha256": "777e01f0fbb3346eb229cb6fb278ed6533c1e4dcb9ebf4bed0f6e94ef17fa1b5",
+      "url": "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/config.json"
+    },
+    "qwen05/generation_config.json": {
+      "bytes": 242,
+      "group": "qwen05",
+      "sha256": "f7e7ce458658b2d40d9eb213b91b77a8bf698845ab89360976722d7ac46928a3",
+      "url": "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/generation_config.json"
+    },
+    "qwen05/onnx/model_int8.onnx": {
+      "bytes": 512096557,
+      "group": "qwen05",
+      "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "url": "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/onnx/model_int8.onnx"
+    },
+    "qwen05/quantize_config.json": {
+      "bytes": 285,
+      "group": "qwen05",
+      "sha256": "8da6e4e50ef7c210ba66a98a4256e6d60e38cef8a9a9c74d327251aaf4e78767",
+      "url": "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/quantize_config.json"
+    },
+    "qwen05/tokenizer.json": {
+      "bytes": 7031673,
+      "group": "qwen05",
+      "sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "url": "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/tokenizer.json"
+    },
+    "qwen05/tokenizer_config.json": {
+      "bytes": 7849,
+      "group": "qwen05",
+      "sha256": "6a14243f0ae04884e597b3f032c05e15de9f417318fdcac24ab4e2680e691430",
+      "url": "https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/resolve/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/tokenizer_config.json"
+    },
+    "wiki/wikitext-2-raw-v1/test-00000-of-00001.parquet": {
+      "bytes": 732610,
+      "group": "wiki",
+      "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/test-00000-of-00001.parquet"
+    }
+  },
+  "system": {
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "cpu_flags": {
+      "avx2": true,
+      "avx512_vnni": true,
+      "avx512f": true,
+      "avx_vnni": false
+    },
+    "numpy": "2.1.3",
+    "onednn_isa": "AVX2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "python": "3.13.2",
+    "threads": 4
+  },
+  "wiki": {
+    "dnnl": {
+      "block_mean_delta_min_median_max": [
+        0.2862507017316067,
+        2.9577457330716337,
+        4.547011780127036
+      ],
+      "blocks": 2337,
+      "changed": 234614,
+      "chunks_sha256": "7d7959400d3d2ac83103ebc147b5894c4a3d1857b305c8033e4436819481ace6",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 33457,
+      "gained": 6230,
+      "inputs": 299078,
+      "logits_sha256": "ee0907afa835b2024fdeab76f7d8bb29f07866e8b3ad6d02cb6fe44b8feb017e",
+      "lost": 52320,
+      "mean_nll": 7.5821003534533125,
+      "nll_higher": 253605,
+      "nll_sha256": "3c8446fd17fc2b04b681301cfea7f711e3fc8d6218eb5ff80aa2cfcb98d2b1a0",
+      "perplexity": 1962.747101756318,
+      "predictions": 299077,
+      "winners_sha256": "6f153ab7611db89f484a70f67de0309d6516f8de9a4d92ebe28721d76bd62d0a",
+      "worse_blocks": 2337
+    },
+    "dnnl-safe": {
+      "block_mean_delta_min_median_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocks": 2337,
+      "changed": 0,
+      "chunks_sha256": "c815e50375cb6acf5ba19e69500b6d56a03b3fd0040b78e46536006029ee503b",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 79547,
+      "gained": 0,
+      "inputs": 299078,
+      "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+      "lost": 0,
+      "mean_nll": 4.630194312461161,
+      "nll_higher": 0,
+      "nll_sha256": "86d163feb2ff7708b9fd5a7b2295726d5228487339ac403043995feb62a9149c",
+      "perplexity": 102.53398580604859,
+      "predictions": 299077,
+      "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98",
+      "worse_blocks": 0
+    },
+    "perm": {
+      "block_mean_delta_min_median_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocks": 2337,
+      "changed": 0,
+      "chunks_sha256": "c815e50375cb6acf5ba19e69500b6d56a03b3fd0040b78e46536006029ee503b",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 79547,
+      "gained": 0,
+      "inputs": 299078,
+      "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+      "lost": 0,
+      "mean_nll": 4.630194312461161,
+      "nll_higher": 0,
+      "nll_sha256": "86d163feb2ff7708b9fd5a7b2295726d5228487339ac403043995feb62a9149c",
+      "perplexity": 102.53398580604859,
+      "predictions": 299077,
+      "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98",
+      "worse_blocks": 0
+    },
+    "raw": {
+      "block_mean_delta_min_median_max": [
+        0.2862507017316067,
+        2.9577457330716337,
+        4.547011780127036
+      ],
+      "blocks": 2337,
+      "changed": 234614,
+      "chunks_sha256": "7d7959400d3d2ac83103ebc147b5894c4a3d1857b305c8033e4436819481ace6",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 33457,
+      "gained": 6230,
+      "greedy": {
+        "accepted": true,
+        "blocks": 2337,
+        "cells": 45440563072,
+        "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+        "logits_sha256": "ee0907afa835b2024fdeab76f7d8bb29f07866e8b3ad6d02cb6fe44b8feb017e",
+        "rows": 299077,
+        "vocab": 151936,
+        "winners_sha256": "6f153ab7611db89f484a70f67de0309d6516f8de9a4d92ebe28721d76bd62d0a"
+      },
+      "inputs": 299078,
+      "logits_sha256": "ee0907afa835b2024fdeab76f7d8bb29f07866e8b3ad6d02cb6fe44b8feb017e",
+      "lost": 52320,
+      "mean_nll": 7.5821003534533125,
+      "nll_higher": 253605,
+      "nll_sha256": "3c8446fd17fc2b04b681301cfea7f711e3fc8d6218eb5ff80aa2cfcb98d2b1a0",
+      "perplexity": 1962.747101756318,
+      "predictions": 299077,
+      "winners_sha256": "6f153ab7611db89f484a70f67de0309d6516f8de9a4d92ebe28721d76bd62d0a",
+      "worse_blocks": 2337
+    },
+    "recode": {
+      "block_mean_delta_min_median_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocks": 2337,
+      "changed": 0,
+      "chunks_sha256": "c815e50375cb6acf5ba19e69500b6d56a03b3fd0040b78e46536006029ee503b",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 79547,
+      "gained": 0,
+      "greedy": {
+        "accepted": true,
+        "blocks": 2337,
+        "cells": 45440563072,
+        "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+        "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+        "rows": 299077,
+        "vocab": 151936,
+        "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98"
+      },
+      "inputs": 299078,
+      "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+      "lost": 0,
+      "mean_nll": 4.630194312461161,
+      "nll_higher": 0,
+      "nll_sha256": "86d163feb2ff7708b9fd5a7b2295726d5228487339ac403043995feb62a9149c",
+      "perplexity": 102.53398580604859,
+      "predictions": 299077,
+      "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98",
+      "worse_blocks": 0
+    },
+    "safe": {
+      "block_mean_delta_min_median_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocks": 2337,
+      "changed": 0,
+      "chunks_sha256": "c815e50375cb6acf5ba19e69500b6d56a03b3fd0040b78e46536006029ee503b",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 79547,
+      "gained": 0,
+      "greedy": {
+        "accepted": true,
+        "blocks": 2337,
+        "cells": 45440563072,
+        "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+        "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+        "rows": 299077,
+        "vocab": 151936,
+        "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98"
+      },
+      "inputs": 299078,
+      "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+      "lost": 0,
+      "mean_nll": 4.630194312461161,
+      "nll_higher": 0,
+      "nll_sha256": "86d163feb2ff7708b9fd5a7b2295726d5228487339ac403043995feb62a9149c",
+      "perplexity": 102.53398580604859,
+      "predictions": 299077,
+      "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98",
+      "worse_blocks": 0
+    },
+    "stock": {
+      "block_mean_delta_min_median_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocks": 2337,
+      "changed": 0,
+      "chunks_sha256": "c815e50375cb6acf5ba19e69500b6d56a03b3fd0040b78e46536006029ee503b",
+      "context": 128,
+      "corpus_ids_sha256": "b44603066a92719a20e2dc18d6c5f7f5342b1877c20c1e2bdd92deca662d3d56",
+      "correct": 79547,
+      "gained": 0,
+      "inputs": 299078,
+      "logits_sha256": "cd79db9de92645dce2dae194c240ceea838533e86f08c9857fa4e4baba3c89b1",
+      "lost": 0,
+      "mean_nll": 4.630194312461161,
+      "nll_higher": 0,
+      "nll_sha256": "86d163feb2ff7708b9fd5a7b2295726d5228487339ac403043995feb62a9149c",
+      "perplexity": 102.53398580604859,
+      "predictions": 299077,
+      "winners_sha256": "2daeee09e36c6511a4d39c841479f2c36ad0e9903ffef0315aadc87ede74fb98",
+      "worse_blocks": 0
+    }
+  }
+}

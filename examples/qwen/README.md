@@ -1,6 +1,6 @@
 # When two quantized zeros change Qwen's answer
 
-[简体中文](README.zh-CN.md) · [Reproduce](#reproduce) · [Kernel theorem](../../Quantization/Pair/Zero.lean) · [Unmodified ORT](../mlas/QWEN.md) · [oneDNN register trace](../onednn/Qwen.md)
+[简体中文](README.zh-CN.md) · [Full results](qwen.json) · [Reproduce](#reproduce) · [Kernel theorem](../../Quantization/Pair/Zero.lean) · [Unmodified ORT](../mlas/QWEN.md) · [oneDNN register trace](../onednn/Qwen.md)
 
 > What is the capital of France?
 
@@ -72,8 +72,10 @@ and context policy.
 * [Compiled Lean](../../Quantization/Greedy.lean) checks actual selected
   tokens against all finite f32 vocabulary values, treating signed zeros
   as equal. The generation check enforces the stopping rule. The
-  teacher-forced row check has no stopping rule. The report records
-  exactly which runs received each check.
+  teacher-forced row check has no stopping rule. Each of `raw`, `recode`
+  and `safe` passed for every request and all 299,077 predictions.
+  The [report](qwen.json) records per-path coverage, input revisions
+  and output digests. Other paths have a checked first request.
 
 ## Locate the discrepancy
 

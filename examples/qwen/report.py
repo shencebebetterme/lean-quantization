@@ -49,12 +49,19 @@ def generation(out, key, base):
     validate(0 < len(checks) <= len(rows), "inconsistent Lean coverage")
     for i, v in enumerate(checks):
         validate(v["sample_id"] == i and v["accepted"] and v["tokens"] == rows[i]["tokens"]
+                 and v["budget"] == decode.BUDGET
                  and v["vocab"] == decode.VOCAB and v["rows"] == len(v["tokens"]),
                  f"decision mismatch {key} row {i}")
     validate(checks[0]["sha256"] == digest(out/f"{key}.logits.f32"), "changed logit capture")
     a = np.fromfile(out/f"{key}.logits.f32", dtype="<f4").reshape(-1, decode.VOCAB)
     validate(a.argmax(axis=1).tolist() == rows[0]["tokens"], "greedy replay mismatch")
     validate([v["token"] for v in rows[0]["trace"]] == rows[0]["tokens"], "step trace mismatch")
+    for i, (scores, event) in enumerate(zip(a, rows[0]["trace"], strict=True)):
+        top = np.argsort(-scores, kind="stable")[:5]
+        validate(event["pos"] == i and event["length"] == rows[0]["prompt_length"]+i
+                 and event["top"] == top.tolist() and event["logits"] == scores[top].tolist()
+                 and (i == 0 or event["logits_sha256"] == sha256(scores.tobytes()).hexdigest()),
+                 "inconsistent logit trace")
     detail = rows[0].copy()
     if key not in {"recode", "raw"}:
         del detail["trace"]
@@ -78,6 +85,7 @@ def wiki(out, key, gold, base, losses):
     validate(len(ids) == len(gold) == len(nll) == stats["predictions"]
              and digest(out/f"{key}.wiki.i32") == stats["winners_sha256"]
              and int((gold == ids).sum()) == stats["correct"]
+             and stats["context"] == 128 and float(np.exp(nll.mean())) == stats["perplexity"]
              and float(nll.mean()) == stats["mean_nll"]
              and np.isfinite(nll).all() and np.all(nll >= 0), f"wrong wiki output {key}")
     delta = nll-losses
@@ -190,9 +198,12 @@ def report(cache, out, full=False):
         parity(reports, ["winners_sha256", "logits_sha256", "nll_sha256"])
         result["wiki"] = reports
     if full:
-        validate(len(base) == 128 and len(result["generate"]) == 12
+        expected = {"stock", "perm", "recode", "raw", "safe", "dnnl", "dnnl-safe"}
+        validate(len(base) == 128 and set(result["generate"]) == expected |
+                 {"sparse", "fix167", "only167", "fix490", "only490"}
                  and "proof" in result.get("diagnosis", {})
-                 and len(result.get("wiki", {})) >= 7, "incomplete full experiment")
+                 and set(result.get("wiki", {})) == expected
+                 and len(ids) == 299078 and len(top) == len(ids)-1, "incomplete full experiment")
 
         for key in ("raw", "recode", "safe"):
             validate(result["generate"][key]["greedy"]["requests"] == len(base)

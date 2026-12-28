@@ -1,6 +1,6 @@
 # Qwen 输入中的两个零，如何改变最终答案
 
-[English](README.md) · [内核定理](../../Quantization/Pair/Zero.lean) · [原版 ORT](../mlas/QWEN.zh-CN.md) · [oneDNN 寄存器跟踪](../onednn/Qwen.zh-CN.md)
+[English](README.md) · [完整数据](qwen.json) · [内核定理](../../Quantization/Pair/Zero.lean) · [原版 ORT](../mlas/QWEN.zh-CN.md) · [oneDNN 寄存器跟踪](../onednn/Qwen.zh-CN.md)
 
 向同一份 [Qwen2.5-0.5B-Instruct 整数量化模型](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct/blob/22942cb7d7ba4cc81bb4673549ca4d4614469b5e/onnx/model_int8.onnx) 提问。
 
@@ -37,7 +37,7 @@
 
 - 直接路径改变 234,614 个最高分词元（78.45%），52,320 个从对变错，6,230 个从错变对。所有窗口的平均损失都上升，增量中位数为 2.958 纳特。
 - 原生 VNNI、U8 重编码和三种重排路径的完整 logits 摘要一致。直接 AVX2 与 oneDNN 得到另一份相同的摘要。每条路径覆盖 45,440,563,072 个单精度分数。
-- [编译后的 Lean 检查器](../../Quantization/Greedy.lean)读取每个词表分数，按二进制精确值比较，正负零同分。自由生成还验证结束规则。报告逐条标注验证器实际检查的范围。
+- [编译后的 Lean 检查器](../../Quantization/Greedy.lean)读取每个词表分数，按二进制精确值比较，正负零同分。自由生成还验证结束规则。`raw`、`recode`、`safe` 三条路径都通过了全部 128 条请求和 299,077 次预测的检查。其余路径检查首条请求。[完整报告](qwen.json)给出各路径的覆盖范围、输入版本和结果摘要。
 
 ## 零点补偿为何来不及
 
