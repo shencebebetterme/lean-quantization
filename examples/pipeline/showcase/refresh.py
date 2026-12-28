@@ -38,7 +38,14 @@ def qwen_report(result):
     require(sum(s[1] for s in shards) == 38864 and result["index_bytes"] == 27752 and
             sum(s[0] for s in shards) == 15231271888 and sum(s[2] for s in shards) == 339,
             "unexpected checkpoint statistics")
-    return {"shards": shards, "indexBytes": result["index_bytes"]}
+    matrix = next(t for t in result["tensors"] if t["name"] == "model.embed_tokens.weight")
+    lo, hi = matrix["file_offsets"]
+    rows, width = matrix["shape"]
+    require(matrix["shard"] == result["shards"][0]["shard"] and matrix["dtype"] == "BF16" and
+            [lo, rows, width] == [9376, 152064, 3584] and
+            hi - lo == matrix["byte_count"] == rows * width * 2 and hi == shards[0][-1],
+            "unexpected embedding matrix")
+    return {"shards": shards, "indexBytes": result["index_bytes"], "embedding": [lo, rows, width]}
 
 
 def read_profile(shift, iz, oz):

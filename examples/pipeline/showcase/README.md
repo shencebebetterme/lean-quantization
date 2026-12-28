@@ -10,10 +10,10 @@ Select **Quantization → Digits**, or append `#mode=digits` to the local file U
 |---|---|---|
 | Quantization | Select any signed input, change the output zero point, compare a pair of scores or inspect the saturation flag | [CLI and proofs](../../../README.md), [ArgMax](../../argmax/README.md) and [RVV](../../rvv/README.md) |
 | StableHLO | Place a single 1 in a 4 × 4 key matrix, then change the contraction axis | [Operand witness and CPU replay](https://github.com/shencebebetterme/lean-stablehlo/blob/main/tools/replay_qkt.py) |
-| Safetensors | Inspect an inclusive HTTP byte range for a normalization weight in each of four shards | [Pinned Qwen measurements](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/hub.md) |
+| Safetensors | Inspect a normalization weight in each shard or locate any of 152,064 embedding rows | [Pinned Qwen measurements](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/hub.md) and [row proofs](https://github.com/shencebebetterme/lean-safetensors/blob/main/examples/QwenRows.lean) |
 | Arrow | Change the candidate validity mask and replace two bytes hidden under null | [Physical slot and first mismatch](https://github.com/shencebebetterme/lean-arrow/blob/main/Arrow/Compare.lean) |
 
-The page displays recorded CLI results and computes the selected observation locally. Browsing it does not run Lean. The first quantization grid uses [the shared fixture](../README.md). Changing its output offset reuses the same byte positions with a different set of quantizer parameters. The large attention example is symbolic. Only the small 4 × 4 slice is evaluated numerically. The model section contains aggregate dimensions and four range examples. It contains no weight values.
+The page displays recorded CLI results and computes the selected observation locally. Browsing it does not run Lean. The first quantization grid uses [the shared fixture](../README.md). Changing its output offset reuses the same byte positions with a different set of quantizer parameters. The large attention example is symbolic. Only the small 4 × 4 slice is evaluated numerically. The model section contains aggregate dimensions, four range examples and the embedding matrix layout. It contains no weight values. Append `#tab=safetensors&mode=embedding` to open the row planner.
 
 ## Refresh and test
 
@@ -34,4 +34,4 @@ python -m playwright install chromium
 python examples/pipeline/showcase/check_browser.py
 ```
 
-Alternatively, set `CHROME_BIN` to an existing Chromium executable. The test runs offline, checks external request attempts, exercises the keyboard and interactive controls, sweeps all 65,536 input pairs and checks both languages at 11 widths between 320 and 1,600 pixels.
+Alternatively, set `CHROME_BIN` to an existing Chromium executable. The test runs offline, checks external request attempts, exercises the keyboard and interactive controls, sweeps all 65,536 input pairs and 152,064 embedding rows, and checks both languages at 11 widths between 320 and 1,600 pixels.

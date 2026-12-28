@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run all four Lean suites, independent proof replay and a shared checkpoint."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,8 @@ import tempfile
 from demo import HERE, QUANT, SIBLINGS, require
 from runtime_env import setup
 
+QWEN_SHA256 = "cdfc5310172fd41fa100c2003275a3447f322fd3ffd3ded0c383ade4e1caec4e"
+
 
 def revision(path):
     def git(*args):
@@ -18,6 +21,43 @@ def revision(path):
     if not (path / ".git").exists():
         return None
     return {"commit": git("rev-parse", "HEAD"), "modified": bool(git("status", "--porcelain"))}
+
+
+def qwen(check, safe, env, output, local):
+    """Read the pinned metadata once, then independently query an embedding row offline."""
+    capture = output / "qwen.headers.json"
+    cmd = [sys.executable, "examples/hub.py", "qwen7b"]
+    if local is not None:
+        with local.open("rb") as f:
+            raw = f.read(1_000_001)
+        require(hashlib.sha256(raw).hexdigest() == QWEN_SHA256, "unexpected Qwen header recording")
+        capture.write_bytes(raw)
+    mode = "--save-headers" if local is None else "--from-headers"
+    inventory = json.loads(check("hub", safe, env, *cmd, "--list", mode, capture))
+    require(hashlib.sha256(capture.read_bytes()).hexdigest() == QWEN_SHA256,
+            "the captured Qwen metadata differs from the pinned recording")
+    require(inventory["ok"] and inventory["source"] == "index_capture" and
+            inventory["offline"] == (local is not None) and inventory["requested_bytes"] == 66616 and
+            inventory["tensor_count"] == 339 and inventory["file_bytes"] == 15231271888 and
+            len(inventory["tensors"]) == 339, "unexpected Hub result")
+    name = "model.embed_tokens.weight"
+    expected = next(t for t in inventory["tensors"] if t["name"] == name)
+    row = json.loads(check("hub-row", safe, env, *cmd, "--from-headers", capture,
+                           "--tensor", name, "--rows", "42", "1"))
+    selection = row["selected"].pop("rows")
+    require(row["offline"] and row["ok"] and row["selected"] == expected and
+            selection["file_offsets"] == [310432, 317600] and selection["byte_count"] == 7168 and
+            selection["http_range"] == "bytes=310432-317599", "unexpected Qwen embedding row")
+    folder = output / "qwen"
+    check("hub-proof", safe, env, sys.executable, "examples/certify.py", "--from-headers", capture,
+          "--output", folder)
+    audit = json.loads((folder / "audit.json").read_text())
+    require(audit["capture_sha256"] == QWEN_SHA256 and
+            all(audit[k] == inventory[k] for k in ("tensor_count", "shard_count", "data_bytes",
+                                                  "declared_size", "requested_bytes")) and
+            all(f"CertifiedCheckpoint.{name}" in audit["roots"] for name in
+                ("checked", "statistics", "inventory", "owns", "minimal", "row42")),
+            "the certificate must cover the complete Qwen inventory and embedding rows")
 
 
 def verify(args, output):
@@ -82,13 +122,8 @@ def verify(args, output):
             check("cohort", QUANT, base, sys.executable, "examples/digits/replay_cohort.py")
     lab_args = [sys.executable, HERE / "showcase/refresh.py", "--check", "--case", case,
                 "--workspace", root]
-    if args.hub:
-        response = check("hub", root / "lean-safetensors", base, sys.executable,
-                         "examples/hub.py", "qwen7b", "--list")
-        r = json.loads(response)
-        require(r["ok"] and r["source"] == "index_capture" and r["requested_bytes"] == 66616 and
-                r["tensor_count"] == 339 and r["file_bytes"] == 15231271888 and
-                len(r["tensors"]) == 339, "unexpected Hub result")
+    if args.hub or args.hub_capture:
+        qwen(check, root / "lean-safetensors", base, output, args.hub_capture)
         lab_args.extend(["--hub-report", output / "hub.log"])
     if args.digits:
         lab_args[0] = data["PYTHON"]
@@ -97,7 +132,8 @@ def verify(args, output):
     require(versions == {path.name: revision(path) for path in projects},
             "A checkout changed during verification. Repeat on stable revisions.")
     manifest = {"toolchain": (QUANT / "lean-toolchain").read_text().strip(),
-                "projects": versions, "steps": steps, "backends": args.all, "hub": args.hub,
+                "projects": versions, "steps": steps, "backends": args.all,
+                "hub": args.hub or bool(args.hub_capture), "hub_offline": bool(args.hub_capture),
                 "digits": args.digits}
     (output / "report.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Passed {len(steps)} steps across four projects")
@@ -112,7 +148,9 @@ def main():
     parser.add_argument("--output", type=Path, help="new folder for per-step logs and artifacts")
     parser.add_argument("--all", action="store_true",
                         help="install missing optional runtimes in a user cache and run backend tests")
-    parser.add_argument("--hub", action="store_true", help="add the live Qwen header/index test")
+    hub = parser.add_mutually_exclusive_group()
+    hub.add_argument("--hub", action="store_true", help="add the live Qwen header/index test")
+    hub.add_argument("--hub-capture", type=Path, help="recheck a saved qwen.headers.json offline")
     parser.add_argument("--digits", action="store_true",
                         help="with --all, run the UCI classifier using a pinned download or --archive")
     parser.add_argument("--archive", type=Path, help="use this UCI ZIP for --digits without fetching it")

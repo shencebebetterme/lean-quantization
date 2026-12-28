@@ -79,6 +79,22 @@ def check(page):
         eq(document.querySelector('.range code').textContent,'bytes='+start+'-'+(start+7167));
         if(!$('command').textContent.includes('layers.'+layer+'.')) throw Error('wrong layer');
       });
+      state.lookup=1; render();
+      // Check contiguity across all token rows, including the boundary with the next tensor.
+      let begin=9376;
+      for(let i=0;i<152064;i++){
+        const [lo,hi]=embeddingRange(i);
+        eq([lo,hi],[begin,begin+7167]);
+        begin=hi+1;
+      }
+      eq(begin,db.model.shards[0][4]);
+      for(const i of [0,42,9999,65536,152063]){
+        updateEmbedding(i);
+        eq(document.querySelector('.range code').textContent,'bytes='+embeddingRange(i).join('-'));
+        eq($('token').valueAsNumber,i);
+        if(!$('command').textContent.endsWith('--rows '+i+' 1')) throw Error('wrong request');
+      }
+      state.lookup=0;
       state.tab=3;
       for(const mask of [0,1])for(const slot of [0,1,2])for(const hidden of [0,1]){
         Object.assign(state,{slot,mask,hidden});render();
@@ -90,8 +106,8 @@ def check(page):
         for lang in ["zh", "en"]:
             errors = page.evaluate("""lang=>{
               let failed=[];
-              for(const [tab,mode,sat] of [[0,0,0],[0,0,1],[0,1,0],[0,2,0],[0,3,0],[1,0,0],[2,0,0],[3,0,0]]){
-                Object.assign(state,{lang,tab,mode,sat});render();
+              for(const [tab,mode,sat,lookup=0] of [[0,0,0],[0,0,1],[0,1,0],[0,2,0],[0,3,0],[1,0,0],[2,0,0],[2,0,0,1],[3,0,0]]){
+                Object.assign(state,{lang,tab,mode,sat,lookup});render();
                 const nodes=[...document.querySelectorAll('body,nav,section,button,.hero,.bar,.cmd,.range,.path,.out,.line,.out>div,.seg,.digit-scores td,.digit-scores th,.digit-totals')];
                 for(const el of nodes) if(el.scrollWidth>el.clientWidth+1)
                   failed.push([tab,mode,el.id||el.className,el.clientWidth,el.scrollWidth]);
@@ -115,6 +131,20 @@ def check(page):
     page.click("#tab-2")
     page.click("#shard-0")
     assert page.locator(".range code").text_content() == "bytes=1090004128-1090011295"
+    page.click("#lookup-1")
+    page.click("#jump-0")
+    assert page.locator(".range code").text_content() == "bytes=9376-16543"
+    page.locator("#token-slide").press("End")
+    assert page.locator(".range code").text_content() == "bytes=1089996960-1090004127"
+    for invalid in ["152064", "-1", "1.5", ""]:
+        page.fill("#token", invalid)
+        assert page.locator("#rowhint").is_visible()
+        assert page.locator(".range code").count() == 0
+        assert page.locator("#copy-0").is_disabled()
+    page.fill("#token", "42")
+    assert page.locator(".range code").text_content() == "bytes=310432-317599"
+    assert page.locator("#copy-0").is_enabled()
+    page.click("#lookup-0")
     page.click("#tab-0")
     page.click("#mode-1")
     page.click("#pair-0")
