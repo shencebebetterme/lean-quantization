@@ -1,6 +1,6 @@
 name = "lean-quantization"
 version = "0.1.0"
-defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool"]
+defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool", "qgreedy"]
 
 [[lean_lib]]
 name = "Quantization"
@@ -20,3 +20,8 @@ root = "Quantization.AssignmentMain"
 [[lean_exe]]
 name = "qpool"
 root = "HeadMain"
+
+[[lean_exe]]
+name = "qgreedy"
+srcDir = "examples/mlas"
+root = "GreedyMain"
