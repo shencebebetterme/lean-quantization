@@ -126,27 +126,50 @@ FRAGMENTS = {
 }
 
 
-def check_trace(path, signed):
+def trace_fragments(lines, *, dynamic):
+    """Identify translated fragments and those with a matching block entry."""
+    found = set()
+    insn = re.compile(rb"^0x([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)")
+    sites = {kind: set() for kind in FRAGMENTS}
+    entries = set()
+    traced = re.compile(rb"^Trace [0-9]+: 0x[0-9a-f]+ \[[0-9a-f]+/([0-9a-f]+)/")
+    buf, pos, block = b"", None, None
+    at_start = False
+    for line in lines:
+        match = insn.match(line)
+        if not match:
+            if dynamic and (entry := traced.match(line)):
+                entries.add(int(entry[1], 16))
+            at_start = dynamic and line.startswith(b"IN:")
+            pos, block = None, None
+            continue
+        addr = int(match[1], 16)
+        if addr != pos:
+            buf, block = b"", addr if at_start else None
+        at_start = False
+        raw = bytes.fromhex(match[2].decode())
+        buf = (buf + raw)[-64:]
+        pos = addr + len(raw)
+        for kind, sig in FRAGMENTS.items():
+            if buf.endswith(sig):
+                found.add(kind)
+                if block is not None:
+                    sites[kind].add(block)
+    entered = {kind for kind, starts in sites.items() if entries & starts}
+    return found, entered
+
+
+def check_trace(path, signed, *, dynamic=False):
     import onnxruntime.capi.onnxruntime_pybind11_state as runtime
 
     code = Path(runtime.__file__).read_bytes()
     check(all(sig in code for sig in FRAGMENTS.values()), "unexpected ORT extension")
-    found = set()
-    insn = re.compile(rb"^0x([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)")
-    buf, pos = b"", None
     with path.open("rb") as lines:
-        for line in lines:
-            match = insn.match(line)
-            if not match:
-                pos = None
-                continue
-            addr = int(match[1], 16)
-            raw = bytes.fromhex(match[2].decode())
-            buf = ((buf if addr == pos else b"") + raw)[-64:]
-            pos = addr + len(raw)
-            for kind, sig in FRAGMENTS.items():
-                if buf.endswith(sig):
-                    found.add(kind)
+        found, entered = trace_fragments(lines, dynamic=dynamic)
     expected = {"U8U8", "U8S8"} if signed else {"U8U8"}
     check(found == expected, f"unexpected translated GEMM fragments {sorted(found)}")
-    print("  QEMU translated", sorted(found), flush=True)
+    if dynamic:
+        check(entered == expected, f"missing execution trace for {sorted(expected - entered)}")
+        print("  QEMU entered blocks containing", sorted(found), flush=True)
+    else:
+        print("  QEMU translated", sorted(found), flush=True)

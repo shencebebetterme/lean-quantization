@@ -78,6 +78,12 @@ GEMM loops. The U8×S8 fragment contains `vpmaddubsw → vpmaddwd → vpaddd`
 and disappears for `recode`. A translation log shows compiled guest blocks.
 It gives neither execution counts nor an instruction-by-instruction proof.
 
+Add `--exec-trace` to match block entry addresses in the execution log for
+original and recoded graphs. This uses GNU grep to filter several GiB
+of events in a pipe and takes a few extra minutes. Chained blocks need
+not generate a new entry, so the check only requires an observed entry
+for each expected fragment.
+
 [audit.py](audit.py) separately adds outputs to diagnostic copies and checks
 that the final tensor is unchanged. It verifies **all 28,311,552 int32
 cells** of the original 48 [MatMulInteger](https://onnx.ai/onnx/operators/onnx__MatMulInteger.html)
@@ -120,12 +126,21 @@ and zero points in layers 0–4. The probabilities differ. Layer 4 has a
 single changed quantized code at unmasked test row 545, head 10, query 14,
 key 12 (zero-based). With scale `0x3b7f5fa1` the adjacent binary32 values
 `0x3d378cbb` and `0x3d378cbc` yield codes 11 and 12. The next U8×U8 dot in
-column 0 gives 1,492 and 1,516.
+column 0 gives 1,492 and 1,516. All 32 columns change. The other input
+matrix and its zero point 132 are bitwise identical across the two runs.
 
 [Softmax.lean](Softmax.lean) starts at those captured bits. It checks both
 exact-ratio rounding and correctly rounded binary32 division followed by
 round-to-nearest-even, then proves the resulting two dots and absence of
 int32 overflow for every tiling and permutation of each 64-lane input.
-The Python replay compares every captured lane with the Lean export.
+For each of the 32 values `b` at key 12, `row_effect` proves that the
+host result minus the guest result equals `b − 132 ≠ 0` for any shared
+63 U8 lanes and independent tilings. The Python replay compares both
+64-lane dots and all 32 output differences with the Lean fixture.
 The proof assumes the recorded Softmax outputs. It does not formalize
 the floating-point Softmax implementation.
+
+For an independent check, run `python3 examples/mlas/check_proof.py`
+with `leanchecker`, `leanexport` and `nanoda_bin` available under `lake env`.
+It checks the exported records for `threshold`, `captured_exact` and `row_effect`
+and replays their dependencies without loading the model.

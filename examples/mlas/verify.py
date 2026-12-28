@@ -72,9 +72,11 @@ def check_cpu(work, guest, guest_only):
                   "native comparison needs AVX-512 VNNI without AMX, or use --guest-only")
 
 
-def run(prefix, model, data, out, *, trace=None, taps=None, library=None):
+def run(prefix, model, data, out, *, trace=None, taps=None, library=None, dynamic=False):
     cmd = list(prefix)
-    if trace:
+    if dynamic:
+        cmd.extend(["-d", "in_asm,exec"])
+    elif trace:
         cmd.extend(["-d", "in_asm", "-D", trace])
     cmd.extend([sys.executable, HERE / "replay.py", model, data, out])
     if taps:
@@ -82,7 +84,18 @@ def run(prefix, model, data, out, *, trace=None, taps=None, library=None):
     if library:
         cmd.extend(["--library", library])
     print(shlex.join(map(str, cmd)), flush=True)
-    subprocess.run(cmd, env={**os.environ, "OPENBLAS_NUM_THREADS": "1"}, check=True)
+    env = {**os.environ, "OPENBLAS_NUM_THREADS": "1"}
+    if not dynamic:
+        subprocess.run(cmd, env=env, check=True)
+        return
+    # Stream several GiB of execution events. Keep only the windows around
+    # the two 16-column row fragments for the block/entry check.
+    pattern = "vpmaddubsw %ymm0, %ymm2, %ymm3|vpmaddwd %ymm0, %ymm2, %ymm3"
+    with trace.open("wb") as logfile, subprocess.Popen(cmd, env=env, stderr=subprocess.PIPE) as proc:
+        with proc.stderr:
+            grep = subprocess.run(["grep", "-aE", "-B18", "-A92", pattern], stdin=proc.stderr,
+                                  stdout=logfile, env={**env, "LC_ALL": "C"})
+        check(proc.wait() == 0 and grep.returncode == 0, "failed to capture QEMU block entries")
 
 
 def fixtures(args, work):
@@ -111,8 +124,9 @@ def verify(args, work):
         saturated = bool(prefix) and key == "original"
         label = key if prefix else "native"
         out = work / f"{label}.bin"
-        trace = work / "guest.asm" if args.audit and prefix else None
-        run(prefix, paths[key], ids, out, trace=trace)
+        dynamic = args.exec_trace and bool(prefix) and key in ("original", "recode")
+        trace = work / "guest.asm" if (args.audit and prefix) or dynamic else None
+        run(prefix, paths[key], ids, out, trace=trace, dynamic=dynamic)
         check(sha256(out) == HIDDEN[saturated], f"{label} hidden state mismatch")
         if not saturated:
             if reference is None:
@@ -121,7 +135,7 @@ def verify(args, work):
                 raise ValueError(f"{label} differs from {reference.name}")
 
         if trace:
-            check_trace(trace, signed=key != "recode")
+            check_trace(trace, signed=key != "recode", dynamic=dynamic)
             trace.unlink()
         if args.audit:
             model = original if key == "original" else onnx.load(paths[key])
@@ -156,5 +170,7 @@ def options(description):
 if __name__ == "__main__":
     parser = options(__doc__)
     parser.add_argument("--audit", action="store_true", help="translation log and integer outputs")
+    parser.add_argument("--exec-trace", action="store_true",
+                        help="also match QEMU block entries for original and recode (requires grep)")
     with tempfile.TemporaryDirectory(prefix="mlas-") as tmp:
         verify(parser.parse_args(), Path(tmp))

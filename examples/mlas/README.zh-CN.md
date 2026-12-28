@@ -63,6 +63,8 @@ QEMU=$T/usr/bin/qemu-x86_64
 与 [U8×U8](https://github.com/microsoft/onnxruntime/blob/v1.24.4/onnxruntime/core/mlas/lib/x86_64/QgemmU8X8KernelAvx2.S#L376-L385) GEMM 内循环。
 前者包含 `vpmaddubsw → vpmaddwd → vpaddd`，经 `recode` 后该片段消失。翻译日志显示哪些指令块被编译，不能证明指令的动态执行次数或逐条语义。
 
+加上 `--exec-trace` 还会对原图和重编码图核对执行日志中的指令块入口地址。脚本通过管道和 GNU grep 过滤数 GiB 的事件，需多花几分钟。连接后的指令块可能不产生新的入口事件，因此每种预期片段只要求观测到匹配的入口。
+
 [audit.py](audit.py) 另建仅增加输出的诊断副本，检查最终张量保持不变，再独立复算原图 48 个 [MatMulInteger](https://onnx.ai/onnx/operators/onnx__MatMulInteger.html) 的
 **28,311,552 个 int32 单元**。先按零点中心化求积。对于虚拟 CPU 上的 36 个 U8×S8 投影，再针对每对相邻的**未减零点**的乘积和 `p` 加入修正量 `clip(p, -32768, 32767) − p`。
 用 [Lean 已证明的安全配对判据](../../Quantization/Pair/Scalar.lean)跳过不可能饱和的项。其余 12 个动态 U8×U8 注意力矩阵乘直接使用宽整数求积。
@@ -90,8 +92,11 @@ lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 
 [drift.py](drift.py) 检查第 0–4 层 Softmax 的输入及对应的量化尺度、零点均逐位相同，概率值却有差异。
 第 4 层只有一个量化编码不同，位于测试样本 545、注意力头 10、查询位置 14、键位置 12，索引均从 0 开始且未被掩码。
-对相同尺度 `0x3b7f5fa1`，相邻的 binary32 值 `0x3d378cbb` 与 `0x3d378cbc` 分别得到编码 11 和 12。后续 U8×U8 的第 0 列点积分别为 1,492 和 1,516。
+对相同尺度 `0x3b7f5fa1`，相邻的 binary32 值 `0x3d378cbb` 与 `0x3d378cbc` 分别得到编码 11 和 12。后续 U8×U8 的第 0 列点积分别为 1,492 和 1,516。全部 32 列均发生变化。右侧输入矩阵及其零点 132 在两次运行中逐位相同。
 
 [Softmax.lean](Softmax.lean) 从采集到的位模式出发，检查精确比值取最近偶数，以及先将商正确舍入到 binary32 再取最近偶数的结果。
 它证明两组 64 项点积在任意分块和排列下均得到上述结果，且所有 int32 部分和安全。
-Python 复跑会逐项比对 Lean 导出值。证明以实测 Softmax 输出为前提，未形式化浮点 Softmax 实现。
+`row_effect` 证明，对于键位置 12 的 32 个值 `b`，无论其余 63 对相同的 U8 输入取何值，两侧独立分块后，原生结果减去虚拟 CPU 结果都等于 `b − 132 ≠ 0`。
+Python 复跑会将两组 64 项点积和全部 32 列差值与 Lean 导出值逐一比对。证明以实测 Softmax 输出为前提，未形式化浮点 Softmax 实现。
+
+独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact` 和 `row_effect` 的导出记录并重放依赖证明，无需加载模型。

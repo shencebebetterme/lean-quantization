@@ -3,10 +3,25 @@
 import unittest
 import numpy as np
 
-from audit import centered, saturation
+from audit import FRAGMENTS, centered, saturation, trace_fragments
 
 
 class TestAudit(unittest.TestCase):
+    def test_trace_enters_the_matching_block(self):
+        sig = FRAGMENTS["U8S8"]
+        head = [b"IN:", b"0x1234: 90  nop"]
+        body = [f"0x1235: {sig[:4].hex(' ')} ".encode(), f"0x1239: {sig[4:].hex(' ')} ".encode()]
+        entry = b"Trace 2: 0xbeef [00000000/00001234/1040c0b3/00008000]"
+        found = {"U8S8"}
+        self.assertEqual(trace_fragments(head + body + [entry], dynamic=True), (found, found))
+        for gap in ([b"--"], [b"0x1299: 90  nop"]):
+            self.assertEqual(trace_fragments(head + gap + body + [entry], dynamic=True),
+                             (found, set()))
+        self.assertEqual(trace_fragments(head + body + [entry.replace(b"1234", b"1235")],
+                                         dynamic=True), (found, set()))
+        self.assertEqual(trace_fragments(head + body[:1] + [b"--"] + body[1:] + [entry],
+                                         dynamic=True), (set(), set()))
+
     def test_pair_cancellation(self):
         # The raw pairs are 32768 and -32769. Both saturate, with net error zero.
         a = np.array([[176, 84, 255, 3]], dtype=np.uint8)

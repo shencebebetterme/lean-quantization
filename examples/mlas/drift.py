@@ -54,18 +54,24 @@ def compare(cases, layers, target):
         ["lake", "env", "lean", "-DwarningAsError=true", "--run", HERE / "Softmax.lean"],
         cwd=HERE.parents[1], text=True))
     check(len(samples) == 2, "missing Lean samples")
+    for name in target.input[1:]:
+        np.testing.assert_array_equal(avx2[name], vnni[name], strict=True)
     check(np.count_nonzero(avx2[target.output[0]] != vnni[target.output[0]]) == 32,
           "unexpected number of changed attention cells")
+    guest_y, host_y = (case[target.output[0]][1, 10, 14].astype(np.int64) for case in cases)
+    delta = avx2[target.input[1]][1, 10, 12].astype(np.int64) - 132
+    np.testing.assert_array_equal(host_y - guest_y, delta, strict=True)
     for values, sample in zip(cases, samples, strict=True):
         a, b, za, zb = [values[k] for k in target.input]
         y = values[target.output[0]]
         bits = int(values[layers[4][1]][1, 10, 14, 12].view(np.uint32))
         scale = int(values[layers[4][3]].view(np.uint32))
         observed = ([bits, scale, int(za), int(zb), int(y[1, 10, 14, 0])]
-                    + a[1, 10, 14].tolist() + b[1, 10, :, 0].tolist())
+                    + a[1, 10, 14].tolist() + b[1, 10, :, 0].tolist()
+                    + b[1, 10, 12].tolist())
         check(observed == sample, "runtime values differ from the Lean fixture")
         print(f"  {bits:#010x} / {scale:#010x}  code {a[1, 10, 14, 12]}  dot {y[1, 10, 14, 0]}")
-    print("PASS  both 64-lane witnesses match Lean")
+    print("PASS  both 64-lane witnesses and all 32 output deltas match Lean")
 
 
 def verify(args, work):
