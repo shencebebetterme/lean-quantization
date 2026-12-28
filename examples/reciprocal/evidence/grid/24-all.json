@@ -1,0 +1,87 @@
+{
+  "changes": [
+    {
+      "d": 14,
+      "direct": -6,
+      "divide_bits": 3234856960,
+      "multiply": -7,
+      "multiply_bits": 3234856961,
+      "x": -91
+    },
+    {
+      "d": 14,
+      "direct": 6,
+      "divide_bits": 1087373312,
+      "multiply": 7,
+      "multiply_bits": 1087373313,
+      "x": 91
+    },
+    {
+      "d": 30,
+      "direct": -2,
+      "divide_bits": 3223322624,
+      "multiply": -3,
+      "multiply_bits": 3223322625,
+      "x": -75
+    },
+    {
+      "d": 30,
+      "direct": 2,
+      "divide_bits": 1075838976,
+      "multiply": 3,
+      "multiply_bits": 1075838977,
+      "x": 75
+    }
+  ],
+  "compiler": "1.24.4",
+  "direct_sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+  "fp32_changes": 7886,
+  "graph_plan_sha256": "a27904eae49fc344db4bb819040bcc19644dc0d8fa4f80c34e4579e095889a7c",
+  "numpy": "2.1.3",
+  "onnx": "1.20.1",
+  "pairs": 32512,
+  "plans": {
+    "Div Round Cast": 256,
+    "QuantizeLinear": 128
+  },
+  "provider": "all",
+  "reciprocal_sha256": "d5147e53acd496f115997b58e349eeccea5fb3e0e3931888a0b41a652523920d",
+  "results": {
+    "Divide/constant": {
+      "changes": [],
+      "sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+      "vs_div": 0,
+      "vs_mul": 4
+    },
+    "Divide/dynamic": {
+      "changes": [],
+      "sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+      "vs_div": 0,
+      "vs_mul": 4
+    },
+    "QuantizeLinear/constant": {
+      "changes": [],
+      "sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+      "vs_div": 0,
+      "vs_mul": 4
+    },
+    "QuantizeLinear/dynamic": {
+      "changes": [],
+      "sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+      "vs_div": 0,
+      "vs_mul": 4
+    },
+    "Reciprocal/constant": {
+      "changes": [],
+      "sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+      "vs_div": 0,
+      "vs_mul": 4
+    },
+    "Reciprocal/dynamic": {
+      "changes": [],
+      "sha256": "419ed495afbb38d331565c75de9a72523d0e2d14349ef594ac8070908bb17f5a",
+      "vs_div": 0,
+      "vs_mul": 4
+    }
+  }
+}

@@ -72,8 +72,14 @@ def full_check(path, info, questions):
 
 
 def checked_mode(family, mode, path, questions, codes, optimized, *, disable=()):
-    info = load(path/"summary.json")
     token_hash, files = pinned(family, mode)
+    return checked_capture(family, mode, path, questions, codes, optimized, token_hash, files,
+                           disable=disable)
+
+
+def checked_capture(family, mode, path, questions, codes, optimized, token_hash, files, *, disable=()):
+    """Bind a run to independently pinned tokenizer and graph files."""
+    info = load(path/"summary.json")
     n = len(questions)
     validate(info["protocol"] == "plain-v1" and info["requests"] == n
              and info.get("disabled", []) == sorted(disable)

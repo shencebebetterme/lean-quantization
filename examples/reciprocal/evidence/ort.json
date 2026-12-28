@@ -1,0 +1,344 @@
+{
+  "24-all": {
+    "compiler": "1.24.4",
+    "constant_plans": {
+      "Divide": {
+        "Div Round Cast": 168
+      },
+      "QuantizeLinear": {
+        "QuantizeLinear": 168
+      },
+      "Reciprocal": {
+        "Div Round Cast": 168
+      }
+    },
+    "graph_plan_sha256": "c3f54a41bf1e52703074ac979dc1c14f5a1659a47799128469a79e5ea987b21b",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "outputs": {
+      "Divide/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Divide/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "direct": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "multiply": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      }
+    },
+    "plans": {
+      "Div Round Cast": 338,
+      "QuantizeLinear": 169
+    },
+    "provider": "all"
+  },
+  "24-off": {
+    "compiler": "1.24.4",
+    "constant_plans": {
+      "Divide": {
+        "Div Round Cast": 168
+      },
+      "QuantizeLinear": {
+        "QuantizeLinear": 168
+      },
+      "Reciprocal": {
+        "Div Mul Round Cast": 168
+      }
+    },
+    "graph_plan_sha256": "e3a6732aa2853ed5a3109a1679b45adb506d8df2526d52f1c72280b850057d30",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "outputs": {
+      "Divide/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Divide/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/constant": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "Reciprocal/dynamic": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "direct": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "multiply": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      }
+    },
+    "plans": {
+      "Div Mul Round Cast": 169,
+      "Div Round Cast": 169,
+      "QuantizeLinear": 169
+    },
+    "provider": "off"
+  },
+  "24-skip": {
+    "compiler": "1.24.4",
+    "constant_plans": {
+      "Divide": {
+        "Div Round Cast": 168
+      },
+      "QuantizeLinear": {
+        "QuantizeLinear": 168
+      },
+      "Reciprocal": {
+        "Mul Round Cast": 168
+      }
+    },
+    "graph_plan_sha256": "48657044ec241a48e8451e3e5f861b2d2e6628f1169a19a8b586cc6dbcc60558",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "outputs": {
+      "Divide/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Divide/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/constant": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "Reciprocal/dynamic": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "direct": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "multiply": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      }
+    },
+    "plans": {
+      "Div Mul Round Cast": 1,
+      "Div Round Cast": 169,
+      "Mul Round Cast": 168,
+      "QuantizeLinear": 169
+    },
+    "provider": "skip"
+  },
+  "32-all": {
+    "compiler": "1.32.0",
+    "constant_plans": {
+      "Divide": {
+        "Div Round Cast": 168
+      },
+      "QuantizeLinear": {
+        "QuantizeLinear": 168
+      },
+      "Reciprocal": {
+        "Div Round Cast": 168
+      }
+    },
+    "graph_plan_sha256": "c3f54a41bf1e52703074ac979dc1c14f5a1659a47799128469a79e5ea987b21b",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "outputs": {
+      "Divide/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Divide/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "direct": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "multiply": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      }
+    },
+    "plans": {
+      "Div Round Cast": 338,
+      "QuantizeLinear": 169
+    },
+    "provider": "all"
+  },
+  "32-off": {
+    "compiler": "1.32.0",
+    "constant_plans": {
+      "Divide": {
+        "Div Round Cast": 168
+      },
+      "QuantizeLinear": {
+        "QuantizeLinear": 168
+      },
+      "Reciprocal": {
+        "Div Mul Round Cast": 168
+      }
+    },
+    "graph_plan_sha256": "e3a6732aa2853ed5a3109a1679b45adb506d8df2526d52f1c72280b850057d30",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "outputs": {
+      "Divide/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Divide/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/constant": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "Reciprocal/dynamic": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "direct": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "multiply": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      }
+    },
+    "plans": {
+      "Div Mul Round Cast": 169,
+      "Div Round Cast": 169,
+      "QuantizeLinear": 169
+    },
+    "provider": "off"
+  },
+  "32-skip": {
+    "compiler": "1.32.0",
+    "constant_plans": {
+      "Divide": {
+        "Div Round Cast": 168
+      },
+      "QuantizeLinear": {
+        "QuantizeLinear": 168
+      },
+      "Reciprocal": {
+        "Mul Round Cast": 168
+      }
+    },
+    "graph_plan_sha256": "48657044ec241a48e8451e3e5f861b2d2e6628f1169a19a8b586cc6dbcc60558",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "outputs": {
+      "Divide/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Divide/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/constant": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "QuantizeLinear/dynamic": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "Reciprocal/constant": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "Reciprocal/dynamic": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      },
+      "direct": {
+        "edits": 0,
+        "sha256": "3467834b58a415342be1f41b69611a958fd66ff12c12b36322466db8658fb7b7"
+      },
+      "multiply": {
+        "edits": 102,
+        "sha256": "11720d1f2ec774d772d816b24987683c4a63ee4b0465b7731de3d282ee20d94f"
+      }
+    },
+    "plans": {
+      "Div Mul Round Cast": 1,
+      "Div Round Cast": 169,
+      "Mul Round Cast": 168,
+      "QuantizeLinear": 169
+    },
+    "provider": "skip"
+  }
+}

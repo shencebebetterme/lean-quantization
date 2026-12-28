@@ -1,0 +1,267 @@
+{
+  "baseline": {
+    "answer_ids": [
+      362,
+      425,
+      356,
+      422,
+      468
+    ],
+    "extraction": {
+      "rows": 3548,
+      "selected": 14188,
+      "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+      "vocabulary_values": 539068928,
+      "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+    },
+    "files": {
+      "model_int8.onnx": {
+        "bytes": 512096557,
+        "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+      }
+    },
+    "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+    "lean": {
+      "accepted": true,
+      "blocks": 28,
+      "rows": 3548,
+      "vocab": 5
+    },
+    "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+    "optimized": false,
+    "plugin_sha256": null,
+    "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+    "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+    "protocol": "plain-v1",
+    "requests": 3548,
+    "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+    "snapshot_sha256": "2134d390f738cf08ee404d37eb257054fc62fce3dd2dbea81858698445db2279",
+    "stats": {
+      "ARC-Challenge": {
+        "correct": 355,
+        "rows": 1172
+      },
+      "ARC-Easy": {
+        "correct": 845,
+        "rows": 2376
+      }
+    },
+    "system": {
+      "arch": "x86_64",
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "cpu_flags": {
+        "avx2": true,
+        "avx512_vnni": true,
+        "avx512f": true,
+        "avx_vnni": false
+      },
+      "numpy": "2.1.3",
+      "onednn_isa": "AVX2",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "python": "3.13.2"
+    },
+    "threads": 4,
+    "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "tokens": 208360,
+    "vocab": 151936
+  },
+  "constant": {
+    "answer_ids": [
+      362,
+      425,
+      356,
+      422,
+      468
+    ],
+    "extraction": {
+      "rows": 3548,
+      "selected": 14188,
+      "units_sha256": "bb9736d3bd52f451332618d11234ecf700e2da07033eacec822137d4133d88cd",
+      "vocabulary_values": 539068928,
+      "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+    },
+    "files": {
+      "constant.onnx": {
+        "bytes": 512096557,
+        "sha256": "e8ca166eb6d718478ff041eefec624b4343bff8adeba9ee01de7012c8e46ba24"
+      }
+    },
+    "final_logits_sha256": "059a09dddd5c5ee9a2c6207fb322667bf8f12420fe98482cc93301ef754e73fa",
+    "lean": {
+      "accepted": true,
+      "blocks": 28,
+      "rows": 3548,
+      "vocab": 5
+    },
+    "model_proto_sha256": "e8ca166eb6d718478ff041eefec624b4343bff8adeba9ee01de7012c8e46ba24",
+    "optimized": false,
+    "plugin_sha256": null,
+    "predicted_sha256": "e6407a92a9a2374e5db3acf48eb064740fdac90fe87b010262f2ead56cd36e45",
+    "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+    "protocol": "plain-v1",
+    "requests": 3548,
+    "scores_sha256": "ff172f82beea5e724977e14191ee1ff2db4fe27318c3faa585346eb97c25a615",
+    "stats": {
+      "ARC-Challenge": {
+        "correct": 346,
+        "rows": 1172
+      },
+      "ARC-Easy": {
+        "correct": 859,
+        "rows": 2376
+      }
+    },
+    "system": {
+      "arch": "x86_64",
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "cpu_flags": {
+        "avx2": true,
+        "avx512_vnni": true,
+        "avx512f": true,
+        "avx_vnni": false
+      },
+      "numpy": "2.1.3",
+      "onednn_isa": "AVX2",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "python": "3.13.2"
+    },
+    "threads": 4,
+    "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "tokens": 208360,
+    "vocab": 151936
+  },
+  "dynamic": {
+    "answer_ids": [
+      362,
+      425,
+      356,
+      422,
+      468
+    ],
+    "extraction": {
+      "rows": 3548,
+      "selected": 14188,
+      "units_sha256": "d460cd9178a8a5537fff5b358dd8639e5fe7e81bbf0a3b66e6c4fe8d8179791c",
+      "vocabulary_values": 539068928,
+      "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+    },
+    "files": {
+      "dynamic.onnx": {
+        "bytes": 512096557,
+        "sha256": "afe3ea064d9609d1a1074691ccb4650444202a649800fead959a88f030bd1b6d"
+      }
+    },
+    "final_logits_sha256": "4978775780de3abda5ca1a6b2197f32d791216361229e80a10c108523ee8303c",
+    "lean": {
+      "accepted": true,
+      "blocks": 28,
+      "rows": 3548,
+      "vocab": 5
+    },
+    "model_proto_sha256": "afe3ea064d9609d1a1074691ccb4650444202a649800fead959a88f030bd1b6d",
+    "optimized": false,
+    "plugin_sha256": null,
+    "predicted_sha256": "38c600e726f971b2a95beb2ba37170a3416ed3b03dbd8e63b290166629f19563",
+    "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+    "protocol": "plain-v1",
+    "requests": 3548,
+    "scores_sha256": "37525013828e6b9e8d65f1135766b554b3bcc91c164f9176cc7a07d248ae49a9",
+    "stats": {
+      "ARC-Challenge": {
+        "correct": 348,
+        "rows": 1172
+      },
+      "ARC-Easy": {
+        "correct": 835,
+        "rows": 2376
+      }
+    },
+    "system": {
+      "arch": "x86_64",
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "cpu_flags": {
+        "avx2": true,
+        "avx512_vnni": true,
+        "avx512f": true,
+        "avx_vnni": false
+      },
+      "numpy": "2.1.3",
+      "onednn_isa": "AVX2",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "python": "3.13.2"
+    },
+    "threads": 4,
+    "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "tokens": 208360,
+    "vocab": 151936
+  },
+  "reciprocal": {
+    "answer_ids": [
+      362,
+      425,
+      356,
+      422,
+      468
+    ],
+    "extraction": {
+      "rows": 3548,
+      "selected": 14188,
+      "units_sha256": "d7fe0271870f2938c67ff92944d569693f64b67aadf0b019e77278aae3e256b9",
+      "vocabulary_values": 539068928,
+      "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+    },
+    "files": {
+      "reciprocal.onnx": {
+        "bytes": 512096557,
+        "sha256": "a5f95f66a530512e13e0f0b9bd771b8ec576a1e14f7f3ed149dfb24362027353"
+      }
+    },
+    "final_logits_sha256": "da2c49b27659c9a8db6b8e837099c0f20bfade0c915625b6d84e5253fe883376",
+    "lean": {
+      "accepted": true,
+      "blocks": 28,
+      "rows": 3548,
+      "vocab": 5
+    },
+    "model_proto_sha256": "a5f95f66a530512e13e0f0b9bd771b8ec576a1e14f7f3ed149dfb24362027353",
+    "optimized": false,
+    "plugin_sha256": null,
+    "predicted_sha256": "e7627c628caed2d1bb2522a1670158930ffb72d5c45e02e32048a1777b64c38d",
+    "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+    "protocol": "plain-v1",
+    "requests": 3548,
+    "scores_sha256": "ef6108990bacecb0fdaea4f2b4f6025ad90fa38f27e62aa6a1d8f69c0bbe2d52",
+    "stats": {
+      "ARC-Challenge": {
+        "correct": 329,
+        "rows": 1172
+      },
+      "ARC-Easy": {
+        "correct": 802,
+        "rows": 2376
+      }
+    },
+    "system": {
+      "arch": "x86_64",
+      "cpu": "AMD EPYC 9654 96-Core Processor",
+      "cpu_flags": {
+        "avx2": true,
+        "avx512_vnni": true,
+        "avx512f": true,
+        "avx_vnni": false
+      },
+      "numpy": "2.1.3",
+      "onednn_isa": "AVX2",
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "python": "3.13.2"
+    },
+    "threads": 4,
+    "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "tokens": 208360,
+    "vocab": 151936
+  }
+}

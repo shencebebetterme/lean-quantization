@@ -110,9 +110,9 @@ def greedy(path, payload, tokens):
     return dict(**report, sha256=sha256(payload).hexdigest())
 
 
-def run_generation(cache, out, key, threads=4, limit=128, *, check_all=False):
+def run_generation(cache, out, key, threads=4, limit=128, *, check_all=False, graph=None):
     tokenizer = Tokenizer.from_file(str(cache/"qwen05/tokenizer.json"))
-    s = runtime(cache, out, key, threads)
+    s = session(graph, threads) if graph is not None else runtime(cache, out, key, threads)
     names = ["logits"] + [f"present.{i}.{suffix}" for i in range(LAYERS)
                           for suffix in ("key", "value")]
     validate(names == [o.name for o in s.get_outputs()], "unexpected KV order")
