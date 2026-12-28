@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import random
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -21,20 +22,28 @@ def certificate(n, p, u, v):
     return "".join(" ".join(map(str, row)) + "\n" for row in ((2 * len(p), n), p, u, v))
 
 
-def invoke(tmp, data, text, code=0, expected=None):
+def invoke(tmp, data, text, code=0, expected=None, *, general=False):
     weights, cert = tmp / "case.bin", tmp / "case.txt"
     weights.write_bytes(data)
     cert.write_text(text, encoding="ascii")
-    run = subprocess.run([BINARY, weights, cert], capture_output=True, text=True, timeout=30)
+    command = [BINARY, "--general"] if general else [BINARY]
+    run = subprocess.run([*command, weights, cert], capture_output=True, text=True, timeout=30)
     if run.returncode != code:
         raise AssertionError(f"exit {run.returncode}, expected {code}: {run.stderr} {text[:100]}")
     if code:
         if run.stdout or not run.stderr:
             raise AssertionError("a failed check should emit only a diagnostic on stderr")
         return
-    k, n = map(int, text.splitlines()[0].split())
+    lines = text.splitlines()
+    k, n, *scales = map(int, lines[0].split())
     before, best = expected
-    want = dict(k=k, n=n, identity_cost=before, cost=best, dual=best, optimal=True)
+    want = dict(k=k, n=n, identity_cost=before, cost=best, optimal=True)
+    if general:
+        scale, = scales
+        want.update(scale=scale, scaled_dual=scale*best, odd_cuts=len(lines)-3,
+                    order=list(map(int, lines[1].split())))
+    else:
+        want.update(dual=best)
     if json.loads(run.stdout) != want:
         raise AssertionError(f"{run.stdout} != {want}")
 
@@ -124,16 +133,111 @@ def check_boundaries(tmp):
     invoke(tmp, bytes([128]) * (2*m*n), s, expected=(m*n, m*n))
 
 
+def check_general(tmp):
+    subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", HERE / "OddCut.lean"],
+                   cwd=ROOT, check=True, timeout=120)
+
+    def matrix(edges):
+        # Every listed edge gets its own bad column.
+        return bytes(100 if i in e else 0 for i in range(6) for e in edges)
+
+    triangles = matrix(list(itertools.product(range(3), range(3, 6))))
+    cert = "6 9 1\n0 1 2 3 4 5\n0 0 0 0 0 0\n1 111000\n"
+    invoke(tmp, triangles, cert, expected=(1, 1), general=True)
+    # Orientation and pair order may change. The complement is another valid odd cut.
+    reverse = cert.replace("0 1 2 3 4 5", "5 4 3 2 1 0").replace("111000", "000111")
+    invoke(tmp, triangles, reverse, expected=(1, 1), general=True)
+    # Mutate an unselected edge while preserving the chosen cost and the dual total.
+    invoke(tmp, b"\0" + triangles[1:], cert, 1, general=True)
+    for bad in (cert.replace("0 1 2", "1 1 2"), cert.replace("1 111000", "2 111000"),
+                cert.replace("111000", "100000")):
+        invoke(tmp, triangles, bad, 1, general=True)
+    for bad in ("", cert.replace("6 9 1", "6 9 0"), cert.replace("1 111000", "-1 111000"),
+                cert.replace("111000", "11100"), cert.replace("111000", "111002"),
+                cert.replace("0 1 2", "1 2")):
+        invoke(tmp, triangles, bad, 2, general=True)
+
+    # Dropping oddness would certify a false optimum. All edge bounds hold
+    # and the chosen cost equals the dual, but a zero-cost pairing exists.
+    even = matrix(list(itertools.product(range(2), range(2, 6))) + [(2, 3)])
+    invoke(tmp, even, cert.replace("111000", "110000"), 1, general=True)
+    legal = "6 9 1\n0 1 2 4 3 5\n0 0 0 0 0 0\n"
+    invoke(tmp, even, legal, expected=(1, 0), general=True)
+
+    data = (tmp / "weights.bin").read_bytes()
+    unrestricted = "8 8 2\n0 2 1 7 3 5 4 6\n0 0 0 0 0 0 0 0\n"
+    invoke(tmp, data, unrestricted, expected=(3, 0), general=True)
+
+
+def check_generated_matchings(tmp):
+    """Synthesize integer costs from known duals, encode each cost unit in one column."""
+    rng = random.Random(1881)
+    for k in (4, 6, 8, 10):
+        order = rng.sample(range(k), k)
+        vertices = [rng.randrange(2, 5) for _ in order]
+        vertices[0] = -1
+        cuts = []
+        for i in range(0, k, 2):
+            # Exactly one selected edge crosses this cut. The cuts may overlap.
+            members = {order[i]}
+            for j in range(0, k, 2):
+                if i != j and rng.randrange(2):
+                    members.update(order[j:j+2])
+            cuts.append((rng.randrange(1, 4), members))
+
+        def price(i, j):
+            return vertices[i] + vertices[j] + sum(
+                z for z, s in cuts if (i in s) != (j in s))
+
+        def minimum(rows):
+            if not rows:
+                return 0
+            return min(price(rows[0], rows[j]) + minimum(rows[1:j] + rows[j+1:])
+                       for j in range(1, len(rows)))
+
+        edges = [(i, j) for i in range(k) for j in range(i) for _ in range(price(i, j))]
+        data = bytes(100 if i in e else 0 for i in range(k) for e in edges)
+        scale = 3
+        lines = [f"{k} {len(edges)} {scale}", " ".join(map(str, order)),
+                 " ".join(str(scale*v) for v in vertices)]
+        lines += [f"{scale*z} " + "".join(str(int(i in s)) for i in range(k)) for z, s in cuts]
+        before = sum(price(i, i+1) for i in range(0, k, 2))
+        invoke(tmp, data, "\n".join(lines), expected=(before, minimum(list(range(k)))), general=True)
+
+
+def check_saved(tmp, path):
+    # With a pinned ONNX file, check both policies against the original bytes.
+    plan = tmp / "plan.json"
+    seen = None
+    for extra, size, best, cuts in [([], 24, 35487, 7), (["--independent"], 36, 27968, 5)]:
+        subprocess.run([sys.executable, HERE / "general.py", path, plan, *extra],
+                       check=True, timeout=300)
+        report = json.loads(plan.read_text(encoding="utf-8"))
+        groups = report["groups"]
+        indices = sorted(i for g in groups for i in g["indices"])
+        if (report["model_sha256"] != MODEL_SHA256 or report["identity_cost"] != 85238
+                or report["cost"] != best or len(groups) != size
+                or sum(g["odd_cuts"] for g in groups) != cuts
+                or len(indices) != 36 or len(set(indices)) != 36
+                or (seen is not None and indices != seen)):
+            raise AssertionError("unexpected MiniLM matching results")
+        seen = indices
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--onnx", type=Path, help="also compare the slice with a local ONNX file")
+    parser.add_argument("--onnx", type=Path, help="also replay both policies on a local MiniLM ONNX file")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:
         tmp = Path(directory)
         check_sample(tmp, args.onnx)
         check_small(tmp)
         check_boundaries(tmp)
-    print("qassign passed MiniLM, mutation, exhaustive small matching, byte and full-size tests")
+        check_general(tmp)
+        check_generated_matchings(tmp)
+        if args.onnx is not None:
+            check_saved(tmp, args.onnx)
+    print("qassign passed MiniLM, odd cuts, mutation, exhaustive small matching, byte and full-size tests")
 
 
 if __name__ == "__main__":
