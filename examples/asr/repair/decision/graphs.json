@@ -1,0 +1,41 @@
+{
+  "ids": [
+    2,
+    3
+  ],
+  "parts": {
+    "decoder": {
+      "dnnl": "85ba38420848039c8e6fcc2c88a3907e44d2af6e4b9d81d2e750c3cc5c55d207",
+      "raw": "1dcc852b03fa1e6dfdcb2b8913cf5de6c507523897f1581f96525eefc8202ad2",
+      "signed": "95e73ee0314ef0d3d6dec9f8605a42ae9875265ad60e6f2fbeed3fa0dd3d9be2",
+      "stock": "95e73ee0314ef0d3d6dec9f8605a42ae9875265ad60e6f2fbeed3fa0dd3d9be2"
+    },
+    "decoder_with_past": {
+      "dnnl": "40b9b4f850a96fa54002fc796c77d31b4ec12851e3b69e81e0491f994671b15c",
+      "raw": "bfc4db6b84f90bab882c7b1d056f9c7522a9fdf1122eff4ce52a63a607effa3a",
+      "signed": "4e6d7f2905e186b7e8e63a63ce1f87c060d5e5ac2b2602702fd4e01620cc8923",
+      "stock": "4e6d7f2905e186b7e8e63a63ce1f87c060d5e5ac2b2602702fd4e01620cc8923"
+    },
+    "encoder": {
+      "dnnl": "5dc1084e1794d6bfe66cdf868e18eaf1b6bb934817d194a42d12a8bf6f09cc28",
+      "proof": {
+        "independent": {
+          "declarations": 2687,
+          "root": "LinearRecode.checked"
+        },
+        "proof_sha256": "a912dfaa58ab6c2bc5dbc3153b50af7c51d1fce29ea71b25f40fa82a117e2e5b",
+        "root": "LinearRecode.checked",
+        "sites": [
+          196,
+          245
+        ],
+        "weights": 294912,
+        "zeros": 768
+      },
+      "raw": "07e855a7fd685abcd5f2250c68b6cd77048e8b1ea751600140a0e4f4d63f12a0",
+      "signed": "f4467801e37c1cfd17bdcde7b4c30b81750c36ceb0b67129dcc085f114712d6d",
+      "stock": "b7a8ef681c4c9bfb7574c79716235aec81b135a3daba2f48e7eea0400b6a039d"
+    }
+  },
+  "payload": 295680
+}

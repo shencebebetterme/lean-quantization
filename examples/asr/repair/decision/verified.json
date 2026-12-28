@@ -1,0 +1,11 @@
+{
+  "graphs_sha256": "4b4c9d10aeb654e154d0761a0716759d9f29f42804c7c2e192f4a2e24e9d2a01",
+  "independent": {
+    "declarations": 1806,
+    "root": "WhisperRepair.Case.checked"
+  },
+  "proof_sha256": "2fa160136f610f9447acdc37fa3a80edef21891087efc1c57b9926f9f690ab8a",
+  "root": "WhisperRepair.Case.checked",
+  "search_sha256": "024c319dbfe2b0836a7a2b81f72140a39cfbebb05c3c9585a055753465f33ab7",
+  "token_optimum": false
+}
