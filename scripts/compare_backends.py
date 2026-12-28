@@ -12,10 +12,10 @@ import onnx
 import onnxruntime as ort
 from onnx.reference import ReferenceEvaluator
 from tosa_tools import tosa_reference_model as reference_model
-from tosa_tools import tosa_serializer as serializer
 
 from inspect_onnx import BINARY, inspect_model
 from make_example import make_model
+from tosa_graph import tosa_graph
 
 CASES = {
     "half": (1, 2, 0, 0),
@@ -32,26 +32,6 @@ CASES = {
     "channels": ([1, 2, 3, 0.5, 1.5, 0.0078125], [2] * 6, 13, -4),
     "broadcast": (1, [1, 2, 4, 8], -17, 19),
 }
-
-
-def tosa_graph(shape, channels, per_channel):
-    graph = serializer.TosaSerializer(targetMajor=1, targetMinor=0, targetPatch=2, targetDraft=False)
-    if graph.getGraphTosaVersion().to_string() != "1.0.2":
-        raise RuntimeError("wrong target TOSA version")
-    i8, i32 = serializer.DType.INT8, serializer.DType.INT32
-    x = graph.addPlaceholder(shape, i8, name="x")
-    m = graph.addConst([len(channels)], i32,
-                       np.array([c["multiplier"] for c in channels], dtype=np.int32), name="m")
-    s = graph.addConst([len(channels)], i8,
-                       np.array([c["shift"] for c in channels], dtype=np.int8), name="s")
-    iz = graph.addConst([1], i8, np.array([channels[0]["input_zero_point"]], np.int8), name="iz")
-    oz = graph.addConst([1], i8, np.array([channels[0]["output_zero_point"]], np.int8), name="oz")
-    y = graph.addIntermediate(shape, i8)
-    attr = serializer.TosaSerializerAttribute()
-    attr.RescaleAttribute(True, serializer.RoundingMode.SINGLE_ROUND, per_channel, False, False)
-    graph.addOperator(serializer.Op.RESCALE, [t.name for t in [x, m, s, iz, oz]], [y.name], attr)
-    graph.addOutputTensor(y)
-    return graph.serialize()
 
 
 def lean_table(channel):
@@ -84,6 +64,12 @@ def compare_edge(name, edge, export=None, generated=None):
     if status != reference_model.GraphStatus.TOSA_VALID:
         raise AssertionError(f"{name} returned {status}")
     target = values[0]
+    corrected = tosa_graph(list(x.shape), channels, per_channel, repair=True)
+    fixed, fixed_status = reference_model.run(corrected, [x])
+    if fixed_status != reference_model.GraphStatus.TOSA_VALID:
+        raise AssertionError(f"{name} correction graph returned {fixed_status}")
+    repaired = fixed[0]
+    np.testing.assert_array_equal(repaired, ref, strict=True, err_msg=f"{name}: TOSA repair")
     for label, observed in [("ONNX reference", ref), *outputs.items(), ("TOSA", target)]:
         if observed.dtype != np.int8 or observed.shape != x.shape:
             raise AssertionError(f"{name} {label} has incorrect type or shape")
@@ -102,6 +88,8 @@ def compare_edge(name, edge, export=None, generated=None):
         directory.mkdir()
         (directory / "source.onnx").write_bytes(model.SerializeToString())
         (directory / "target.tosa").write_bytes(tosa)
+        (directory / "repaired.tosa").write_bytes(corrected)
+        np.save(directory / "repaired.npy", repaired, allow_pickle=False)
         (directory / "scan.json").write_text(json.dumps(edge, indent=2) + "\n", encoding="utf-8")
         for filename, data in [("x", x), ("onnx", ref), ("tosa", target)]:
             np.save(directory / f"{filename}.npy", data, allow_pickle=False)

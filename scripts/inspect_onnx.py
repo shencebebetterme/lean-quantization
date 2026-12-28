@@ -57,6 +57,19 @@ def parameters(a, b, iz, oz):
     return m.numerator, shift, iz, oz
 
 
+def mask_plan(profile):
+    """Compile the reduced ratio to an input-bit test, see MaskPlan.fromRatio."""
+    m, s, iz, _ = profile
+    ratio = Fraction(m, 1 << s)
+    a, d = ratio.numerator, ratio.denominator
+    if d == 1 or d > 256:
+        return {"width": 0, "mask": 0, "residue": 1}
+    width = d.bit_length()
+    mask = (1 << width) - 1
+    residue = (iz + (d // 2) * (a % 4)) & mask
+    return {"width": width, "mask": mask, "residue": residue}
+
+
 @lru_cache(maxsize=4096)
 def scan(profile):
     run = subprocess.run([BINARY, "scan", *map(str, profile)], capture_output=True,
@@ -129,8 +142,10 @@ def inspect_edge(dq, q, constants, tensors):
             result = scan(profile)
         except ValueError as error:
             raise ValueError(f"channel {i}: {error}") from error
-        channels.append({"channel": i, "input_scale": src, "output_scale": dst, **result})
-    return {"per_channel": bool(aa.ndim), "channels": channels,
+        channels.append({"channel": i, "input_scale": src, "output_scale": dst,
+                         "repair": mask_plan(profile), **result})
+    return {"input_shape": shape if source.HasField("shape") else None,
+            "per_channel": bool(aa.ndim), "channels": channels,
             "equivalent": all(c["equivalent"] for c in channels)}
 
 
@@ -184,6 +199,9 @@ def lean_certificate(report):
             iz, oz = c["input_zero_point"], c["output_zero_point"]
             ratio = Fraction(c["input_scale"]) / Fraction(c["output_scale"])
             a, b = ratio.numerator, ratio.denominator
+            e = b.bit_length() - 1
+            plan = c["repair"]
+            width, mask, residue = plan["width"], plan["mask"], plan["residue"]
             lines.extend([
                 "", f"def {name} : Params := ⟨{m}, {s}, {iz}, {oz}⟩",
                 f"theorem {name}_legal : {name}.Legal :=",
@@ -191,6 +209,14 @@ def lean_certificate(report):
                 f"theorem {name}_ratio (x : Int) :",
                 f"    {name}.onnx x = quantize (dequantize x {a} ({iz})) {b} ({oz}) := by",
                 f"  exact {name}.onnx_of_ratio x {a} (b := {b}) (by decide) (by decide +kernel)",
+                f"theorem {name}_mask : (2 : Nat) ^ {width} - 1 = {mask} := by decide",
+                f"theorem {name}_graph (x : Int) (hx : Int8Value x) :",
+                f"    ((MaskPlan.mk {width} {residue}).lower {name} x).toInt = {name}.onnx x := by",
+                f"  have h : MaskPlan.mk {width} {residue} = MaskPlan.fromRatio {a} {e} ({iz}) := by",
+                "    decide +kernel",
+                "  rw [h]",
+                f"  exact MaskPlan.lower_eq (a := {a}) (e := {e}) {name}_legal hx",
+                "    (by decide +kernel) (by decide +kernel)",
             ])
             if c["equivalent"]:
                 lines.extend([

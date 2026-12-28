@@ -21,7 +21,7 @@ Replace the model argument with your own self-contained ONNX file. The tool scan
 | 1 | `mismatch` | All discovered edges were supported and at least one had a counterexample |
 | 2 | `unsupported` | No edge, invalid input, unsupported parameters, or incomplete coverage |
 
-Unsupported edges take precedence over mismatches. The JSON retains results for other supported edges. `--emit-lean` writes a **new** file only for a complete supported scan. The generated theorems prove legality and equality to the extracted rational scale ratio. Each agreeing channel gets a proof for all signed bytes. Each differing channel gets a concrete disproof of value equality and a universally quantified repair theorem. The model decoder and extractor remain part of the trusted input preparation.
+Unsupported edges take precedence over mismatches. The JSON retains results for other supported edges. `--emit-lean` writes a **new** file only for a complete supported scan. The generated theorems prove legality and equality to the extracted rational scale ratio. Each agreeing channel gets a proof for all signed bytes. Each differing channel gets a concrete disproof of value equality and a universally quantified repair theorem. The generated file also checks the proposed input mask and the repaired graph’s scalar result. The model decoder and extractor remain part of the trusted input preparation.
 
 ## Six-channel example
 
@@ -38,6 +38,10 @@ The example uses input zero point 13 and output zero point −4. Each channel se
 
 The uncorrected replacement changes 171 of 1,536 output values. For channel 2 the multiply produces 64 exceptional ties. Clipping hides 21 of them. This is why the gate compares the observable result, including the zero point.
 
+## Generate isolated target graphs
+
+With the backend dependencies installed, `python scripts/lower_onnx.py "$demo/channels.onnx" "$demo/target"` preserves the original positive static tensor shape. It emits a direct graph when equivalent and a corrected graph otherwise. The [TOSA example](../examples/tosa/README.md) explains the graph, output manifest, validation steps and proof boundary.
+
 ## Run three independent implementations
 
 On Linux x86-64 with CPython 3.13, in the same environment,
@@ -50,10 +54,10 @@ python scripts/compare_backends.py --model "$demo/channels.onnx" --export "$demo
 
 The comparison program runs isolated versions of the extracted edges on all input codes. It uses ONNX ReferenceEvaluator, ONNX Runtime's CPU provider with optimizations disabled and enabled, and the [TOSA reference model](https://pypi.org/project/tosa-tools/) on actual serialized RESCALE graphs. A graph must return `TOSA_VALID` and each implementation must agree with its corresponding Lean column. Expected differences between the two standards do not fail this differential test. Use `inspect_onnx.py` to reject such a direct lowering.
 
-The export directory contains an isolated `source.onnx`, a `target.tosa` for the **uncorrected** lowering, the signed-byte input, both observed outputs as NumPy arrays, and the JSON scan. Inspect the serialized target using the installed translator.
+The export directory contains an isolated `source.onnx`, a `target.tosa` for the **uncorrected** lowering, a `repaired.tosa` with the input mask, the signed-byte input, all observed outputs as NumPy arrays, and the JSON scan. Inspect the serialized target using the installed translator.
 
 ```sh
-tosa-translate --deserialize "$demo/graphs/edge_0/target.tosa"
+tosa-translate --deserialize "$demo/graphs/edge_0/repaired.tosa"
 ```
 
 The pinned TOSA serializer understands 1.1.0 draft. The test explicitly targets 1.0.2 and checks its version. The tool may print a backward-compatibility warning.

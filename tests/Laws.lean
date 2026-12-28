@@ -28,3 +28,10 @@ example : (wordScale32 2147483647 2147483647 62).toInt = 1 := by decide
 example (x : Int) (hx : Int8Value x) :
     (Params.mk 1073741824 30 0 0).onnx x = (Params.mk 1073741824 30 0 0).tosa x := by
   exact ((Params.accept_iff _).mp (by decide +kernel)).2 x hx
+
+-- Small input-side masks remain sufficient when the raw product has 62 shifted bits.
+example : MaskPlan.fromRatio 1 1 0 = ⟨2, 1⟩ := by decide
+example : MaskPlan.fromRatio 3 2 13 = ⟨3, 3⟩ := by decide
+example : MaskPlan.fromRatio 1 8 127 = ⟨9, 255⟩ := by decide
+example : MaskPlan.fromRatio 1 32 0 = ⟨0, 1⟩ := by decide
+example : ((MaskPlan.mk 2 1).lower (half 0 (-128)) 1).toInt = -128 := by decide
