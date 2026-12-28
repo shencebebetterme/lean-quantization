@@ -1,0 +1,10 @@
+{
+  "independent": {
+    "declarations": 1876,
+    "root": "WhisperActivation.Capture.checked"
+  },
+  "metadata_sha256": "fe4aa7b5b551808057c693a14e3df8c778da89497d7ae1dc71c45cd88717a63f",
+  "proof_sha256": "87d416ccae1f7c678b5f08acd13996e56845d169076e39349f456387abb59895",
+  "root": "WhisperActivation.Capture.checked",
+  "table_sha256": "f51b6c7789f7980ef36572cfc6f9dde67c5e6b80fb1c4c717cab0681c3090fe7"
+}

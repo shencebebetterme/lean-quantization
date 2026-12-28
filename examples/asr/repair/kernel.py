@@ -7,7 +7,8 @@ import sys
 import tempfile
 
 
-def check(module, theorem, body, out, receipt, recorded, nanoda):
+def check(module, theorem, body, out, receipt, recorded, nanoda,
+          *, axioms="[propext, Classical.choice, Quot.sound]"):
     require(out.resolve() != recorded.parent.resolve(), "choose a separate verification directory")
     out.mkdir(parents=True, exist_ok=True)
     (out / "verified.json").unlink(missing_ok=True)
@@ -20,7 +21,7 @@ def check(module, theorem, body, out, receipt, recorded, nanoda):
         p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900)
         (out / "lean.log").write_text(p.stdout + p.stderr)
         require(p.returncode == 0 and not p.stderr and
-                f"'{theorem}' depends on axioms: [propext, Classical.choice, Quot.sound]" in p.stdout,
+                f"'{theorem}' depends on axioms: {axioms}" in p.stdout,
                 "certificate failed: " + (p.stderr + p.stdout)[:1000])
         if nanoda:
             sys.path.insert(1, str(ROOT / "scripts"))
