@@ -44,6 +44,7 @@ class Tests(unittest.TestCase):
             "qwen": (3548, 1200, 870, 2631, 904, 574, 1153),
             "q3": (3548, 1264, 1262, 1607, 493, 491, 623),
             "he": (3548, 1586, 1543, 1042, 339, 296, 407),
+            "ibm": (3548, 2022, 2022, 0, 0, 0, 0),
         }
         for key, counts in expected.items():
             path = EVIDENCE/(key+".bin")
@@ -53,6 +54,10 @@ class Tests(unittest.TestCase):
             if key == "he":
                 self.assertEqual(result["radius_units"], "0")
                 self.assertEqual(result["first_limit"]["sample_id"], 246)
+            elif key == "ibm":
+                self.assertEqual(result["first_limit"]["sample_id"], 1487)
+                self.assertEqual(result["radius"], 0.00020647048950195312)
+                self.assertTrue(all(row[4:24] == row[24:] for row in rows))
             else:
                 self.assertGreater(result["radius"], 0.0002 if key == "q3" else 0.00002)
 

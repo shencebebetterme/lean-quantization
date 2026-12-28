@@ -58,9 +58,15 @@ differ across hosts. See the [unmodified ORT experiments](../mlas/README.md).
 | [Helium](evidence/he.bin) | Challenge | 1,172 | 434 → 415 | 387 | 128 | 109 | 150 |
 | | Easy | 2,376 | 1,152 → 1,128 | 655 | 211 | 187 | 257 |
 | | Both | 3,548 | 1,586 → 1,543 | 1,042 | 339 | 296 | 407 |
+| [Granite](evidence/ibm.bin) | Challenge | 1,172 | 550 → 550 | 0 | 0 | 0 | 0 |
+| | Easy | 2,376 | 1,472 → 1,472 | 0 | 0 | 0 | 0 |
+| | Both | 3,548 | 2,022 → 2,022 | 0 | 0 | 0 | 0 |
 
-The full score paths also differ on rows with unchanged top choice. Within
-the measured EPYC 9654 run, each model's reordered signed graph, reordered
+Granite is a negative control. The [weight census](../census/) flags
+zero pairs across 280 projections. Direct and recoded executions matched
+on every candidate score and the full final-logit digest. On the first
+three models, scores can differ even with an unchanged top choice.
+In the measured EPYC 9654 run, those models' reordered signed graphs, reordered
 AVX2 route, hybrid `auto` and exact recode produced matching full final-logit digests.
 Capped oneDNN reproduced both Qwen2.5 paths separately. A match is scoped
 to this graph, execution policy and input set.
@@ -107,7 +113,8 @@ within a model.
    in the closed interval. At one unit more, some answer can change.
 
 The certified simultaneous radii for both splits together are approximately
-0.0000219345 (Qwen2.5, row 1145) and 0.000220299 (Qwen3, row 2732).
+0.0000219345 (Qwen2.5, row 1145), 0.000220299 (Qwen3, row 2732)
+and 0.000206470 (Granite, row 1487). Rows are zero-based.
 Helium has radius zero. The raw scores for A and B tie for first place
 on row 246, so every positive radius admits a change in this choice.
 Use `radius_units` in the [proof records](evidence/proofs.json) for the
