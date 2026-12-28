@@ -3,6 +3,7 @@
 [English](README.md)
 
 自回归生成见 [Qwen2.5](QWEN.zh-CN.md) 和 [Qwen3](QWEN3.zh-CN.md) 的 KV 缓存实验。
+[ARC 实验](ARC.zh-CN.md) 定位了三处单次通道交换引发的选项变化，并提供不依赖模型权重的分数证明。
 
 同一个[有符号 INT8 MiniLM 模型](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/blob/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_qint8_avx512_vnni.onnx)分别在 AMD EPYC 9654 和
 [QEMU Linux 用户态模拟器](https://www.qemu.org/docs/master/user/main.html)的 Haswell-v2 虚拟 CPU 上运行。两者均使用未改动的 ORT 1.24.4 Linux x86-64 wheel。

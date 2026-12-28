@@ -1,6 +1,6 @@
 # Qwen3-0.6B on the unmodified ORT CPU provider
 
-[简体中文](QWEN3.zh-CN.md) · [Qwen2.5](QWEN.md) · [Environment](README.md#reproduce)
+[简体中文](QWEN3.zh-CN.md) · [Qwen2.5](QWEN.md) · [ARC choices](ARC.md) · [Environment](README.md#reproduce)
 
 On an emulated Haswell-v2 CPU the [published INT8 Qwen3 export](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/blob/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx)
 and both repairs answer “The capital of France is Paris.” The original

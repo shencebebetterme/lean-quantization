@@ -1,6 +1,6 @@
 # 在原版 ORT CPU 执行提供程序上运行 Qwen3-0.6B
 
-[English](QWEN3.md) · [Qwen2.5](QWEN.zh-CN.md) · [环境配置](README.zh-CN.md#复现)
+[English](QWEN3.md) · [Qwen2.5](QWEN.zh-CN.md) · [ARC 选项](ARC.zh-CN.md) · [环境配置](README.zh-CN.md#复现)
 
 在模拟的 Haswell-v2 CPU 上，[公开发布的 INT8 Qwen3 图](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/blob/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx)
 与两种修正图都回答 “The capital of France is Paris.”。生成这个回答时，原图仍有 472 个相邻对发生饱和。

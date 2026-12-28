@@ -4,6 +4,8 @@
 
 For autoregressive generation, see the [Qwen2.5](QWEN.md) and
 [Qwen3](QWEN3.md) KV-cache experiments.
+The [ARC experiment](ARC.md) isolates three answer changes caused by
+single channel swaps and includes score proofs that run without weights.
 
 The same [signed INT8 MiniLM graph](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/blob/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_qint8_avx512_vnni.onnx)
 runs in the unmodified ORT 1.24.4 Linux x86-64 wheel on an AMD EPYC 9654
