@@ -4,10 +4,13 @@
 import argparse
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from certificates import HERE, model_data, observations, replay
+from certificates import HERE, graph_data, model_data, observations, replay
+from channels import measure, recorded, render
 from experiment import experiment, load
 from network import check, invoke, suffix
 from probe import first_layer, intervene
@@ -23,6 +26,21 @@ def graphs(cache, offline, output, guest):
     if guest is not None:
         guest.finish(output)
     print("10 host graphs × 2 inputs passed, including the single-output builds.", flush=True)
+
+
+def channels(cache, offline, output):
+    model, _, layers, _, _ = load(cache, offline)
+    source = (HERE / "Proof.lean").read_text(encoding="utf-8")
+    check("-- BEGIN GENERATED\n" + graph_data(layers) + "\n" in source,
+          "graph descriptors differ from Proof.lean")
+    raw = measure(model, layers)
+    check(raw == recorded(), "convolution parameters differ from channels.csv.gz")
+    (output / "channels.csv").write_bytes(raw)
+    (output / "Calibrated.lean").write_text(render(raw), encoding="utf-8")
+    if not (output / "Proof.lean").exists():
+        (output / "Proof.lean").write_text(source, encoding="utf-8")
+    print("Replaying the 18,057 measured channels with Lean and Nanoda", flush=True)
+    subprocess.run([sys.executable, HERE / "replay_proofs.py", "--channels"], check=True)
 
 
 def sweep(cache, offline, output):
@@ -48,23 +66,25 @@ def main():
                         help="directory for the three SHA-256 checked Coral assets")
     parser.add_argument("--offline", action="store_true", help="refuse network access on cache misses")
     parser.add_argument("--export", type=Path, help="keep artifacts in a new directory")
-    parser.add_argument("--part", choices=["all", "graphs", "sweep"], default="all")
+    parser.add_argument("--part", choices=["all", "graphs", "sweep", "channels"], default="all")
     parser.add_argument("--aarch64", action="store_true",
                         help="also cross-compile every graph and run under QEMU Cortex-A76")
     args = parser.parse_args()
-    if args.aarch64 and args.part == "sweep":
+    if args.aarch64 and args.part not in ("all", "graphs"):
         parser.error("--aarch64 needs --part graphs or --part all")
     with TemporaryDirectory() as tmp:
         output = args.export or Path(tmp)
         if args.export:
             output.mkdir(parents=True)
-        if args.part != "sweep":
+        if args.part in ("all", "graphs"):
             guest = None
             if args.aarch64:
                 from arm64 import Guest
                 guest = Guest(Path(tmp) / "tools", args.cache / "aarch64", args.offline)
             graphs(args.cache, args.offline, output, guest)
-        if args.part != "graphs":
+        if args.part in ("all", "channels"):
+            channels(args.cache, args.offline, output)
+        if args.part in ("all", "sweep"):
             sweep(args.cache, args.offline, output)
 
 

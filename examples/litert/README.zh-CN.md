@@ -61,6 +61,7 @@ LiteRT     high / 2^9     = 110848 / 512  = 216.5 → 217 − 128 = 89
 | [LiteOps](../../Quantization/LiteOps.lean) 和 [LiteConv](../../Quantization/LiteConv.lean) | 残差分支预左移 20 位、全局均值和逐通道卷积。充分界覆盖 int32 点积的任意成对重排与分块，并为重缩放预留一位。 |
 | [LiteGrid](../../Quantization/LiteGrid.lean) 和 [LiteGraph](../../Quantization/LiteGraph.lean) | 空间取样、逐通道索引、跳过越界项与填充零点的等价性、张量写入和残差连线。静态检查覆盖形状、生产者编号、零点、目标编号唯一性和算术界。 |
 | [Proof.lean](Proof.lean) | `topology` 核对图结构与计数。对**所有**有符号输入和共享的合法参数，`all_layers` 证明两种修正图的每层输出都与源语义一致。`same_prediction` 把 logits 的相等性传递到任意共用的确定性后缀。另有定理核对真实感受野、由 binary32 位模式恢复的一个 Q31 乘数及实测得分的首索引胜者。 |
+| [Calibration.lean](Calibration.lean) 和[逐通道数据](channels.csv.gz) | 完整重放核对 18,057 个通道的实际偏置和缩放参数，满足图定理的参数前提。检查包括输入、权重和输出的 binary32 缩放值精确比率、归一化范围及舍入余量。定理仍覆盖任意共享的有符号权重。 |
 | [Sensitivity.lean](Sensitivity.lean) | 核对 542 次观测的位置顺序、逐通道舍入与统计。分类结论以两类实测得分和其余类别的得分上界为条件。 |
 
 图定理要求两边采用同样的连线和滤波器参数。权重是有符号字节，偏置位于各层记录的区间中，`0 ≤ m < 2^31`，`0 ≤ r ≤ 31`。针对本模型的适配器检查前提、计算缩放参数并提取程序。FlatBuffer 解析、全部参数与文件的对应、适配器、编译器、模拟器、实际 softmax 和运行时观测都在形式化证明之外。其他 LiteRT 构建选项、委托、硬件和模型可能采用不同算术。
@@ -72,12 +73,16 @@ LiteRT     high / 2^9     = 110848 / 512  = 216.5 → 217 − 128 = 89
 安装 [Elan](https://github.com/leanprover/elan)，以使用仓库固定的 Lean 4.35.0。下面的检查只需 Python 3.10 及以上版本的标准库，无需下载模型或安装机器学习依赖。
 
 ```sh
-python3 examples/litert/replay_proofs.py
+python3 examples/litert/replay_proofs.py --channels
 lake env lean -DwarningAsError=true examples/litert/Laws.lean
 python3 examples/litert/refresh.py
 ```
 
-重放脚本先构建导入模块和两个证书，再导出定理根并用 Nanoda 独立检查。最后一条命令核对页面内的 RGB 和滤波器哈希、许可文本、逐点记录及逐层数据。
+重放脚本先构建导入模块与证书，再导出定理根并用 Nanoda 独立检查。省略 `--channels` 可快速检查模型图、首个感受野、分类结果、单点扫描和通用参数引理。一次 Linux 完整重放约需两分钟，峰值内存低于 2 GiB。最后一条命令核对页面内的 RGB 和滤波器哈希、许可文本、首层通道参数、逐点记录及逐层数据。
+
+**逐通道证据。** 完整重放读取压缩 CSV 中的 53 张通道表，可用 `gzip -dc examples/litert/channels.csv.gz | head` 查看。每行包含张量编号、通道、三个正的 binary32 规格化缩放值的位模式、int32 偏置、乘数和额外右移量。[channels.py](channels.py) 把各通道特有的数据从低位到高位依次编码为 100 位，依次为 32 位权重缩放值、32 位移码偏置、31 位乘数和 5 位移位量。通道零位于最低位。Lean 按声明的通道数逐项检查，并拒绝多余的非零数据。
+
+对每个通道，`prepared` 证明精确比率 `n / d = (输入缩放值 × 权重缩放值 / 输出缩放值) × 2^(31+r)` 舍入后得到记录的乘数。即使换成 `(n + err) / d`，只要整数误差满足 `32768 × |err| ≤ d`，结论仍成立。该余量以乘数为单位。定理 `binary64_prepared` 还将归一化比率按最接近且同距取偶的规则舍入到间距为 `2^-22` 的 binary64 网格，再按半整数向上的规则舍入到整数。所有记录通道都得到相同乘数。该模型覆盖这两次舍入，具体的浮点实现仍在证明之外。生成的 `calibrated_graph` 定理用实测逐通道参数实例化通用图定理，覆盖任意共享的有符号滤波器权重。
 
 ### 运行模型与编译器
 
@@ -93,9 +98,9 @@ python examples/litert/run.py --export "$demo/run"
 python examples/litert/refresh.py --from-run "$demo/run"
 ```
 
-使用 `--part graphs` 跳过逐点扫描，或使用 `--part sweep` 只运行 542 次逐点实验。默认资源缓存目录为 `~/.cache/lean-quantization/coral`，支持 `XDG_CACHE_HOME`。可通过 `--cache DIR` 指定目录。缓存齐全后可用 `--offline` 禁止因文件缺失而联网。缓存内容损坏时会拒绝运行。`--export` 需要新目录，省略后只生成临时文件。固定版本的序列化工具读取 TOSA 1.0.2 时会提示向后兼容。
+默认执行全部三项。可用 `--part graphs` 单独执行编译图对照、`--part channels` 单独核对所有通道参数，或用 `--part sweep` 只运行 542 次逐点实验。默认资源缓存目录为 `~/.cache/lean-quantization/coral`，支持 `XDG_CACHE_HOME`。可通过 `--cache DIR` 指定目录。缓存齐全后可用 `--offline` 禁止因文件缺失而联网。缓存内容损坏时会拒绝运行。`--export` 需要新目录，省略后只生成临时文件。固定版本的序列化工具读取 TOSA 1.0.2 时会提示向后兼容。
 
-脚本重新生成 [results.json](results.json) 和 Lean 证书中的数据段，要求逐字节相同并重新检查证明项。测试还会故意篡改偏置、得分、替换值、步幅和残差连线，确认检查能够拒绝错误。以下命令用原始有符号输入单独运行一个 [IREE CPU](https://iree.dev/guides/deployment-configurations/cpu/) 可执行模块。
+完整实验从模型提取 `channels.csv`，与仓库记录逐字节核对，导出 `Calibrated.lean` 并重放所有通道的证书。脚本重新生成 [results.json](results.json) 和 Lean 证书中的数据段，要求逐字节相同并重新检查证明项。测试还会故意篡改偏置、得分、替换值、步幅和残差连线，确认检查能够拒绝错误。以下命令用原始有符号输入单独运行一个 [IREE CPU](https://iree.dev/guides/deployment-configurations/cpu/) 可执行模块。
 
 ```sh
 iree-run-module --device=local-sync --module="$demo/run/portable/model.vmfb" --function=main \

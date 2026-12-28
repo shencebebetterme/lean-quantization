@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import re
 
+from channels import recorded, tables
+
 
 HERE = Path(__file__).resolve().parent
 START = '<script type="application/json" id="measurements">\n'
@@ -31,6 +33,14 @@ def contents(run, previous):
     events = read_rows(source, "rows", 7)
     if len(scales) != 32 or len(events) != 542:
         raise ValueError("missing certificate inputs")
+    x, y, words = tables(recorded())[110]
+    if scales != [[(word >> 64) % 2**31, word >> 95] for word in words]:
+        raise ValueError("first convolution multiplier table mismatch")
+    witness = report["crop_witness"]
+    word = words[witness["nhwc"][-1]]
+    if ([x, word % 2**32, y] != witness["scale_bits"]
+            or (word >> 32) % 2**32 - 2**31 != witness["bias"]):
+        raise ValueError("first observed channel does not match the scale and bias evidence")
     body = report["body"]
     if len(body["layout"]) != 64 or sum(h*w*c for _, h, w, c in body["layout"]) != body["activation_count"]:
         raise ValueError("incomplete layer layout")

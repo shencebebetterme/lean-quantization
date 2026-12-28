@@ -61,6 +61,7 @@ These are explicit source and target policies. The negative controls do not esta
 | [LiteOps](../../Quantization/LiteOps.lean) and [LiteConv](../../Quantization/LiteConv.lean) | The 20-bit residual prescale, global mean and per-channel convolutions. A sufficient bound covers every paired tiling of the int32 dot products and reserves one bit for rescaling. |
 | [LiteGrid](../../Quantization/LiteGrid.lean) and [LiteGraph](../../Quantization/LiteGraph.lean) | Spatial reads, depthwise channels, skipped versus padded taps, typed tensor writes and residual connections. The static checker verifies shapes, producer IDs, zero points, fresh destinations and arithmetic bounds. |
 | [Proof.lean](Proof.lean) | `topology` checks the literal graph and its counts. `all_layers` proves equality of every modeled output on either repaired path for **all** signed input tensors and shared legal parameters. `same_prediction` carries equal logits through any common deterministic suffix. Other theorems check a real patch, one Q31 multiplier from binary32 bits, and first-index winners of the measured score rows. |
+| [Calibration.lean](Calibration.lean) and [channel table](channels.csv.gz) | The full replay discharges the graph theorem’s bias and scale hypotheses for all 18,057 channels. It checks the exact ratio of the input, weight and output binary32 scales, the normalization range and a rounding margin. The learned signed weight values remain universally quantified. |
 | [Sensitivity.lean](Sensitivity.lean) | Checks the order, channel-specific rounding and counts for 542 observations. The winner theorem uses the two measured scores and a bound on every other score. |
 
 The graph theorem assumes the same routing and filter lookup on both sides. The parameters have signed byte weights, biases within the recorded per-layer bounds, `0 ≤ m < 2^31` and `0 ≤ r ≤ 31`. The model-specific adapter checks these conditions, derives scales and extracts the literal program. Parsing FlatBuffers, matching all parameters to the file, the adapter, compilers, emulation, the real softmax and runtime observations remain outside the formal proof. Other LiteRT build options, delegates, hardware and models can require different arithmetic.
@@ -72,12 +73,16 @@ The graph theorem assumes the same routing and filter lookup on both sides. The 
 Install [Elan](https://github.com/leanprover/elan) for the pinned Lean 4.35.0 toolchain. These checks use Python 3.10+ and its standard library, with no model or ML packages.
 
 ```sh
-python3 examples/litert/replay_proofs.py
+python3 examples/litert/replay_proofs.py --channels
 lake env lean -DwarningAsError=true examples/litert/Laws.lean
 python3 examples/litert/refresh.py
 ```
 
-The replay builds the imports and checks both certificates, exports their theorem roots and verifies them with Nanoda. The last command checks the embedded RGB and filter hashes, license text, recorded observations and layer traces.
+The replay builds the imports and certificates, exports their theorem roots and verifies them with Nanoda. Omit `--channels` for a quick replay of the graph, first patch, decisions, sensitivity sweep and general calibration lemmas. The full replay took about two minutes with peak memory under 2 GiB in one Linux run. The last command checks the embedded RGB and filter hashes, license text, first-layer channel metadata, recorded observations and layer traces.
+
+**Channel evidence.** The full replay reads the 53 tables in the gzipped CSV. Inspect it with `gzip -dc examples/litert/channels.csv.gz | head`. Each row includes a tensor ID and channel, three positive normal binary32 bit patterns, an int32 bias, a multiplier and an extra right shift. [channels.py](channels.py) encodes each row’s channel-specific fields in a 100-bit word, starting with the weight scale’s 32 bits, followed by the offset-binary bias (32), multiplier (31) and shift (5). Channel zero comes first in the low bits. Lean consumes exactly the declared channel count, checking all words and ruling out trailing nonzero data.
+
+For each channel, `prepared` proves that rounding the exact scaled ratio `n / d = (input_scale × weight_scale / output_scale) × 2^(31+r)` returns the supplied multiplier, even for `(n + err) / d` when the integer error satisfies `32768 × |err| ≤ d`. This bound is in multiplier units. The theorem `binary64_prepared` also rounds the normalized ratio to the binary64 grid of spacing `2^-22` with ties to even, then rounds to an integer with ties up. This returns the same multiplier for every recorded channel. The model covers these two rounding steps. It does not verify a floating-point implementation. The generated `calibrated_graph` theorem applies the general graph proof using those parameters for any shared signed filters.
 
 ### Runtime experiment
 
@@ -93,9 +98,9 @@ python examples/litert/run.py --export "$demo/run"
 python examples/litert/refresh.py --from-run "$demo/run"
 ```
 
-Use `--part graphs` to omit the 542 interventions or `--part sweep` to run only those interventions. The asset cache defaults to `~/.cache/lean-quantization/coral` and respects `XDG_CACHE_HOME`. Select another with `--cache DIR`. After filling the cache, `--offline` rejects missing files. Corrupt cache entries fail closed. `--export` requires a new directory. Without it, generated artifacts are temporary. The pinned serializer reports a compatibility warning when reading TOSA 1.0.2.
+The default run includes all three parts. Choose `--part graphs` for compiled comparisons, `--part channels` for the complete parameter replay or `--part sweep` for the 542 interventions. The asset cache defaults to `~/.cache/lean-quantization/coral` and respects `XDG_CACHE_HOME`. Select another with `--cache DIR`. After filling the cache, `--offline` rejects missing files. Corrupt cache entries fail closed. `--export` requires a new directory. Without it, generated artifacts are temporary. The pinned serializer reports a compatibility warning when reading TOSA 1.0.2.
 
-The run regenerates [results.json](results.json) and the literal sections of the Lean certificates, requires byte-for-byte equality and rechecks the proof terms. The tests also reject mutated biases, scores, lane substitutions, strides and residual wiring. Run one [IREE CPU](https://iree.dev/guides/deployment-configurations/cpu/) executable directly with the original signed input.
+The full run extracts `channels.csv` from the model, compares it with the checked-in data, exports `Calibrated.lean` and replays the entire channel table. It regenerates [results.json](results.json) and the literal sections of the Lean certificates, requires byte-for-byte equality and rechecks the proof terms. The tests also reject mutated biases, scores, lane substitutions, strides and residual wiring. Run one [IREE CPU](https://iree.dev/guides/deployment-configurations/cpu/) executable directly with the original signed input.
 
 ```sh
 iree-run-module --device=local-sync --module="$demo/run/portable/model.vmfb" --function=main \

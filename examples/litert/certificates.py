@@ -47,8 +47,8 @@ def replay(file, data, directory):
                    cwd=ROOT, check=True)
 
 
-def model_data(layers, witness, scores):
-    """Small static shape/parameter certificates, one real receptive field and output rows."""
+def graph_data(layers):
+    """Serialize every read, write and static layer bound in the classifier."""
     from network import INPUT, RGB, Add, Conv, Mean
 
     def port(slot, shape, zero):
@@ -87,7 +87,13 @@ def model_data(layers, witness, scores):
     sections = [f"def incoming : Port := {input_port}",
                 f"def stem : Conv := {stem}",
                 f"def poolScale : Scale := {mean}",
-                definition("program", "Stage", program),
+                definition("program", "Stage", program)]
+    return "\n\n".join(sections)
+
+
+def model_data(layers, witness, scores):
+    """Static graph, one real receptive field and four observed output rows."""
+    sections = [graph_data(layers),
                 f"def rgb : List Int := {[x + 128 for x in witness['patch']]}",
                 f"def filterCodes : List Int := {witness['weights']}",
                 f"def bias : Int := {witness['bias']}",

@@ -279,11 +279,12 @@ footer a{font-size:.9rem;color:var(--teal)}
 <footer id="proof">
   <h2 data-zh="证据和验证边界">What the evidence covers</h2>
   <p data-zh="页面用模型的 32 个首层卷积核和图中实际的 RGB 输入复算首层。分类得分来自 LiteRT 2.5.0 参考内核的实测。单点替换是为了隔离影响而构造的实验。这张照片经过筛选，不能据此推断准确率。">The page recomputes the first layer from all 32 filters and the pictured RGB input. Scores are recorded outputs from the LiteRT 2.5.0 reference kernels. Single-byte substitution is a controlled intervention on a selected example. It gives no estimate of population accuracy.</p>
-  <p data-zh="在共享连线和满足范围条件的参数下，Lean 证明修正后的 64 层图保持所有中间输出。Arm TOSA 参考模型和 IREE 的 LLVM CPU 后端分别运行了这 64 个算子。IREE 的 x86-64 与 QEMU 模拟 Cortex-A76 结果逐字节相同。输入重编码和最后三个算子由原 LiteRT 执行。模型解析、编译与后续网络执行均在形式化证明之外。">For shared wiring and parameters within the checked bounds, Lean proves that both repairs preserve every output in the modeled graph. Arm’s TOSA reference model and IREE’s LLVM CPU backend ran operators 1–64. IREE returned identical bytes on x86-64 and on an emulated Cortex-A76 under QEMU. LiteRT handled the input conversion and last three operators. Parsing, compilation and downstream inference are outside the proof.</p>
+  <p data-zh="Lean 核对了 18,057 个通道的偏置和缩放参数，并证明共享连线和有符号权重时，修正后的 64 层图保持所有中间输出。Arm TOSA 参考模型和 IREE 的 LLVM CPU 后端分别运行了这 64 个算子。IREE 的 x86-64 与 QEMU 模拟 Cortex-A76 结果逐字节相同。输入重编码和最后三个算子由原 LiteRT 执行。模型解析、编译与后续网络执行均在形式化证明之外。">Lean checks the biases and scale parameters of 18,057 channels. With the same wiring and signed weights, both repairs provably preserve every output in the modeled graph. Arm’s TOSA reference model and IREE’s LLVM CPU backend ran operators 1–64. IREE returned identical bytes on x86-64 and on an emulated Cortex-A76 under QEMU. LiteRT handled the input conversion and last three operators. Parsing, compilation and downstream inference are outside the proof.</p>
   <div class="links">
     <a href="https://github.com/shencebebetterme/lean-quantization/tree/main/examples/litert" data-zh="复现实验">Reproduce the study</a>
     <a href="https://github.com/shencebebetterme/lean-quantization/blob/main/examples/litert/Proof.lean">Proof.lean</a>
     <a href="https://github.com/shencebebetterme/lean-quantization/blob/main/examples/litert/Sensitivity.lean">Sensitivity.lean</a>
+    <a href="https://github.com/shencebebetterme/lean-quantization/blob/main/examples/litert/Calibration.lean">Calibration.lean</a>
     <a href="https://github.com/shencebebetterme/lean-quantization/blob/main/examples/litert/aarch64.json" data-zh="AArch64 指令记录">AArch64 trace</a>
     <a href="https://github.com/shencebebetterme/lean-quantization/blob/main/examples/litert/NOTICE.md" data-zh="来源和许可">Sources and licenses</a>
   </div>

@@ -1,5 +1,6 @@
 """Model-free regression tests for the MobileNet adapter and evidence checks."""
 
+import json
 from pathlib import Path
 import struct
 import subprocess
@@ -13,6 +14,7 @@ from tosa_tools import tosa_reference_model as arm
 
 from arm64 import executable, sites
 from certificates import HERE, ROOT
+from channels import recorded, tables
 from lowering import Lowering
 from network import INPUT, MODEL, RGB, Scale, asset, convolution, scale, schema
 
@@ -84,6 +86,28 @@ class Guards(unittest.TestCase):
                 result = (wide + 2) // 4 if mode == "single" else two
                 expected = np.clip(result + z, -128, 127).astype(np.int8)
                 np.testing.assert_array_equal(outputs[0], expected, strict=True)
+
+
+class ChannelTable(unittest.TestCase):
+    def test_literal_encoding(self):
+        catalog = tables(recorded())
+        self.assertEqual(len(catalog), 53)
+        self.assertEqual(sum(len(row[2]) for row in catalog.values()), 18057)
+        x, y, entries = catalog[110]
+        word = entries[24]
+        report = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
+        self.assertEqual([x, word % 2**32, y], report["crop_witness"]["scale_bits"])
+        self.assertEqual((word >> 32) % 2**32 - 2**31, 121025)
+        self.assertEqual((word >> 64) % 2**31, 1226284507)
+        self.assertEqual(word >> 95, 9)
+
+    def test_reject_bad_metadata(self):
+        raw = recorded()
+        for before, after in [(b"110,0,", b"110,1,"), (b",30932,", b",2147483648,"),
+                              (b",1752495685,8", b",1752495685,32")]:
+            self.assertIn(before, raw)
+            with self.subTest(change=after), self.assertRaises(ValueError):
+                tables(raw.replace(before, after, 1))
 
 
 class Emulation(unittest.TestCase):
