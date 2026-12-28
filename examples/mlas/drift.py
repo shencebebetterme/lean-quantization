@@ -87,11 +87,15 @@ def verify(args, work):
         check(mask[545].tolist() == [1] * 22 + [0] * 42, "unexpected attention mask")
         np.savez(inputs, **{k: data[k][544:560] for k in data})
     compare(*capture(onnx.load(path), inputs, work, guest))
+    if args.all:
+        from cross import verify_all
+        verify_all(args.output, guest, work)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="avx2 prepare directory")
     parser.add_argument("--qemu", default="qemu-x86_64")
+    parser.add_argument("--all", action="store_true", help="replay every mismatch in full.py --custom")
     with tempfile.TemporaryDirectory(prefix="mlas-drift-") as tmp:
         verify(parser.parse_args(), Path(tmp))

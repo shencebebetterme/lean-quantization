@@ -140,4 +140,39 @@ lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 `row_effect` 证明，对于键位置 12 的 32 个值 `b`，无论其余 63 对相同的 U8 输入取何值，两侧独立分块后，原生结果减去虚拟 CPU 结果都等于 `b − 132 ≠ 0`。
 Python 复跑会将两组 64 项点积和全部 32 列差值与 Lean 导出值逐一比对。证明以实测 Softmax 输出为前提，未形式化浮点 Softmax 实现。
 
-独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact`、`row_effect` 、局部配对和排列下界及[贪婪解码与流式检查定理](../../Quantization/Greedy.lean)的导出记录并重放依赖证明，无需加载模型。
+### 复查全部有差异的批次
+
+运行过包含原生对照的 `full.py --custom` 后，使用同一输出目录，预留约 1.5 GB 临时空间。
+
+```bash
+"$PY" examples/mlas/drift.py --all --output "$OUT" --qemu "$QEMU"
+```
+
+[cross.py](cross.py) 检查每条执行路径 193 批的有序摘要，选取所有不一致的批次。
+它导出 48 个 `DynamicQuantizeLinear` 节点各自的三个输出，以及六个 Softmax 节点的输入和输出。
+每次诊断运行必须保持原始隐藏状态的摘要。按图中节点的顺序，首次出现差异的量化器总是紧接 Softmax。
+截至该处，各层注意力分数在两种 CPU 上逐位相同，概率值有差异，零点仍为零。
+报告保存在 `$OUT/mlas/drift.json`。
+
+| 同一张图跨 CPU 对比 | 仅编码不同 | 仅尺度不同 | 两者都不同 | 改变的编码位置数 |
+|---|---:|---:|---:|---:|
+| `recode` | 9 | 4 | 5 | 16 |
+| `raw` | 10 | 4 | 1 | 12 |
+
+33 组对比涉及 28 个不同的批次索引。改变的 28 个编码位置中，14 个位置的查询和键都未被掩码。
+统计包含两张图之间重复出现的观测。以上只定位首个分歧量化器，不能将所有下游差异归因于单个输入。
+
+[Boundaries.lean](Boundaries.lean) 核对 66 个尺度是否与观测到的最大值除以 255 后的结果相同。
+在每个改变编码的位置，两侧各核验一个商，共 56 个。证明以精确整数距离对比**所有有限 binary32 候选值**，
+并要求等距时选择偶数。所有 56 个编码都与先将商舍入到 binary32、再按最近偶数规则取整的结果一致。
+将精确比值直接取整则有 13 个结果不符。
+
+在两张图的第 111 批、第 0 层、第 1 个注意力头、查询位置 9、键位置 17，
+精确比值分别为 54,739,784 / 8,421,505 和 54,739,788 / 8,421,505，均略大于 6.5。
+虚拟 CPU 侧的比值舍入到 binary32 后恰为 6.5，再取整得到 6。
+原生侧舍入到下一个 binary32 数，再取整得到 7。`double_rounding` 从实测位模式证明了这些结果。
+证明核对复跑脚本提供的候选商，以实测 Softmax 值为前提。Softmax 计算、张量采集和寻找最大值仍依赖运行时及 Python。
+
+### 独立内核重放
+
+独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact`、`row_effect`、binary32 舍入、局部配对和排列下界及[贪婪解码与流式检查定理](../../Quantization/Greedy.lean)的导出记录并重放依赖证明，无需加载模型。

@@ -197,8 +197,56 @@ host result minus the guest result equals `b − 132 ≠ 0` for any shared
 The proof assumes the recorded Softmax outputs. It does not formalize
 the floating-point Softmax implementation.
 
+### Every divergent batch
+
+After `full.py --custom` with the native comparison, use the same output
+directory and allow about 1.5 GB of temporary space.
+
+```bash
+"$PY" examples/mlas/drift.py --all --output "$OUT" --qemu "$QEMU"
+```
+
+[cross.py](cross.py) checks the ordered hashes of the 193 batches on each
+path and selects every mismatch. It exposes the three outputs of all 48
+`DynamicQuantizeLinear` nodes and the input and output of all six Softmax
+nodes. Each diagnostic run must retain the hidden-state hash recorded by
+the original execution. The first differing quantizer in graph order
+always follows a Softmax. All attention score tensors up to that point
+are identical across CPUs. The probabilities differ and the zero point
+remains zero. The report is `$OUT/mlas/drift.json`.
+
+| Same graph on two CPUs | Only codes differ | Only scale differs | Both differ | Changed code positions |
+|---|---:|---:|---:|---:|
+| `recode` | 9 | 4 | 5 | 16 |
+| `raw` | 10 | 4 | 1 | 12 |
+
+These are 33 graph–batch comparisons spanning 28 batch indices. At 14 of
+the 28 changed code positions, both query and key are unmasked. Counts
+include repetitions across graphs. They describe the first divergent
+quantizer and do not attribute every downstream difference to one input.
+
+[Boundaries.lean](Boundaries.lean) checks 66 scales against the observed
+maximum divided by 255. It also checks 56 quotients, one per CPU for
+each changed position. The proof compares exact integer distances to
+**every finite binary32 candidate** and enforces even parity on ties.
+All 56 recorded codes agree with rounding the quotient to binary32, then
+rounding to the nearest integer with ties to even. Direct integer rounding
+of the exact ratio disagrees in 13 cases.
+
+For both graphs at batch 111, layer 0, head 1, query 9, key 17, the exact
+ratios are 54,739,784 / 8,421,505 and 54,739,788 / 8,421,505. Both are
+just above 6.5. The guest ratio rounds to exactly 6.5 in binary32, then
+to code 6. The native ratio rounds to the next binary32 value and yields
+code 7. `double_rounding` proves these calculations from the captured bits.
+The proof checks candidate quotients supplied by the replay script.
+It assumes the captured Softmax values and leaves their computation,
+the extraction of tensor values and the search for maxima to the runtime
+and Python.
+
+### Independent replay
+
 For an independent check, run `python3 examples/mlas/check_proof.py`
 with `leanchecker`, `leanexport` and `nanoda_bin` available under `lake env`.
 It checks the exported records for `threshold`, `captured_exact` and `row_effect`,
-the local pair and permutation bounds, and the [greedy and streaming theorems](../../Quantization/Greedy.lean),
+binary32 rounding, the local pair and permutation bounds, and the [greedy and streaming theorems](../../Quantization/Greedy.lean),
 and replays their dependencies without loading either model.

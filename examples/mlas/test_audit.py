@@ -4,9 +4,38 @@ import unittest
 import numpy as np
 
 from audit import FRAGMENTS, centered, saturation, trace_fragments
+from cross import first_difference
 
 
 class TestAudit(unittest.TestCase):
+    def test_quantizer_boundary(self):
+        mask = np.ones((16, 64), dtype=np.int64)
+
+        def captured(probability):
+            data = [np.float32(0)] * 156
+            prob = np.zeros((16, 12, 64, 64), dtype=np.float32)
+            prob[0, 0, 0, 0] = 1
+            prob[0, 1, 9, 17] = np.array(probability, dtype=np.uint32).view(np.float32)
+            scale = np.float32(1) / np.float32(255)
+            data[12:15] = [np.rint(prob / scale).astype(np.uint8), scale, np.uint8(0)]
+            data[145] = prob
+            return data
+
+        guest = captured(0x3cd0d0d2)
+        native = captured(0x3cd0d0d3)
+        row = first_difference(111, guest, native, mask)
+        self.assertEqual(row["mode"], "code")
+        self.assertEqual(row["changed"], [[0, 1, 9, 17]])
+        self.assertEqual([w[-1] for w in row["witnesses"]], [6, 7])
+        with self.assertRaises(ValueError):
+            first_difference(111, guest, guest, mask)
+        # A prior quantizer mismatch or changed attention scores invalidates the attribution.
+        for slot in (0, 144):
+            bad = native.copy()
+            bad[slot] = np.float32(1)
+            with self.assertRaises(ValueError):
+                first_difference(111, guest, bad, mask)
+
     def test_trace_enters_the_matching_block(self):
         sig = FRAGMENTS["U8S8"]
         head = [b"IN:", b"0x1234: 90  nop"]
