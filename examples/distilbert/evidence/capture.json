@@ -1,0 +1,1230 @@
+{
+  "environment": {
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "numpy": "2.1.3",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "pyarrow": "27.0.0",
+    "python": "3.13.2",
+    "threads": 4,
+    "tokenizers": "0.22.2"
+  },
+  "input": {
+    "hashes": {
+      "attention_mask": "1eea6d3c16dfaa86ed86733cc33fc4b465931a9f5b446421f1fb4d96b545f4db",
+      "input_ids": "85b5476d6054409c4b941f5d6f8f5a03b25991a7d3b71a703ba3d26089221225"
+    },
+    "max_tokens": 55,
+    "pins_sha256": "139f1b9817af2fda5ecbc20b388063db2a304e35ce4f8008281327735c910c0e",
+    "rows": 872,
+    "schedule": {
+      "ordered": {
+        "sha256": "0f69fb2244d96d009a62fe740582122699d319ad43841c1d535f9f33fed97801",
+        "shape": [
+          109,
+          8
+        ]
+      },
+      "reversed": {
+        "sha256": "8d7257db25c6f3fd2c411dbd4059000df4aeac400b79725558e24cd57954b6c5",
+        "shape": [
+          109,
+          8
+        ]
+      },
+      "shuffled": {
+        "sha256": "ed971dd4ab8156d8f5dbee99a3e74b94c5289fd34c0eca96d897c093a707f3e2",
+        "shape": [
+          109,
+          8
+        ]
+      },
+      "single": {
+        "sha256": "0f69fb2244d96d009a62fe740582122699d319ad43841c1d535f9f33fed97801",
+        "shape": [
+          872,
+          1
+        ]
+      }
+    },
+    "sequence_length": 64
+  },
+  "logits": {
+    "independent": {
+      "declarations": 2823,
+      "root": "SST2.Capture.checked"
+    },
+    "names": [
+      "ordered/dnnl-avx2",
+      "ordered/dnnl-vnni",
+      "ordered/encoder-raw",
+      "ordered/fp32",
+      "ordered/full",
+      "ordered/head-raw",
+      "ordered/optimized-fp32",
+      "ordered/optimized-full",
+      "ordered/optimized-recode",
+      "ordered/raw",
+      "ordered/recode",
+      "ordered/reduced",
+      "ordered/reduced-raw",
+      "ordered/split",
+      "reversed/fp32",
+      "reversed/raw",
+      "reversed/recode",
+      "reversed/reduced",
+      "shuffled/fp32",
+      "shuffled/raw",
+      "shuffled/recode",
+      "shuffled/reduced",
+      "single/fp32",
+      "single/raw",
+      "single/recode",
+      "single/reduced"
+    ],
+    "proof_sha256": "0bdccbbc81017e28dc40fa0a0b6e79315e60fa95df79c8222d8887b1fcedc7b6",
+    "root": "SST2.Capture.checked"
+  },
+  "models": {
+    "audits": {
+      "full": {
+        "checked": 38,
+        "columns": 42242,
+        "columns_at_risk": 39898,
+        "groups": 26,
+        "layers": [
+          {
+            "columns_at_risk": 658,
+            "error_max": 83124,
+            "error_min": -58910,
+            "group": 178,
+            "index": 178,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 2989
+          },
+          {
+            "columns_at_risk": 686,
+            "error_max": 102631,
+            "error_min": -75102,
+            "group": 178,
+            "index": 179,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 3538
+          },
+          {
+            "columns_at_risk": 736,
+            "error_max": 122138,
+            "error_min": -82752,
+            "group": 178,
+            "index": 180,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4541
+          },
+          {
+            "columns_at_risk": 750,
+            "error_max": 96639,
+            "error_min": -114246,
+            "group": 220,
+            "index": 220,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 5048
+          },
+          {
+            "columns_at_risk": 2975,
+            "error_max": 116018,
+            "error_min": -119985,
+            "group": 236,
+            "index": 236,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.0/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 19168
+          },
+          {
+            "columns_at_risk": 651,
+            "error_max": 80700,
+            "error_min": -67327,
+            "group": 247,
+            "index": 247,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 2517
+          },
+          {
+            "columns_at_risk": 716,
+            "error_max": 109772,
+            "error_min": -133247,
+            "group": 269,
+            "index": 269,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 3970
+          },
+          {
+            "columns_at_risk": 676,
+            "error_max": 74837,
+            "error_min": -99582,
+            "group": 269,
+            "index": 270,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 3383
+          },
+          {
+            "columns_at_risk": 738,
+            "error_max": 126472,
+            "error_min": -106088,
+            "group": 269,
+            "index": 271,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4728
+          },
+          {
+            "columns_at_risk": 740,
+            "error_max": 90009,
+            "error_min": -114629,
+            "group": 311,
+            "index": 311,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4958
+          },
+          {
+            "columns_at_risk": 2936,
+            "error_max": 99059,
+            "error_min": -113611,
+            "group": 327,
+            "index": 327,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.1/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 18323
+          },
+          {
+            "columns_at_risk": 659,
+            "error_max": 71905,
+            "error_min": -74595,
+            "group": 338,
+            "index": 338,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 2667
+          },
+          {
+            "columns_at_risk": 719,
+            "error_max": 123791,
+            "error_min": -98565,
+            "group": 360,
+            "index": 360,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4353
+          },
+          {
+            "columns_at_risk": 714,
+            "error_max": 86438,
+            "error_min": -69238,
+            "group": 360,
+            "index": 361,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4127
+          },
+          {
+            "columns_at_risk": 739,
+            "error_max": 101609,
+            "error_min": -107617,
+            "group": 360,
+            "index": 362,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 3937
+          },
+          {
+            "columns_at_risk": 744,
+            "error_max": 94091,
+            "error_min": -80457,
+            "group": 402,
+            "index": 402,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4781
+          },
+          {
+            "columns_at_risk": 2964,
+            "error_max": 99315,
+            "error_min": -85686,
+            "group": 418,
+            "index": 418,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.2/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 17876
+          },
+          {
+            "columns_at_risk": 619,
+            "error_max": 61831,
+            "error_min": -42332,
+            "group": 429,
+            "index": 429,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 1929
+          },
+          {
+            "columns_at_risk": 737,
+            "error_max": 136800,
+            "error_min": -99711,
+            "group": 451,
+            "index": 451,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4520
+          },
+          {
+            "columns_at_risk": 721,
+            "error_max": 95619,
+            "error_min": -87343,
+            "group": 451,
+            "index": 452,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4241
+          },
+          {
+            "columns_at_risk": 740,
+            "error_max": 80319,
+            "error_min": -93464,
+            "group": 451,
+            "index": 453,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4466
+          },
+          {
+            "columns_at_risk": 746,
+            "error_max": 88478,
+            "error_min": -105193,
+            "group": 493,
+            "index": 493,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4607
+          },
+          {
+            "columns_at_risk": 2969,
+            "error_max": 89372,
+            "error_min": -135412,
+            "group": 509,
+            "index": 509,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.3/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 19068
+          },
+          {
+            "columns_at_risk": 644,
+            "error_max": 100845,
+            "error_min": -66561,
+            "group": 520,
+            "index": 520,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 2822
+          },
+          {
+            "columns_at_risk": 737,
+            "error_max": 133357,
+            "error_min": -97290,
+            "group": 542,
+            "index": 542,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4913
+          },
+          {
+            "columns_at_risk": 690,
+            "error_max": 88735,
+            "error_min": -75102,
+            "group": 542,
+            "index": 543,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4057
+          },
+          {
+            "columns_at_risk": 748,
+            "error_max": 83126,
+            "error_min": -96268,
+            "group": 542,
+            "index": 544,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4752
+          },
+          {
+            "columns_at_risk": 750,
+            "error_max": 79044,
+            "error_min": -109273,
+            "group": 584,
+            "index": 584,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 5149
+          },
+          {
+            "columns_at_risk": 3001,
+            "error_max": 109643,
+            "error_min": -119605,
+            "group": 600,
+            "index": 600,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.4/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 20726
+          },
+          {
+            "columns_at_risk": 627,
+            "error_max": 59919,
+            "error_min": -85049,
+            "group": 611,
+            "index": 611,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 2952
+          },
+          {
+            "columns_at_risk": 682,
+            "error_max": 104796,
+            "error_min": -102134,
+            "group": 633,
+            "index": 633,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 3769
+          },
+          {
+            "columns_at_risk": 726,
+            "error_max": 95616,
+            "error_min": -94102,
+            "group": 633,
+            "index": 634,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4658
+          },
+          {
+            "columns_at_risk": 731,
+            "error_max": 90265,
+            "error_min": -79438,
+            "group": 633,
+            "index": 635,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4620
+          },
+          {
+            "columns_at_risk": 744,
+            "error_max": 78535,
+            "error_min": -107616,
+            "group": 675,
+            "index": 675,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 4926
+          },
+          {
+            "columns_at_risk": 2996,
+            "error_max": 120095,
+            "error_min": -110805,
+            "group": 691,
+            "index": 691,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.5/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 21563
+          },
+          {
+            "columns_at_risk": 733,
+            "error_max": 90517,
+            "error_min": -128912,
+            "group": 702,
+            "index": 702,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 6552
+          },
+          {
+            "columns_at_risk": 755,
+            "error_max": 117040,
+            "error_min": -112080,
+            "group": 719,
+            "index": 719,
+            "k": 768,
+            "n": 768,
+            "name": "/pre_classifier/Gemm_MatMul_quant",
+            "output": "/pre_classifier/Gemm_output_0_MatMul_output_quantized",
+            "pairs": 294912,
+            "unsafe": 5650
+          },
+          {
+            "columns_at_risk": 1,
+            "error_max": 14406,
+            "error_min": -20785,
+            "group": 726,
+            "index": 726,
+            "k": 768,
+            "n": 2,
+            "name": "/classifier/Gemm_MatMul_quant",
+            "output": "logits_MatMul_output_quantized",
+            "pairs": 768,
+            "unsafe": 8
+          }
+        ],
+        "pairs": 21529344,
+        "runtime_rhs_outside_scope": 0,
+        "scope": "adjacent pairs of constant symmetric S8 MatMulInteger, free U8 row",
+        "unsafe": 246852,
+        "weight_range": [
+          -127,
+          127
+        ]
+      },
+      "reduced": {
+        "checked": 38,
+        "columns": 42242,
+        "columns_at_risk": 0,
+        "groups": 26,
+        "layers": [
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 178,
+            "index": 178,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 178,
+            "index": 179,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 178,
+            "index": 180,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 220,
+            "index": 220,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 236,
+            "index": 236,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.0/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 247,
+            "index": 247,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.0/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.0/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 269,
+            "index": 269,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 269,
+            "index": 270,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 269,
+            "index": 271,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 311,
+            "index": 311,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 327,
+            "index": 327,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.1/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 338,
+            "index": 338,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.1/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.1/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 360,
+            "index": 360,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 360,
+            "index": 361,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 360,
+            "index": 362,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 402,
+            "index": 402,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 418,
+            "index": 418,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.2/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 429,
+            "index": 429,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.2/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.2/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 451,
+            "index": 451,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 451,
+            "index": 452,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 451,
+            "index": 453,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 493,
+            "index": 493,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 509,
+            "index": 509,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.3/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 520,
+            "index": 520,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.3/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.3/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 542,
+            "index": 542,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 542,
+            "index": 543,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 542,
+            "index": 544,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 584,
+            "index": 584,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 600,
+            "index": 600,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.4/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 611,
+            "index": 611,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.4/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.4/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 633,
+            "index": 633,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/q_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/q_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 633,
+            "index": 634,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/k_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/k_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 633,
+            "index": 635,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/v_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/v_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 675,
+            "index": 675,
+            "k": 768,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/attention/out_lin/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/attention/out_lin/MatMul_output_0_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 691,
+            "index": 691,
+            "k": 768,
+            "n": 3072,
+            "name": "/distilbert/transformer/layer.5/ffn/lin1/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/ffn/lin1/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 702,
+            "index": 702,
+            "k": 3072,
+            "n": 768,
+            "name": "/distilbert/transformer/layer.5/ffn/lin2/MatMul_quant",
+            "output": "/distilbert/transformer/layer.5/ffn/lin2/MatMul_output_0_output_quantized",
+            "pairs": 1179648,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 719,
+            "index": 719,
+            "k": 768,
+            "n": 768,
+            "name": "/pre_classifier/Gemm_MatMul_quant",
+            "output": "/pre_classifier/Gemm_output_0_MatMul_output_quantized",
+            "pairs": 294912,
+            "unsafe": 0
+          },
+          {
+            "columns_at_risk": 0,
+            "error_max": 0,
+            "error_min": 0,
+            "group": 726,
+            "index": 726,
+            "k": 768,
+            "n": 2,
+            "name": "/classifier/Gemm_MatMul_quant",
+            "output": "logits_MatMul_output_quantized",
+            "pairs": 768,
+            "unsafe": 0
+          }
+        ],
+        "pairs": 21529344,
+        "runtime_rhs_outside_scope": 0,
+        "scope": "adjacent pairs of constant symmetric S8 MatMulInteger, free U8 row",
+        "unsafe": 0,
+        "weight_range": [
+          -64,
+          64
+        ]
+      }
+    },
+    "build": {
+      "compiler": "g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-5)",
+      "flags": [
+        "-std=c++17",
+        "-O3",
+        "-fPIC",
+        "-ffp-contract=off",
+        "-shared",
+        "-mavx2",
+        "-mno-avx512f",
+        "-Wall",
+        "-Wextra"
+      ],
+      "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+      "source_sha256": "5619b5efd11ec13f023699d4ce8920c85f6ba55c8ec8755922276e7e23296783",
+      "static_instruction_counts": {
+        "vpaddd": 30,
+        "vpdpbus": 0,
+        "vpmaddubsw": 30,
+        "vpmaddwd": 30
+      },
+      "with_onednn": true
+    },
+    "models": {
+      "dnnl": {
+        "bytes": 139108437,
+        "sha256": "7f9910c9ef4e6a3f592ec915ace33066c1d11d610c5fb3e5cd242e6c3254742c"
+      },
+      "encoder-raw": {
+        "bytes": 139108403,
+        "sha256": "5b90ee4115ac466f7f92c33aa371559b6246b4d4a92b0c672bcbdbc023008975"
+      },
+      "full": {
+        "bytes": 139096653,
+        "sha256": "1f91a82daf021020f59fdcf60d9606c555c09289189887eb8219a2f12d6f8d03"
+      },
+      "full-raw": {
+        "bytes": 139108399,
+        "sha256": "86f1802df937d0d31d992529569af01d2ef0eecba1a0a2f1253aac35511270e3"
+      },
+      "head-raw": {
+        "bytes": 139108471,
+        "sha256": "7a2b41ae5706cc114a19bb034c2d71daf93556bd0d13ae27e26941deb0744722"
+      },
+      "recode": {
+        "bytes": 139095337,
+        "sha256": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681"
+      },
+      "reduced": {
+        "bytes": 139096653,
+        "sha256": "dbae139901ec25e496c8f1724c462b4f58a6530329c7939861e624ce4116ee2c"
+      },
+      "reduced-raw": {
+        "bytes": 139108399,
+        "sha256": "b9a0e39c424380ed4975cb6313518e90666ac5b5678f15fb152c6d79dc1c5b13"
+      },
+      "split": {
+        "bytes": 139108475,
+        "sha256": "7dfe6f759d20849e9011bc611f6d43097c51d0952c5270b788823f70a1cdd636"
+      }
+    },
+    "preprocessed_sha256": "f955e1ff07d3da613ba47d55e799df15bd4cad99784c6961e98e312eb31c1463",
+    "quantization": {
+      "extra_options": {
+        "MatMulConstBOnly": true
+      },
+      "op_types_to_quantize": [
+        "MatMul"
+      ],
+      "per_channel": true,
+      "weight_type": "QInt8"
+    },
+    "source_sha256": "252cf7048af94a1599019fef35961b2bd3d6db13df0b0a4b032b92baeae31939"
+  },
+  "onednn": {
+    "dnnl-avx2": {
+      "cap": "AVX2",
+      "cpu": "isa:Intel AVX2",
+      "executions": 4142,
+      "implementation": "gemm:jit",
+      "shapes": {
+        "512x3072:3072x768": 654,
+        "512x768:768x3072": 654,
+        "512x768:768x768": 2616,
+        "8x768:768x16": 109,
+        "8x768:768x768": 109
+      },
+      "version": "oneDNN v3.15.0"
+    },
+    "dnnl-vnni": {
+      "cap": "AVX512_CORE_VNNI",
+      "cpu": "isa:Intel AVX-512 with Intel DL Boost",
+      "executions": 4142,
+      "implementation": "brg_matmul:avx512_core_vnni",
+      "shapes": {
+        "512x3072:3072x768": 654,
+        "512x768:768x3072": 654,
+        "512x768:768x768": 2616,
+        "8x768:768x16": 109,
+        "8x768:768x768": 109
+      },
+      "version": "oneDNN v3.15.0"
+    }
+  },
+  "recode": {
+    "layers": 38,
+    "nanoda": [
+      {
+        "declarations": 2795,
+        "root": "LinearRecode.checked"
+      }
+    ],
+    "proof_sha256": "2bf4e6cdf6f141f01415762b445cf5edd28a1f745049be2fd7b343b6a7e3eade",
+    "source_sha256": "1f91a82daf021020f59fdcf60d9606c555c09289189887eb8219a2f12d6f8d03",
+    "status": "proved",
+    "target_sha256": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681",
+    "weights": 43058688,
+    "zero_points": 42242
+  }
+}

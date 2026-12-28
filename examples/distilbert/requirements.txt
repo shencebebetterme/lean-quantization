@@ -1,0 +1,7 @@
+# Tested on CPython 3.13, Linux x86-64.
+-r ../../requirements-model.txt
+onnxruntime==1.24.4
+tokenizers==0.22.2
+pyarrow==27.0.0
+sympy==1.14.0
+protobuf==7.37.1
