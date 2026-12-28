@@ -76,7 +76,7 @@ def agrees (w : Observation) : Bool :=
   match channels[w.channel]? with
   | none => false
   | some c => decide (
-      -1073741824 ≤ w.acc ∧ w.acc < 1073741824 ∧
+      -1073741824 ≤ w.acc ∧ w.acc ≤ 16777216 ∧
       (candidate c w.acc : Int) - 128 = w.alternative ∧
       corrected c w.acc - 128 = w.original ∧
       (w.original = w.alternative + 1 ∨ w.original = w.alternative - 1))
@@ -93,7 +93,7 @@ theorem observed {w : Observation} (h : agrees w = true) :
     simp only [he, decide_eq_true_eq] at h
     obtain ⟨lo, hi, code, fixed, delta⟩ := h
     have hc := every_channel (List.mem_of_getElem? he)
-    rw [corrected_eq hc lo hi] at fixed
+    rw [corrected_eq hc lo (by omega)] at fixed
     exact ⟨c, rfl, code, fixed, delta⟩
 
 theorem observed_all {ws : List Observation} (h : ws.all agrees = true) (w : Observation)

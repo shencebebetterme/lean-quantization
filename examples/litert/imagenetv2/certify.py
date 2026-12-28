@@ -30,8 +30,16 @@ CPU_THEOREMS = (
     "upward_eq", "tie_delta", "clipped_delta", "legal_pair", "mean_eq", "legal_mean",
     "optimized_code", "reference_code", "mean_bound", "changed_iff", "changed_count",
 )
-STEM_PROOFS = ("Threshold", "Tables", "Cases")
-CASE_THEOREMS = ("Cases.unique_winner", "Cases.totals_append", "Cases.join", "Cases.Certified.one")
+STEM_PROOFS = ("Threshold", "Tables", "Binary32", "Cases")
+CASE_THEOREMS = ("Cases.unique_winner", "Cases.totals_append", "Cases.join",
+                 "Cases.Certified.one", "Cases.Certified.binary")
+FLOAT_THEOREMS = (
+    "bounded", "best", "crosses", "units_step", "value_increasing", "intGrid_increasing",
+    "scaled_increasing", "boundaries", "boundary", "integer_iff", "product_iff", "times",
+    "representable", "convert_exact", "multiply_exact", "nearest_le", "value_le",
+    "magnitude_bound", "corrected_bounds", "negative", "positive_iff", "corrected_output",
+    "bit_count", "exact_scales", "lookup", "mobileNet", "observation",
+)
 STEM_THEOREMS = (
     "one_step", "repair_eq", "gather_indices", "earlier_le", "search_prefix", "search_level",
     "ceil_iff", "fixed_iff", "candidate_level", "target_iff", "calibration", "legal",
@@ -207,6 +215,11 @@ def finish(line, scope, blocks, totals):
 
 theorem joint : Checked 0 rows totals ∧ Cases.Certified rows tags outcomes :=
   ⟨checked, paired⟩
+
+theorem binary (i : Nat) (hi : i < tags.length) (one : tags[i].distance = 1) :
+    ∃ w, tags[i].witness = some w ∧ ∃ b, Binary32.bits[w.channel]? = some b ∧
+      Binary32.output w.acc b - 128 = w.original :=
+  paired.binary i hi one
 """)
         line("""theorem each (j : Nat) (hj : j < rows.length) : rows[j].Correct j := by
   simpa using checked.row j hj
@@ -272,6 +285,11 @@ def parameters():
     definition = "def channels : List Channel := [\n" + records + "\n  ]"
     check(definition in (HERE / "Tables.lean").read_text(encoding="utf-8"),
           "Lean channel parameters do not match the deployment")
+    patterns = ",\n".join("  " + ", ".join(str(c[0]) for c in channels[i:i+4])
+                            for i in range(0, len(channels), 4))
+    bits = "def bits : List Nat := [\n" + patterns + "]"
+    check(bits in (HERE / "Binary32.lean").read_text(encoding="utf-8"),
+          "Lean binary32 bit patterns do not match the deployment")
     return channels
 
 
@@ -344,7 +362,8 @@ def certify(path, split, limit, modes, jobs):
     replay_module(path, "Observed")
     roots = [*THEOREMS, "Observed.checked", "Observed.each", "Observed.counts"]
     if tags:
-        roots.extend([*CASE_THEOREMS, "Observed.paired", "Observed.transitions", "Observed.joint"])
+        roots.extend([*CASE_THEOREMS, "Observed.paired", "Observed.transitions", "Observed.joint",
+                      "Observed.binary"])
     nanoda(path, "Observed", roots)
 
 
@@ -372,7 +391,8 @@ def main():
         path = Path(tmp)
         setup(path, args.cpu or args.laws, args.stem or args.laws)
         if args.stem or args.laws:
-            nanoda(path, "Cases", [*("Threshold." + x for x in STEM_THEOREMS), *CASE_THEOREMS])
+            nanoda(path, "Cases", [*("Threshold." + x for x in STEM_THEOREMS),
+                                    *("Binary32." + x for x in FLOAT_THEOREMS), *CASE_THEOREMS])
             if args.export:
                 for module in STEM_PROOFS:
                     shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")

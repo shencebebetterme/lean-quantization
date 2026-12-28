@@ -1,4 +1,4 @@
-import Tables
+import Binary32
 import Paired
 
 /-!
@@ -117,5 +117,13 @@ theorem Certified.one {rs : List Row} {ts : List Tag} {s : Totals} (h : Certifie
   obtain ⟨w, hw, ok⟩ := Tag.checked (List.all_eq_true.mp h.2.1 ts[i]
     (List.getElem_mem hi)) one
   exact ⟨w, hw, observed ok⟩
+
+theorem Certified.binary {rs : List Row} {ts : List Tag} {s : Totals} (h : Certified rs ts s)
+    (i : Nat) (hi : i < ts.length) (one : ts[i].distance = 1) :
+    ∃ w, ts[i].witness = some w ∧ ∃ b, Binary32.bits[w.channel]? = some b ∧
+      Binary32.output w.acc b - 128 = w.original := by
+  obtain ⟨w, hw, ok⟩ := Tag.checked (List.all_eq_true.mp h.2.1 ts[i]
+    (List.getElem_mem hi)) one
+  exact ⟨w, hw, Binary32.observation ok⟩
 
 end MobileNet.ImageNetV2.Cases
