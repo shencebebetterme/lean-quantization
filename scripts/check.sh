@@ -13,6 +13,7 @@ lake env lean -DwarningAsError=true examples/onednn/Replay.lean
 lake env lean -DwarningAsError=true examples/onednn/Blocking.lean
 lake env lean -DwarningAsError=true examples/onednn/Accumulator.lean
 lake env lean -DwarningAsError=true examples/onednn/Fold.lean
+lake env lean -DwarningAsError=true examples/onednn/Threshold.lean
 python3 examples/litert/refresh.py
 python3 examples/litert/replay_proofs.py
 python3 examples/scores/check.py

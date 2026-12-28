@@ -104,8 +104,8 @@ def kernel_check(program, roots, artifacts, title, *, expected_digest=None):
     digest = sha256(program.encode()).hexdigest()
     if expected_digest is not None and digest != expected_digest:
         raise ValueError("reconstructed Lean source differs from the recorded CPU run")
-    sys.path.insert(0, str(ROOT / "scripts"))
-    from replay import CONFIG, confirm
+    sys.path.insert(0, str(ROOT))
+    from scripts.replay import CONFIG, confirm
 
     if artifacts:
         (artifacts / "Capture.lean").write_text(program)
