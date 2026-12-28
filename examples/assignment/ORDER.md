@@ -48,6 +48,10 @@ corrections under activation sharing.
 
 ## Free assignment of orders
 
+[Independent lower-bound replay](WITNESS.md) checks the sharing obstruction
+for Qwen3 using 2,338 distinct bytes at K = 1024 and for Helium using 8,710
+at K = 2560. It can also replay the assigned orders on complete matrices.
+
 | Indivisible sites | Sites | Tables used | Minimum total moved, by K | Total |
 |---|---:|---:|---|---:|
 | [Qwen2.5 activations](orders/cover-qwen-activation.json) | 96 | 2 | 896 → 335, 4864 → 19 | **354** |

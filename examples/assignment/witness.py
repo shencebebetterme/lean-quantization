@@ -14,7 +14,7 @@ import onnx
 
 import ordercover
 import orders
-from packed import CONFIG, ROOT, confirm, literal, run
+from packed import CONFIG, ROOT, confirm, layout, literal, run
 from packed_export import Export, MODULE
 
 
@@ -62,7 +62,12 @@ def collect(sites, entry, base):
     needs = np.zeros((len(sites), m), dtype=np.int64)
     exclusions = {r: np.zeros((len(sites), k), dtype=np.int64) for r in centers}
     orders_by_table = [orders.expand(k, moves) for moves in entry["tables"]]
-    cost = sum(sum(i != j for i, j in enumerate(p)) for p in orders_by_table)
+    prices = [sum(i != j for i, j in enumerate(p)) for p in orders_by_table]
+    if set(entry["owners"]) != set(range(len(prices))):
+        raise ValueError("missing or unassigned table")
+    if any(len({i for i, _ in moves}) != len(moves) for moves in entry["tables"]):
+        raise ValueError("ambiguous table slot")
+    cost = sum(prices)
     if not len(sites) == len(entry["sites"]) == len(entry["owners"]):
         raise ValueError("mismatched site count")
     size = 0
@@ -122,7 +127,7 @@ def collect(sites, entry, base):
         extra = None
     if info["forced"] != np.count_nonzero(base_records):
         raise ValueError("star does not attain the union bound")
-    info.update(kind=kind, depth=depth)
+    info.update(kind=kind, depth=depth, tables=entry["tables"], table_costs=prices)
     return info, base_records, extra
 
 
@@ -139,8 +144,7 @@ def source(info, records, extra):
     m = info["k"]//2
     kind = info["kind"]
     price = info["moved"]
-    header = f"""import Quantization.Pair.OrderWitnessStar
-import Quantization.Pair.OrderWitnessFamily
+    header = f"""import Quantization.Pair.OrderWitnessLayout
 
 namespace {MODULE}
 open Quantization.Order.Cover.Witness
@@ -150,11 +154,13 @@ set_option maxRecDepth 16384
 noncomputable def demands : Stream := {stream(records)}
 """
     if kind == "base":
+        binding = f"(Demands {m} demands)"
         body = f"""
 theorem checked : Bound {m} {price} (Demands {m} demands) :=
   base (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
     elif kind == "star":
+        binding = f"(star.BoundTo {m} demands)"
         ties = literal([f"({link(a)}, {link(b)})" for a, b in extra["ties"]])
         active = literal([tuple(x) for x in extra["active"]])
         body = f"""
@@ -164,6 +170,7 @@ theorem checked : Bound {m} {price} (star.BoundTo {m} demands) :=
   Star.lower (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
     else:
+        binding = f"(Family.BindsAll {m} demands families)"
         body = ""
         proof = "Family.nil"
         names = []
@@ -184,7 +191,15 @@ theorem checked : Bound {m} {price} (Family.BindsAll {m} demands families) :=
   Family.lower (depth := {info['depth']}) (by decide +kernel) (by decide +kernel)
     {proof} (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
-    return header + body + f"\nend {MODULE}\n"
+    tables = literal([f"⟨{literal([tuple(pair) for pair in moves])}, {cost}⟩"
+                      for moves, cost in zip(info["tables"], info["table_costs"])])
+    return header + body + f"""
+noncomputable def plans : List Plan := {tables}
+theorem certified : Certified {m} {price} {binding} plans :=
+  checked.certify (by decide +kernel)
+
+end {MODULE}
+"""
 
 
 class Reader(Export):
@@ -242,6 +257,18 @@ class Reader(Export):
         m, target, binding = self.call(typ, NS + "Bound", 3)
         if self.nat(m)*2 != k or self.nat(target) != info["moved"]:
             raise ValueError("wrong width or lower bound in theorem")
+        choice = self.thms[MODULE + ".certified"]
+        width, price, bound, plans = self.call(choice, NS + "Certified", 4)
+        if [width, price, bound] != [m, target, binding]:
+            raise ValueError("schedule theorem refers to different obligations")
+        self.call(plans, MODULE + ".plans", 0)
+        values = self.defs[MODULE + ".plans"]
+        for i, p in enumerate(self.entries(values, len(info["tables"]))):
+            changes, moves = self.call(p, NS + "Plan.mk", 2)
+            expected = info["tables"][i]
+            observed = [[self.nat(x) for x in self.pair(e)] for e in self.entries(changes, len(expected))]
+            if observed != expected or self.nat(moves) != info["table_costs"][i]:
+                raise ValueError("exported orders or their movement costs differ")
         if info["kind"] == "star":
             case, width, data = self.call(binding, NS + "Star.BoundTo", 3)
             observed = self.star(case, extra, k)
@@ -321,7 +348,7 @@ def prove(directory, sites, entry, base):
     run(directory, "leanchecker", MODULE)
     config = directory / "nanoda.json"
     config.write_text(json.dumps(CONFIG), encoding="utf-8")
-    roots = [MODULE + ".checked"]
+    roots = [MODULE + ".checked", MODULE + ".certified"]
     with (directory / "export.jsonl").open("w+b") as stream_out:
         run(directory, "leanexport", MODULE, "--", *roots, stdout=stream_out)
         stream_out.seek(0)
@@ -334,13 +361,58 @@ def prove(directory, sites, entry, base):
         stream_out.seek(0)
         log = run(directory, "nanoda_bin", config, stdin=stream_out).decode()
     match = re.search(r"Checked ([0-9]+) declarations with no errors", log)
-    if not match or int(match[1]) < 1:
+    if not match or int(match[1]) < len(roots):
         raise ValueError(f"incomplete Nanoda replay\n{log[-1000:]}")
+    del info["tables"]
     return dict(**info, **bindings, leanchecker=True, source_bytes=src.stat().st_size,
                 nanoda_declarations=int(match[1]))
 
 
-def replay(model_path, archive, widths=None, keep=None):
+def site_layout(w, entry, index, directory=None):
+    """Replay all columns using exactly the shared order of this site."""
+    expected = entry["sites"][index]
+    k, n = w.shape
+    if k != entry["k"] or orders.digest(w) != expected["weights_sha256"]:
+        raise ValueError("matrix changed before layout replay")
+    owner = integer(entry["owners"][index], len(entry["tables"]))
+    moves = entry["tables"][owner]
+    order = orders.expand(k, moves)
+    cost = sum(i != j for i, j in enumerate(order))
+    pieces = []
+    # Large vocabularies can make one generated Lean definition enormous.
+    # Split only along N. Every part uses the very same K permutation.
+    for start in range(0, n, 8192):
+        part = np.ascontiguousarray(w[:, start:start + 8192])
+        if directory:
+            folder = directory / f"site{index}" / str(start)
+            folder.mkdir(parents=True, exist_ok=False)
+            report = layout(folder, part, moves)
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                report = layout(Path(tmp), part, moves)
+        if (report["moved"] != cost or report["rewritten_sha256"] != orders.digest(part[order])
+                or (report["k"], report["n"]) != part.shape):
+            raise ValueError("layout replay differs from the shared order")
+        pieces.append(dict(start=start, n=part.shape[1], nanoda_declarations=report["nanoda_declarations"]))
+    return dict(**expected, owner=owner, k=k, n=n, moved=cost,
+                rewritten_sha256=orders.digest(w[order]), pieces=pieces)
+
+
+def check_layouts(sites, entry, base, target, directory=None):
+    records = []
+    costs = {}
+    for index, site in enumerate(sites):
+        print(f"Checking full site {[i for i, _ in site]}", file=sys.stderr, flush=True)
+        record = site_layout(orders.concatenate(site, base), entry, index, directory)
+        if costs.setdefault(record["owner"], record["moved"]) != record["moved"]:
+            raise ValueError("inconsistent movement for shared table")
+        records.append(record)
+    if len(costs) != len(entry["tables"]) or sum(costs.values()) != target:
+        raise ValueError("assigned orders do not attain the lower bound")
+    return records
+
+
+def replay(model_path, archive, widths=None, keep=None, layouts=False):
     if archive["schema"] != ordercover.SCHEMA or archive["model_sha256"] != orders.file_hash(model_path):
         raise ValueError("unsupported or mismatched cover archive")
     unit = archive["unit"]
@@ -368,6 +440,9 @@ def replay(model_path, archive, widths=None, keep=None):
         else:
             with tempfile.TemporaryDirectory() as tmp:
                 result = prove(Path(tmp), groups[k], entry, model_path.parent)
+        if layouts:
+            result["layouts"] = check_layouts(groups[k], entry, model_path.parent,
+                                               result["moved"], folder if keep else None)
         results.append(result)
     return dict(model_sha256=archive["model_sha256"], unit=unit, groups=results,
                 lower_bound=sum(result["moved"] for result in results))
@@ -379,14 +454,16 @@ def main():
     parser.add_argument("certificates", type=Path, help="archive from ordercover.py")
     parser.add_argument("--widths", type=int, nargs="+", help="only these K dimensions")
     parser.add_argument("--keep", type=Path, help="new directory for literal witnesses and proof exports")
+    parser.add_argument("--layouts", action="store_true",
+                        help="also replay the full weight bytes for all assigned orders")
     args = parser.parse_args()
     keep = args.keep.resolve() if args.keep else None
     if keep and keep.exists():
         parser.error("--keep requires a new directory")
     archive = json.loads(args.certificates.read_text(encoding="utf-8"))
-    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessStar",
-                    "Quantization.Pair.OrderWitnessFamily"], cwd=ROOT, check=True, stdout=sys.stderr)
-    print(json.dumps(replay(args.model, archive, args.widths, keep), indent=2))
+    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessLayout"],
+                   cwd=ROOT, check=True, stdout=sys.stderr)
+    print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts), indent=2))
 
 
 if __name__ == "__main__":

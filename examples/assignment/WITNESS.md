@@ -1,0 +1,108 @@
+# How many entries must a family of shared orders move?
+
+[简体中文](WITNESS.zh-CN.md) · [Movement problem and archives](ORDER.md) · [Complete matrix checks](PACKED.md)
+
+A site contains all projections that must use the same order. At a given
+K, any number of sites may share a table. Count a table's moved entries
+once, regardless of its number of users. [witness.py](witness.py) checks
+lower bounds over **all assignments to any number of tables**. It
+extracts signed bytes at a small set of coordinates, then proves that
+every matrix completion preserving those bytes has at least that cost.
+
+## Replayed lower bounds
+
+| Model and indivisible unit | K | Base demands | Lower bound | Distinct bytes required | Total weight bytes |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-0.5B-Instruct, activation | 896 | 335 | 335 | 670 | 253,231,104 |
+| Same | 4864 | 19 | 19 | 38 | 104,595,456 |
+| Qwen3-0.6B, activation | 1024 | 476 | **478** | 2,338 | 293,601,280 |
+| Qwen3-0.6B, projection | 1024 | 476 | **476** | 952 | 293,601,280 |
+| Qwen3-0.6B, either unit | 2048 | 127 | 127 | 254 | 58,720,256 |
+| Same | 3072 | 34 | 34 | 68 | 88,080,384 |
+| Helium-1-preview-2B, activation | 2560 | 372 | **375** | 8,710 | 1,617,100,800 |
+| Same | 7040 | 7 | 7 | 14 | 432,537,600 |
+
+All four archives have attaining schedules checked by the
+[compiled Lean verifier](ORDER.md#independent-checks). Adding independent
+widths gives **354** moved slots for Qwen2.5, **639** for Qwen3 activation
+groups, **637** for Qwen3 individual projections and **382** for Helium.
+A different completion of the remaining bytes can cost more, or even
+be infeasible. The lower bound alone survives arbitrary changes to
+those other entries.
+
+The distinct-byte count is the number of unique (site, row, column)
+coordinates fixed by this certificate. Other certificates might use
+fewer bytes. ONNX parsing, hash checks and the feasibility
+test for the supplied schedule still read every weight.
+
+## Run
+
+Use the [pinned model files](ORDER.md#independent-checks) and the same
+Lean, lean4export, Nanoda and Python setup as [packed.py](PACKED.md).
+No optimizer is needed. Helium's external tensor data must be beside
+the ONNX file.
+
+```sh
+A=examples/assignment
+Q=/path/to/qwen05/onnx/model_int8.onnx
+Q3=/path/to/Qwen3-0.6B-ONNX/onnx/model_int8.onnx
+H=/path/to/helium-1-preview-2b-ONNX/onnx/model_int8.onnx
+python3 "$A/check_witness.py" -v
+python3 "$A/witness.py" "$Q" "$A/orders/cover-qwen-activation.json"
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
+python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
+```
+
+Use `--widths 1024` on Qwen3 to select just the difficult width.
+Add `--layouts` to also generate a kernel proof for **all weight
+bytes** of each selected site under its assigned order. This may take
+hours. `--keep NEW_DIRECTORY` retains sources, exports and Nanoda
+configs. Keep replay files local. They contain signed weight values,
+including whole matrices with `--layouts`.
+
+## Why sparse evidence works
+
+* [OrderWitness.lean](../../Quantization/Pair/OrderWitness.lean) uses
+  a six-byte record with two signed weights, a 24-bit column and an
+  eight-bit site index. If the sum lies outside [−128,128], the two
+  rows cannot be partners. Each witnessed original pair forces at least
+  one moved slot. Counting each such pair once gives the base demand.
+* [OrderWitnessStar.lean](../../Quantization/Pair/OrderWitnessStar.lean)
+  witnesses two common demands between a center and each selected site.
+  For Qwen3, putting any linked pair of sites on different tables pays
+  twice for two demands. Otherwise one table pays for the entire union
+  of 476. Every possible partner of row 271 is forbidden at some active
+  site, so an additional nonidentity permutation must move at least two.
+* [OrderWitnessFamily.lean](../../Quantization/Pair/OrderWitnessFamily.lean)
+  links sites by shared demands along a chain. For Helium, six such
+  families force three distinct excess charges. The final restricted
+  case permits a donor from outside the witnessed demands. To avoid
+  assuming the absence of any further demands, the checker also proves
+  an unrestricted two-charge bound. If any new demand appears, it
+  already pays for the third charge.
+* [OrderWitnessLayout.lean](../../Quantization/Pair/OrderWitnessLayout.lean)
+  composes those bounds with independently checked layouts. Each
+  site can be split into panels of at most 8192 output columns. All
+  panels must use its assigned table. When their columns cover the
+  site, the whole site admits that order. This lets very wide projections
+  share a table without forming one huge proof input.
+
+## Proof boundary
+
+The generated `OrderReplay.checked` proves a lower bound for every
+collection of sites satisfying the sparse coordinate bindings.
+`OrderReplay.certified` names the proposed orders, verifies the sum
+of their costs, and proves optimality given those bindings and a valid
+schedule. Both roots are checked by Lean, leanchecker and Nanoda. The
+default run checks the supplied assignment in NumPy. With `--layouts`,
+separate Lean and Nanoda proofs also check each panel's signed bytes,
+permutation, movement and exact saturating-dot execution.
+
+The Python reader reconstructs the witnesses and tables directly from
+the exported theorem statements. It reopens the site matrices and
+checks every required coordinate. In full layout mode it also matches
+each panel's literals and order against the same ONNX data and schedule.
+Identification of ONNX sites, file hashes, column coverage, table owners
+and the connection between independent exports remain external checks.
+No model weights need to be committed.

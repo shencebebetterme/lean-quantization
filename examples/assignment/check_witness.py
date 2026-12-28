@@ -51,8 +51,8 @@ def model(directory, name):
 class Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessStar",
-                        "Quantization.Pair.OrderWitnessFamily"], check=True, cwd=witness.ROOT)
+        subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessLayout"],
+                       check=True, cwd=witness.ROOT)
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -62,8 +62,12 @@ class Tests(unittest.TestCase):
     def check(self, name, cost, mode):
         path, archive = model(self.folder, name)
         keep = self.folder / "proofs"
-        report = witness.replay(path, archive, keep=keep)
+        report = witness.replay(path, archive, keep=keep, layouts=(mode == "family"))
         self.assertEqual(report["lower_bound"], cost)
+        if mode == "family":
+            layouts = report["groups"][0]["layouts"]
+            self.assertEqual([r["moved"] for r in layouts], [3, 2])
+            self.assertTrue(all(len(r["pieces"]) == 1 for r in layouts))
         self.assertEqual(report["groups"][0]["kind"], mode)
         entry = archive["groups"][0]
         sites, _ = orders.jobs(onnx.load(path), "activation", set())
@@ -72,6 +76,10 @@ class Tests(unittest.TestCase):
             export = witness.Reader(stream)
         with self.assertRaisesRegex(ValueError, "lower bound"):
             export.recover(dict(info, moved=cost + 1), extra)
+        with self.assertRaisesRegex(ValueError, "orders"):
+            swapped = deepcopy(info)
+            swapped["tables"][0][0][1] ^= 1
+            export.recover(swapped, extra)
         with self.assertRaisesRegex(ValueError, "weight|bytes"):
             altered = demands.copy()
             altered[0] ^= 1
@@ -99,6 +107,20 @@ class Tests(unittest.TestCase):
         broken = deepcopy(extra)
         broken[0]["links"][0][0] = 1
         self.reject(info, demands, broken)
+
+    def test_wide_layout(self):
+        # Global identity table with a partial last column block.
+        w = np.zeros((2, 8193), dtype=np.int8)
+        w[-2:, -1] = [127, 1]
+        entry = dict(k=2, sites=[dict(indices=[10], weights_sha256=orders.digest(w))],
+                     tables=[[]], owners=[0])
+        report = witness.site_layout(w, entry, 0)
+        self.assertEqual([(p["start"], p["n"]) for p in report["pieces"]], [(0, 8192), (8192, 1)])
+        self.assertEqual(report["rewritten_sha256"], entry["sites"][0]["weights_sha256"])
+        w[1, -1] = 2
+        entry["sites"][0]["weights_sha256"] = orders.digest(w)
+        with self.assertRaisesRegex(ValueError, "elementary bound"):
+            witness.site_layout(w, entry, 0)
 
     def test_base(self):
         path, archive = model(self.folder, "CoverProof")

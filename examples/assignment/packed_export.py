@@ -138,7 +138,7 @@ class Export:
     def confirm(self, w, proof, kind):
         k, n = w.shape
         typ = self.thms[MODULE + ".checked"]
-        width = 3 if kind == "Impossible" else 6
+        width = {"Impossible": 3, "Layout": 5, "Claim": 6, "Strict": 6}[kind]
         m, cols, rows, *args = self.call(typ, NS + kind, width)
         if k != 2*self.nat(m) or n != self.nat(cols):
             raise ValueError("exported dimensions differ from the model")
@@ -147,7 +147,12 @@ class Export:
             raise ValueError("exported signed bytes differ from the model")
         if kind == "Impossible":
             return
-        changes, r, opt = args
+        if kind == "Layout":
+            changes, opt = args
+        else:
+            changes, r, opt = args
+            if self.nat(r) != orders.costs(original)[1]:
+                raise ValueError("exported risk count differs")
         candidate = self.thms[MODULE + ".rewritten"]
         if self.call(candidate, NS + "Rewritten", 4) != [m, cols, rows, changes]:
             raise ValueError("rewritten matrix theorem refers to different inputs")
@@ -155,6 +160,6 @@ class Export:
         if moves != proof["moves"] or len({i for i, j in moves}) != len(moves):
             raise ValueError("exported moves differ or have duplicate slots")
         order = orders.expand(k, moves)
-        if self.nat(r) != orders.costs(original)[1] or self.nat(opt) != sum(i != j for i, j in enumerate(order)):
-            raise ValueError("exported counts do not match")
+        if self.nat(opt) != sum(i != j for i, j in enumerate(order)):
+            raise ValueError("exported movement differs")
         return original[order]

@@ -87,5 +87,32 @@ theorem permutation {p q : Nat → Nat} (h : ∀ i < k, p i < k ∧ q i < k ∧
   · intro hi
     exact ⟨q i, (h i hi).2.1, (h i hi).2.2.2⟩
 
+/-- Archives emitted in increasing slot order need only adjacent
+comparisons. A shuffled list can fall back to a full duplicate check. -/
+def ordered : List Nat → Bool
+  | i :: j :: xs => decide (i < j) && ordered (j :: xs)
+  | _ => true
+
+private theorem ordered_lt {xs : List Nat} (h : ordered xs = true) :
+    xs.Pairwise (· < ·) := by
+  induction xs with
+  | nil => exact .nil
+  | cons a xs ih =>
+    cases xs with
+    | nil => simp
+    | cons b tail =>
+      rw [ordered, Bool.and_eq_true, decide_eq_true_eq] at h
+      have rest := ih h.2
+      refine .cons (fun v hv => ?_) rest
+      rcases List.mem_cons.mp hv with rfl | later
+      · exact h.1
+      · exact Nat.lt_trans h.1 ((List.pairwise_cons.mp rest).1 v later)
+
+def unique (xs : List Nat) := ordered xs || decide xs.Nodup
+
+theorem unique_iff {xs : List Nat} : unique xs = true ↔ xs.Nodup := by
+  rw [unique, Bool.or_eq_true, decide_eq_true_eq]
+  exact ⟨fun h => h.elim (fun inc => (ordered_lt inc).imp Nat.ne_of_lt) id, Or.inr⟩
+
 end Table
 end Quantization.Order.SIMD

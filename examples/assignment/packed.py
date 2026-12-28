@@ -105,7 +105,7 @@ noncomputable def chunks : List (List Nat) := {chunks}
     args = f"{k // 2} {n} chunks"
     kind = summary["kind"]
     roots = [MODULE + ".checked"]
-    if kind != "Claim":
+    if kind in ("Strict", "Impossible"):
         head += f"noncomputable def certificate : Sparse := {cert}\n"
     if kind == "Impossible":
         body = f"""
@@ -117,14 +117,19 @@ theorem checked : Impossible {args} :=
         claim = "tight (by decide +kernel) (by decide +kernel)"
         if kind == "Strict":
             claim = "strict (verified (s := certificate) (by decide +kernel)) (by decide +kernel)"
+        numbers = f"{summary['bad_pairs']} {summary['moved']}"
+        parent = "Claim"
+        if kind == "Layout":
+            claim = "assigned (by decide +kernel)"
+            numbers, parent = str(summary["moved"]), "Layout"
         roots.append(MODULE + ".rewritten")
         body = f"""noncomputable def updates : List (Nat × Nat) := {moves}
 
-theorem checked : {kind} {args} {summary['bad_pairs']} {summary['moved']} :=
+theorem checked : {kind} {args} {numbers} :=
   {claim}
 
 theorem rewritten : Rewritten {args} :=
-  Claim.rewrites checked{'.1' if kind == 'Strict' else ''}
+  {parent}.rewrites checked{'.1' if kind == 'Strict' else ''}
 """
     return head + body + f"\nend {MODULE}\n", roots
 
@@ -176,6 +181,14 @@ def prove(directory, w, proof, args, compare=None):
     if candidate is not None:
         result["rewritten_sha256"] = orders.digest(candidate)
     return result
+
+
+def layout(directory, w, moves):
+    """Certify one site of a shared table, without a claim of local optimality."""
+    proof = dict(k=w.shape[0], n=w.shape[1], scale=1, vertex=[], cuts=[], moves=moves)
+    args = parameters(w, proof)
+    args[0]["kind"] = "Layout"
+    return prove(directory, w, proof, args)
 
 
 def select(model_path, archive):

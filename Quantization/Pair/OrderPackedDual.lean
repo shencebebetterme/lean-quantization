@@ -199,18 +199,22 @@ theorem bad_eq (m n : Nat) (rows : Nat → Nat) :
   · rename_i h
     exact (ite_eq_right (mt e.mpr h)).symm
 
-def primal (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat))
-    (r opt : Nat) : Bool :=
+def checkLayout (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat))
+    (cost : Nat) : Bool :=
   let rows := row chunks
   let p := Table.lookup updates
   let q := Table.lookup (updates.map Prod.swap)
   decide (0 < m ∧ m ≤ 8192 ∧ 0 < n) &&
-  decide (updates.map Prod.fst).Nodup &&
+  Table.unique (updates.map Prod.fst) &&
   (updates.all fun e => decide (e.1 < 2*m ∧ e.2 < 2*m)) &&
   ((List.range (2*m)).all fun i =>
     decide (p i < 2*m ∧ q i < 2*m ∧ q (p i) = i ∧ p (q i) = i)) &&
   ((List.range m).all fun i => compatible n (rows (p (2*i))) (rows (p (2*i+1)))) &&
-  (bad m n rows == r) && (moved m p == opt)
+  (moved m p == cost)
+
+def primal (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat))
+    (r opt : Nat) : Bool :=
+  checkLayout m n chunks updates opt && (bad m n (row chunks) == r)
 
 def verify (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat))
     (r opt : Nat) (s : Sparse) : Bool :=
@@ -232,13 +236,17 @@ def Claim (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat))
 
 variable {m n r opt : Nat} {chunks : List (List Nat)} {updates : List (Nat × Nat)}
 
-private theorem claim_of (h : primal m n chunks updates r opt = true)
-    (minimum : required (unpack m n (row chunks)) m n = r →
-      ∀ q, Permutation (2*m) q → Clean (unpack m n (row chunks)) m n q → opt ≤ moved m q) :
-    Claim m n chunks updates r opt := by
-  simp only [primal, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
-    beq_iff_eq, bad_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨hm, hk, hn⟩, nd⟩, bounds⟩, inverse⟩, chosen⟩, old⟩, moves⟩ := h
+/-- The cost of a shared order may exceed the local optimum of a
+single site. Its safety and movement still have an independent proof. -/
+def Layout (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat))
+    (cost : Nat) : Prop :=
+  admissible (unpack m n (row chunks)) m n (gather updates) = true ∧ moved m (gather updates) = cost
+
+theorem assigned (h : checkLayout m n chunks updates opt = true) :
+    Layout m n chunks updates opt := by
+  simp only [checkLayout, Table.unique_iff, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+    beq_iff_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨hm, hk, hn⟩, nd⟩, bounds⟩, inverse⟩, chosen⟩, moves⟩ := h
   have same := Table.lookup_eq nd fun e he => by have := (bounds e he).2; omega
   rw [same] at inverse chosen moves
   let p := gather updates
@@ -246,6 +254,16 @@ private theorem claim_of (h : primal m n chunks updates r opt = true)
   have clean : Clean (unpack m n (row chunks)) m n p :=
     fun i hi => (packed_safe (hp.lt (by omega : 2*i < 2*m))
       (hp.lt (by omega : 2*i+1 < 2*m))).mp (chosen i hi)
+  exact ⟨admissible_iff.mpr ⟨⟨hm, hk, hn, unpack_size⟩, hp, clean⟩, moves⟩
+
+private theorem claim_of (h : primal m n chunks updates r opt = true)
+    (minimum : required (unpack m n (row chunks)) m n = r →
+      ∀ q, Permutation (2*m) q → Clean (unpack m n (row chunks)) m n q → opt ≤ moved m q) :
+    Claim m n chunks updates r opt := by
+  simp only [primal, Bool.and_eq_true, beq_iff_eq, bad_eq] at h
+  obtain ⟨ok, old⟩ := h
+  obtain ⟨valid, moves⟩ := assigned ok
+  obtain ⟨⟨hm, hk, hn, _⟩, hp, clean⟩ := admissible_iff.mp valid
   refine ⟨⟨hm, hk, hn, unpack_size⟩, old, ?_, hp, moves, clean, fun z hz =>
     ⟨(Dual.exact_iff hp hk hz).mpr clean, fun q pq ex =>
       minimum old q pq ((Dual.exact_iff pq hk hz).mp ex)⟩⟩
@@ -335,8 +353,8 @@ def Rewritten (m n : Nat) (chunks : List (List Nat)) (updates : List (Nat × Nat
       (execute z (rewritten a v m n j p) ys).toInt =
         reference (params z 0) ((List.range a.size).map (lanesAt a w n j))
 
-theorem Claim.rewrites (h : Claim m n chunks updates r opt) : Rewritten m n chunks updates := by
-  obtain ⟨_, _, _, perm, _, _, optimal⟩ := h
+theorem Layout.rewrites (h : Layout m n chunks updates opt) : Rewritten m n chunks updates := by
+  obtain ⟨⟨_, hk, _, _⟩, perm, clean⟩ := admissible_iff.mp h.1
   let p := gather updates
   let w := unpack m n (row chunks)
   let v := unpack m n (row chunks ∘ p)
@@ -353,6 +371,10 @@ theorem Claim.rewrites (h : Claim m n chunks updates r opt) : Rewritten m n chun
     rw [hw _ (by omega) j hj, hw _ (by omega) j hj]
     rfl
   rw [same] at hp ⊢
-  exact (optimal z hz).1 a ha j hj ys hp
+  exact Dual.clean_exact clean perm hk a ha hj hz hp
+
+theorem Claim.rewrites (h : Claim m n chunks updates r opt) : Rewritten m n chunks updates := by
+  obtain ⟨shape, _, _, perm, cost, clean, _⟩ := h
+  exact Layout.rewrites (opt := opt) ⟨admissible_iff.mpr ⟨shape, perm, clean⟩, cost⟩
 
 end Quantization.Order.SIMD
