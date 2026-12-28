@@ -76,6 +76,15 @@ class ArcCaptureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "token pairs"):
                 arc_replay.replay(path)
             (path / "q3tokens.i32").write_bytes(data)
+            self.assertIsNone(info["capture_sources_sha256"])
+            for capture in ({}, dict(info["verification_sources_sha256"], unexpected="0"*64)):
+                info["capture_sources_sha256"] = capture
+                (path / "q3arc.json").write_text(json.dumps(info))
+                with self.assertRaisesRegex(ValueError, "source hashes"):
+                    arc_replay.replay(path)
+            info["capture_sources_sha256"] = info["verification_sources_sha256"].copy()
+            (path / "q3arc.json").write_text(json.dumps(info))
+            self.assertEqual(arc_replay.replay(path), result)
             info["runs"]["ort-folded"]["final_logits_sha256"] = hashes["direct"]
             (path / "q3arc.json").write_text(json.dumps(info))
             with self.assertRaisesRegex(ValueError, "different repair"):

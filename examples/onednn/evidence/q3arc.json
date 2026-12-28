@@ -6,9 +6,8 @@
     422,
     468
   ],
-  "arc_evaluator_sha256": "07805ed2fbdcd30e7a60f78576e6be8557f5c9a5c39b702565c8774d024d9f2c",
   "arc_records_sha256": "34979dbc7f8fdd769031cac81ef7138537ee8c50959695754857848e29ee42c2",
-  "choice_checker_sha256": "1d1ccd5594d7c2ca4c3bed4460103d85389d14f4fe342f2fb5eea838beb78c7b",
+  "capture_sources_sha256": null,
   "choice_scope": {
     "all": {
       "changes": {
@@ -136,7 +135,6 @@
     "unsafe": 0,
     "weights": 440401920
   },
-  "kernel_header_sha256": "99947fa7a8e59b71f814ec6f7fe9b85c378bd1cb22068239737279764e58ce5f",
   "lengths": {
     "distinct": 127,
     "max": 196,
@@ -484,6 +482,14 @@
   "threads": 4,
   "tokenizer_sha256": "e7a95fce95bf5b0946d0ddb3f9d7caa030b7e850bbe92b0edb26bcf563e9f3d5",
   "tokens": 208360,
+  "verification_sources_sha256": {
+    "examples/arc/evaluate.py": "d7d915bcfc3ae3e3fdb557843b356ba26bcbf56082e304350f6c373ab54717c1",
+    "examples/avx2/workload.py": "4b5eb3ab4debb9b3f8aab4b5ff3f8a540797979c3a14af8c99ad9e54659b43ab",
+    "examples/mlas/Choices.lean": "1d1ccd5594d7c2ca4c3bed4460103d85389d14f4fe342f2fb5eea838beb78c7b",
+    "examples/onednn/arc_capture.py": "389c315ac3d38f1180a9cc0b48a869896a4f6f6266b04d94c30594f388be6a84",
+    "examples/onednn/kernel.hpp": "99947fa7a8e59b71f814ec6f7fe9b85c378bd1cb22068239737279764e58ce5f",
+    "examples/onednn/q3arc.py": "31dbead1827b749b3e0d4efc01d9a02b7c42bf8af8309292c9eb5bced878cff6"
+  },
   "vocab": 151936,
   "widths": {
     "3": 11,

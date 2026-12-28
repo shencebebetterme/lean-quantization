@@ -82,6 +82,16 @@ def checksums(records, tokens, side):
 
 def controls(run, records):
     """Check the report's run identities, dispatch volumes and within-level comparisons."""
+    if "verification_sources_sha256" in run:
+        files = {"examples/arc/evaluate.py", "examples/avx2/workload.py", "examples/mlas/Choices.lean",
+                 "examples/onednn/arc_capture.py", "examples/onednn/kernel.hpp", "examples/onednn/q3arc.py"}
+        for key in ("capture_sources_sha256", "verification_sources_sha256"):
+            stamp = run[key]
+            if key.startswith("capture_") and stamp is None:
+                continue
+            require(isinstance(stamp, dict) and stamp.keys() == files
+                    and all(isinstance(d, str) and len(d) == 64 and all(c in "0123456789abcdef" for c in d)
+                            for d in stamp.values()), "malformed protocol source hashes")
     paths, n = run["runs"], len(records)
     groups = {"dnnl": "plain-stock", "ort": "ort-stock"}
     comparable = ("final_logits_sha256", "scores_sha256", "predicted_sha256", "vocabulary",

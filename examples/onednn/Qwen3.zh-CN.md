@@ -114,3 +114,5 @@ python examples/onednn/q3arc.py --cache .work/qwen-cache --graphs .work/q3-fold 
 ```
 
 第二条命令离线复核本地记录。它重新生成两个 oneDNN 对照模型，把每条修复路径的全部词表字逐位与相应参考比较，重跑两个 Lean 检查器，并从 oneDNN 折叠与原始布局两条路径逐字节重建 [q3.bin](../arc/evidence/q3.bin) 的相应记录。[ARC 数据归属与验证范围](../arc/README.zh-CN.md)同样适用。
+
+[完整报告](evidence/q3arc.json)采集时尚未记录启动瞬间的源码摘要，因此 `capture_sources_sha256` 为空。`verification_sources_sha256` 标识核验这些输出所用的代码。本次复核采用[提交 66c436a](https://github.com/shencebebetterme/lean-quantization/tree/66c436ac3c48a190ba7f1de8232d20e328bc2214) 中的 ARC 评测程序、ORT 会话辅助程序及加入来源记录的 [q3arc.py](q3arc.py)。新运行会在每个子进程开始前和结束后核对源码，并保存 `capture-sources.json`。离线复核会分开保留原先的采集摘要和本次复核摘要。禁用特定优化步骤或保存优化后模型快照的运行不在此项对照范围内。

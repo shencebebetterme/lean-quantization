@@ -68,13 +68,22 @@ def artifacts(cache, graphs, out, *, create=False):
     return paths, tokenizer, library
 
 
+def source_digests():
+    """Identify the protocol and its host session independently of the model and plugin."""
+    paths = (ARC / "evaluate.py", ROOT / "examples/avx2/workload.py", report.CHECKER,
+             HERE / "kernel.hpp", HERE / "q3arc.py", HERE / "arc_capture.py")
+    return {str(p.relative_to(ROOT)): digest(p) for p in paths}
+
+
 def run(cache, graphs, out, jobs, offline, first):
     out.mkdir(parents=True)
+    capture = source_digests()
     subprocess.run(["lake", "--wfail", "build", "qgreedy"], cwd=ROOT, check=True)
     evaluate.download(cache, offline)
     paths, tokenizer, library = artifacts(cache, graphs, out, create=True)
 
     def execute(key):
+        require(source_digests() == capture, "capture sources changed before starting " + key)
         cmd = [sys.executable, ARC / "evaluate.py", "--model", paths[key], "--cache", cache,
                "--threads", "4", "--tokenizer", tokenizer, "--output", out / key, "--capture", "--offline"]
         env = {k: v for k, v in os.environ.items() if not k.startswith(("DNNL_", "ONEDNN_"))}
@@ -88,10 +97,12 @@ def run(cache, graphs, out, jobs, offline, first):
         print("Evaluating", key, flush=True)
         with (out / f"{key}.log").open("w") as log:
             subprocess.run(cmd, env=env, stdout=log, check=True)
+        require(source_digests() == capture, "capture sources changed while running " + key)
         print("Captured", key, flush=True)
 
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(execute, NAMES))
+    write_json(out / "capture-sources.json", capture)
 
 
 def questions(cache, tokenizer, first):
@@ -133,7 +144,8 @@ def checked(key, out, model, plugin, qs, setup, records):
     config = dict(**setup, model_proto_sha256=source, optimized=key in GROUPS[0],
                   files={model.name: dict(sha256=source, bytes=model.stat().st_size)},
                   plugin_sha256=digest(plugin) if key.startswith("dnnl-") else None)
-    require(all(info[f] == value for f, value in config.items()), f"wrong run configuration for {key}")
+    require(all(info[f] == value for f, value in config.items()) and not info.get("disabled")
+            and "snapshot_sha256" not in info, f"wrong run configuration for {key}")
     logits = words(path / "full.f32", len(qs), VOCAB)
     winners = np.fromfile(path / "predicted.i32", "<i4")
     scores = np.fromfile(path / "choices.f32", "<f4").reshape(len(qs), 5)
@@ -196,6 +208,13 @@ def bind_transitions(out, qs, records):
 
 
 def verify(cache, graphs, out, first):
+    sources = source_digests()
+    provenance = out / "capture-sources.json"
+    capture = report.load(provenance) if provenance.is_file() else None
+    if capture is not None:
+        require(capture.keys() == sources.keys()
+                and all(len(h) == 64 and all(c in "0123456789abcdef" for c in h) for h in capture.values()),
+                "invalid capture source digests")
     subprocess.run(["lake", "--wfail", "build", "qgreedy", "Quantization.Choice",
                     "Quantization.Pair.Column"], cwd=ROOT, check=True)
     paths, tokenizer, plugin = artifacts(cache, graphs, out)
@@ -236,13 +255,13 @@ def verify(cache, graphs, out, first):
     inputs = dict(min=min(lengths), max=max(lengths), distinct=len(set(lengths)),
                   sha256=sha256(np.asarray(lengths, "<i4")).hexdigest())
     same_trace = len({d["dispatch"]["descriptors_sha256"] for d in runs.values() if "dispatch" in d}) == 1
+    require(source_digests() == sources, "verification sources changed during replay")
     return dict(**setup, corpus=evaluate.SPLITS, split_order=list(evaluate.SIZE), lengths=inputs,
                 same_primitive_sequence=same_trace, explicit_control=report.load(out / "dnnl.json"),
                 widths=Counter(q[2] for q in qs), system=systems[NAMES[0]], runs=runs, choice_scope=scope,
                 within_level=comparisons, stock_between_levels=levels, direct_control=diagnostic_run,
                 arc_records_sha256=prior["records_sha256"], selected_records_sha256=sha256(records).hexdigest(),
-                kernel_header_sha256=digest(HERE / "kernel.hpp"),
-                arc_evaluator_sha256=digest(ARC / "evaluate.py"), choice_checker_sha256=digest(report.CHECKER))
+                capture_sources_sha256=capture, verification_sources_sha256=sources)
 
 
 def main():
