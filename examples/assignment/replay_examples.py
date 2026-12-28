@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay both embedded examples in Nanoda using the repository's export checks."""
+"""Replay the embedded examples in Nanoda using the repository's export checks."""
 
 import json
 import os
@@ -15,6 +15,7 @@ from replay import CONFIG, confirm, invoke
 CASES = {
     "MiniLM": ("accepted", "adjacent", "chosen", "minimum", "unrestricted_zero"),
     "OddCut": ("accepted", "minimum", "vertex_only"),
+    "ZeroProof": ("rewritten", "strict", "minimum", "obstruction", "impossible", "needs_cut"),
 }
 
 
