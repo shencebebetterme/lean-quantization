@@ -1,4 +1,4 @@
-import Quantization.LiteConv
+import Quantization.LiteGraph
 
 open Quantization Quantization.Lite
 
@@ -49,3 +49,31 @@ example : residual.Valid ∧ residual.eval 5 (-2) = 4 ∧
 
 example : Mean.sourceSum [3, -2, 9, 8] (-1) = 22 ∧
     Mean.targetSum [3, -2, 9, 8] (-1) = 22 := by decide +kernel
+
+open Quantization.Lite.Graph
+
+-- A 4×4 stride-two convolution has only a bottom and right halo.
+private def tiny : Filter := ⟨⟨0, 4, 1, -1⟩, 1, 3, 2, false, ⟨9, 1, -1, 0, 0, 0⟩⟩
+private def ones : Parameters := fun _ _ => ⟨fun _ => store 1, 0, ⟨1073741824, 0⟩⟩
+private def input : Memory := fun _ _ => store 1
+
+example : verify [tiny.input] [.conv tiny] = true ∧
+    tiny.out = ⟨1, 2, 1, 0⟩ ∧ tiny.leadingPad = 0 ∧
+    tiny.eval ones .source input ⟨0, 0, 0⟩ = 9 ∧
+    tiny.eval ones .source input ⟨1, 1, 0⟩ = 4 ∧
+    tiny.eval ones (.tosa .core) input ⟨1, 1, 0⟩ = 4 ∧
+    tiny.eval ones (.tosa .extension) input ⟨1, 1, 0⟩ = 4 := by decide +kernel
+
+-- The input of the second channel cannot leak through depthwise filtering.
+private def depth : Filter := ⟨⟨0, 3, 2, -1⟩, 1, 3, 1, true, ⟨9, 2, -1, 0, 0, 0⟩⟩
+
+example : depth.Valid ∧ depth.leadingPad = 1 ∧
+    depth.load (fun i => store i.channel) ⟨0, 0, 1⟩ 0 = none ∧
+    depth.load (fun i => store i.channel) ⟨0, 0, 1⟩ 4 = some (store 1) ∧
+    depth.load (fun i => store i.channel) ⟨0, 0, 0⟩ 4 = some (store 0) := by decide +kernel
+
+-- Missing producer, reused slot, inconsistent input, wrong reduction size.
+example : verify [] [.conv tiny] = false ∧
+    verify [tiny.input] [.conv tiny, .conv tiny] = false ∧
+    verify [⟨0, 4, 1, 0⟩] [.conv tiny] = false ∧
+    verify [depth.input] [.conv {depth with depthwise := false}] = false := by decide +kernel

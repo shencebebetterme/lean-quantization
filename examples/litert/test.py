@@ -87,13 +87,19 @@ class Guards(unittest.TestCase):
 class Evidence(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "--wfail", "build", "Quantization.LiteConv",
+        subprocess.run(["lake", "--wfail", "build", "Quantization.LiteGraph",
                         "Quantization.ArgMax"], cwd=ROOT, check=True)
+
+    def test_laws(self):
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", HERE / "Laws.lean"],
+                       cwd=ROOT, check=True)
 
     def test_mutations(self):
         mutations = [
             ("Proof.lean", "def bias : Int := 121025", "def bias : Int := 121026"),
             ("Proof.lean", "(653, 59)", "(653, 54)"),
+            ("Proof.lean", ".add ⟨115, 56, 24, -7⟩", ".add ⟨119, 56, 24, -7⟩"),
+            ("Proof.lean", "incoming, 110, 3, 2", "incoming, 110, 3, 1"),
             ("Sensitivity.lean", "⟨312, 194118, 89, 88", "⟨312, 194118, 89, 89"),
         ]
         for name, old, new in mutations:

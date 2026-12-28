@@ -26,7 +26,7 @@ run_cmd do
 
 
 def main():
-    subprocess.run(["lake", "--wfail", "build", "Quantization.LiteConv", "Quantization.ArgMax"],
+    subprocess.run(["lake", "--wfail", "build", "Quantization.LiteGraph", "Quantization.ArgMax"],
                    cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
@@ -39,7 +39,8 @@ def main():
             output = invoke("lean", "-DwarningAsError=true", "-R", tmp,
                             "-o", source.with_suffix(".olean"), source)
         roots = sorted(output.decode().splitlines())
-        required = {"MobileNet.every_patch", "MobileNet.lane_changes", "MobileNet.measured_winners",
+        required = {"MobileNet.all_layers", "MobileNet.same_prediction", "MobileNet.topology",
+                    "MobileNet.every_patch", "MobileNet.lane_changes", "MobileNet.measured_winners",
                     "MobileNet.Sensitivity.valid", "MobileNet.Sensitivity.winner",
                     "MobileNet.Sensitivity.totals"}
         if not required.issubset(roots) or any(not r.startswith("MobileNet.") for r in roots):

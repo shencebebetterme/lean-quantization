@@ -41,7 +41,7 @@ def replay(file, data, directory):
     output = directory / file
     output.write_text(generated, encoding="utf-8")
     check(output.read_bytes() == (HERE / file).read_bytes(), f"{file} evidence drifted")
-    subprocess.run(["lake", "--wfail", "build", "Quantization.LiteConv", "Quantization.ArgMax"],
+    subprocess.run(["lake", "--wfail", "build", "Quantization.LiteGraph", "Quantization.ArgMax"],
                    cwd=ROOT, check=True)
     subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", output.resolve()],
                    cwd=ROOT, check=True)
@@ -49,26 +49,45 @@ def replay(file, data, directory):
 
 def model_data(layers, witness, scores):
     """Small static shape/parameter certificates, one real receptive field and output rows."""
-    from network import Add, Conv, Mean
+    from network import INPUT, RGB, Add, Conv, Mean
 
-    convs, adds, means = [], [], []
+    def port(slot, shape, zero):
+        n, h, w, c = shape
+        check(n == 1 and h == w, "graph certificate expects one square feature map")
+        return record(slot, h, c, zero)
+
+    input_port = port(INPUT, RGB, layers[0].iz)
+    ports = {INPUT: "incoming"}
+    program, means = [], []
+    stem = None
     for layer in layers:
         op = layer.op
+        x = ports[layer.inputs[0]]
+        y = layer.output
+        ports[y] = port(y, layer.shape, layer.oz)
         if isinstance(op, Conv):
             n = len(op.scales)
-            convs.append(record(op.weights.size // n, n, layer.iz, layer.oz,
-                                op.bias.min(), op.bias.max()))
+            desc = record(op.weights.size // n, n, layer.iz, layer.oz,
+                          op.bias.min(), op.bias.max())
+            if layer.index == 1:
+                stem, desc = desc, "stem"
+            h, w = op.weights.shape[:2] if op.depthwise else op.weights.shape[1:3]
+            check(h == w, "graph certificate expects square filters")
+            program.append(".conv " + record(x, y, h, op.stride, str(op.depthwise).lower(), desc))
         elif isinstance(op, Add):
-            adds.append(record(scale(op.left), scale(op.right), scale(op.out),
-                               layer.iz, op.right_zp, layer.oz))
+            a = record(scale(op.left), scale(op.right), scale(op.out),
+                       layer.iz, op.right_zp, layer.oz)
+            program.append(f".add {x} {ports[layer.inputs[1]]} {y}\n    {a}")
         else:
             check(isinstance(op, Mean) and (layer.iz, layer.oz) == (-128, -128), "mean profile")
             means.append(scale(op.out))
+            program.append(f".mean {x} {y} poolScale ({layer.oz})")
     mean, = means
-    sections = [f"def stem : Conv := {convs[0]}",
-                definition("convs", "Conv", ["stem", *convs[1:]]),
-                definition("adds", "Residual.Add", adds),
+    check(stem is not None, "missing first convolution")
+    sections = [f"def incoming : Port := {input_port}",
+                f"def stem : Conv := {stem}",
                 f"def poolScale : Scale := {mean}",
+                definition("program", "Stage", program),
                 f"def rgb : List Int := {[x + 128 for x in witness['patch']]}",
                 f"def filterCodes : List Int := {witness['weights']}",
                 f"def bias : Int := {witness['bias']}",
