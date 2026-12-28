@@ -1,3 +1,4 @@
+import Quantization.Pair.Head
 import Quantization.Pair.Order
 
 /-!
@@ -7,6 +8,9 @@ The old matrix has exactly one unsafe pair in one output column.
 The new signed matrix and its Gather indices pass the minimum-movement
 check. For arbitrary activation bytes and accumulation orders, their
 output difference is exactly the defect of that one pair.
+
+An optional final directory argument checks every captured raw and
+corrected cell against these weights and the supplied activation rows.
 -/
 
 namespace Quantization.Mlas.OnePair
@@ -231,11 +235,107 @@ theorem threshold {u v : Int} :
 
 end Guard
 
+/-! ## Verify both integer executions for every captured row and column
+
+Materialize the nonzero centered support once per row. The proof does
+not assume that the support is small. Sparse inputs make the executable
+check substantially cheaper, without trusting an external index list.
+-/
+
+namespace Full
+open Linear
+
+structure Capture where
+  a : ByteArray
+  points : ByteArray
+  raw : ByteArray
+  exactDot : ByteArray
+
+def input (a : ByteArray) (k : Nat) : Int := (a[k]?.getD 0).toNat
+
+def active (a : ByteArray) (z : Int) :=
+  (List.range a.size).filter fun k => input a k != z
+
+def sum (a w : ByteArray) (n j : Nat) (z : Int) (indices : List Nat) :=
+  (indices.map fun i => (input a i - z) * weight w n i j).sum
+
+theorem sparse (a w : ByteArray) (n j : Nat) (z : Int) :
+    sum a w n j z (active a z) =
+      reference (params z 0) ((List.range a.size).map (lanesAt a w n j)) := by
+  have drop_zero (xs : List Nat) :
+      sum a w n j z (xs.filter fun k => input a k != z) = sum a w n j z xs := by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih =>
+      unfold sum at *
+      by_cases h : input a x = z <;> simp [h, ih]
+  rw [active, drop_zero]
+  simp [sum, input, reference, Linear.dot, params, List.map_map, Function.comp_def, lanesAt]
+
+variable (d : Capture)
+def point (i : Nat) := input d.points i
+
+def row (m i : Nat) : ByteArray := d.a.extract (i*(2*m)) ((i+1)*(2*m))
+
+def value (b : ByteArray) (n i j : Nat) : Int :=
+  let u := Head.le32 b (4*(i*n+j))
+  if u < 2^31 then u else (u : Int)-2^32
+
+def Shape (m n : Nat) : Prop :=
+  0 < d.points.size ∧ d.a.size = d.points.size*(2*m) ∧
+  d.raw.size = d.points.size*n*4 ∧ d.exactDot.size = d.raw.size
+
+instance (m n : Nat) : Decidable (Shape d m n) := by unfold Shape; infer_instance
+
+def verifyAll (w : ByteArray) (m n r c : Nat) : Bool :=
+  decide (Shape d m n) && (List.range d.points.size).all fun i =>
+    let a := row d m i
+    let z := point d i
+    let indices := active a z
+    (List.range n).all fun j =>
+      let ref := sum a w n j z indices
+      let diff := if j = c then loss a w n j r else 0
+      decide (value d.exactDot n i j = ref ∧ value d.raw n i j = ref + diff)
+
+variable {d}
+
+theorem offsets (h : verifyAll d w m n r c = true) {i : Nat} (hi : i < d.points.size)
+    (hj : j < n) : (row d m i).size = 2*m ∧
+    4*(i*n+j)+3 < d.raw.size ∧ 4*(i*n+j)+3 < d.exactDot.size := by
+  have ⟨_, ha, hr, he⟩ := decide_eq_true_eq.mp (Bool.and_eq_true _ _ |>.mp h).1
+  have endrow := Nat.mul_le_mul_right (2*m) (show i+1 ≤ d.points.size from hi)
+  have out := Head.matrix_lt hi hj
+  simp only [row, ByteArray.size_extract, Nat.succ_mul] at *
+  omega
+
+theorem all_outputs (h : check w v m n r c p = true)
+    (observed : verifyAll d w m n r c = true) {i : Nat} (hi : i < d.points.size) (hj : j < n) :
+    let a := row d m i
+    let z := point d i
+    value d.exactDot n i j = reference (params z 0) ((List.range a.size).map (lanesAt a w n j)) ∧
+    (∀ us, us.Perm (pieces rawPass (original a w m n j)) →
+      (execute z (original a w m n j) us).toInt = value d.raw n i j) ∧
+    ∀ vs, vs.Perm (pieces rawPass (rewritten a v m n j p)) →
+      (execute z (rewritten a v m n j p) vs).toInt = value d.exactDot n i j := by
+  have ha := (offsets observed hi hj).1
+  have hz : U8 (point d i) := (lane_valid d.points w n j i).1
+  simp only [verifyAll, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at observed
+  obtain ⟨clean, raw⟩ := observed.2 i hi j hj
+  rw [sparse] at clean raw
+  refine ⟨clean, fun us hu => ?_, fun vs hv => ?_⟩
+  · have hp := List.Perm.refl (pieces rawPass (rewritten (row d m i) v m n j p))
+    have eq := difference h _ ha hj hz hu hp
+    rw [from_bytes (spec h).1 _ ha hj hz hp] at eq
+    omega
+  · exact (from_bytes (spec h).1 _ ha hj hz hv).trans clean.symm
+
+end Full
+
 end Quantization.Mlas.OnePair
 
 open Quantization.Assignment Quantization.Mlas.OnePair in
 def main (args : List String) : IO UInt32 := do
-  let [before, after, plan, pair, column] := args | return 2
+  let before :: after :: plan :: pair :: column :: extra := args | return 2
   let some r := pair.toNat? | return 2
   let some c := column.toNat? | return 2
   let words := ((← IO.FS.readFile plan).splitToList Char.isWhitespace).filter (!·.isEmpty)
@@ -245,5 +345,13 @@ def main (args : List String) : IO UInt32 := do
   let w ← IO.FS.readBinFile before
   let v ← IO.FS.readBinFile after
   if !check w v (k/2) n r c (fun i => indices.getD i 0) then return 1
+  match extra with
+  | [] => pure ()
+  | [folder] =>
+    let read := fun key => IO.FS.readBinFile (System.FilePath.mk folder / key)
+    let d : Full.Capture := ⟨← read "activation.u8", ← read "points.u8",
+                             ← read "raw.i32", ← read "exact.i32"⟩
+    if !Full.verifyAll d w (k/2) n r c then return 1
+  | _ => return 2
   IO.println (reprStr [weight w n (2*r) c, weight w n (2*r+1) c])
   return 0

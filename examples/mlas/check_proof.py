@@ -29,6 +29,7 @@ def main():
             ("OnePair", "Mlas.OnePair", ("spec", "minimum", "difference", "equal_iff")),
             ("OnePair", "Mlas.OnePair.Guard", ("mask_spec", "trigger", "centered", "row", "either",
                                                "ranges", "repair", "correct", "threshold")),
+            ("OnePair", "Mlas.OnePair.Full", ("sparse", "offsets", "all_outputs")),
             ("Correction", "Mlas.Correction", ("one_bound", "bounds", "remaining", "step", "support", "offsets",
                                               "zero_row", "qwen_zero_cell")),
             ("Mercury", "Mlas.Mercury", ("sound", "centered", "defects", "one_cell", "offsets",

@@ -188,7 +188,28 @@ class TestArc(unittest.TestCase):
             self.assertEqual((result["cells"], result["clips"], result["changed"]), (4, 1, 1))
             self.assertEqual(result["matrix"]["lower_bound"], 2)
             self.assertEqual(result["verified"][0]["deltas"], [-32003, 0])
+            here = Path(__file__).resolve().parent
+            work = Path(tmp)
+            b.tofile(work/"before.s8")
+            b[p].tofile(work/"after.s8")
+            (work/"order.txt").write_text("4 2 0 2 1 3")
+            a.tofile(work/"activation.u8")
+            (work/"points.u8").write_bytes(bytes([255, 255]))
+
+            def full():
+                z.tofile(work/"raw.i32")
+                y.tofile(work/"exact.i32")
+                return subprocess.run(
+                    ["lake", "env", "lean", "-DwarningAsError=true", "--run", here/"OnePair.lean",
+                     work/"before.s8", work/"after.s8", work/"order.txt", "0", "0", work],
+                    cwd=here.parents[1], text=True, stdout=subprocess.PIPE).returncode
+
+            self.assertEqual(full(), 0)
+            # The delta still agrees when both observed copies are wrong.
             z[0, 1] += 1
+            y[0, 1] += 1
+            self.assertEqual(full(), 1)
+            y[0, 1] -= 1
             with self.assertRaises(AssertionError):
                 audit_pair(left, right, Path(tmp))
 

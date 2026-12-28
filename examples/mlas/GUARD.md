@@ -139,6 +139,16 @@ The [driver](guard_run.py) compares all measured tensors with the
 archive, checks the actual weight matrix in Lean and verifies the
 captured vocabulary rows and selected scores.
 
+With the model available, `--guards` also recomputes all 1,793,792
+integer cells of this projection in Lean from the signed weight bytes,
+the 2,002 activation rows and their zero points. It checks both raw and
+fully corrected values, including columns without any observed defect.
+Only 5,487 of 9,737,728 activation codes differ from their zero point.
+`Full.sparse` proves that omitting the other terms preserves the dense
+dot product. `Full.all_outputs` relates both matrices to every allowed
+accumulation order. The archive alone omits the model weights and
+therefore supports only the separate trace and score checks below.
+
 To emit only the standard whole-row graph to a new file, run
 
 ```bash

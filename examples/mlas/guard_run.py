@@ -20,9 +20,12 @@ from verify import HERE, launch, sha256
 def single_site(work):
     """Bind OnePair.Guard.correct to these exact weights and Gather."""
     root = HERE.parents[1]
+    tensors = unpack()
+    for key in ("activation.u8", "points.u8", "raw.i32", "exact.i32"):
+        (work/key).write_bytes(tensors[key])
     measured = json.loads(subprocess.check_output(
         ["lake", "env", "lean", "-DwarningAsError=true", "--run", HERE/"OnePair.lean",
-         work/"original.s8", work/"adjacent.s8", work/"order.txt", "1123", "62"], cwd=root, text=True))
+         work/"original.s8", work/"adjacent.s8", work/"order.txt", "1123", "62", work], cwd=root, text=True))
     check(measured == [-7, -127], "unexpected unsafe pair for guard experiment")
 
 
