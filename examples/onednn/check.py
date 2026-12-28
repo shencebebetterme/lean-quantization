@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Compare oneDNN CPU JIT paths on a deterministic fixture or real activations."""
+
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from reference import MODEL_SHA, domain_counts, oracle, projections
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_RUNNER = HERE.parents[1] / ".work/onednn-3.15/matmul"
+CAPS = {"avx2": "AVX2", "vnni": "AVX512_CORE_VNNI", "native": None}
+Q_SHA = "6321e5600bfd156678d771459c82d5bbea17a0227cf75fd06ce63e79d8ffdc48"
+DOTS = ["vpmaddubsw", "vpmaddwd", "vpaddd"]
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def inspect_dispatch(log, work, mode, unsafe, shape, calls=5):
+    """Check the primitive that ran, then inspect the generated dot kernel."""
+    tag, = (s for s in log.splitlines() if s.startswith("probe "))
+    _, version, cpu, impl, count = tag.split()
+    require(int(count) == unsafe, "unsafe count disagrees with corner extrema")
+    require(version == "3.15.0", f"unexpected oneDNN version {version}")
+    if mode == "avx2":
+        require(cpu == "cpu_isa_avx2" and impl == "gemm:jit", f"unexpected AVX2 path: {tag}")
+    elif mode == "vnni":
+        require(cpu == "cpu_isa_avx512_core_vnni", f"VNNI cap unavailable: {tag}")
+    runs = [line for line in log.splitlines() if ",primitive,exec,cpu,matmul," in line]
+    m, k, n = shape
+    fields = [f",matmul,{impl},", f",{m}x{k}:{k}x{n},", "src:u8::blocked:ab", "wei:s8::blocked:ab",
+              "dst:s32::blocked:ab", "attr-zero-points:src0:0:s32"]
+    require(len(runs) == calls and all(all(x in r for x in fields) for r in runs),
+            f"missing expected CPU matmul executions: {log[:1200]}")
+    # oneDNN can emit several variants. This static check alone cannot tell
+    # which of them ran. The optional GDB replay samples a live dot instruction.
+    target = DOTS if mode == "avx2" else ["vpdpbusd"]
+    for kernel in sorted(work.glob("dnnl_dump_cpu_*gemm*kern*.bin")):
+        disassembly = subprocess.check_output(
+            ["objdump", "-D", "-b", "binary", "-mi386:x86-64", "-Mintel",
+             "--no-show-raw-insn", kernel.name], text=True, cwd=work)
+        ops = re.findall(r"^\s*[\da-f]+:\s+(\w+)", disassembly, re.MULTILINE)
+        if any(ops[i:i + len(target)] == target for i in range(len(ops))):
+            return dict(version=version, effective_isa=cpu, implementation=impl,
+                        emitted=target)
+    raise RuntimeError(f"{target} missing from GEMM JIT dumps on {cpu}. "
+                       "Use --isa avx2 alone or --isa avx2 vnni on an AMX host.")
+
+
+def trace_lane(runner, work, env, mode, case, original):
+    # This is a second execution, independent of the uninstrumented JIT dumps.
+    env = dict(env, ONEDNN_VERBOSE="0", ONEDNN_JIT_DUMP="0", DEBUGINFOD_URLS="")
+    (work / "output.bin").unlink()
+    subprocess.run(["gdb", "-nx", "-batch", "-q", "-x", HERE / "trace_jit.py", runner],
+                   cwd=work, env=env, check=True, stdout=subprocess.DEVNULL, timeout=60)
+    replay = np.fromfile(work / "output.bin", dtype="<i4")
+    np.testing.assert_array_equal(replay, original.ravel(), "instrumentation changed results")
+    result = json.loads((work / "trace.json").read_text())
+    matches = [dump for dump in work.glob(f"dnnl_dump_cpu_{result['kernel']}.*.bin")
+               if sha256(dump.read_bytes()).hexdigest() == result["sha256"]]
+    require(len(matches) == 1, "live kernel does not match one uninstrumented JIT dump")
+    result["matching_dump"] = matches[0].name
+    offset = int(result["offset"], 16)
+    window = matches[0].read_bytes()[offset:offset + len(result["code"])]
+    require(list(window) == result["code"], "observed bytes missing at recorded offset")
+    a = case.a[0].astype(np.int64)
+    b = case.b[:, 17].astype(np.int64)
+    np.testing.assert_array_equal(result["a_u8"], a[96:100])
+    np.testing.assert_array_equal(result["b_s8"], b[96:100])
+    prefix = int(a[:96] @ b[:96])
+    require(result["before"] == prefix, "wrong accumulator before dot")
+    words = (a[96:100] * b[96:100]).reshape(2, 2).sum(axis=1)
+    if mode == "avx2":
+        words = np.clip(words, -32768, 32767)
+        np.testing.assert_array_equal(result["words"], words)
+        require(result["widened"] == words.sum(), "wrong widened pair sum")
+    ops = [s.split()[0] for s in result["instructions"]]
+    require(ops == (DOTS if mode == "avx2" else ["vpdpbusd"]), "unexpected live instructions")
+    require(result["after"] == prefix + words.sum(), "wrong accumulator after dot")
+    result.update(direct=int(original[0, 0, 17]), raw=int(original[1, 0, 17]),
+                  corrected=int(original[3, 0, 17]), column_sum=int(b.sum()))
+    return result
+
+
+def compare(values, case, ref, mode):
+    direct, uncentered, primary, restored, split = values
+    for what, got, want in [
+        ("direct", direct, ref.paired if mode == "avx2" else ref.exact),
+        ("compensation", uncentered - case.z * case.b.sum(axis=0), direct),
+        ("primary", primary, ref.primary),
+        ("sparse residual", restored, ref.exact),
+        ("two u7 inputs", split, ref.exact),
+    ]:
+        np.testing.assert_array_equal(got, want, err_msg=f"{case.name} {mode} {what}")
+    return int(np.count_nonzero(direct != ref.exact))
+
+
+def launch(args, mode, index, work):
+    # oneDNN reads ISA limits on initialization. Use independent child processes
+    # and clear both spellings so a caller's environment cannot cap "native".
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("ONEDNN_", "DNNL_"))}
+    if CAPS[mode]:
+        env["ONEDNN_MAX_CPU_ISA"] = CAPS[mode]
+    env.update(ONEDNN_VERBOSE="1", ONEDNN_JIT_DUMP="1")
+    cmd = [args.runner, "--domain"] if args.domain else [args.runner]
+    log = subprocess.check_output(cmd, env=env, cwd=work, text=True)
+    if args.artifacts:
+        target = args.artifacts / f"{index:02d}-{mode}"
+        target.mkdir(parents=True, exist_ok=False)
+        (target / "verbose.txt").write_text(log)
+        for dump in work.glob("dnnl_dump_cpu_*.bin"):
+            shutil.copyfile(dump, target / dump.name)
+    return env, log
+
+
+def run_domain(args):
+    unsafe, low, high = domain_counts()
+    meta = {}
+    for mode in args.isa:
+        with TemporaryDirectory(prefix="lf-domain-") as tmp:
+            work = Path(tmp)
+            _, log = launch(args, mode, 0, work)
+            dispatch = inspect_dispatch(log, work, mode, unsafe, (128, 2, 65536), calls=1024)
+            line, = (s for s in log.splitlines() if s.startswith("domain "))
+            counts = list(map(int, line.split()[1:]))
+            require(counts == [2**32, low, high, low + high if mode == "avx2" else 0],
+                    f"inconsistent exhaustive counts: {line}")
+            meta[mode] = dict(max_isa=CAPS[mode], dispatch=dispatch, direct_changes=counts[3],
+                              sparse_errors=0)
+    return dict(backends=meta, totals=dict(quadruples=2**32, a_zero=136, unsafe=unsafe,
+                                           below_i16=low, above_i16=high))
+
+
+def execute(args, mode, index, case, ref, captured):
+    with TemporaryDirectory(prefix="lf-onednn-") as tmp:
+        work = Path(tmp)
+        case.write(work / "input.bin")
+        digest = sha256((work / "input.bin").read_bytes()).hexdigest()
+        if args.trace and index == 0:
+            require(digest == Q_SHA, "--trace requires the published first MiniLM Q projection")
+        env, log = launch(args, mode, index, work)
+        values = np.fromfile(work / "output.bin", dtype="<i4").reshape(5, *ref.exact.shape)
+        shape = (*case.a.shape, case.b.shape[1])
+        dispatch = inspect_dispatch(log, work, mode, ref.unsafe, shape)
+        changed = compare(values, case, ref, mode)
+        trace = None
+        if args.trace and index == 0:
+            trace = trace_lane(args.runner, work, env, mode, case, values)
+            captured[mode] = values[:, 0].copy(), trace
+        return changed, dispatch, trace, digest
+
+
+def run(args):
+    meta = {}
+    rows = []
+    witness = None
+    report = {"backends": meta, "projections": rows}
+    if args.model:
+        import onnxruntime
+        report.update(model_sha256=MODEL_SHA, onnxruntime=onnxruntime.__version__)
+    for index, case in enumerate(projections(args.model, args.input)):
+        ref = oracle(case)
+        m, k = case.a.shape
+        n = case.b.shape[1]
+        delta = np.abs(ref.exact - ref.paired)
+        row = dict(node=case.name, mkn=[m, k, n], a_zero=case.z, unsafe=ref.unsafe,
+                   modeled_clipped_words=ref.saturated, max_abs_pair_error=int(delta.max()),
+                   direct_changes={}, exact_sha256=sha256(ref.exact.astype("<i4")).hexdigest())
+        if case.mask is not None:
+            row.update(active_outputs=int(case.mask.sum()) * n,
+                       active_paired_changes=int(np.count_nonzero(delta[case.mask])))
+        captured = {}
+        for mode in args.isa:
+            changed, dispatch, trace, digest = execute(args, mode, index, case, ref, captured)
+            require(row.setdefault("input_sha256", digest) == digest, "input bytes changed")
+            row["direct_changes"][mode] = changed
+            key = f"{m}x{k}x{n}"
+            backend = meta.setdefault(mode, dict(max_isa=CAPS[mode], dispatch={}))
+            prev = backend["dispatch"].setdefault(key, dispatch)
+            require(prev == dispatch, f"inconsistent dispatch for {key}")
+            if trace:
+                backend["live_lane"] = trace
+        if args.lean and index == 0:
+            other = "native" if "native" in captured else "vnni"
+            witness = case, captured["avx2"], captured[other]
+        rows.append(row)
+        print(f"{case.name} {m}x{k}x{n} z={case.z} changes={row['direct_changes']} "
+              f"sparse=0 split=0", flush=True)
+    totals = dict(projections=len(rows),
+                  outputs=sum(r["mkn"][0] * r["mkn"][2] for r in rows),
+                  weights=sum(r["mkn"][1] * r["mkn"][2] for r in rows),
+                  unsafe=sum(r["unsafe"] for r in rows),
+                  modeled_clipped_words=sum(r["modeled_clipped_words"] for r in rows),
+                  max_abs_pair_error=max(r["max_abs_pair_error"] for r in rows),
+                  direct_changes={mode: sum(r["direct_changes"][mode] for r in rows)
+                                  for mode in args.isa},
+                  affected_projections={mode: sum(r["direct_changes"][mode] > 0 for r in rows)
+                                        for mode in args.isa},
+                  compensation_errors=0, primary_errors=0, sparse_errors=0, split_errors=0)
+    if all("active_outputs" in row for row in rows):
+        totals.update(active_outputs=sum(r["active_outputs"] for r in rows),
+                      active_paired_changes=sum(r["active_paired_changes"] for r in rows))
+    report["totals"] = totals
+    if witness:
+        from certificate import prove
+        report["proof"] = prove(*witness, args.artifacts)
+    return report
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--runner", type=Path, default=DEFAULT_RUNNER, help="executable from build.sh")
+    p.add_argument("--input", type=Path, help="projection NPZ or, with --model, input IDs NPZ")
+    p.add_argument("--domain", action="store_true", help="test all 2^32 ordered byte quadruples")
+    p.add_argument("--model", type=Path, help="replay all 36 constant MiniLM projections")
+    p.add_argument("--isa", nargs="+", choices=CAPS, default=["avx2"],
+                   help="native requires VPDPBUSD, vnni caps the ISA at AVX512_CORE_VNNI")
+    p.add_argument("--trace", action="store_true", help="GDB single-step of the MiniLM Q witness")
+    p.add_argument("--lean", action="store_true", help="trace and kernel-check the entire first CLS row")
+    p.add_argument("--report", type=Path, help="write a JSON report")
+    p.add_argument("--artifacts", type=Path, help="save verbose logs and JIT dumps")
+    args = p.parse_args()
+    args.runner = args.runner.resolve()
+    if not args.runner.is_file():
+        p.error(f"run {HERE / 'build.sh'} first or set --runner")
+    if args.domain and (args.input or args.model or args.lean or args.trace):
+        p.error("--domain is a separate exhaustive run")
+    if args.lean:
+        args.trace = True
+        if "avx2" not in args.isa or len(args.isa) != 2:
+            p.error("--lean needs --isa avx2 native or --isa avx2 vnni")
+    if (args.model or args.trace) and not args.input:
+        p.error("--model and --trace need --input")
+    if len(args.isa) != len(set(args.isa)):
+        p.error("choose each ISA once")
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+    report = run_domain(args) if args.domain else run(args)
+    cpu = Path("/proc/cpuinfo")
+    if cpu.is_file():
+        names = re.findall(r"^model name\s*:\s*(.+)$", cpu.read_text(), re.MULTILINE)
+        if names:
+            report["cpu"] = names[0]
+    print(json.dumps({k: v for k, v in report.items() if k != "projections"}, indent=2))
+    if args.report:
+        args.report.write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

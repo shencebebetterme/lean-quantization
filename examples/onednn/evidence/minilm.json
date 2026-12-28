@@ -1,0 +1,936 @@
+{
+  "backends": {
+    "avx2": {
+      "max_isa": "AVX2",
+      "dispatch": {
+        "1024x384x384": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ]
+        },
+        "1024x384x1536": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ]
+        },
+        "1024x1536x384": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx2",
+          "implementation": "gemm:jit",
+          "emitted": [
+            "vpmaddubsw",
+            "vpmaddwd",
+            "vpaddd"
+          ]
+        }
+      },
+      "live_lane": {
+        "kernel": "jit_avx2_gemm_s8u8s32_kern_t",
+        "sha256": "72e9f377454d3277c4987fca043af78e2c3e4046d99fb8f0bf8b00124fbf6dd2",
+        "offset": "0x6b6",
+        "lane": 1,
+        "a_u8": [
+          134,
+          132,
+          136,
+          255
+        ],
+        "b_s8": [
+          -31,
+          17,
+          -26,
+          -127
+        ],
+        "instructions": [
+          "vpmaddubsw ymm6,ymm3,ymm0",
+          "vpmaddwd ymm6,ymm7,ymm6",
+          "vpaddd ymm8,ymm8,ymm6"
+        ],
+        "code": [
+          196,
+          226,
+          101,
+          4,
+          240,
+          197,
+          197,
+          245,
+          246,
+          197,
+          61,
+          254,
+          198
+        ],
+        "before": 17582,
+        "words": [
+          -1910,
+          -32768
+        ],
+        "widened": -34678,
+        "after": -17096,
+        "matching_dump": "dnnl_dump_cpu_jit_avx2_gemm_s8u8s32_kern_t.15.bin",
+        "direct": -13813,
+        "raw": -49173,
+        "corrected": -16966,
+        "column_sum": -260
+      }
+    },
+    "native": {
+      "max_isa": null,
+      "dispatch": {
+        "1024x384x384": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ]
+        },
+        "1024x384x1536": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ]
+        },
+        "1024x1536x384": {
+          "version": "3.15.0",
+          "effective_isa": "cpu_isa_avx512_core_bf16",
+          "implementation": "brg_matmul:avx512_core_vnni",
+          "emitted": [
+            "vpdpbusd"
+          ]
+        }
+      },
+      "live_lane": {
+        "kernel": "jit_brgemm_kernel_t",
+        "sha256": "800e2a7d2b80420bb7e8fede74af9523ee246fe715b908706f4a77b92aab88f6",
+        "offset": "0x30c",
+        "lane": 1,
+        "a_u8": [
+          134,
+          132,
+          136,
+          255
+        ],
+        "b_s8": [
+          -31,
+          17,
+          -26,
+          -127
+        ],
+        "instructions": [
+          "vpdpbusd zmm14,zmm0,zmm6"
+        ],
+        "code": [
+          98,
+          114,
+          125,
+          72,
+          80,
+          246
+        ],
+        "before": 17582,
+        "after": -20249,
+        "matching_dump": "dnnl_dump_cpu_jit_brgemm_kernel_t.0.bin",
+        "direct": -16966,
+        "raw": -52326,
+        "corrected": -16966,
+        "column_sum": -260
+      }
+    }
+  },
+  "projections": [
+    {
+      "node": "/encoder/layer.0/attention/self/query/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 136,
+      "unsafe": 1699,
+      "modeled_clipped_words": 1784,
+      "max_abs_pair_error": 11450,
+      "direct_changes": {
+        "avx2": 1784,
+        "native": 0
+      },
+      "exact_sha256": "469b82bf4f732d9ecd638c83c90d9b65768477dad4a63f8f4cecdd2290637624",
+      "active_outputs": 81408,
+      "active_paired_changes": 564,
+      "input_sha256": "6321e5600bfd156678d771459c82d5bbea17a0227cf75fd06ce63e79d8ffdc48"
+    },
+    {
+      "node": "/encoder/layer.0/attention/self/key/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 136,
+      "unsafe": 1883,
+      "modeled_clipped_words": 1969,
+      "max_abs_pair_error": 9817,
+      "direct_changes": {
+        "avx2": 1969,
+        "native": 0
+      },
+      "exact_sha256": "1d36c23ed1fdc11d83cd8c44400342df12a9916723f9dcfd0d1a6fc21df45e9f",
+      "active_outputs": 81408,
+      "active_paired_changes": 475,
+      "input_sha256": "e40fc9a8e74574cf2921b7fe3155c480800da2625cdf7716741006ff1a1c221e"
+    },
+    {
+      "node": "/encoder/layer.0/attention/self/value/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 136,
+      "unsafe": 1684,
+      "modeled_clipped_words": 1155,
+      "max_abs_pair_error": 5602,
+      "direct_changes": {
+        "avx2": 1155,
+        "native": 0
+      },
+      "exact_sha256": "340068c2b832510931367d33422a47a00a091ad9625a0645cf6945b5eff18330",
+      "active_outputs": 81408,
+      "active_paired_changes": 343,
+      "input_sha256": "576f100236030d58fac5db4cc8053ea06707f794949aad1d48ea3d5058e16a7b"
+    },
+    {
+      "node": "/encoder/layer.0/attention/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 143,
+      "unsafe": 1593,
+      "modeled_clipped_words": 6632,
+      "max_abs_pair_error": 7774,
+      "direct_changes": {
+        "avx2": 6632,
+        "native": 0
+      },
+      "exact_sha256": "33c16f00dbc8b08550815000f5f7fcb6b9c2dc8bcfb9e81153f53a198da1469d",
+      "active_outputs": 81408,
+      "active_paired_changes": 1520,
+      "input_sha256": "ba58439a5078eee00569cb669d5969cf74643453187d07c47dc9929d2522034b"
+    },
+    {
+      "node": "/encoder/layer.0/intermediate/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        1536
+      ],
+      "a_zero": 54,
+      "unsafe": 7119,
+      "modeled_clipped_words": 88,
+      "max_abs_pair_error": 2587,
+      "direct_changes": {
+        "avx2": 88,
+        "native": 0
+      },
+      "exact_sha256": "f34537a47e2e7048782d90855ce18a8f7e12115f33f0078acc3d1812df8f0617",
+      "active_outputs": 325632,
+      "active_paired_changes": 88,
+      "input_sha256": "9494a99f9ae4aa0d48b1ed8b6faba6d83487a6d36c24d40e720838146ecc3273"
+    },
+    {
+      "node": "/encoder/layer.0/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        1536,
+        384
+      ],
+      "a_zero": 2,
+      "unsafe": 1578,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "3bd6fd08912928b33d1cfd6eee5d7dace3ed13f687d29f231fd00caf76defc77",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "07dfa6a4a4b28ded396eb16143eef36fce75cbed79d443522aada96d141d4fc8"
+    },
+    {
+      "node": "/encoder/layer.1/attention/self/query/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 115,
+      "unsafe": 1915,
+      "modeled_clipped_words": 1015,
+      "max_abs_pair_error": 10032,
+      "direct_changes": {
+        "avx2": 1015,
+        "native": 0
+      },
+      "exact_sha256": "a45538aa3734d5312943e6ec14d1a38643b2f9988652c7c47f683edf48e696b9",
+      "active_outputs": 81408,
+      "active_paired_changes": 203,
+      "input_sha256": "0f2f3dfab4407a8849711cfde0a83350b31378a15ee9a68d08eaec089a30ec3f"
+    },
+    {
+      "node": "/encoder/layer.1/attention/self/key/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 115,
+      "unsafe": 1585,
+      "modeled_clipped_words": 358,
+      "max_abs_pair_error": 9853,
+      "direct_changes": {
+        "avx2": 358,
+        "native": 0
+      },
+      "exact_sha256": "ec3910ff54f44ecbea992bb39b4ec557cb1574b2aa8d3ebf3b75e60628543724",
+      "active_outputs": 81408,
+      "active_paired_changes": 356,
+      "input_sha256": "efbbd01b09305a9f31349c5679715f8b2edd1997421470e4bfc19735109c2340"
+    },
+    {
+      "node": "/encoder/layer.1/attention/self/value/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 115,
+      "unsafe": 1700,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "cbaa581f344bf579c21ed4061700bbe37db78d78e6868c3b62431ab630798b3f",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "b4e98739ca9c82e42ebc7433675e3a8bdbd4a9f7603133edd32e888186568e46"
+    },
+    {
+      "node": "/encoder/layer.1/attention/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 108,
+      "unsafe": 1654,
+      "modeled_clipped_words": 21,
+      "max_abs_pair_error": 6524,
+      "direct_changes": {
+        "avx2": 21,
+        "native": 0
+      },
+      "exact_sha256": "50e0e4384fa167047b7a5de14db788dd215bfd7ea7cdb1306dd0cd1ad94f36e5",
+      "active_outputs": 81408,
+      "active_paired_changes": 21,
+      "input_sha256": "e8a7dd8a1cf199f5037f2cf3bd21f9169baa0de409545cf02d55861b10d3b3f0"
+    },
+    {
+      "node": "/encoder/layer.1/intermediate/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        1536
+      ],
+      "a_zero": 58,
+      "unsafe": 6736,
+      "modeled_clipped_words": 96,
+      "max_abs_pair_error": 1669,
+      "direct_changes": {
+        "avx2": 96,
+        "native": 0
+      },
+      "exact_sha256": "4b74faf2c16cc7a451fd715c5534dd4b62c76d3f1ac7a83918b59ce3e7ca9dcb",
+      "active_outputs": 325632,
+      "active_paired_changes": 96,
+      "input_sha256": "4b256c915205ee197ed7cda76d83ee5d19c385c3e4e0f2ac0b1df53e1f8f0700"
+    },
+    {
+      "node": "/encoder/layer.1/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        1536,
+        384
+      ],
+      "a_zero": 2,
+      "unsafe": 944,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "44f428f2c994f8b3edbb400a18826bde88a64cec4f98dd64e2edb7f4079646a7",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "af921e2ab383836e324a538df465ef7a8b973241c1e9a3eb33716de13f980b37"
+    },
+    {
+      "node": "/encoder/layer.2/attention/self/query/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 122,
+      "unsafe": 1644,
+      "modeled_clipped_words": 241,
+      "max_abs_pair_error": 7548,
+      "direct_changes": {
+        "avx2": 241,
+        "native": 0
+      },
+      "exact_sha256": "770f910fe5909b328a3b69fc1adc0740afc5a633b934db24fb7f9ddf9ada380a",
+      "active_outputs": 81408,
+      "active_paired_changes": 241,
+      "input_sha256": "ba6a4325faf3d7fc464d51ffecbac1c28acf3422ad536a516cd2e9e4fd2b9490"
+    },
+    {
+      "node": "/encoder/layer.2/attention/self/key/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 122,
+      "unsafe": 1366,
+      "modeled_clipped_words": 491,
+      "max_abs_pair_error": 9987,
+      "direct_changes": {
+        "avx2": 491,
+        "native": 0
+      },
+      "exact_sha256": "626e7941e4c206fa2337cbd32822bd1001a9509acf0e26a830e5d9770d2ead04",
+      "active_outputs": 81408,
+      "active_paired_changes": 122,
+      "input_sha256": "73a2f7ac412cd844c39c288e9667a9f94b7c116c5be4927accd9295050ba8f48"
+    },
+    {
+      "node": "/encoder/layer.2/attention/self/value/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 122,
+      "unsafe": 1447,
+      "modeled_clipped_words": 617,
+      "max_abs_pair_error": 1108,
+      "direct_changes": {
+        "avx2": 617,
+        "native": 0
+      },
+      "exact_sha256": "3712d6f3b10666d95fcece7630a914901ed6875ebd67198cb7def9a058dc29e5",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "1f9b2cd5cc36b327ec55167c30c01288cf0a9eb86106290e851649cdbfb93f89"
+    },
+    {
+      "node": "/encoder/layer.2/attention/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 123,
+      "unsafe": 1443,
+      "modeled_clipped_words": 825,
+      "max_abs_pair_error": 14252,
+      "direct_changes": {
+        "avx2": 825,
+        "native": 0
+      },
+      "exact_sha256": "0d64aaa2b61c0cafdd32265b2e070e9212add30d5840527ee94c78f4560c9a56",
+      "active_outputs": 81408,
+      "active_paired_changes": 154,
+      "input_sha256": "9420d64facf7ddfeacc78b38d1a970ae2c34fb800727f3ec1d033e0a53dee863"
+    },
+    {
+      "node": "/encoder/layer.2/intermediate/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        1536
+      ],
+      "a_zero": 88,
+      "unsafe": 6380,
+      "modeled_clipped_words": 80,
+      "max_abs_pair_error": 4054,
+      "direct_changes": {
+        "avx2": 80,
+        "native": 0
+      },
+      "exact_sha256": "c269b7fb6ffa3e5842cc405afae3c8db092c26b1d67ec52c320222b21f54d1e4",
+      "active_outputs": 325632,
+      "active_paired_changes": 80,
+      "input_sha256": "90d22534903005d69168392d08e654da18379cacc291576e952b98e4d78cfbec"
+    },
+    {
+      "node": "/encoder/layer.2/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        1536,
+        384
+      ],
+      "a_zero": 2,
+      "unsafe": 863,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "928f83001105e84e0c3490b4335e40852b6f54b5ddca59eb73f3ff3faab5819b",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "7c798d99812d61df47be3ce63ba270d16bfca7f5b4d09bb1619cb70aed71aef0"
+    },
+    {
+      "node": "/encoder/layer.3/attention/self/query/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 111,
+      "unsafe": 1619,
+      "modeled_clipped_words": 66,
+      "max_abs_pair_error": 4447,
+      "direct_changes": {
+        "avx2": 66,
+        "native": 0
+      },
+      "exact_sha256": "d27339895107e265bdd56031befb244605a144761176d2d25e7432799dd9015b",
+      "active_outputs": 81408,
+      "active_paired_changes": 64,
+      "input_sha256": "485efa8923a6332431fb14b6cf7889538321f5fc7e5f7aa84643ddc86deb2cf9"
+    },
+    {
+      "node": "/encoder/layer.3/attention/self/key/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 111,
+      "unsafe": 1412,
+      "modeled_clipped_words": 53,
+      "max_abs_pair_error": 8432,
+      "direct_changes": {
+        "avx2": 53,
+        "native": 0
+      },
+      "exact_sha256": "99bddd83c6e197dd015f3d29aa4a85e2ed882b7499e8f10d381b67715bf1b4e2",
+      "active_outputs": 81408,
+      "active_paired_changes": 48,
+      "input_sha256": "571598965cc02686315d772dd974853668f81c15bd5cb109c7cdc46ff5da9318"
+    },
+    {
+      "node": "/encoder/layer.3/attention/self/value/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 111,
+      "unsafe": 1309,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "7cf9cb5cc9fdc0a13529813d078166319c91b0d3ce13647cf2066217832fb38a",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "59f0042a0ec43e4e645f1dcd3274e1bcb177cc3e6528f264858b14f6f049403d"
+    },
+    {
+      "node": "/encoder/layer.3/attention/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 103,
+      "unsafe": 1629,
+      "modeled_clipped_words": 1,
+      "max_abs_pair_error": 303,
+      "direct_changes": {
+        "avx2": 1,
+        "native": 0
+      },
+      "exact_sha256": "6cb8154b0b9b841d64b1d48749863671a858cee40156a483203ffc5aa8e543aa",
+      "active_outputs": 81408,
+      "active_paired_changes": 1,
+      "input_sha256": "790db11b423b5be0ff6798e627d3c6a096453a8e10f8e03457bfe2130203e56a"
+    },
+    {
+      "node": "/encoder/layer.3/intermediate/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        1536
+      ],
+      "a_zero": 91,
+      "unsafe": 6211,
+      "modeled_clipped_words": 144,
+      "max_abs_pair_error": 3530,
+      "direct_changes": {
+        "avx2": 144,
+        "native": 0
+      },
+      "exact_sha256": "d02affcdc1e9f4cd7c58ae39d9625da85ed0f8c1386352ec74dfb5728efde2d9",
+      "active_outputs": 325632,
+      "active_paired_changes": 144,
+      "input_sha256": "266eac18e77b940ced7033757adf1a5e4d0b32d5aac2a941b80634343b3b2791"
+    },
+    {
+      "node": "/encoder/layer.3/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        1536,
+        384
+      ],
+      "a_zero": 3,
+      "unsafe": 1481,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "eaed313b251c6b3f4c263bdd4080ccecb285642d7fb2e1f4409e2382b488cea6",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "67a5077c261a2af9376f36baebb85b3f96708e3b8c5cd193ee978175c0c17d0e"
+    },
+    {
+      "node": "/encoder/layer.4/attention/self/query/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 101,
+      "unsafe": 1642,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "a22881107132c695a45f2135ef7ab76efc8fec5c7d80e37316003a61db428449",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "89b9a936df13f3b1202249cfbd9d06b67e30b8db7969cebb0d6f73dccd212be4"
+    },
+    {
+      "node": "/encoder/layer.4/attention/self/key/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 101,
+      "unsafe": 1382,
+      "modeled_clipped_words": 56,
+      "max_abs_pair_error": 1653,
+      "direct_changes": {
+        "avx2": 56,
+        "native": 0
+      },
+      "exact_sha256": "e8fba46befdfc5f2a3bc4d95f25ca697adaf3df56f3978619bc0e69d74ba5d97",
+      "active_outputs": 81408,
+      "active_paired_changes": 48,
+      "input_sha256": "079ea7e526ae0fdac54f3a6ae2effa36a4735786a4b9f87582d8ba16c48c45e7"
+    },
+    {
+      "node": "/encoder/layer.4/attention/self/value/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 101,
+      "unsafe": 1162,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "ce1600e84b40f3ae38b22152457c5bcbc946fd88681028fcb6b0993512b2db18",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "b62ca32fe63bd431549026a40d17f15c5d9c96288fa469c46c393c0265765ce3"
+    },
+    {
+      "node": "/encoder/layer.4/attention/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 147,
+      "unsafe": 1581,
+      "modeled_clipped_words": 12894,
+      "max_abs_pair_error": 15854,
+      "direct_changes": {
+        "avx2": 12865,
+        "native": 0
+      },
+      "exact_sha256": "059465ca4f871d65363c1fbce3483d8733051f98b3feb8601f1038fc42467a4d",
+      "active_outputs": 81408,
+      "active_paired_changes": 2698,
+      "input_sha256": "0e3ab2773f5c3d6b025a6a980ac360a74c7d5ce1992ea3ed53c2817a17644211"
+    },
+    {
+      "node": "/encoder/layer.4/intermediate/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        1536
+      ],
+      "a_zero": 98,
+      "unsafe": 6331,
+      "modeled_clipped_words": 203,
+      "max_abs_pair_error": 4360,
+      "direct_changes": {
+        "avx2": 203,
+        "native": 0
+      },
+      "exact_sha256": "95bd2cb397d8e220b8c573a0e935433fddc414f2d1432c84faf28344d72a8600",
+      "active_outputs": 325632,
+      "active_paired_changes": 144,
+      "input_sha256": "99170df73024cff70599b2ba01e3b89ecfbdb6fead8d33c93bb1f49f88277120"
+    },
+    {
+      "node": "/encoder/layer.4/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        1536,
+        384
+      ],
+      "a_zero": 7,
+      "unsafe": 1567,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "0b704dda5d279478b6219dc1206545ec48c296e66fe5dc5a333743c30e7a12ce",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "f537ead784293642fc5ca0b6cb397afa7567aa2e76bf9d3f1dd8cf6cf9b4ea39"
+    },
+    {
+      "node": "/encoder/layer.5/attention/self/query/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 95,
+      "unsafe": 1790,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "3e8e4ad054c6be06052cbfdf8b3ca69f48fb651ce6fb121c95ffe2a7f22d380e",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "9273645ec0128487678b94c3bde98058e7df297a7b82d9c7a987c45305622e0f"
+    },
+    {
+      "node": "/encoder/layer.5/attention/self/key/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 95,
+      "unsafe": 1798,
+      "modeled_clipped_words": 45,
+      "max_abs_pair_error": 5318,
+      "direct_changes": {
+        "avx2": 45,
+        "native": 0
+      },
+      "exact_sha256": "05999ce0fd1b0783a8e6a62dfd2f4a69ae9f6c6a99f92e581642331a00f9dea0",
+      "active_outputs": 81408,
+      "active_paired_changes": 16,
+      "input_sha256": "04e5a57787a02626d4bb06a4ed2b4f102d404e70366895c9dc3ba88bd3c682f9"
+    },
+    {
+      "node": "/encoder/layer.5/attention/self/value/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 95,
+      "unsafe": 1598,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "7ff3ba98d978703034c3ce539cab0a14a404bbaa7451d7b1c0a788619249328b",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "479d27408bdce68d647dafd291b81d7cdcab8966e779284d92fa16599edac060"
+    },
+    {
+      "node": "/encoder/layer.5/attention/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        384
+      ],
+      "a_zero": 133,
+      "unsafe": 1627,
+      "modeled_clipped_words": 2586,
+      "max_abs_pair_error": 9256,
+      "direct_changes": {
+        "avx2": 2586,
+        "native": 0
+      },
+      "exact_sha256": "1c0478a3d7c15ba4c0643347e855d6e5e9cbabc7c938da0dd6406bbfcfcf1461",
+      "active_outputs": 81408,
+      "active_paired_changes": 722,
+      "input_sha256": "3e6e90d170d57667a769a87d6effbf7ac6b6e735ff6be650eb63b0b0a93afcdd"
+    },
+    {
+      "node": "/encoder/layer.5/intermediate/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        384,
+        1536
+      ],
+      "a_zero": 138,
+      "unsafe": 6870,
+      "modeled_clipped_words": 5529,
+      "max_abs_pair_error": 4488,
+      "direct_changes": {
+        "avx2": 5529,
+        "native": 0
+      },
+      "exact_sha256": "b10457958aae06f28eb9ce8bde9b1a6579b18297707799a24c07c0eb9689507f",
+      "active_outputs": 325632,
+      "active_paired_changes": 1261,
+      "input_sha256": "b6d254e9973e2a5398ae1e5ffb258cbb4ad088665df5a38d86ba0599b9200e62"
+    },
+    {
+      "node": "/encoder/layer.5/output/dense/MatMul_quant",
+      "mkn": [
+        1024,
+        1536,
+        384
+      ],
+      "a_zero": 12,
+      "unsafe": 996,
+      "modeled_clipped_words": 0,
+      "max_abs_pair_error": 0,
+      "direct_changes": {
+        "avx2": 0,
+        "native": 0
+      },
+      "exact_sha256": "2972a6556045e61328f73c5ecfb74d41c9b540f2ea1941f8230ad8b50b7f4b83",
+      "active_outputs": 81408,
+      "active_paired_changes": 0,
+      "input_sha256": "ac3283d216595345cc875b9b4f4f7d6dd133a65541206ad4e5422be708e621f9"
+    }
+  ],
+  "model_sha256": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474",
+  "onnxruntime": "1.24.4",
+  "totals": {
+    "projections": 36,
+    "outputs": 21233664,
+    "weights": 10616832,
+    "unsafe": 85238,
+    "modeled_clipped_words": 36949,
+    "max_abs_pair_error": 15854,
+    "direct_changes": {
+      "avx2": 36920,
+      "native": 0
+    },
+    "affected_projections": {
+      "avx2": 24,
+      "native": 0
+    },
+    "compensation_errors": 0,
+    "primary_errors": 0,
+    "sparse_errors": 0,
+    "split_errors": 0,
+    "active_outputs": 4396032,
+    "active_paired_changes": 9409
+  },
+  "proof": {
+    "roots": [
+      "OneDNN.Capture.shape",
+      "OneDNN.Capture.results",
+      "OneDNN.Capture.fixed",
+      "OneDNN.Capture.split_path",
+      "OneDNN.Capture.changed",
+      "OneDNN.Capture.lane",
+      "OneDNN.Capture.propagated"
+    ],
+    "source_sha256": "bd6e16f96a32fe23516806922499fabd3da77f4a8198693970a25689e3742509",
+    "nanoda": "Checked 2585 declarations with no errors",
+    "changed_columns": [
+      17,
+      100,
+      109,
+      138,
+      165,
+      170,
+      187,
+      206,
+      256,
+      257,
+      267,
+      277,
+      280,
+      290,
+      300,
+      313,
+      327,
+      337,
+      348,
+      374
+    ]
+  },
+  "cpu": "AMD EPYC 9654 96-Core Processor"
+}

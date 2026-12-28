@@ -9,6 +9,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using std::int8_t;
@@ -59,7 +60,62 @@ struct Plan {
     }
 };
 
-int main() try {
+static void describe(const lf_dnnl::Kernel &kernel, size_t rows, const Plan &plan) {
+    const auto *v = dnnl_version();
+    std::cout << "probe " << v->major << '.' << v->minor << '.' << v->patch
+              << ' ' << dnnl_cpu_isa2str(dnnl_get_effective_cpu_isa())
+              << ' ' << kernel.implementation(rows) << ' ' << plan.residuals.size() << '\n';
+}
+
+// K=2. Visit every u8 pair against every s8 pair, keeping only 128 rows
+// resident at once. Accumulate counts in 64 bits since there are 2^32 dots.
+static int domain() {
+    constexpr size_t M = 128, K = 2, N = 65536;
+    constexpr int32_t z = 136;
+    vector<int8_t> b(K * N);
+    for (size_t j = 0; j < N; ++j) {
+        b[j] = int(j / 256) - 128;
+        b[N + j] = int(j % 256) - 128;
+    }
+    Plan plan(b, K, N);
+    lf_dnnl::Kernel original(K, N, b.data()), guarded(K, N, plan.primary.data());
+    describe(original, M, plan);
+    const bool avx2 = dnnl_get_effective_cpu_isa() == dnnl_cpu_isa_avx2;
+    vector<uint8_t> a(M * K);
+    vector<int32_t> direct(M * N), repaired(M * N);
+    std::uint64_t low = 0, high = 0, changed = 0, checked = 0;
+    for (size_t start = 0; start < 65536; start += M) {
+        for (size_t m = 0; m < M; ++m) {
+            a[2*m] = (start + m) / 256;
+            a[2*m + 1] = (start + m) % 256;
+        }
+        original.run(M, a.data(), z, direct.data());
+        guarded.run(M, a.data(), z, repaired.data());
+        plan.restore(repaired, a, M, K, N, z);
+        for (size_t m = 0; m < M; ++m) {
+            const int x = a[2*m], y = a[2*m + 1];
+            for (size_t j = 0; j < N; ++j) {
+                const int l = b[j], r = b[N + j], raw = x*l + y*r;
+                const int exact = (x-z)*l + (y-z)*r;
+                const int saturated = std::clamp(raw, -32768, 32767) - z*(l + r);
+                const size_t p = m*N + j;
+                if (direct[p] != (avx2 ? saturated : exact) || repaired[p] != exact)
+                    throw std::runtime_error("unexpected dot at A pair "
+                            + std::to_string(start + m) + ", B pair " + std::to_string(j));
+                low += raw < -32768;
+                high += raw > 32767;
+                changed += direct[p] != exact;
+                ++checked;
+            }
+        }
+    }
+    std::cout << "domain " << checked << ' ' << low << ' ' << high << ' ' << changed << '\n';
+    return 0;
+}
+
+int main(int argc, char **argv) try {
+    if (argc == 2 && std::string(argv[1]) == "--domain") return domain();
+    if (argc != 1) throw std::invalid_argument("usage: matmul [--domain]");
     std::ifstream input("input.bin", std::ios::binary);
     input.exceptions(std::ios::failbit | std::ios::badbit);
     uint32_t header[4];
@@ -79,10 +135,7 @@ int main() try {
 
     lf_dnnl::Kernel original(K, N, b.data());
     lf_dnnl::Kernel protected_kernel(K, N, plan.primary.data());
-    const auto *v = dnnl_version();
-    std::cout << "probe " << v->major << '.' << v->minor << '.' << v->patch
-              << ' ' << dnnl_cpu_isa2str(dnnl_get_effective_cpu_isa())
-              << ' ' << original.implementation(M) << ' ' << plan.residuals.size() << '\n';
+    describe(original, M, plan);
     auto run = [&](lf_dnnl::Kernel &mm, const vector<uint8_t> &x, uint8_t zero) {
         vector<int32_t> out(M * N);
         mm.run(M, x.data(), zero, out.data());
