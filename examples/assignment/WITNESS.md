@@ -83,6 +83,35 @@ each nonidentity order. A plain U8 gather of one row writes K bytes.
 Other compilers may fold or fuse gathers. The projection policy counts
 consumers, even if they read the same activation.
 
+## Complete assigned matrices
+
+We replayed all signed weights in the three activation-sharing
+[deployed ARC plans](ELISION.md), after routing already-safe sites
+to identity. The links give compact records with the deployment plan
+hashes and a layout digest per K.
+
+| Model | Sites | Projections | Column panels | Signed weight bytes |
+|---|---:|---:|---:|---:|
+| [Qwen2.5](evidence/layout-qwen-activation.json) | 96 | 168 | 120 | 357,826,560 |
+| [Qwen3](evidence/layout-qwen3-activation.json) | 112 | 196 | 112 | 440,401,920 |
+| [Helium](evidence/layout-helium-activation.json) | 97 | 169 | 126 | 2,049,638,400 |
+| Total | 305 | 533 | 358 | 2,847,866,880 |
+
+For Qwen2.5 we ran the full pipeline directly. We also checked every
+site of the original Qwen3 and Helium plans, then checked the 15 and
+25 changed layouts separately. We combined the verified panels in
+archive order and recomputed both weight hashes, assignment and
+column coverage against the deployed plan. Helium's 2560 × 48000
+output projection used six panels. These are independent proofs
+joined by the reader. The digests allow a new replay to be compared
+without redistributing the weights.
+
+The [separate Qwen3 projection policy](evidence/layout-qwen3-individual.json)
+also passed full layout replay, split by K. All 196 sites fit into
+one panel apiece. It covers the same 440,401,920 bytes under a
+different sharing constraint and reaches 637 moved entries. It is
+excluded from the deployment total above.
+
 ## Run
 
 Use the [pinned model files](ORDER.md#independent-checks) and the same
@@ -126,6 +155,21 @@ parallel. The default is one worker. Allow several GiB of memory per
 worker on the larger inputs. `--keep NEW_DIRECTORY` retains sources, exports and Nanoda
 configs. Keep replay files local. They contain signed weight values,
 including whole matrices with `--layouts`.
+
+To reproduce the compact Qwen3 record with the plan above, run
+
+```sh
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" \
+  --elide --plan .work/q3.json --layouts --jobs 2 --compact > .work/q3.layouts.json
+cmp .work/q3.layouts.json "$A/evidence/layout-qwen3-activation.json"
+```
+
+`--compact` still checks every selected byte. It hashes the ordered
+layout records with each panel replaced by its [start, width] pair.
+The input is compact, key-sorted ASCII JSON. This preserves the node
+indices, row and column counts, owner, movement, source and rewritten
+matrix hashes independently of parallelism and proof declaration counts.
+Use `--widths` to replay just one width and compare its group object.
 
 ## Why sparse evidence works
 

@@ -1,0 +1,49 @@
+{
+  "groups": [
+    {
+      "bytes": 253231104,
+      "distinct_bytes": 670,
+      "distinct_bytes_with_routes": 734,
+      "forced": 335,
+      "k": 896,
+      "kind": "base",
+      "layouts_sha256": "0b19146aded7a561388f082d3cfa2e08d61765f5c83d12d83779c70f5fd9311c",
+      "minimum_changed_sites": 63,
+      "minimum_nonidentity": 1,
+      "moved": 335,
+      "panels": 96,
+      "projections": 144,
+      "sites": 72,
+      "table_costs": [
+        335,
+        0
+      ]
+    },
+    {
+      "bytes": 104595456,
+      "distinct_bytes": 38,
+      "distinct_bytes_with_routes": 38,
+      "forced": 19,
+      "k": 4864,
+      "kind": "base",
+      "layouts_sha256": "9e00799fa4ddf67f9da0466d35f81c4245d3f37dc1157df98c6d7ef497568811",
+      "minimum_changed_sites": 13,
+      "minimum_nonidentity": 1,
+      "moved": 19,
+      "panels": 24,
+      "projections": 24,
+      "sites": 24,
+      "table_costs": [
+        19,
+        0
+      ]
+    }
+  ],
+  "lower_bound": 354,
+  "minimum_changed_sites": 76,
+  "minimum_nonidentity": 2,
+  "model_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+  "plan_sha256": "c4dabc8db803c8c37da50099208f730f5b317b1d3415f0a8397c4f66654235cb",
+  "schema": "order-layout-v1",
+  "unit": "activation"
+}

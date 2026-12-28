@@ -2,6 +2,7 @@
 """Reconstruct the sparse lower bounds from the two embedded real-weight examples."""
 
 from copy import deepcopy
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -70,6 +71,20 @@ class Tests(unittest.TestCase):
             layouts = report["groups"][0]["layouts"]
             self.assertEqual([r["moved"] for r in layouts], [3, 2])
             self.assertTrue(all(len(r["pieces"]) == 1 for r in layouts))
+            summary = witness.compact(report)
+            self.assertEqual(summary["groups"][0]["panels"], 2)
+            change = deepcopy(report)
+            first = change["groups"][0]["layouts"][0]
+            first["pieces"][0]["nanoda_declarations"] += 1
+            self.assertEqual(witness.compact(change), summary)
+            first["owner"] = 1
+            self.assertNotEqual(witness.compact(change), summary)
+            change["groups"][0]["layouts"].pop()
+            with self.assertRaisesRegex(ValueError, "every site"):
+                witness.compact(change)
+        else:
+            with self.assertRaisesRegex(ValueError, "every site"):
+                witness.compact(report)
         self.assertEqual(report["groups"][0]["kind"], mode)
         entry = archive["groups"][0]
         sites, _ = orders.jobs(onnx.load(path), "activation", set())
@@ -134,6 +149,46 @@ class Tests(unittest.TestCase):
         report = witness.prove(self.folder, sites, entry, self.folder)
         self.assertEqual((report["kind"], report["moved"]), ("base", 2))
         self.assertEqual(report["minimum_nonidentity"], 1)
+
+    def test_deployed_layouts(self):
+        folder = Path(__file__).resolve().parent
+        def load(path):
+            return json.loads((folder / path).read_text(encoding="utf-8"))
+
+        counts = (("qwen", "qwen", 120), ("qwen3", "q3", 112), ("helium", "he", 126))
+        for model, family, panels in counts:
+            with self.subTest(model=model):
+                info = load(f"evidence/layout-{model}-activation.json")
+                dep = load(f"evidence/elision-{family}.json")
+                archive = load(f"orders/cover-{model}-activation.json")
+                self.assertEqual(info["schema"], "order-layout-v1")
+                self.assertEqual(info["model_sha256"], archive["model_sha256"])
+                self.assertEqual(info["plan_sha256"], dep["plan_sha256"])
+                self.assertEqual(info["lower_bound"], dep["moved"])
+                self.assertEqual(info["minimum_nonidentity"], dep["tables"])
+                self.assertEqual(info["minimum_changed_sites"], dep["gathers"])
+                groups = info["groups"]
+                self.assertEqual(sum(g["panels"] for g in groups), panels)
+                for key in ("sites", "projections"):
+                    self.assertEqual(sum(g[key] for g in groups), dep[key])
+                self.assertEqual(sum(g["distinct_bytes_with_routes"] for g in groups),
+                                 dep["witness_bytes"])
+                self.assertEqual(sum(g["k"]*g["minimum_changed_sites"] for g in groups),
+                                 dep["gathered_width"])
+                for g, src in zip(groups, archive["groups"], strict=True):
+                    self.assertEqual((g["k"], g["sites"]), (src["k"], len(src["sites"])))
+                    self.assertEqual(g["moved"], sum(len(t) for t in src["tables"]))
+                    self.assertEqual(len(bytes.fromhex(g["layouts_sha256"])), 32)
+
+    def test_projection_layouts(self):
+        data = Path(__file__).resolve().parent / "evidence/layout-qwen3-individual.json"
+        report = json.loads(data.read_text())
+        groups = report["groups"]
+        self.assertEqual((report["unit"], report["lower_bound"], report["minimum_nonidentity"],
+                          report["minimum_changed_sites"]), ("individual", 637, 3, 162))
+        self.assertEqual(sum(g["bytes"] for g in groups), 440401920)
+        for key in ("sites", "projections", "panels"):
+            self.assertEqual(sum(g[key] for g in groups), 196)
 
     def test_identity(self):
         w = np.array([[-127], [-1]], dtype=np.int8)

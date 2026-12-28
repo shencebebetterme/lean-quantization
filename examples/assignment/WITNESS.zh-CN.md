@@ -67,6 +67,29 @@ Qwen3 可省去 15 个，Helium 可省去 25 个。
 时，方案仍然最优。例如，末列以 K 计费，对应常规 U8 Gather 处理一行时写入的字节数。
 其他编译器可能折叠或融合 Gather。按投影统计时，同一激活的多个使用者会分别计数。
 
+## 完整验证部署方案的权重
+
+我们对三个[实际运行 ARC 的部署方案](ELISION.zh-CN.md)重放了全部有符号权重。
+每个激活组内共享同一排列，原序已经安全的站点使用恒等表。
+链接中有各部署计划的摘要及每个 K 对应的布局摘要。
+
+| 模型 | 站点数 | 投影数 | 列分段数 | 权重字节数 |
+|---|---:|---:|---:|---:|
+| [Qwen2.5](evidence/layout-qwen-activation.json) | 96 | 168 | 120 | 357,826,560 |
+| [Qwen3](evidence/layout-qwen3-activation.json) | 112 | 196 | 112 | 440,401,920 |
+| [Helium](evidence/layout-helium-activation.json) | 97 | 169 | 126 | 2,049,638,400 |
+| 合计 | 305 | 533 | 358 | 2,847,866,880 |
+
+Qwen2.5 直接运行完整流程。Qwen3 和 Helium 先核验原计划的每个站点，
+再分别核验变更的 15 和 25 个站点。最后按证书顺序汇总各段，
+对照部署计划重新核对原始和改写后的权重摘要、站点归属以及列覆盖。
+Helium 的 2560 × 48000 输出投影分为六段。各段使用独立证明，
+由读取器关联到同一方案。读者可用自己的重放结果比对公开摘要，仓库不分发模型权重。
+
+[Qwen3 单投影方案](evidence/layout-qwen3-individual.json)也按 K 完成了全量重放。
+196 个站点各用一段。该方案在另一种共享约束下检查同样的 440,401,920 个字节，
+达到 637 项移动量。上表部署总数只计激活共享方案。
+
 ## 运行
 
 用[固定版本的模型文件](ORDER.zh-CN.md#独立复核)，环境与 [packed.py](PACKED.zh-CN.md)
@@ -105,6 +128,19 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" \
 大型输入下，每个任务应预留数 GiB 内存。
 `--keep 新目录` 保留源码、证明导出和 Nanoda 配置。重放文件含有实际权重，
 开启 `--layouts` 时还包含完整矩阵，请留在本地。
+
+用上面生成的计划文件复现 Qwen3 的紧凑记录。
+
+```sh
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" \
+  --elide --plan .work/q3.json --layouts --jobs 2 --compact > .work/q3.layouts.json
+cmp .work/q3.layouts.json "$A/evidence/layout-qwen3-activation.json"
+```
+
+`--compact` 仍会核验全部选中权重。它将每个分段简写成 [起始列, 宽度]，
+再对按顺序排列的布局记录求摘要。输入为按键排序、无空白的 ASCII JSON，
+保留节点编号、行列数、表归属、移动量及原矩阵和改写矩阵的摘要，
+不依赖并行任务数和证明声明数。也可以用 `--widths` 只重放一个 K，对比相应组。
 
 ## 稀疏证据如何推出全局下界
 

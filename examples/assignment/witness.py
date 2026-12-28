@@ -2,6 +2,7 @@
 """Replay common-table lower bounds in Lean and Nanoda from sparse signed-byte witnesses."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -641,6 +642,28 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=Fal
                 minimum_nonidentity=sum(counts) if None not in counts else None)
 
 
+def compact(result):
+    """Summarize a fresh full replay independently of proof sizes and worker scheduling."""
+    fields = ("k", "sites", "projections", "bytes", "forced", "kind", "moved", "table_costs",
+              "minimum_nonidentity", "minimum_changed_sites", "distinct_bytes",
+              "distinct_bytes_with_routes")
+    records = []
+    for group in result["groups"]:
+        if len(group.get("layouts", [])) != group["sites"]:
+            raise ValueError("a layout digest requires every site at this width")
+        layouts = []
+        for site in group["layouts"]:
+            # The indices and hashes bind the site, owner binds the selected order.
+            # Record column ranges but exclude version-dependent declaration counts.
+            ranges = [[p["start"], p["n"]] for p in site["pieces"]]
+            layouts.append(dict(site, pieces=ranges))
+        raw = json.dumps(layouts, sort_keys=True, separators=(",", ":")).encode("ascii")
+        summary = {key: group[key] for key in fields if key in group}
+        records.append(dict(**summary, panels=sum(len(x["pieces"]) for x in layouts),
+                            layouts_sha256=sha256(raw).hexdigest()))
+    return dict(result, schema="order-layout-v1", groups=records)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
@@ -649,6 +672,8 @@ def main():
     parser.add_argument("--keep", type=Path, help="new directory for literal witnesses and proof exports")
     parser.add_argument("--layouts", action="store_true",
                         help="also replay the full weight bytes for all assigned orders")
+    parser.add_argument("--compact", action="store_true",
+                        help="report stable counts and digests after a full --layouts replay")
     parser.add_argument("--elide", action="store_true",
                         help="prove pointwise optimal use of identity on clean sites")
     parser.add_argument("--plan", type=Path, help="also match each selected site in an ordercover.py plan")
@@ -660,11 +685,13 @@ def main():
         parser.error("--keep requires a new directory")
     if args.jobs < 1 or (args.jobs > 1 and not args.layouts):
         parser.error("--jobs must be positive and parallelism requires --layouts")
+    if args.compact and not args.layouts:
+        parser.error("--compact requires --layouts")
     archive = json.loads(args.certificates.read_text(encoding="utf-8"))
     subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessRoutes"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
-    print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts, args.elide,
-                            args.jobs, args.plan), indent=2))
+    result = replay(args.model, archive, args.widths, keep, args.layouts, args.elide, args.jobs, args.plan)
+    print(json.dumps(compact(result) if args.compact else result, indent=2, sort_keys=args.compact))
 
 
 if __name__ == "__main__":
