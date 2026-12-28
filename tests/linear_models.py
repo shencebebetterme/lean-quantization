@@ -241,6 +241,39 @@ class Linear(unittest.TestCase):
         self.assertGreater(r["limit"], 2**31 - 1)
         self.assertNotIn("theorem checked", (self.out / "Proof.lean").read_text())
 
+    def test_integer_output_profiles(self):
+        net = fixture("QLinearMatMul", bz=np.zeros(2, np.int8), b_scale=np.array([0.25, 0.125], np.float32))
+        self.source.write_bytes(net.SerializeToString())
+        r, = self.invoke("onnx", 0, "--all", "--integer-output")["layers"]
+        profiles = r["scale"]["profiles"]
+        self.assertEqual([p["denominator"] for p in profiles], [16, 32])
+        self.assertEqual(r["scale"]["zero"], 4)
+        got, = run_cpu(net, {"a": INPUTS})
+        dot = (INPUTS.astype(np.int64) - 5) @ MATRIX
+        np.testing.assert_array_equal(got, np.clip(np.rint(dot / [16, 32]) + 4, 0, 255))
+        changed = (self.out / "Scale.lean").read_text().replace(", 16, 1073741824,", ", 17, 1073741824,")
+        with self.assertRaisesRegex(ValueError, "Lean rejected"):
+            check_proof(self.root, changed, "Scale")
+
+    def test_no_implicit_scale_claim(self):
+        net = fixture("QGemm")
+        t = next(v for v in net.graph.initializer if v.name == "sy")
+        t.CopyFrom(N.from_array(np.array(0.375, np.float32), name="sy"))
+        self.source.write_bytes(net.SerializeToString())
+        self.assertIn("non-dyadic", self.invoke("onnx", 2, "--all", "--integer-output"))
+        r, = self.invoke("onnx", 0, "--all")["layers"]
+        self.assertNotIn("scale", r)
+        self.assertFalse((self.out / "Scale.lean").exists())
+
+    def test_raw_scale_domain(self):
+        (self.root / "w").write_bytes(bytes([1, 2]))
+        self.source.write_text(json.dumps(dict(k=1, n=2, activation="u8", weight="u8",
+                                                weights="w", az=0, bz=0, bias=0)))
+        self.assertIn("TOSA input bound", self.invoke("raw", 2, "--ratio", "65536", "1", "s8", "0"))
+        r, = self.invoke("raw", 0, "--ratio", "1", "2", "s8", "-128")["layers"]
+        self.assertEqual(r["scale"]["profiles"][0]["shift"], 31)
+        self.assertEqual(r["scale"]["zero"], -128)
+
     def test_reject_ambiguous_raw(self):
         spec = dict(k=2, n=2, activation="s8", weight="u8", weights="w", az=-1, bz=0, bias=0)
         (self.root / "w").write_bytes(bytes(4))

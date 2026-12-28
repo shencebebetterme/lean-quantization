@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+from fractions import Fraction
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -84,6 +85,29 @@ def column_table(layer, directory, bind):
     return result
 
 
+def integer_scale(ratio, low, high):
+    require(ratio > 0, "expected a positive scale ratio")
+    require(not (ratio.denominator & (ratio.denominator - 1)), f"non-dyadic output ratio {ratio}")
+    for shift in range(62, 1, -1):
+        multiplier = ratio * (1 << shift)
+        if multiplier.denominator == 1 and 0 < multiplier.numerator < 1 << 31:
+            require(-(1 << (shift - 1)) <= low and high < 1 << (shift - 1),
+                    "TOSA input bound is too small for the accumulator interval")
+            return {"numerator": ratio.numerator, "denominator": ratio.denominator,
+                    "multiplier": multiplier.numerator, "shift": shift}
+    raise ValueError(f"no exact scale32 multiplier and shift for {ratio}")
+
+
+def parse_ratio(values):
+    require(isinstance(values, list) and len(values) == 4 and all(isinstance(t, str) for t in values),
+            "expected NUM DEN CODE ZERO")
+    a, b, output, zero = values
+    z = int(zero)
+    require(output in CODES and CODES[output][0] <= z <= CODES[output][1], "invalid output zero point")
+    require(int(a) > 0 and int(b) > 0, "expected positive numerator and denominator")
+    return output, z, [Fraction(int(a), int(b))]
+
+
 def analyze(layer, directory, bind=False):
     az, bz, bias = layer.az_range, layer.bz_range, bounds(layer.bias)
     a, b = layer.activation, layer.weight
@@ -97,6 +121,12 @@ def analyze(layer, directory, bind=False):
         "status": "proved" if safe else "unresolved",
         "theorem": f"LinearAudit.layer_{layer.index}",
     }
+    if layer.output_scales is not None:
+        require(safe, "cannot scale an unresolved reduction")
+        code, zero, ratios = layer.output_scales
+        profiles = [integer_scale(q, bias[0] - limit, bias[1] + limit) for q in ratios]
+        record["scale"] = {"output": code, "zero": zero, "profiles": profiles,
+                           "theorem": f"LinearScale.layer_{layer.index}"}
     if layer.weights is not None:
         record.update(column_table(layer, directory, bind and safe))
     return record
@@ -144,6 +174,28 @@ def packed_certificate(records):
     return "\n".join(lines)
 
 
+def scale_certificate(records):
+    lines = ["import Quantization.Linear", "", "open Quantization.Linear", "namespace LinearScale", "",
+             "set_option maxRecDepth 16384", "set_option maxHeartbeats 4000000"]
+    proofs = []
+    for r in records:
+        if "scale" not in r:
+            continue
+        i, q = r["index"], r["scale"]
+        profiles = [f"⟨.{q['output']}, {q['zero']}, {v['numerator']}, {v['denominator']}, "
+                    f"{v['multiplier']}, {v['shift']}⟩" for v in q["profiles"]]
+        lines.extend([
+            f"def e{i} : Entry := {entry(r)}",
+            f"noncomputable def q{i} : List Scale := [{', '.join(profiles)}]",
+            f"theorem layer_{i} : Scale.Certified e{i}.shape q{i} :=",
+            "  Scale.certify (by decide +kernel) (by decide +kernel) (by decide +kernel)", "",
+        ])
+        proofs.append((f"Scale.Certified e{i}.shape q{i}", f"layer_{i}"))
+    require(proofs, "no quantized output scale found")
+    lines += [conjunction(proofs), "#print axioms checked", "end LinearScale", ""]
+    return "\n".join(lines)
+
+
 def certificate(records):
     lines = [
         "import Quantization.Linear", "",
@@ -181,7 +233,8 @@ def check_proof(directory, proof, name="Proof", independent=None):
             raise ValueError(f"Lean rejected certificate: {diag[:2000]}")
         if independent is not None:
             from linear_replay import replay_module
-            ns = {"Packed": "LinearPacked", "Proof": "LinearAudit", "Recode": "LinearRecode"}[name]
+            ns = {"Packed": "LinearPacked", "Proof": "LinearAudit", "Recode": "LinearRecode",
+                  "Scale": "LinearScale"}[name]
             independent.append(replay_module(name, f"{ns}.checked", Path(tmp)))
     (directory / ("lean.log" if name == "Proof" else f"{name.lower()}.log")).write_bytes(process.stdout)
     return sha256(path.read_bytes()).hexdigest()
@@ -194,11 +247,17 @@ def generate(source, directory, request, independent=None):
     maximum = request.get("max_k")
     if maximum is not None:
         require(type(maximum) is int and 0 < maximum <= I32[1], "invalid --max-k")
+    scaled = request.get("integer_output", False)
+    require(type(scaled) is bool, "invalid scaling flag")
     if mode == "raw":
-        layers = [raw_layer(data, source.parent)]
+        raw = raw_layer(data, source.parent)
+        if "ratio" in request:
+            raw.output_scales = parse_ratio(request["ratio"])
+            scaled = True
+        layers = [raw]
     else:
         layers = Graph(data).select(node=request["node"], output=request["output"],
-                                    all=request["all"], max_k=maximum)
+                                    all=request["all"], max_k=maximum, integer_output=scaled)
     bind = request.get("bind_columns", False)
     require(type(bind) is bool, "invalid binding flag")
     records = [analyze(layer, directory, bind) for layer in layers]
@@ -218,6 +277,12 @@ def generate(source, directory, request, independent=None):
             "theorem": "LinearPacked.checked",
             "columns": sum(r["n"] for r in records if "pack" in r),
             "proof_sha256": check_proof(directory, packed_certificate(records), "Packed", independent),
+        }
+    if scaled:
+        report["scaling"] = {
+            "scope": "exact rational output arithmetic, independent of runtime floating-point rounding",
+            "theorem": "LinearScale.checked",
+            "proof_sha256": check_proof(directory, scale_certificate(records), "Scale", independent),
         }
     (directory / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return report
@@ -265,7 +330,12 @@ def main():
         else:
             sub.add_argument("--bind-columns", action="store_true", default=argparse.SUPPRESS,
                              help="save and kernel-check prepacked i32 sums against constant B bytes")
+        if mode == "raw":
+            sub.add_argument("--ratio", nargs=4, metavar=("NUM", "DEN", "CODE", "ZERO"),
+                             default=argparse.SUPPRESS, help="certify exact output scaling after the dot")
         if mode == "onnx":
+            sub.add_argument("--integer-output", action="store_true", default=argparse.SUPPRESS,
+                             help="certify exact-rational scaling for quantized QLinearMatMul/QGemm outputs")
             group = sub.add_mutually_exclusive_group(required=True)
             group.add_argument("--all", action="store_true", help="all supported top-level operator kinds")
             group.add_argument("--node", help="unique node name")

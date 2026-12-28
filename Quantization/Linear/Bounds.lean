@@ -133,9 +133,27 @@ theorem Shape.Safe.with_bias {s : Shape} (h : s.Safe) {v b : Int} (hb : s.bias.h
   unfold Fits32
   omega
 
+theorem Shape.dot_bound {s : Shape} {p : Params} {xs : List Lane}
+    (hc : s.covers p) (ht : Typed p xs) (hn : xs.length ≤ s.k) :
+    (dot p xs).natAbs ≤ s.limit := by
+  rw [Typed, hc.1, hc.2.1] at ht
+  rw [limit, Nat.mul_assoc]
+  exact sum_bound _ hn fun t hm =>
+    mul_bound ((ht t hm).1.span_center hc.2.2.1) ((ht t hm).2.span_center hc.2.2.2.1)
+
+theorem Shape.output_bounds {s : Shape} {p : Params} {xs : List Lane}
+    (hc : s.covers p) (ht : Typed p xs) (hn : xs.length ≤ s.k) :
+    s.bias.lo - s.limit ≤ reference p xs ∧ reference p xs ≤ s.bias.hi + s.limit := by
+  have b := hc.2.2.2.2
+  have a := dot_bound hc ht hn
+  unfold Band.has at b
+  unfold reference
+  omega
+
 theorem Shape.Safe.stages {s : Shape} {p : Params} {xs : List Lane}
     (h : s.Safe) (hc : s.covers p) (ht : Typed p xs) (hn : xs.length ≤ s.k) :
     Stages32 p xs := by
+  have acc := dot_bound hc ht hn
   obtain ⟨ha, hb, haz, hbz, hbi⟩ := hc
   rw [Typed, ha, hb] at ht
   have az := (h.2.2.1.contains haz).span_raw s.az
@@ -155,10 +173,6 @@ theorem Shape.Safe.stages {s : Shape} {p : Params} {xs : List Lane}
   have fix : (p.az * centeredCol p xs).natAbs ≤ s.limit := by
     rw [limit, Nat.mul_comm s.k, Nat.mul_assoc]
     exact mul_bound az rc
-  have acc : (dot p xs).natAbs ≤ s.limit := by
-    rw [limit, Nat.mul_assoc]
-    exact sum_bound _ hn fun t hm =>
-      mul_bound ((ht t hm).1.span_center haz) ((ht t hm).2.span_center hbz)
   refine ⟨h.fits (Nat.le_trans ra row_le), h.fits (Nat.le_trans rb col_le),
     h.fits (Nat.le_trans (mul_bound (by simpa using hn : (xs.length : Int).natAbs ≤ s.k) bz) col_le),
     h.fits (Nat.le_trans rc col_le), h.fits ?_, h.fits ?_, h.fits fix, h.fits ?_,

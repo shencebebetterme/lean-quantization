@@ -88,6 +88,31 @@ The theorem starts from the literal integers read into the proof. File
 acquisition, the choice of buffers and the elaborator remain separate
 trust boundaries. The independent kernel rechecks those literal integers.
 
+## Add a checked integer output stage
+
+```sh
+python scripts/linear.py onnx quantized.onnx scaled --output Y --integer-output
+python scripts/linear.py raw spec.json scaled-raw --ratio 1 2 s8 -3
+```
+
+This is an additional **exact rational** contract. For the ONNX form,
+Python reads the stored FLOAT values and forms
+`a_scale * b_scale / y_scale` as a rational, with no intermediate binary32
+rounding. The flag requires at least one QLinearMatMul or quantized QGemm,
+static K and N, a scalar A scale, scalar or per-column B scales and a fixed
+output zero point. MatMulInteger itself has no output scaling. The raw
+form supplies numerator, denominator, output code type and zero point.
+
+[Scale.lean](../Quantization/Linear/Scale.lean) and the generated
+`LinearScale.checked` in `Scale.lean` verify the exact multiplier/shift
+ratio and TOSA scale32 bounds over the whole biased accumulator interval.
+They prove that a signed 64-bit multiply, shift and low-bit correction,
+then zero-point addition and saturation, implement nearest-even rounding
+for every legal matrix and tile order. The theorem also characterizes the
+visible ties if the correction is dropped. Nonrepresentable ratios and
+insufficient shift headroom fail the opt-in run. This does not establish
+that a floating-point implementation computes the same rounded bytes.
+
 ## Audit an S8 to U8 graph rewrite
 
 Changing both the signed weight and its zero point by +128 keeps the
@@ -216,3 +241,7 @@ QGemm，证明范围截至整数累加与可选整数偏置。浮点缩放、模
 它核验每一项权重和零点增加 128，预打包补偿表不变，并证明新旧
 分块内核产生相同的整数点积。若单字节不符，保存精确索引及反例证明。
 图骨架一致性由 Python 单独校验。
+
+`--integer-output` 额外证明精确有理数比例下，整数乘移位、半值修正、
+加零点与饱和的结果满足最近偶数舍入。应用到具体浮点运行时前，
+还需验证它与该精确整数语义的关系。

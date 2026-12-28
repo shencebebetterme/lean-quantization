@@ -64,3 +64,15 @@ example : ¬SignFlip.Exact 4 0x7f0080ff 0xfe80007f :=
 
 #print axioms SignFlip.flip_iff
 #print axioms Recode.sound
+
+-- One half, unsigned output. The output zero point is added after RNE.
+def halfOutput : Scale := ⟨.u8, 127, 1, 2, 1073741824, 31⟩
+example : Scale.Correct miniQuery halfOutput :=
+  Scale.Valid.correct (by decide +kernel) (by decide +kernel)
+example : (halfOutput.lane (w32 1) false).toNat = 128 ∧
+    (halfOutput.lane (w32 1) true).toNat = 127 := by decide +kernel
+example : (halfOutput.lane (w32 (-3)) true).toNat = 125 := by decide +kernel
+example : (halfOutput.lane (w32 257) true).toNat = 255 := by decide +kernel
+example : ¬({halfOutput with num := 3} : Scale).Valid miniQuery := by decide +kernel
+example : ¬halfOutput.Valid (dynamicAttention 33025) := by decide +kernel
+#print axioms Scale.Valid.correct

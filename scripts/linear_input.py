@@ -1,6 +1,7 @@
 """Extract the integer core only. No inference session or graph execution."""
 
 from dataclasses import dataclass
+from fractions import Fraction
 import json
 from pathlib import Path
 
@@ -37,6 +38,7 @@ class Layer:
     bias: np.ndarray
     weights: np.ndarray | None
     details: dict
+    output_scales: tuple[str, int, list[Fraction]] | None = None
 
     @property
     def bz_range(self):
@@ -157,7 +159,7 @@ class Graph:
             require(scale.shape == self.tensor(zero_point)[1], "scale and zero point shape mismatch")
         return scale.ravel()
 
-    def layer(self, index, max_k):
+    def layer(self, index, max_k, integer_output=False):
         import onnx
         from onnx import TensorProto as T
 
@@ -211,9 +213,10 @@ class Graph:
             require(weights.shape == (k, n), "constant B shape mismatch")
         info = {"a": a, "b": b, "az": az or None, "bz": bz or None,
                 "transA": bool(attrs.get("transA")), "transB": bool(attrs.get("transB"))}
+        output_scales = None
         if not integer_dot:
-            self.scale(sa, az, gemm, ash[-2] if not gemm and len(ash) == 2 else None)
-            self.scale(sb, bz, gemm, n if len(bsh) == 2 else None)
+            xs = self.scale(sa, az, gemm, ash[-2] if not gemm and len(ash) == 2 else None)
+            ws = self.scale(sb, bz, gemm, n if len(bsh) == 2 else None)
             if gemm and args[6]:
                 c = self.constant(args[6])
                 require(c.dtype == np.int32 and c.shape in ((), (1,), (1, 1), (n,), (1, n)),
@@ -223,10 +226,17 @@ class Graph:
             sy, zy = args[7:9] if gemm else args[6:8]
             if sy or zy or not gemm:
                 require(sy and zy, "expected both output scale and output zero point")
-                self.scale(sy, zy, gemm)
+                ys = self.scale(sy, zy, gemm)
                 yt, ysh = self.tensor(zy)
                 require(yt in codes and ysh in ((), (1,)), "expected a scalar byte output zero point")
+                if integer_output:
+                    require(k is not None and n is not None and xs.size == 1,
+                            "integer output requires static K and N and scalar A scale")
+                    ratio = Fraction(float(xs[0])) / Fraction(float(ys[0]))
+                    ratios = [ratio * Fraction(float(value)) for value in ws]
+                    output_scales = codes[yt], int(self.constant(zy).item()), ratios
             else:
+                require(not integer_output, "QGemm has no quantized output")
                 yt = T.FLOAT
             output = self.types.get(node.output[0])
             if output is not None:
@@ -236,9 +246,9 @@ class Graph:
                     require(len(shape) == 2 and all(x is None or y is None or x == y
                             for x, y in zip(shape, (ash[0], n))), "unexpected QGemm output shape")
         return Layer(index, node.name, node.output[0], node.op_type, codes[at], codes[bt],
-                     k, cap, n, az_range, bv, bias, weights, info)
+                     k, cap, n, az_range, bv, bias, weights, info, output_scales)
 
-    def select(self, node=None, output=None, all=False, max_k=None):
+    def select(self, node=None, output=None, all=False, max_k=None, integer_output=False):
         require(type(all) is bool and sum([all, node is not None, output is not None]) == 1,
                 "expected exactly one selector")
         require((node is None or (isinstance(node, str) and node)) and
@@ -248,6 +258,6 @@ class Graph:
         require(indices and (all or len(indices) == 1), "select one matching node/output or use --all")
         for i in indices:
             try:
-                yield self.layer(i, max_k)
+                yield self.layer(i, max_k, integer_output)
             except ValueError as exc:
                 raise ValueError(f"node {i} ({self.nodes[i].name}): {exc}") from exc
