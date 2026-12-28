@@ -1,0 +1,140 @@
+"""Recover the literal buffers and summary reachable from the exported Checked theorem.
+
+This intentionally accepts a small grammar of Lean expressions. A changed
+export format or a new way to build lists should fail closed until reviewed.
+"""
+
+import json
+
+
+FILES = ("recode.scores.bin", "raw.scores.bin", "recode.pred.bin", "raw.pred.bin", "labels.bin")
+COUNTS = ("rows", "recodeCorrect", "rawCorrect")
+LISTS = ("changes", "regressions", "improvements", "wrongSwitches")
+ROOTS = tuple(f"ScoreReplay.{name}" for name in (
+    "checked", "predictions", "from_bytes", "changes", "distinct", "balanced", "totals"
+))
+
+
+class Export:
+    """Index lean4export 3.1 names, expressions and the declarations of interest."""
+
+    def __init__(self, stream):
+        if json.loads(next(stream))["meta"]["format"]["version"] != "3.1.0":
+            raise ValueError("unexpected lean4export format")
+        self.names = {0: ""}
+        self.expr = {}
+        self.defs = {}
+        self.checked = None
+        for raw in stream:
+            entry = json.loads(raw)
+            if "in" in entry:
+                # Never collapse «a.b» into a two-component name or conflate
+                # numeric name atoms with strings in the accepted grammar.
+                atom = entry.get("str")
+                name = None
+                if atom and atom["str"].isascii() and atom["str"].isidentifier():
+                    parent = self.names[atom["pre"]]
+                    if parent is not None:
+                        name = f"{parent}.{atom['str']}" if parent else atom["str"]
+                self.names[entry["in"]] = name
+            if "ie" in entry:
+                i = entry["ie"]
+                if i in self.expr:
+                    raise ValueError(f"duplicate expression index {i}")
+                self.expr[i] = entry
+            if "def" in entry:
+                decl = entry["def"]
+                name = self.names[decl["name"]]
+                if name and name.startswith("ScoreReplay."):
+                    if name in self.defs:
+                        raise ValueError(f"duplicate declaration {name}")
+                    self.defs[name] = decl["value"]
+            if "thm" in entry and self.names[entry["thm"]["name"]] == "ScoreReplay.checked":
+                if self.checked is not None:
+                    raise ValueError("duplicate checked theorem")
+                self.checked = entry["thm"]["type"]
+
+    def spine(self, i):
+        """Decompose a curried application into a constant and its arguments."""
+        args = []
+        while "app" in self.expr[i]:
+            app = self.expr[i]["app"]
+            args.append(app["arg"])
+            i = app["fn"]
+        return self.names[self.expr[i]["const"]["name"]], args[::-1]
+
+    def call(self, i, head, arity):
+        actual, args = self.spine(i)
+        if actual != head or len(args) != arity:
+            raise ValueError(f"expected {head}/{arity}, got {actual}/{len(args)}")
+        return args
+
+    def nat(self, i):
+        typ, literal, instance = self.call(i, "OfNat.ofNat", 3)
+        self.call(typ, "Nat", 0)
+        if self.call(instance, "instOfNatNat", 1) != [literal]:
+            raise ValueError("unexpected natural number instance")
+        digits = self.expr[literal]["natVal"]
+        # At most 256 binary64 words, i.e. 4933 decimal digits. Convert in
+        # chunks to avoid raising Python's process-wide int digit limit.
+        if not 1 <= len(digits) <= 4933 or not digits.isascii() or not digits.isdecimal():
+            raise ValueError("malformed or oversize natural number literal")
+        value = 0
+        for pos in range(0, len(digits), 512):
+            chunk = digits[pos:pos + 512]
+            value = value * 10**len(chunk) + int(chunk)
+        return value
+
+    def elements(self, expr, type_name):
+        # Only explicit List.append/cons/nil and block constants are allowed.
+        pending = [expr]
+        count = 0
+        while pending:
+            i = pending.pop()
+            head, args = self.spine(i)
+            if head == "List.append":
+                typ, left, right = args
+                pending.extend((right, left))
+            elif head == "List.cons":
+                typ, item, tail = args
+                yield item
+                count += 1
+                pending.append(tail)
+            elif head == "List.nil":
+                typ, = args
+            elif type_name == "Quantization.Score.Row" and head == f"ScoreReplay.block{count}" and not args:
+                pending.append(self.defs[head])
+                continue
+            else:
+                raise ValueError(f"invalid {type_name} list at index {count}")
+            self.call(typ, type_name, 0)
+
+    def recover(self, classes):
+        """Follow the statement, including offsets and block order, back to bytes."""
+        if self.checked is None:
+            raise ValueError("missing checked theorem")
+        nc, start, rows, summary = self.call(self.checked, "Quantization.Score.Checked", 4)
+        if self.nat(nc) != classes or self.nat(start) != 0:
+            raise ValueError("unexpected class count or starting offset")
+        self.call(rows, "ScoreReplay.items", 0)
+        self.call(summary, "ScoreReplay.result", 0)
+        out = {name: bytearray() for name in FILES}
+        widths = (classes * 8, classes * 8, 1, 1, 1)
+        for item in self.elements(self.defs["ScoreReplay.items"], "Quantization.Score.Row"):
+            row = self.call(item, "Quantization.Score.Row.mk", 5)
+            for name, width, field in zip(FILES, widths, row):
+                out[name].extend(self.nat(field).to_bytes(width, "little"))
+        fields = self.call(self.defs["ScoreReplay.result"], "Quantization.Score.Summary.mk", 7)
+        result = {k: self.nat(i) for k, i in zip(COUNTS, fields[:3])}
+        for key, i in zip(LISTS, fields[3:]):
+            result[key] = [self.nat(x) for x in self.elements(i, "Nat")]
+        return out, result
+
+
+def confirm_inputs(stream, classes, files, expected):
+    recovered, observed = Export(stream).recover(classes)
+    for name in FILES:
+        if recovered[name] != files[name]:
+            raise ValueError(f"exported theorem does not cover the exact bytes of {name}")
+    if observed != expected:
+        raise ValueError("exported theorem does not contain the expected summary")
