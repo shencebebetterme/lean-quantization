@@ -1,6 +1,6 @@
 name = "lean-quantization"
 version = "0.1.0"
-defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool", "qgreedy", "qorder", "qorderdual"]
+defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool", "qgreedy", "qorder", "qorderdual", "qserve"]
 
 [[lean_lib]]
 name = "Quantization"
@@ -34,3 +34,7 @@ root = "OrderMain"
 name = "qorderdual"
 srcDir = "examples/assignment"
 root = "ZeroMain"
+
+[[lean_exe]]
+name = "qserve"
+root = "ServingMain"

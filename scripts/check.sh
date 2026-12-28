@@ -6,6 +6,8 @@ lake --wfail build
 lake env lean -DwarningAsError=true tests/Laws.lean
 lake env lean -DwarningAsError=true tests/Linear.lean
 lake env lean -DwarningAsError=true tests/Pair.lean
+lake env lean -DwarningAsError=true tests/Serving.lean
+python3 tests/serving.py
 lake env lean -DwarningAsError=true examples/litert/Laws.lean
 lake env lean -DwarningAsError=true examples/litert/Proof.lean
 lake env lean -DwarningAsError=true examples/litert/Sensitivity.lean
@@ -24,7 +26,7 @@ lake env lean -DwarningAsError=true tests/Axioms.lean
 lake env lean -DwarningAsError=true examples/argmax/Rows.lean
 lake env lean -DwarningAsError=true examples/arc/Example.lean
 python3 examples/arc/test.py
-lake env leanchecker Quantization Main FitMain HeadMain OrderMain ZeroMain
+lake env leanchecker Quantization Main FitMain HeadMain OrderMain ZeroMain ServingMain
 python3 tests/reference.py
 python3 tests/probes.py
 python3 tests/decisions.py
