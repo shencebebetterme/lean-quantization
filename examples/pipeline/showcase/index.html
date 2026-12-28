@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>LeanFactory · AI 标准验证实验室</title>
+<style>
+:root {
+  --bg:#f3f5f3; --paper:#fff; --ink:#102d30; --muted:#4e6869; --light:#617678;
+  --teal:#006e60; --deep:#004e47; --pale:#e0f3ec; --paler:#eff8f4;
+  --rust:#a13716; --orange:#d8542d; --peach:#ffede2; --border:#d6e0dc;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Noto Sans CJK SC","Microsoft Yahei",sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:15px/1.58 var(--sans);-webkit-font-smoothing:antialiased}
+button,input {font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button {cursor:pointer;padding:0;border:0;background:none}
+a {color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid #3b74d5;outline-offset:3px}
+button:hover,a:hover{color:var(--deep)}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3,.hero p,.box,.note {text-wrap:pretty}
+h1 {font-size:clamp(32px,3vw,43px);font-weight:700;letter-spacing:-.045em;line-height:1.19;margin:8px 0 10px}
+:lang(zh-CN) h1 {letter-spacing:-.025em}
+h2 {font-size:19px;letter-spacing:-.025em;line-height:1.45}
+h3 {font-size:15px;line-height:1.5}
+b,strong{font-weight:650}
+svg {vertical-align:middle;flex-shrink:0}
+small {font-size:12px}
+code,.mono,.value,.kicker,output {font-family:var(--mono);font-variant-numeric:tabular-nums}
+code,.wrap {overflow-wrap:anywhere}
+.muted,.note {color:var(--muted)}
+.note {font-size:13px;line-height:1.61}
+.good {color:var(--teal)}
+.bad {color:var(--rust)}
+.flex {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.line {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stack {display:grid;gap:18px}
+.top {border-bottom:1px solid var(--border);background:var(--paper)}
+.frame {max-width:1220px;margin:auto;padding:0 40px}
+.brandrow {min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand {display:flex;align-items:center;font-size:20px;font-weight:700;letter-spacing:-.04em;gap:10px}
+.brand>span {border-left:1px solid var(--border);padding-left:17px;margin-left:8px;font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}
+#lang,.pill {padding:5px 12px;border:1px solid #cbdad5;border-radius:7px;background:var(--paper);font-size:13px;font-weight:550}
+#lang:hover,.pill:hover{border-color:var(--teal);background:var(--paler)}
+#offline {margin-right:10px;font-size:12px}
+nav {display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px 0 0;border-bottom:1px solid #c4d3cf}
+nav button {display:flex;align-items:center;justify-content:center;gap:11px;font-size:15px;color:var(--muted);font-weight:550;position:relative;padding:5px 0 17px}
+nav button small {font:12px var(--mono);color:var(--light)}
+nav button[aria-pressed=true]{color:var(--deep);font-weight:700}
+nav button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:3px;background:var(--teal)}
+nav button[aria-pressed=true] small {color:var(--teal)}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:30px;padding:23px 0 21px}
+.kicker {font-size:11.5px;line-height:1.4;letter-spacing:.065em;font-weight:600;color:var(--teal)}
+.hero p {font-size:15px;max-width:720px;color:var(--muted)}
+.summary {text-align:right;min-width:178px}
+.big {font-size:clamp(37px,4vw,54px);font-weight:660;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.13;display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.big.compact {font-size:clamp(27px,3vw,42px)}
+.summary small {display:block;color:var(--muted);margin-top:5px}
+.board {border:1px solid var(--border);border-radius:16px;background:var(--paper);box-shadow:0 3px 4px #0e39290a;overflow:clip}
+.bar {min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fbfcfb;padding:12px 26px;border-bottom:1px solid var(--border)}
+.seg {display:flex;align-items:center;gap:3px;padding:3px;border-radius:9px;background:#e7eeeb;max-width:100%}
+.seg button {padding:6px 13px;min-height:31px;font-size:13px;line-height:1.5;border-radius:6px;font-weight:550;color:var(--muted)}
+.seg button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #173d3724;color:var(--deep)}
+.seg button:hover {color:var(--deep)}
+.split {display:grid;grid-template-columns:1.05fr 1fr;min-height:395px}
+.split>section {min-width:0;display:flex;flex-direction:column;gap:18px;padding:26px 30px}
+.split>section+section {border-left:1px solid var(--border);background:linear-gradient(134deg,#fff 52%,#f9fcfb)}
+.tiny {font-size:12px;color:var(--muted)}
+.value {font-size:14px;letter-spacing:-.02em}
+.out {align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.out>div {background:#edf1f0;display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;border-radius:9px;min-width:0}
+.out>.good,.box.good{background:var(--pale)}
+.out>.bad,.box.bad {background:var(--peach)}
+.out span {font-size:12px;font-weight:550}
+.out strong {font-size:32px;font-weight:600;line-height:1.1;letter-spacing:-.055em;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.out small {font-size:11.5px}
+.box {padding:13px 16px;border-radius:9px;font-size:13px;line-height:1.65;background:var(--bg)}
+.box b {display:block;margin-bottom:3px;font-size:14px}
+.auto {margin-top:auto}
+.tag {font-size:12px;color:var(--deep);background:var(--pale);border-radius:4px;display:inline-flex;align-items:center;gap:5px;padding:3px 8px}
+.tag.bad {color:var(--rust);background:var(--peach)}
+.path {display:grid;gap:0;font-size:13px}
+.path .line {border-top:1px solid #e6ece9;min-height:37px;padding:6px 0}
+.path .line:first-child {border:0;padding-top:0}
+.path .line span:first-child{color:var(--muted)}
+.path code{text-align:right;font-size:13px}
+.path b{font-weight:650}
+.marks {display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.marks span {display:inline-flex;gap:7px;align-items:center}
+.mark {display:inline-block;width:10px;height:10px;border-radius:2px;background:#dbeae5}
+.mark.hot {background:#f68b5e}
+.mark.sel {background:var(--ink)}
+.mark.hiddenTie{background:#fbdfb0}
+.slide {display:flex;align-items:center;gap:13px;color:var(--muted);font-size:12px}
+input[type=range] {min-width:0;width:100%;margin:0;height:24px;accent-color:var(--teal);cursor:pointer}
+.field {display:grid;gap:6px;font-size:13px}
+.field output {font-size:17px;color:var(--ink);font-weight:600}
+.grid16 {display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.grid16 button {font:11.5px/1 var(--mono);height:18px;letter-spacing:-.055em;background:#e4efeb;border-radius:3px;color:#31504c;position:relative}
+.grid16 .hot{background:#ffa67e;color:#522000;font-weight:650}
+.grid16 button[aria-pressed=true] {background:var(--ink);color:white;box-shadow:0 0 0 2px white,0 0 0 4px var(--ink);z-index:1}
+.grid16 button:hover {background:var(--deep);color:white}
+.grid16 button:focus-visible {z-index:2}
+.mark.original{background:var(--teal)}
+.grid16 .hiddenTie {background:#fbdfb0;color:#684208}
+.grid16 .hiddenTie::before {content:"";position:absolute;right:2px;bottom:2px;width:3px;height:3px;background:currentColor}
+#mapcol {gap:14px}
+.preset {display:flex;gap:6px;flex-wrap:wrap}
+.preset button {background:var(--paper);padding:5px 11px;font-size:13px;border-radius:6px;border:1px solid var(--border)}
+.preset button[aria-pressed=true] {color:var(--teal);background:var(--paler);border-color:var(--teal)}
+.rules {font-size:13px;line-height:1.7;border-top:1px solid var(--border);padding-top:14px}
+.rules p {margin-top:6px;color:var(--muted)}
+.dots {display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.dots i {height:9px;border-radius:2px;background:#e2eee9}
+.dots .warn {background:var(--orange)}
+.dots .sel {box-shadow:0 0 0 2px var(--ink)}
+.smallMatrix {display:grid;grid-template-columns:39px repeat(4,1fr);align-items:center;gap:6px;width:min(100%,410px);margin:0 auto;text-align:center;font:13px var(--mono);color:var(--muted)}
+.smallMatrix button {min-height:47px;border-radius:6px;background:#edf2ef;position:relative;font-size:16px}
+.smallMatrix button[aria-pressed=true] {background:var(--teal);color:white;font-weight:600}
+.smallMatrix button.wrong {background:#ffddc8;color:var(--rust);box-shadow:inset 0 0 0 2px var(--orange)}
+.smallMatrix button:hover {box-shadow:inset 0 0 0 2px var(--deep)}
+.shards {display:grid;gap:8px}
+.shards button {display:grid;text-align:left;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:9px;border:1px solid var(--border)}
+.shards button[aria-pressed=true] {background:var(--paler);border-color:var(--teal);color:var(--deep)}
+.shards button b {font:16px var(--mono)}
+.shards button strong {font:13.5px var(--mono)}
+.band {height:10px;background:#e9efec;display:block;margin-top:5px;border-radius:2px}
+.band i {display:block;height:100%;background:#8ab8aa;border-radius:2px}
+.shards button[aria-pressed=true] .band i {background:var(--teal)}
+.range {background:var(--ink);color:#d8faed;border-radius:9px;padding:16px 18px;min-width:0}
+.range small {color:#a0cdbf}
+.range code {display:block;font-size:clamp(14px,1.4vw,19px);line-height:1.35;margin-top:6px}
+.slotrow {display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slotrow button {display:grid;gap:5px;padding:10px 0;font-size:14px;border:1px solid var(--border);border-radius:8px;color:var(--muted)}
+.slotrow button strong {font:600 21px var(--mono);color:var(--ink)}
+.slotrow button[aria-pressed=true] {background:var(--paler);border-color:var(--teal);color:var(--teal)}
+.bits {display:flex;gap:3px;margin-top:9px}
+.bits i {flex:1;min-width:0;padding:10px 0;border-radius:4px;font:13px var(--mono);text-align:center;background:#ebf0ee;color:#526a67}
+.bits .on {color:white;background:var(--teal)}
+.bits .off {color:white;background:var(--rust)}
+.bits .hidden {color:var(--rust);background:var(--peach);text-decoration:line-through}
+.bits.validity i:nth-child(8) {margin-right:7px}
+.bitLabels {display:flex;justify-content:space-around;font-size:12px;color:var(--muted);margin-top:4px}
+.foot {display:grid;grid-template-columns:1.05fr 1fr;gap:34px;margin:25px 0 34px}
+.foot>div {min-width:0}
+.foot h3 {font-size:14px;margin-bottom:8px}
+.foot p {font-size:13px;color:var(--muted);margin:3px 0 8px}
+.links {display:flex;flex-wrap:wrap;align-items:center;column-gap:17px;row-gap:5px}
+.links a {font-size:13px;font-weight:550}
+.cmd {position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e5ece8;border-radius:8px;min-width:0;padding:10px 10px 10px 13px}
+.cmd code {white-space:pre-wrap;font-size:12px;line-height:1.6;word-break:break-word}
+.cmd button{flex-shrink:0;font-size:12px;min-width:48px;padding:5px 7px;border-radius:6px;background:#fdfefd;color:var(--teal)}
+footer {border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 0 28px;font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:1060px){
+  .frame{padding:0 26px}
+  .split>section{padding:22px}
+  .grid16 button{font-size:10px}
+  .grid16{gap:2px}
+  .hero p{font-size:14px}
+  .out>div{padding:12px 9px}
+  .out span{font-size:11.5px}
+  .bar{padding:12px 22px}
+}
+@media(max-width:890px){
+  .split,.foot{grid-template-columns:minmax(0,1fr)}
+  .split>section+section {border-top:1px solid var(--border);border-left:0}
+  .split>section {padding:24px 28px}
+  .grid16 button{font-size:12px;height:21px}
+  .grid16{gap:3px}
+  .hero {gap:20px}
+  nav button{gap:7px;font-size:14px}
+  nav button small {display:none}
+  .bar .note{font-size:12px}
+  .summary {min-width:130px}
+  .out>div{padding:14px 15px}
+  .foot{gap:18px}
+  .board{border-radius:12px}
+}
+@media(max-width:650px){
+  .frame{padding:0 16px}
+  .brandrow{min-height:56px}
+  .brand{font-size:19px;gap:8px}
+  .brand>span,#offline{display:none}
+  nav {gap:6px;padding-top:12px}
+  nav button{font-size:12px;gap:4px;flex-direction:column;padding-bottom:10px;justify-content:flex-start}
+  .hero{grid-template-columns:1fr;gap:12px;padding:18px 0}
+  .hero p{font-size:13.5px}
+  h1{font-size:28px;line-height:1.3;margin:5px 0 6px}
+  .summary {text-align:left;display:flex;flex-wrap:wrap;align-items:center;gap:11px}
+  .big,.big.compact {font-size:28px;gap:8px}
+  .summary small {margin-top:0}
+  .big svg{width:23px}
+  .split>section{gap:15px;padding:18px 15px}
+  h2{font-size:17px}
+  .grid16 button{font-size:10px;height:19px}
+  .grid16{gap:2px}
+  .bar {padding:11px 14px;gap:7px;min-height:auto}
+  .bar .note{font-size:12px}
+  .seg button{font-size:12px;padding:6px 10px;min-height:34px}
+  .marks{gap:10px}
+  .out{gap:6px}
+  .out>div{padding:11px 8px}
+  .out strong{font-size:27px}
+  .out small{font-size:11px}
+  .path .line{gap:10px}
+  .path .line span:first-child{flex-shrink:0}
+  .path code{font-size:12px}
+  .shards button{padding:10px;gap:7px;grid-template-columns:24px 1fr auto}
+  .shards button strong{font-size:12px}
+  .bits{gap:2px}
+  .bits i{font-size:12px}
+  .bits.validity i:nth-child(8){margin-right:4px}
+  footer{flex-wrap:wrap}
+  .pill{font-size:12px;padding:5px 9px}
+}
+@media(max-width:510px){
+  .grid16 button{color:transparent!important;height:clamp(12px,3.65vw,18px)}
+  .grid16 .hot::after{content:"";position:absolute;inset:40% 25%;background:#81300f;border-radius:2px}
+  .grid16 button[aria-pressed=true]::after{content:"";position:absolute;inset:25%;background:white;border-radius:50%}
+  .grid16 button[aria-pressed=true]{box-shadow:0 0 0 1px white,0 0 0 3px var(--ink)}
+  .note,.box{font-size:12.5px}
+  .hero p{font-size:13px}
+  .smallMatrix button{min-height:44px}
+  .dots{gap:3px}
+}
+@media(max-width:370px){
+  .frame{padding:0 11px}
+  nav button{font-size:11px}
+  h1{font-size:25px}
+  .seg button{padding:6px 7px}
+  .out span{font-size:11px}
+  .split>section{padding:16px 11px}
+  .out>div{padding:10px 6px}
+  .path .line{flex-wrap:wrap;gap:3px}
+  .bits{gap:1.5px}
+  .preset button{font-size:12px}
+  #mapcol .pill{font-size:11px}
+}
+.compact-row{display:none}
+@media(max-width:890px){
+  .compact-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 10px;font-size:12px;color:var(--ink);background:var(--paler);border-radius:7px}
+  .compact-row span{display:flex;flex-direction:column;align-items:center}
+  .compact-row b{font:600 16px var(--mono)}
+}
+@media(max-width:650px){
+  .long-name{display:none}
+  .shards button .tiny{font-size:11px}
+  .out small,.shards button strong{overflow-wrap:anywhere}
+  .hero {padding:16px 0}
+  .bar{padding:10px 13px}
+  .seg button{min-height:35px}
+  .frame{overflow-wrap:anywhere}
+  .kicker{letter-spacing:.02em;font-size:11px}
+}
+@media(max-width:370px){
+  .frame{padding:0 10px}
+  .shards button strong{font-size:11px}
+  .seg button{font-size:11.6px}
+  .tiny{font-size:11px}
+  .preset button{min-height:36px}
+  .out small{font-size:10.5px}
+}
+.slide>span{flex-shrink:0;white-space:nowrap}
+@media(max-width:510px){.grid16 button{font-size:0}}
+@media(max-width:370px){.path code{max-width:100%}}
+@media(max-width:430px){nav button{font-size:11px}}
+@media(max-width:370px){nav button{font-size:10px;letter-spacing:-.03em}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="frame brandrow">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="#0b3c38"/>
+        <path d="M9 8v16h14" fill="none" stroke="#fff" stroke-width="3.2"/>
+        <path d="M14 14l3.6 3.6L24.8 9" fill="none" stroke="#75e1bb" stroke-width="3.1"/>
+      </svg>
+      LeanFactory<span id="brand"></span>
+    </div>
+    <div class="flex"><span id="offline" class="muted"></span><button id="lang" type="button"></button></div>
+  </div>
+</header>
+<main class="frame">
+  <nav id="nav"></nav>
+  <div class="hero" id="hero"></div>
+  <article class="board">
+    <div class="bar" id="bar"></div>
+    <div class="split" id="panel"></div>
+  </article>
+  <div class="foot" id="evidence-links"></div>
+  <footer><span id="scope"></span><a id="source" target="_blank" rel="noopener"></a></footer>
+  <noscript>请启用 JavaScript 以浏览本地实验。 Enable JavaScript to inspect the offline examples.</noscript>
+</main>
+<script type="application/json" id="evidence">
+{"arrow":{"length":3,"null_count":1,"offset":7,"ok":true,"trace":[{"bytes":[2,3],"index":7,"valid":true,"validity_bit":[0,7]},{"bytes":[3,5],"index":8,"valid":false,"validity_bit":[1,0]},{"bytes":[5,5],"index":9,"valid":true,"validity_bit":[1,1]}],"values":["41",null,""]},"changed":[[-128,-127,0,1,0],[-127,-126,1,0,1],[-125,-123,0,1,0],[-124,-123,0,1,0],[-123,-122,1,0,1],[-121,-119,0,1,0],[-120,-119,0,1,0],[-119,-118,1,0,1],[-117,-115,0,1,0],[-116,-115,0,1,0],[-115,-114,1,0,1],[-113,-111,0,1,0],[-112,-111,0,1,0],[-111,-110,1,0,1],[-109,-107,0,1,0],[-108,-107,0,1,0],[-107,-106,1,0,1],[-105,-103,0,1,0],[-104,-103,0,1,0],[-103,-102,1,0,1],[-101,-99,0,1,0],[-100,-99,0,1,0],[-99,-98,1,0,1],[-97,-95,0,1,0],[-96,-95,0,1,0],[-95,-94,1,0,1],[-93,-91,0,1,0],[-92,-91,0,1,0],[-91,-90,1,0,1],[-89,-87,0,1,0],[-88,-87,0,1,0],[-87,-86,1,0,1],[-85,-83,0,1,0],[-84,-83,0,1,0],[-83,-82,1,0,1],[-81,-79,0,1,0],[-80,-79,0,1,0],[-79,-78,1,0,1],[-77,-75,0,1,0],[-76,-75,0,1,0],[-75,-74,1,0,1],[-73,-71,0,1,0],[-72,-71,0,1,0],[-71,-70,1,0,1],[-69,-67,0,1,0],[-68,-67,0,1,0],[-67,-66,1,0,1],[-65,-63,0,1,0],[-64,-63,0,1,0],[-63,-62,1,0,1],[-61,-59,0,1,0],[-60,-59,0,1,0],[-59,-58,1,0,1],[-57,-55,0,1,0],[-56,-55,0,1,0],[-55,-54,1,0,1],[-53,-51,0,1,0],[-52,-51,0,1,0],[-51,-50,1,0,1],[-49,-47,0,1,0],[-48,-47,0,1,0],[-47,-46,1,0,1],[-45,-43,0,1,0],[-44,-43,0,1,0],[-43,-42,1,0,1],[-41,-39,0,1,0],[-40,-39,0,1,0],[-39,-38,1,0,1],[-37,-35,0,1,0],[-36,-35,0,1,0],[-35,-34,1,0,1],[-33,-31,0,1,0],[-32,-31,0,1,0],[-31,-30,1,0,1],[-29,-27,0,1,0],[-28,-27,0,1,0],[-27,-26,1,0,1],[-25,-23,0,1,0],[-24,-23,0,1,0],[-23,-22,1,0,1],[-21,-19,0,1,0],[-20,-19,0,1,0],[-19,-18,1,0,1],[-17,-15,0,1,0],[-16,-15,0,1,0],[-15,-14,1,0,1],[-13,-11,0,1,0],[-12,-11,0,1,0],[-11,-10,1,0,1],[-9,-7,0,1,0],[-8,-7,0,1,0],[-7,-6,1,0,1],[-5,-3,0,1,0],[-4,-3,0,1,0],[-3,-2,1,0,1],[-1,1,0,1,0],[0,1,0,1,0],[1,2,1,0,1],[3,5,0,1,0],[4,5,0,1,0],[5,6,1,0,1],[7,9,0,1,0],[8,9,0,1,0],[9,10,1,0,1],[11,13,0,1,0],[12,13,0,1,0],[13,14,1,0,1],[15,17,0,1,0],[16,17,0,1,0],[17,18,1,0,1],[19,21,0,1,0],[20,21,0,1,0],[21,22,1,0,1],[23,25,0,1,0],[24,25,0,1,0],[25,26,1,0,1],[27,29,0,1,0],[28,29,0,1,0],[29,30,1,0,1],[31,33,0,1,0],[32,33,0,1,0],[33,34,1,0,1],[35,37,0,1,0],[36,37,0,1,0],[37,38,1,0,1],[39,41,0,1,0],[40,41,0,1,0],[41,42,1,0,1],[43,45,0,1,0],[44,45,0,1,0],[45,46,1,0,1],[47,49,0,1,0],[48,49,0,1,0],[49,50,1,0,1],[51,53,0,1,0],[52,53,0,1,0],[53,54,1,0,1],[55,57,0,1,0],[56,57,0,1,0],[57,58,1,0,1],[59,61,0,1,0],[60,61,0,1,0],[61,62,1,0,1],[63,65,0,1,0],[64,65,0,1,0],[65,66,1,0,1],[67,69,0,1,0],[68,69,0,1,0],[69,70,1,0,1],[71,73,0,1,0],[72,73,0,1,0],[73,74,1,0,1],[75,77,0,1,0],[76,77,0,1,0],[77,78,1,0,1],[79,81,0,1,0],[80,81,0,1,0],[81,82,1,0,1],[83,85,0,1,0],[84,85,0,1,0],[85,86,1,0,1],[87,89,0,1,0],[88,89,0,1,0],[89,90,1,0,1],[91,93,0,1,0],[92,93,0,1,0],[93,94,1,0,1],[95,97,0,1,0],[96,97,0,1,0],[97,98,1,0,1],[99,101,0,1,0],[100,101,0,1,0],[101,102,1,0,1],[103,105,0,1,0],[104,105,0,1,0],[105,106,1,0,1],[107,109,0,1,0],[108,109,0,1,0],[109,110,1,0,1],[111,113,0,1,0],[112,113,0,1,0],[113,114,1,0,1],[115,117,0,1,0],[116,117,0,1,0],[117,118,1,0,1],[119,121,0,1,0],[120,121,0,1,0],[121,122,1,0,1],[123,125,0,1,0],[124,125,0,1,0],[125,126,1,0,1]],"dot":{"bad":{"after_input":[0,0,0,1],"before_input":[0,0,1,0],"canonical":[0,0,1,0],"side":"rhs"},"total":17179869184},"model":{"indexBytes":27752,"shards":[[3945441440,9376,82,0,1090004128],[3864726352,11088,97,10,11088],[3864726424,11160,97,15,271592344],[3556377672,7240,63,23,1225792584]]},"offsets":[128,6],"profiles":[{"args":["1073741824","31","0","0"],"different":64,"events":[-127,-123,-119,-115,-111,-107,-103,-99,-95,-91,-87,-83,-79,-75,-71,-67,-63,-59,-55,-51,-47,-43,-39,-35,-31,-27,-23,-19,-15,-11,-7,-3,1,5,9,13,17,21,25,29,33,37,41,45,49,53,57,61,65,69,73,77,81,85,89,93,97,101,105,109,113,117,121,125],"hidden":0,"rows":[[-128,-64,-64,-64],[-127,-64,-63,-64],[-126,-63,-63,-63],[-125,-62,-62,-62],[-124,-62,-62,-62],[-123,-62,-61,-62],[-122,-61,-61,-61],[-121,-60,-60,-60],[-120,-60,-60,-60],[-119,-60,-59,-60],[-118,-59,-59,-59],[-117,-58,-58,-58],[-116,-58,-58,-58],[-115,-58,-57,-58],[-114,-57,-57,-57],[-113,-56,-56,-56],[-112,-56,-56,-56],[-111,-56,-55,-56],[-110,-55,-55,-55],[-109,-54,-54,-54],[-108,-54,-54,-54],[-107,-54,-53,-54],[-106,-53,-53,-53],[-105,-52,-52,-52],[-104,-52,-52,-52],[-103,-52,-51,-52],[-102,-51,-51,-51],[-101,-50,-50,-50],[-100,-50,-50,-50],[-99,-50,-49,-50],[-98,-49,-49,-49],[-97,-48,-48,-48],[-96,-48,-48,-48],[-95,-48,-47,-48],[-94,-47,-47,-47],[-93,-46,-46,-46],[-92,-46,-46,-46],[-91,-46,-45,-46],[-90,-45,-45,-45],[-89,-44,-44,-44],[-88,-44,-44,-44],[-87,-44,-43,-44],[-86,-43,-43,-43],[-85,-42,-42,-42],[-84,-42,-42,-42],[-83,-42,-41,-42],[-82,-41,-41,-41],[-81,-40,-40,-40],[-80,-40,-40,-40],[-79,-40,-39,-40],[-78,-39,-39,-39],[-77,-38,-38,-38],[-76,-38,-38,-38],[-75,-38,-37,-38],[-74,-37,-37,-37],[-73,-36,-36,-36],[-72,-36,-36,-36],[-71,-36,-35,-36],[-70,-35,-35,-35],[-69,-34,-34,-34],[-68,-34,-34,-34],[-67,-34,-33,-34],[-66,-33,-33,-33],[-65,-32,-32,-32],[-64,-32,-32,-32],[-63,-32,-31,-32],[-62,-31,-31,-31],[-61,-30,-30,-30],[-60,-30,-30,-30],[-59,-30,-29,-30],[-58,-29,-29,-29],[-57,-28,-28,-28],[-56,-28,-28,-28],[-55,-28,-27,-28],[-54,-27,-27,-27],[-53,-26,-26,-26],[-52,-26,-26,-26],[-51,-26,-25,-26],[-50,-25,-25,-25],[-49,-24,-24,-24],[-48,-24,-24,-24],[-47,-24,-23,-24],[-46,-23,-23,-23],[-45,-22,-22,-22],[-44,-22,-22,-22],[-43,-22,-21,-22],[-42,-21,-21,-21],[-41,-20,-20,-20],[-40,-20,-20,-20],[-39,-20,-19,-20],[-38,-19,-19,-19],[-37,-18,-18,-18],[-36,-18,-18,-18],[-35,-18,-17,-18],[-34,-17,-17,-17],[-33,-16,-16,-16],[-32,-16,-16,-16],[-31,-16,-15,-16],[-30,-15,-15,-15],[-29,-14,-14,-14],[-28,-14,-14,-14],[-27,-14,-13,-14],[-26,-13,-13,-13],[-25,-12,-12,-12],[-24,-12,-12,-12],[-23,-12,-11,-12],[-22,-11,-11,-11],[-21,-10,-10,-10],[-20,-10,-10,-10],[-19,-10,-9,-10],[-18,-9,-9,-9],[-17,-8,-8,-8],[-16,-8,-8,-8],[-15,-8,-7,-8],[-14,-7,-7,-7],[-13,-6,-6,-6],[-12,-6,-6,-6],[-11,-6,-5,-6],[-10,-5,-5,-5],[-9,-4,-4,-4],[-8,-4,-4,-4],[-7,-4,-3,-4],[-6,-3,-3,-3],[-5,-2,-2,-2],[-4,-2,-2,-2],[-3,-2,-1,-2],[-2,-1,-1,-1],[-1,0,0,0],[0,0,0,0],[1,0,1,0],[2,1,1,1],[3,2,2,2],[4,2,2,2],[5,2,3,2],[6,3,3,3],[7,4,4,4],[8,4,4,4],[9,4,5,4],[10,5,5,5],[11,6,6,6],[12,6,6,6],[13,6,7,6],[14,7,7,7],[15,8,8,8],[16,8,8,8],[17,8,9,8],[18,9,9,9],[19,10,10,10],[20,10,10,10],[21,10,11,10],[22,11,11,11],[23,12,12,12],[24,12,12,12],[25,12,13,12],[26,13,13,13],[27,14,14,14],[28,14,14,14],[29,14,15,14],[30,15,15,15],[31,16,16,16],[32,16,16,16],[33,16,17,16],[34,17,17,17],[35,18,18,18],[36,18,18,18],[37,18,19,18],[38,19,19,19],[39,20,20,20],[40,20,20,20],[41,20,21,20],[42,21,21,21],[43,22,22,22],[44,22,22,22],[45,22,23,22],[46,23,23,23],[47,24,24,24],[48,24,24,24],[49,24,25,24],[50,25,25,25],[51,26,26,26],[52,26,26,26],[53,26,27,26],[54,27,27,27],[55,28,28,28],[56,28,28,28],[57,28,29,28],[58,29,29,29],[59,30,30,30],[60,30,30,30],[61,30,31,30],[62,31,31,31],[63,32,32,32],[64,32,32,32],[65,32,33,32],[66,33,33,33],[67,34,34,34],[68,34,34,34],[69,34,35,34],[70,35,35,35],[71,36,36,36],[72,36,36,36],[73,36,37,36],[74,37,37,37],[75,38,38,38],[76,38,38,38],[77,38,39,38],[78,39,39,39],[79,40,40,40],[80,40,40,40],[81,40,41,40],[82,41,41,41],[83,42,42,42],[84,42,42,42],[85,42,43,42],[86,43,43,43],[87,44,44,44],[88,44,44,44],[89,44,45,44],[90,45,45,45],[91,46,46,46],[92,46,46,46],[93,46,47,46],[94,47,47,47],[95,48,48,48],[96,48,48,48],[97,48,49,48],[98,49,49,49],[99,50,50,50],[100,50,50,50],[101,50,51,50],[102,51,51,51],[103,52,52,52],[104,52,52,52],[105,52,53,52],[106,53,53,53],[107,54,54,54],[108,54,54,54],[109,54,55,54],[110,55,55,55],[111,56,56,56],[112,56,56,56],[113,56,57,56],[114,57,57,57],[115,58,58,58],[116,58,58,58],[117,58,59,58],[118,59,59,59],[119,60,60,60],[120,60,60,60],[121,60,61,60],[122,61,61,61],[123,62,62,62],[124,62,62,62],[125,62,63,62],[126,63,63,63],[127,64,64,64]]},{"args":["1073741824","31","0","127"],"different":32,"events":[-127,-123,-119,-115,-111,-107,-103,-99,-95,-91,-87,-83,-79,-75,-71,-67,-63,-59,-55,-51,-47,-43,-39,-35,-31,-27,-23,-19,-15,-11,-7,-3,1],"hidden":32,"rows":[[-128,63,63,63],[-127,63,64,63],[-126,64,64,64],[-125,65,65,65],[-124,65,65,65],[-123,65,66,65],[-122,66,66,66],[-121,67,67,67],[-120,67,67,67],[-119,67,68,67],[-118,68,68,68],[-117,69,69,69],[-116,69,69,69],[-115,69,70,69],[-114,70,70,70],[-113,71,71,71],[-112,71,71,71],[-111,71,72,71],[-110,72,72,72],[-109,73,73,73],[-108,73,73,73],[-107,73,74,73],[-106,74,74,74],[-105,75,75,75],[-104,75,75,75],[-103,75,76,75],[-102,76,76,76],[-101,77,77,77],[-100,77,77,77],[-99,77,78,77],[-98,78,78,78],[-97,79,79,79],[-96,79,79,79],[-95,79,80,79],[-94,80,80,80],[-93,81,81,81],[-92,81,81,81],[-91,81,82,81],[-90,82,82,82],[-89,83,83,83],[-88,83,83,83],[-87,83,84,83],[-86,84,84,84],[-85,85,85,85],[-84,85,85,85],[-83,85,86,85],[-82,86,86,86],[-81,87,87,87],[-80,87,87,87],[-79,87,88,87],[-78,88,88,88],[-77,89,89,89],[-76,89,89,89],[-75,89,90,89],[-74,90,90,90],[-73,91,91,91],[-72,91,91,91],[-71,91,92,91],[-70,92,92,92],[-69,93,93,93],[-68,93,93,93],[-67,93,94,93],[-66,94,94,94],[-65,95,95,95],[-64,95,95,95],[-63,95,96,95],[-62,96,96,96],[-61,97,97,97],[-60,97,97,97],[-59,97,98,97],[-58,98,98,98],[-57,99,99,99],[-56,99,99,99],[-55,99,100,99],[-54,100,100,100],[-53,101,101,101],[-52,101,101,101],[-51,101,102,101],[-50,102,102,102],[-49,103,103,103],[-48,103,103,103],[-47,103,104,103],[-46,104,104,104],[-45,105,105,105],[-44,105,105,105],[-43,105,106,105],[-42,106,106,106],[-41,107,107,107],[-40,107,107,107],[-39,107,108,107],[-38,108,108,108],[-37,109,109,109],[-36,109,109,109],[-35,109,110,109],[-34,110,110,110],[-33,111,111,111],[-32,111,111,111],[-31,111,112,111],[-30,112,112,112],[-29,113,113,113],[-28,113,113,113],[-27,113,114,113],[-26,114,114,114],[-25,115,115,115],[-24,115,115,115],[-23,115,116,115],[-22,116,116,116],[-21,117,117,117],[-20,117,117,117],[-19,117,118,117],[-18,118,118,118],[-17,119,119,119],[-16,119,119,119],[-15,119,120,119],[-14,120,120,120],[-13,121,121,121],[-12,121,121,121],[-11,121,122,121],[-10,122,122,122],[-9,123,123,123],[-8,123,123,123],[-7,123,124,123],[-6,124,124,124],[-5,125,125,125],[-4,125,125,125],[-3,125,126,125],[-2,126,126,126],[-1,127,127,127],[0,127,127,127],[1,127,127,127],[2,127,127,127],[3,127,127,127],[4,127,127,127],[5,127,127,127],[6,127,127,127],[7,127,127,127],[8,127,127,127],[9,127,127,127],[10,127,127,127],[11,127,127,127],[12,127,127,127],[13,127,127,127],[14,127,127,127],[15,127,127,127],[16,127,127,127],[17,127,127,127],[18,127,127,127],[19,127,127,127],[20,127,127,127],[21,127,127,127],[22,127,127,127],[23,127,127,127],[24,127,127,127],[25,127,127,127],[26,127,127,127],[27,127,127,127],[28,127,127,127],[29,127,127,127],[30,127,127,127],[31,127,127,127],[32,127,127,127],[33,127,127,127],[34,127,127,127],[35,127,127,127],[36,127,127,127],[37,127,127,127],[38,127,127,127],[39,127,127,127],[40,127,127,127],[41,127,127,127],[42,127,127,127],[43,127,127,127],[44,127,127,127],[45,127,127,127],[46,127,127,127],[47,127,127,127],[48,127,127,127],[49,127,127,127],[50,127,127,127],[51,127,127,127],[52,127,127,127],[53,127,127,127],[54,127,127,127],[55,127,127,127],[56,127,127,127],[57,127,127,127],[58,127,127,127],[59,127,127,127],[60,127,127,127],[61,127,127,127],[62,127,127,127],[63,127,127,127],[64,127,127,127],[65,127,127,127],[66,127,127,127],[67,127,127,127],[68,127,127,127],[69,127,127,127],[70,127,127,127],[71,127,127,127],[72,127,127,127],[73,127,127,127],[74,127,127,127],[75,127,127,127],[76,127,127,127],[77,127,127,127],[78,127,127,127],[79,127,127,127],[80,127,127,127],[81,127,127,127],[82,127,127,127],[83,127,127,127],[84,127,127,127],[85,127,127,127],[86,127,127,127],[87,127,127,127],[88,127,127,127],[89,127,127,127],[90,127,127,127],[91,127,127,127],[92,127,127,127],[93,127,127,127],[94,127,127,127],[95,127,127,127],[96,127,127,127],[97,127,127,127],[98,127,127,127],[99,127,127,127],[100,127,127,127],[101,127,127,127],[102,127,127,127],[103,127,127,127],[104,127,127,127],[105,127,127,127],[106,127,127,127],[107,127,127,127],[108,127,127,127],[109,127,127,127],[110,127,127,127],[111,127,127,127],[112,127,127,127],[113,127,127,127],[114,127,127,127],[115,127,127,127],[116,127,127,127],[117,127,127,127],[118,127,127,127],[119,127,127,127],[120,127,127,127],[121,127,127,127],[122,127,127,127],[123,127,127,127],[124,127,127,127],[125,127,127,127],[126,127,127,127],[127,127,127,127]]},{"args":["1073741824","38","-1","127"],"different":0,"events":[127],"hidden":1,"rows":[[-128,127,127,127],[-127,127,127,127],[-126,127,127,127],[-125,127,127,127],[-124,127,127,127],[-123,127,127,127],[-122,127,127,127],[-121,127,127,127],[-120,127,127,127],[-119,127,127,127],[-118,127,127,127],[-117,127,127,127],[-116,127,127,127],[-115,127,127,127],[-114,127,127,127],[-113,127,127,127],[-112,127,127,127],[-111,127,127,127],[-110,127,127,127],[-109,127,127,127],[-108,127,127,127],[-107,127,127,127],[-106,127,127,127],[-105,127,127,127],[-104,127,127,127],[-103,127,127,127],[-102,127,127,127],[-101,127,127,127],[-100,127,127,127],[-99,127,127,127],[-98,127,127,127],[-97,127,127,127],[-96,127,127,127],[-95,127,127,127],[-94,127,127,127],[-93,127,127,127],[-92,127,127,127],[-91,127,127,127],[-90,127,127,127],[-89,127,127,127],[-88,127,127,127],[-87,127,127,127],[-86,127,127,127],[-85,127,127,127],[-84,127,127,127],[-83,127,127,127],[-82,127,127,127],[-81,127,127,127],[-80,127,127,127],[-79,127,127,127],[-78,127,127,127],[-77,127,127,127],[-76,127,127,127],[-75,127,127,127],[-74,127,127,127],[-73,127,127,127],[-72,127,127,127],[-71,127,127,127],[-70,127,127,127],[-69,127,127,127],[-68,127,127,127],[-67,127,127,127],[-66,127,127,127],[-65,127,127,127],[-64,127,127,127],[-63,127,127,127],[-62,127,127,127],[-61,127,127,127],[-60,127,127,127],[-59,127,127,127],[-58,127,127,127],[-57,127,127,127],[-56,127,127,127],[-55,127,127,127],[-54,127,127,127],[-53,127,127,127],[-52,127,127,127],[-51,127,127,127],[-50,127,127,127],[-49,127,127,127],[-48,127,127,127],[-47,127,127,127],[-46,127,127,127],[-45,127,127,127],[-44,127,127,127],[-43,127,127,127],[-42,127,127,127],[-41,127,127,127],[-40,127,127,127],[-39,127,127,127],[-38,127,127,127],[-37,127,127,127],[-36,127,127,127],[-35,127,127,127],[-34,127,127,127],[-33,127,127,127],[-32,127,127,127],[-31,127,127,127],[-30,127,127,127],[-29,127,127,127],[-28,127,127,127],[-27,127,127,127],[-26,127,127,127],[-25,127,127,127],[-24,127,127,127],[-23,127,127,127],[-22,127,127,127],[-21,127,127,127],[-20,127,127,127],[-19,127,127,127],[-18,127,127,127],[-17,127,127,127],[-16,127,127,127],[-15,127,127,127],[-14,127,127,127],[-13,127,127,127],[-12,127,127,127],[-11,127,127,127],[-10,127,127,127],[-9,127,127,127],[-8,127,127,127],[-7,127,127,127],[-6,127,127,127],[-5,127,127,127],[-4,127,127,127],[-3,127,127,127],[-2,127,127,127],[-1,127,127,127],[0,127,127,127],[1,127,127,127],[2,127,127,127],[3,127,127,127],[4,127,127,127],[5,127,127,127],[6,127,127,127],[7,127,127,127],[8,127,127,127],[9,127,127,127],[10,127,127,127],[11,127,127,127],[12,127,127,127],[13,127,127,127],[14,127,127,127],[15,127,127,127],[16,127,127,127],[17,127,127,127],[18,127,127,127],[19,127,127,127],[20,127,127,127],[21,127,127,127],[22,127,127,127],[23,127,127,127],[24,127,127,127],[25,127,127,127],[26,127,127,127],[27,127,127,127],[28,127,127,127],[29,127,127,127],[30,127,127,127],[31,127,127,127],[32,127,127,127],[33,127,127,127],[34,127,127,127],[35,127,127,127],[36,127,127,127],[37,127,127,127],[38,127,127,127],[39,127,127,127],[40,127,127,127],[41,127,127,127],[42,127,127,127],[43,127,127,127],[44,127,127,127],[45,127,127,127],[46,127,127,127],[47,127,127,127],[48,127,127,127],[49,127,127,127],[50,127,127,127],[51,127,127,127],[52,127,127,127],[53,127,127,127],[54,127,127,127],[55,127,127,127],[56,127,127,127],[57,127,127,127],[58,127,127,127],[59,127,127,127],[60,127,127,127],[61,127,127,127],[62,127,127,127],[63,127,127,127],[64,127,127,127],[65,127,127,127],[66,127,127,127],[67,127,127,127],[68,127,127,127],[69,127,127,127],[70,127,127,127],[71,127,127,127],[72,127,127,127],[73,127,127,127],[74,127,127,127],[75,127,127,127],[76,127,127,127],[77,127,127,127],[78,127,127,127],[79,127,127,127],[80,127,127,127],[81,127,127,127],[82,127,127,127],[83,127,127,127],[84,127,127,127],[85,127,127,127],[86,127,127,127],[87,127,127,127],[88,127,127,127],[89,127,127,127],[90,127,127,127],[91,127,127,127],[92,127,127,127],[93,127,127,127],[94,127,127,127],[95,127,127,127],[96,127,127,127],[97,127,127,127],[98,127,127,127],[99,127,127,127],[100,127,127,127],[101,127,127,127],[102,127,127,127],[103,127,127,127],[104,127,127,127],[105,127,127,127],[106,127,127,127],[107,127,127,127],[108,127,127,127],[109,127,127,127],[110,127,127,127],[111,127,127,127],[112,127,127,127],[113,127,127,127],[114,127,127,127],[115,127,127,127],[116,127,127,127],[117,127,127,127],[118,127,127,127],[119,127,127,127],[120,127,127,127],[121,127,127,127],[122,127,127,127],[123,127,127,127],[124,127,127,127],[125,127,127,127],[126,127,127,127],[127,127,127,127]]}],"row":1}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const db = JSON.parse($('evidence').textContent);
+const names = ['quantization','stablehlo','safetensors','arrow'];
+const root = 'https://github.com/shencebebetterme/lean-';
+const t = (cn,en) => state.lang === 'zh' ? cn : en;
+const param = new URLSearchParams(location.hash.slice(1));
+const state = {
+  lang:param.get('lang')==='en'?'en':'zh',
+  tab:Math.max(0,names.indexOf(param.get('tab'))),
+  mode:0, x:-3, sat:0, a:1, b:2, fx:127, n:db.dot.bad.canonical[2], d:db.dot.bad.canonical[3],
+  bad:1, shard:0, slot:db.row, mask:1, hidden:0
+};
+const number = n => n.toLocaleString('en-US');
+const signed = n => String(n).replace('-','−');
+const svg = (body,w=19,h=19,view="0 0 24 24") => `<svg aria-hidden="true" width="${w}" height="${h}" viewBox="${view}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const arrow = svg('<path d="M2 12h27m-8-8 8 8-8 8"/>',34,25,'0 0 32 24');
+const icons = [
+  '<path d="M3 19h5v-5h6V9h7M3 4v15h18"/>',
+  '<path d="M12 2l9 5v10l-9 5-9-5V7l9-5Zm0 20V12M3 7l9 5 9-5M8 4.3l9 5"/>',
+  '<path d="M5 3h11l4 4v14H5zm10 0v5h5m-11 5h7m-7 4h4"/>',
+  '<path d="M3 4h7v16H3zm11 0h7v16h-7M3 10h7m4 4h7"/>'
+].map(path => svg(path));
+function btn(act,value,label,on=null,cls='') {
+  const attr=on===null?'':' aria-pressed="'+Boolean(on)+'"';
+  return `<button type="button" id="${act}-${value}" class="${cls}" data-act="${act}" data-val="${value}"${attr}>${label}</button>`;
+}
+function segment(act,labels,active,label) {
+  return `<div class="seg" role="group" aria-label="${label}">${labels.map((s,i)=>btn(act,i,s,active===i)).join('')}</div>`;
+}
+function title(kicker,headline,desc,stat,caption,small=false) {
+  $('hero').innerHTML=`<div><div class="kicker">${kicker}</div><h1>${headline}</h1><p>${desc}</p></div>
+    <div class="summary"><div class="big ${small?'compact':''}">${stat}</div><small>${caption}</small></div>`;
+}
+const change = (v,w) => `<span class="bad">${v}</span>${arrow}<span class="good">${w}</span>`;
+const tag = (s,bad=false) => `<span class="tag ${bad?'bad':''}">${s}</span>`;
+const note = (b,p,cls='') => `<div class="box ${cls}"><b>${b}</b>${p}</div>`;
+const path = rows => `<div class="path">${rows.map(([key,val])=>`<div class="line"><span>${key}</span><code>${val}</code></div>`).join('')}</div>`;
+const results = rows => `<div class="out">${rows.map(([key,val,caption,cls=''])=>`<div class="${cls}"><span>${key}</span><strong>${val}</strong><small>${caption}</small></div>`).join('')}</div>`;
+const marker = (cls,label) => `<span><i class="mark ${cls}"></i>${label}</span>`;
+function slider(id,label,val){
+  return `<label class="field" for="${id}"><span class="line"><b>${label}</b><output id="o-${id}">${signed(val)}</output></span>
+    <span class="slide"><span>−128</span><input type="range" id="${id}" min="-128" max="127" value="${val}" step="1"><span>127</span></span></label>`;
+}
+function refs(detail,proof,proofLabel,cmd,extra,extraLabel,exit=0){
+  const repo = root+names[state.tab], tree = repo+'/blob/main/';
+  const link = (url,label) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
+  $('evidence-links').innerHTML = `<div><h3>${t('证明范围','What is proved')}</h3><p>${detail}</p>
+    <div class="links">${link(tree+proof,proofLabel)} ${link(extra.startsWith('https://')?extra:tree+extra,extraLabel)} ${link(repo,'GitHub')}</div></div>
+    <div><h3>${t('在仓库根目录复现','Reproduce from the repository root')} · <span class="mono">lean-${names[state.tab]}</span></h3>
+    ${exit===1?'<p>'+t('预期退出码为 1，表示检出了差异。','Expected exit 1 when a difference is detected.')+'</p>':''}<div class="cmd"><code id="command"></code>${btn('copy',0,t('复制','Copy'))}</div></div>`;
+  $('command').textContent = cmd;
+}
+function render(){
+  document.documentElement.lang=t("zh-CN","en");
+  document.title = 'LeanFactory · '+t('AI 标准验证实验室','AI Standards Lab');
+  $('brand').textContent=t('AI 标准验证实验室','AI Standards Lab');
+  $('offline').textContent=t('离线样本  /  Lean 4.35.0','Offline evidence  /  Lean 4.35.0');
+  $('lang').textContent=t('English','简体中文');
+  $('nav').ariaLabel=t('选择项目','Choose a project');
+  $('nav').innerHTML=[t('量化转换','Quantization'),'StableHLO','Safetensors','<span class="long-name">Apache </span>Arrow'].map((name,i)=>
+    btn('tab',i,`<small>0${i+1}</small>${icons[i]}<span>${name}</span>`,state.tab===i)).join('');
+  $('scope').textContent=t('页面使用已记录的检查结果。索引从 0 开始，代码链接需要仓库访问权限。','Recorded checks and local calculations. Indices start at zero. Repository links require access.');
+  $('source').textContent=t('跨库证明与复现步骤 ↗','Cross-project proof and replay ↗');
+  $('source').href=root+'quantization/blob/main/examples/pipeline/README.md';
+  [quantization,stablehlo,safetensors,arrowView][state.tab]();
+}
+
+function quantization() {
+  const mode=state.mode, q=db.profiles[state.sat];
+  const labels=[t('追踪字节','Trace a byte'),t('分类决策','ArgMax'),t('饱和标志','RVV flags')];
+  $('bar').innerHTML=segment('mode',labels,mode,t('选择实验','Choose an experiment'))+
+    (mode===0 ? segment('sat',['ZP = 0','ZP = 127'],state.sat,t('输出零点','Output zero point')) :
+      `<span class="note">${mode===1 ? t('并列时取第一个下标','First index wins ties'):'vxrm · vxsat'}</span>`);
+  if(mode===1) return argmax();
+  if(mode===2) return flags();
+  title('INT8   /   ONNX 23   →   TOSA 1.0.2',
+    t('除以 2，哪些字节会变？','Which bytes change after division by two?'),
+    state.sat?t('输出零点为 127。饱和裁剪掩盖了 32 个差异，另外 32 个仍会改变输出。','At output zero point 127, clipping hides 32 differences. The other 32 remain visible.'):
+      t('中点处 ONNX 取偶数，TOSA 单次舍入取较大整数。选择一个输入，追踪它的文件位置和输出。','ONNX rounds ties to even. TOSA single rounding takes the higher integer. Select an input to trace it to the original file.'),
+    change(q.different,0),t('256 个编码中的输出差异 · 修正前后','Mismatches in 256 codes, before and after repair'));
+  $('panel').innerHTML=`<section id="mapcol">
+    <div class="line"><h2>${t('16 × 16 输出网格','16 × 16 output grid')}</h2>${btn('next',0,t('下一个差异 →','Next mismatch →'),null,'pill')}</div>
+    <div class="compact-row" id="compact"></div>
+    <div class="grid16" id="grid" role="group" aria-label="${t('有符号输入编码。使用方向键移动。','Signed input codes. Use arrow keys to move.')}">
+    ${q.rows.map(([x,o,v],i)=>{
+      const hot=o!==v, hidden=!hot && db.profiles[0].rows[i][1]!==db.profiles[0].rows[i][2];
+      return `<button type="button" id="cell-${i}" data-act="cell" data-val="${i}" aria-pressed="${x===state.x}" tabindex="${x===state.x?0:-1}" aria-label="${x}, ONNX ${o}, TOSA ${v}" class="${hot?'hot':hidden?'hiddenTie':''}">${x}</button>`;
+    }).join('')}</div>
+    <div class="marks">${marker('hot',t('输出不同','Mismatch'))}${marker('',t('输出相同','Equal'))}
+    ${state.sat?marker('hiddenTie',t('饱和掩盖','Clipped tie')):''}${marker('sel',t('当前输入','Selected'))}</div>
+    </section>
+    <section>
+      ${slider('x',t('有符号输入 x','Signed input x'),state.x)}
+      <div id="result" aria-live="polite" class="stack"></div>
+    </section>`;
+  updateByte(state.x);
+  refs(t('Lean 证明了舍入差异的精确判据和修正。零点为 0 的跨库例子还逐字节核对了真实运行时。这里统计的是编码差异，无法推算模型准确率。','Lean proves the rounding criterion and correction. The zero-offset trace was also replayed in upstream runtimes. Code counts do not measure model accuracy.'),
+    'Quantization/Half.lean','half_shifted',`lake build\n.lake/build/bin/qaudit scan ${q.args.join(' ')}`,
+    'examples/pipeline/Pipeline.lean',t('跨库证明','Pipeline proof'));
+}
+function updateByte(x) {
+  const before=$('cell-'+(state.x+128));
+  if(before){before.setAttribute("aria-pressed","false");before.tabIndex=-1;}
+  const i=x+128, cell=$('cell-'+i);
+  cell.setAttribute("aria-pressed","true"); cell.tabIndex=0;
+  state.x=x; $('x').value=x; $('o-x').textContent=signed(x);
+  const [base,off]=db.offsets, [,o,v,c]=db.profiles[state.sat].rows[i];
+  const residue=((x%4)+4)%4, differs=o!==v;
+  const coord=`[${i>>4}, ${i%16}]`;
+  const hex=(x&255).toString(16).padStart(2,'0').toUpperCase();
+  const explanation = differs ?
+    t('较小的整数是偶数。修正路径在宽寄存器中先减 1，再加零点并裁剪。','The lower integer is even. Subtract one in the wide lane before adding the zero point and clipping.') :
+    residue===1 ? t('中点处的两个舍入值不同，但加上输出零点再裁剪后都变成 127。','The two rounding rules differ here. Adding the output offset and clipping sends both values to 127.') :
+    t('两条路径选择了相同的整数。这个位置无需修正。','Both paths choose the same integer. This input needs no adjustment.');
+  const short=[[t('输入','Input'),x],['ONNX',o],['TOSA',v],[t('修正后','Fixed'),c]];
+  $('compact').innerHTML=short.map(([key,val],idx)=>
+    '<span class="'+(idx===2&&differs?'bad':idx===3?'good':'')+'">'+key+'<b>'+signed(val)+'</b></span>').join('');
+  $('result').innerHTML=path([
+    ['StableHLO',`${coord} → ${i}`],
+    ['Arrow',`${off} + ${i} = ${off+i}`],
+    ['Safetensors',`${base} + ${off+i} = <b>${base+off+i}</b> · 0x${hex}`]
+  ])+results([
+    ['ONNX',signed(o),t('最近偶数','Ties to even')],
+    ['TOSA',signed(v),'SINGLE_ROUND',differs?'bad':''],
+    [t('修正路径','Repaired'),signed(c),t('低位检测','Low-bit test'),'good']
+  ])+note(`${signed(x)} mod 4 = ${residue} · ${differs?t('相差 1','Off by one'):t('输出一致','Outputs agree')}`,explanation,differs?'bad':'good');
+}
+function argmax(){
+  title('INT8   /   DQ → Q → ARGMAX',t('相差 1，赢家会换吗？','Can one unit change the winner?'),
+    t('两项分数分别除以 2 后量化。两种标准在并列时都选较早的下标，舍入却可能制造或打破并列。','Divide two scores by two and compare their integer codes. Rounding can create or break a tie even when both paths prefer the first index.'),
+    change(db.changed.length,0),t('65,536 对输入中改变的决策 · 修正前后','Changed decisions among 65,536 ordered pairs'));
+  $('panel').innerHTML=`<section>
+    <div class="line"><h2>${t('选择两个输入分数','Choose two input scores')}</h2>${btn('pairNext',0,t('下一个反例 →','Next witness →'),null,'pill')}</div>
+    ${slider('a',t('下标 0 · 分数 a','Index 0 · score a'),state.a)}
+    ${slider('b',t('下标 1 · 分数 b','Index 1 · score b'),state.b)}
+    <div class="preset" id="pairs"></div>
+    <div class="rules"><b>${t('完整判据','When the winner changes')}</b><p>${t('a 除以 4 的非负余数为 0 或 1 时，只有 b = a + 1 会改变赢家。余数为 3 时，只有 b = a + 2 会改变赢家。其余情况全部一致。','For a mod 4 equal to 0 or 1, the winner changes exactly at b = a + 1. For residue 3 the gap must be two. No other ordered pair changes the result.')}</p></div>
+    </section>
+    <section><h2>${t('三条路径的获胜下标','Winning index on each path')}</h2><div class="stack" aria-live="polite" id="result"></div></section>`;
+  updatePair(state.a,state.b);
+  refs(t('各项只增加 0 或 1 时，Lean 证明了任意非空向量改变赢家的充要条件。191 对反例逐条通过 ONNX Runtime 和 Arm TOSA 参考模型核对。','Lean characterizes winner changes on any nonempty row under a one-sided unit error bound. ONNX Runtime and Arm TOSA confirmed all 191 pairs.'),
+       'Quantization/ArgMax.lean','changes_iff', 'lake build\nlake env lean --run examples/argmax/Rows.lean',
+       'examples/argmax/README.md',t('真实图实验','Runtime graphs'));
+}
+const presets=[[1,2],[0,1],[-1,1],[2,1]];
+function pairDecision(a,b){
+  const rows=db.profiles[0].rows;
+  return [1,2,3].map(j=>Number(rows[b+128][j]>rows[a+128][j]));
+}
+function updatePair(a,b){
+  Object.assign(state,{a,b});
+  for (const name of ['a','b']) {
+    $(name).value=state[name]; $('o-'+name).textContent=signed(state[name]);
+  }
+  $('pairs').innerHTML=presets.map(([u,v],i)=>btn('pair',i,`[${signed(u)}, ${signed(v)}]`,a===u&&b===v,'mono')).join('');
+  const rows=db.profiles[0].rows;
+  const winners=pairDecision(a,b);
+  const scores=[1,2,3].map(j=>`[${signed(rows[a+128][j])}, ${signed(rows[b+128][j])}]`);
+  const hit=db.changed.findIndex(([u,v])=>a===u&&b===v);
+  const labels=['ONNX','TOSA',t('修正后','Corrected')];
+  const where = hit<0 ? t('赢家不变','Same winner') : t(`反例 ${hit+1} / 191`,`Witness ${hit+1} / 191`);
+  $('result').innerHTML=results(labels.map((l,i)=>[l,winners[i],scores[i],i===2?'good':i===1&&hit>=0?'bad':'']))+
+    path([[t('输入分数','Scores'),`[${signed(a)}, ${signed(b)}]`],['ONNX → TOSA',`${winners[0]} → ${winners[1]}`],
+    [t('并列规则','Tie rule'),'select_last_index = 0']])+
+    note(where,hit<0?t('这个输入对的三个获胜下标一致。试试其他输入。','All three paths return the same winning index. Try another pair.'):
+      winners[0]===1?t('第一项追平了第二项。直接 TOSA 按并列规则选择下标 0。','The first score catches up. TOSA chooses index 0 on the resulting tie.'):
+      t('ONNX 的两项并列。直接 TOSA 把第二项提高 1，使它超过第一项。','ONNX has a tie. The second score increases by one on the direct TOSA path and wins.'),hit>=0?'bad':'good');
+}
+
+function flags(){
+  title('RISC-V VECTOR   /   VXRM × VXSAT',t('字节相同，状态也相同吗？','Same bytes. Same saturation flag?'),
+    t('两个舍入模式给出完全相同的 256 个字节。在输入为 127 时，只有 RNU 会触发饱和。','Both rounding modes produce the same 256 bytes. Only RNU triggers saturation, and only at input 127.'),
+    `<span class="bad">${db.profiles[2].events.length}</span> / 256`,t('饱和事件不同的输入','Inputs with different saturation events'));
+  $('panel').innerHTML=`<section>
+    <div class="line"><h2>${t('逐个输入检查','Inspect each input')}</h2>${btn('flag',127,t('查看边界 127','Show 127'),null,'pill')}</div>
+    ${slider('fx',t('有符号输入 x','Signed input x'),state.fx)}
+    <div class="dots" id="dots"></div>
+    <div class="marks">${marker('',t('事件一致','Same event'))}${marker('hot',t('事件不同','Different event'))}</div>
+    <div class="rules"><b>${t('这里从 vxsat = 0 出发','Initial vxsat = 0')}</b><p>${t('每个格子单独测试一次。向量连续执行时，这个标志一旦置位就会保持，直到显式清除。','Each tile starts a fresh test. Across a vector stream this flag stays set until explicitly cleared.')}</p></div></section>
+    <section><h2>${t('先舍入，再加零点并饱和','Round, add the offset, then saturate')}</h2><div id="result" aria-live="polite" class="stack"></div></section>`;
+  updateFlags(state.fx);
+  refs(t('Lean 证明修正会保留 RNE 的输出和粘滞饱和标志。QEMU 探针在三种向量长度上复核了 20,736 个结果和 81 个标志。未使用实体芯片。','Lean proves that repair preserves RNE values and the sticky flag. QEMU checked 20,736 lane results and 81 flags at three vector lengths. No physical chip was measured.'),
+    'Quantization/RvvPipeline.lean','repair_preserves_flag', 'lake build\n.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127',
+    'examples/rvv/README.md',t('指令实验','Instruction probe'),1);
+}
+function updateFlags(x){
+  state.fx=x; $('fx').value=x; $('o-fx').textContent=signed(x);
+  const profile=db.profiles[2], [,rne,rnu,corrected]=profile.rows[x+128];
+  const event=profile.events.includes(x);
+  $('dots').innerHTML=profile.rows.map(([k])=>`<i class="${profile.events.includes(k)?'warn':''} ${k===x?'sel':''}"></i>`).join('');
+  $('result').innerHTML=path([
+    [t('输入与零点','Input and offset'),`(${signed(x)} + 1) / 256`],
+    [t('缩放结果','Scaled value'),`${signed((x+1)/256)}`],
+    [t('加 127 后，裁剪前','Before clipping'),`RNE 127 · RNU ${event?128:127}`]
+  ])+results([
+    ['RNE',rne,'vxsat = 0'],['RNU',rnu,'vxsat = '+Number(event),event?'bad':''],
+    [t('修正路径','Repaired'),corrected,'vxsat = 0','good']
+  ])+note(event?t('状态有差异','Different flag'):t('本次事件一致','Same event'),
+    event?t('0.5 舍入后分别是 0 和 1。加上 127 后得到 127 和 128，第二个结果被压回 127，触发饱和。','0.5 rounds to 0 or 1. Adding 127 gives 127 or 128. Clamping 128 to 127 sets the flag.'):
+    t('两个模式舍入后都得到 0，加上 127 后仍在有符号字节范围内。','Both modes round to 0. Adding 127 stays in range.'),event?'bad':'good');
+}
+function stablehlo(){
+  title('STABLEHLO   /   DOT_GENERAL   ·   Q Kᵀ',
+    t('删掉转置，还在乘同一对数吗？','Does folding a transpose preserve the inputs?'),
+    t('删去 K 的转置时，收缩轴要从 2 改成 3。两个轴等长时，形状检查无法发现误改。','Folding the transpose of K into a dot requires moving its contracting axis from 2 to 3. The small case has equal extents, so both choices type-check.'),
+    number(db.dot.total),t('大例子中符号核对的有序操作数对','Ordered operand pairs proved in the large case'),true);
+  $('bar').innerHTML=segment('bad',[t('正确 · 收缩轴 3','Correct · axis 3'),t('错误 · 保留轴 2','Wrong · axis 2')],state.bad,t('改写方式','Rewrite'))+
+    `<span class="note">${t('小例子','Small case')} · Q [1, 2, 3, 4] · K [1, 2, 4, 4]</span>`;
+  $('panel').innerHTML=`<section>
+    <div class="line"><h2>${t('把一个 1 放进 K','Place a single 1 in K')}</h2>${btn('pulse',4,t('Lean 反例','Lean witness'),null,'pill')}</div>
+    <p class="note">${t('选择行 n 和列 d。Q 的第 d 项也设为 1，其他项为 0。批次和头下标均为 0。','Choose row n and column d. Q is one at depth d and zero elsewhere. Batch and head are both zero.')}</p>
+    <div class="smallMatrix" id="matrix" role="group" aria-label="K"></div>
+    <div class="marks">${marker('original',t('原图读取 · K[n, d]','Original · K[n, d]'))}<span id="legend"></span></div>
+    </section><section>
+    <div class="line"><h2>${t('同一输出的两条路径','Two paths to one output')}</h2><span id="verdict"></span></div>
+    <div class="stack" aria-live="polite" id="result"></div>
+    </section>`;
+  updateMatrix(state.n,state.d);
+  refs(t('大例子以零扫描预算证明所有输入配对相同，无需分配大张量。数值等价还要求采用相同的求值规则。小例子的 16 个位置已经过解释器、NumPy 与 JAX CPU 复核。','The large proof uses a scan budget of zero and allocates no large tensors. Numerical equivalence needs the same evaluator. The interpreter, NumPy and JAX CPU checked all 16 basis inputs.'),
+    'StableHLO/DotImport.lean','Request.same_of_result',
+    `lake build\n.lake/build/bin/shlo-check --limit 0 examples/qkt${state.bad?'-wrong':''}.json`,
+    'tools/fold_transpose.py',t('MLIR 改写器','MLIR rewriter'),state.bad);
+}
+function updateMatrix(n,d){
+  state.n=n; state.d=d;
+  const v=4*n+d, w=state.bad ? 4*d+n : v;
+  let html='<small>n/d</small><span>0</span><span>1</span><span>2</span><span>3</span>';
+  for(let i=0;i<16;i++){
+    if(i%4===0) html+=`<span>${i>>2}</span>`;
+    html+=`<button type="button" aria-label="K[${i>>2}, ${i%4}] = ${Number(i===v)}" id="mat-${i}" data-act="mat" data-val="${i}" aria-pressed="${i===v}" class="${i===w&&v!==w?'wrong':''}">${Number(i===v)}</button>`;
+  }
+  $('matrix').innerHTML=html;
+  $('legend').innerHTML=w!==v?marker('hot',t('错误读取 · K[d, n]','Wrong read · K[d, n]')):t('两条路径重合','Both paths coincide here');
+  $('verdict').innerHTML=tag(state.bad?t('全局检查失败','Global check fails'):t('全局检查通过','Global check passes'),state.bad);
+  const addr=i=>`K[0, 0, ${i>>2}, ${i%4}]`;
+  const witness=v===4 && state.bad;
+  $('result').innerHTML=path([
+    [t('输出坐标','Output'),`[0, 0, 0, ${n}]`],
+    [t('原图 · Kᵀ 轴 2','Before · Kᵀ axis 2'),addr(v)],
+    [t('删去转置后','After folding'),addr(w)]
+  ])+results([
+    [t('原图','Before'),1,'Q Kᵀ'],
+    [t('改写后','After'),Number(v===w),`axis = ${state.bad?2:3}`,v!==w?'bad':'good'],
+    [t('读取的深度','Read depth'),w%4,'d']
+  ])+note(witness?t('Lean 证书中的坐标','Coordinate from the Lean certificate'):t('所选脉冲输入的计算结果','Computed for this pulse input'),
+    w!==v?t('收缩轴仍为 2，键位置与深度被交换。形状相同，读到的元素从 1 变成 0。','Axis 2 swaps the key position and depth. The shape stays valid, yet the selected value changes from 1 to 0.'):
+    state.bad?t('对角线上 n = d，这个位置碰巧相同。全局判据仍失败，选非对角元素即可看到差异。','On the diagonal n = d, this case agrees by coincidence. Select an off-diagonal cell to expose the global error.'):
+    t('收缩轴改成 3 之后，同一深度始终读到同一键位置。','Axis 3 restores the original key and depth for every pair.'),v!==w?'bad':'good');
+}
+
+function safetensors(){
+  const rows=db.model.shards;
+  const total=idx=>rows.reduce((s,r)=>s+r[idx],0);
+  const headers=total(1), meta=db.model.indexBytes, bytes=total(0);
+  title('SAFETENSORS   /   QWEN2.5-7B-INSTRUCT',t('下载权重前，先核对分片','Check the shards before loading weights'),
+    t('用索引和头部核对 339 个张量的位置与大小。选择分片，查看归一化权重的读取区间。','Use just the index, prefixes and headers to check the locations and sizes of 339 tensors. Select a shard to locate a layer normalization weight.'),
+    `<span class="good">${number(headers+meta)} B</span>`,t('本次读取的元数据 · 不含网络开销','Metadata bodies, excluding transport overhead'),true);
+  $('bar').innerHTML=`<div class="flex">${tag(t('索引匹配','Index verified'))}<span class="note mono">a09a3545</span></div>
+    <span class="note">${t('索引','Index')} ${number(meta)} B + ${t('四份前缀和头部','prefixes and headers')} ${number(headers)} B</span>`;
+  const max=Math.max(...rows.map(r=>r[0]));
+  const [size,head,count,layer,lo]=rows[state.shard];
+  const hi=lo+7168, name=`model.layers.${layer}.input_layernorm.weight`;
+  const filename=`model-0000${state.shard+1}-of-00004.safetensors`;
+  $('panel').innerHTML=`<section>
+    <div class="line"><h2>${t('四个分片的文件大小','File size by shard')}</h2><span class="value">${(bytes/1e9).toFixed(2)} GB</span></div>
+    <div class="shards">${rows.map(([len,header,num],i)=>btn('shard',i,`<b>0${i+1}</b><span>
+      <strong>${number(len)} B</strong><span class="band"><i style="width:${100*len/max}%"></i></span></span>
+      <span class="tiny">${num} ${t('个张量','tensors')}</span>`,state.shard===i)).join('')}</div>
+    <p class="note">${t('柱长按文件总字节数绘制。分片内的文件偏移都从 0 开始。','Bars scale with the complete file size. File offsets start at zero in each shard.')}</p>
+    </section>
+    <section aria-live="polite">
+      <div class="line"><h2>${t('分片','Shard')} 0${state.shard+1}</h2>${tag('BF16 × 3,584')}</div>
+      <div><p class="mono tiny wrap">${filename}</p><p class="mono wrap">${name}</p></div>
+      ${path([[t('前缀和头部','Prefix and header'),number(head)+' B'],
+        [t('载荷内偏移','Offset within payload'),number(lo-head)+' B'],
+        [t('文件区间','File interval'),`[${number(lo)}, ${number(hi)})`],
+        [t('单个张量长度','Tensor length'),'7,168 B']])}
+      <div class="range"><small>HTTP Range · ${t('末端包含在内','Inclusive end')}</small><code>bytes=${lo}-${hi-1}</code></div>
+      <p class="note">${t('这里只计算请求区间，没有读取权重数据。','The range is computed without fetching any weight values.')}</p>
+    </section>`;
+  refs(t('从已解码的描述符和服务器报告的文件长度出发，Lean 核对载荷连续覆盖、张量归属和声明总长。权重内容、网络和 JSON 解析在证明范围之外。','Given decoded descriptors and reported lengths, Lean checks exact coverage, ownership and total bytes. Weight contents, the network and JSON decoding are outside the proof.'),
+    'SafeTensors/Index.lean','validateIndex_iff',
+    `lake build safetensors-check\npython3 examples/hub.py qwen7b --tensor ${name}`,
+    'https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28',t('固定模型版本','Pinned model'));
+}
+function arrowView(){
+  const col=db.arrow, row=state.slot, p=col.trace[row], wrong=state.mask===1;
+  const data=state.hidden?['78','79','41','00','ff','42','43']:['78','79','41','3f','3f','42','43'];
+  const valid=[255,6], start=p.bytes[0], end=p.bytes[1];
+  const value=i=>col.values[i]===null?'null':col.values[i]===''?'""':'"A"';
+  const candidate=wrong&&row===db.row?'""':value(row);
+  const unequal=value(row)!==candidate;
+  title('APACHE ARROW   /   BINARY   ·   ZERO-COPY',
+    t('切片后，null 还是空串？','Can a slice keep null and empty distinct?'),
+    t('原始视图从槽 5 开始，两次切片后读槽 7、8 和 9。有效性位图刚好跨过字节边界，长度相同的输出也可能带错值。','The original view starts at slot 5. Two slices select slots 7, 8 and 9 across a bitmap byte boundary. Matching row counts can hide a wrong value.'),
+    `<span class="${wrong?'bad':'good'}">${wrong?1:0} / 3</span>`,t('候选输出中不一致的行','Mismatched rows in the candidate'));
+  $('bar').innerHTML=segment('mask',[t('保留空值','Preserve null'),t('误写为空串','Null to empty')],state.mask,t('候选输出','Candidate'))+
+    `<span class="mono note">offset 5 → slice(1, 5) → slice(1, 3)</span>`;
+  const glyph=(v,cls)=>`<i class="${cls}">${v}</i>`;
+  const first=p.validity_bit[0], bit=p.validity_bit[1];
+  $('panel').innerHTML=`<section>
+    <div class="line"><h2>${t('查看源槽位','Inspect a source slot')}</h2>${tag(t('复用缓冲区','Shared buffer'))}</div>
+    <div class="slotrow">${col.trace.map((a,i)=>btn('slot',i,`<small>${t('槽','Slot')} ${a.index}</small><strong>${value(i)}</strong>`,i===row)).join('')}</div>
+    <div><div class="line"><b>${t('有效性位图','Validity bitmap')}</b><span class="tiny">${t('低位在左','LSB first')}</span></div>
+    <div class="bits validity">${Array.from({length:16},(_,i)=>glyph((valid[i>>3]>>(i%8))&1,i===p.index?(p.valid?'on':'off'):'')).join('')}</div>
+    <div class="bitLabels"><span>0 · 0xff</span><span>1 · 0x06</span></div></div>
+    <div><div class="line"><b>${t('原始数据字节','Data bytes')}</b>${btn('hidden',1-state.hidden,t('替换隐藏字节','Swap hidden bytes'),null,'pill')}</div>
+    <div class="bits">${data.map((v,i)=>glyph(v,i>=start&&i<end?(p.valid?'on':'hidden'):'')).join('')}</div></div>
+    <p class="note">${t('修改 null 覆盖的两个字节不会改变任何逻辑值。','Changing the two hidden bytes under null leaves every logical value unchanged.')}</p>
+    </section>
+    <section aria-live="polite">
+    <div class="line"><h2>${t('结果行','Result row')} ${row}</h2>${tag(unequal?t('值不同','Different value'):t('这一行匹配','Row matches'),unequal)}</div>
+    ${path([[t('物理槽','Physical slot'),`5 + 1 + 1 + ${row} = ${p.index}`],
+      [t('位图字节，位','Bitmap byte, bit'),`[${first}, ${bit}] → ${Number(p.valid)}`],
+      [t('数据区间','Data range'),`[${start}, ${end}) · ${end-start} B`]])}
+    ${results([[t('源值','Source'),value(row),t('位图与偏移','Bitmap + offset')],[t('候选值','Candidate'),candidate,`mask = 0${wrong?7:5}`,unequal?'bad':'good'],[t('有效性','Validity'),Number(p.valid),p.valid?'valid':'null']])}
+    ${note(wrong?t('首个差异在结果行 1','First mismatch at row 1'):t('全部三行一致','All three rows agree'),
+    wrong?t('源槽 8 的有效位为 0。候选输出误把它设为有效，两个相等的偏移因此被解释为空串。','Slot 8 has a zero validity bit. The candidate marks the row valid, so equal offsets yield an empty value.'):
+    t('候选输出省去 null 的两个隐藏字节，同时保留有效位。逻辑值与原始切片相同。','The candidate drops two hidden bytes while preserving the null bit. The logical values agree.'),wrong?'bad':'good')}
+    </section>`;
+  refs(t('Lean 证明不可变缓冲区上的切片与逻辑切片等价，并证明首个错误之前各行均匹配。原生地址共享由 PyArrow 测试，JSON 传输会复制数据。','Lean proves slice equivalence on immutable buffers and equality before the first mismatch. PyArrow tests check native buffer sharing. JSON transfer copies data.'),
+    'Arrow/Compare.lean','compareSlice_witness',
+    `lake build\n.lake/build/bin/arrow-slice --trace examples/${wrong?'wrong-mask':'matching-mask'}.json`,
+    'scripts/duckdb_demo.py',t('DuckDB 实验','DuckDB demo'),state.mask);
+}
+
+async function copyCommand(button) {
+  const text = $('command').textContent;
+  try {
+    if (!navigator.clipboard) throw Error();
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const selected = window.getSelection();
+    selected.selectAllChildren($('command'));
+    if (!document.execCommand('copy')) {
+      button.textContent=t('请手动复制','Copy selection');
+      return;
+    }
+    selected.removeAllRanges();
+  }
+  button.textContent=t('已复制','Copied');
+  setTimeout(()=>{button.textContent=t('复制','Copy')},1600);
+}
+$('lang').onclick=()=>{
+  state.lang=t('en','zh');
+  render();
+};
+document.addEventListener('click',e=>{
+  const target=e.target.closest('button[data-act]');
+  if(!target)return;
+  const act=target.dataset.act, i=Number(target.dataset.val);
+  const focus = document.activeElement === target;
+  let ref=target.id;
+  switch(act){
+    case 'copy': copyCommand(target); return;
+    case 'cell': updateByte(i-128); break;
+    case 'next': {
+      const mismatches=db.profiles[state.sat].rows.filter(([x,o,v])=>o!==v);
+      updateByte((mismatches.find(([x])=>x>state.x)||mismatches[0])[0]);
+      break;
+    }
+    case 'pair': updatePair(...presets[i]); break;
+    case 'pairNext': {
+      const r=db.changed.find(([a])=>a>state.a)||db.changed[0];
+      updatePair(r[0],r[1]);
+      break;
+    }
+    case 'flag': updateFlags(i); break;
+    case 'mat': updateMatrix(i>>2,i%4); break;
+    case 'pulse': state.bad=1; state.n=db.dot.bad.canonical[2]; state.d=db.dot.bad.canonical[3]; render(); break;
+    case 'mask': state.mask=i; state.slot=db.row; render(); break;
+    case 'hidden': state.hidden=i; state.slot=db.row; ref='hidden-'+(1-i); render(); break;
+    case 'tab': case 'bad': case 'sat': case 'mode': case 'slot': case 'shard':
+      state[act]=i; render(); break;
+  }
+  if(focus && $(ref)) $(ref).focus({preventScroll:true});
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.dataset?.act!=='cell')return;
+  let i=Number(e.target.dataset.val);
+  const steps={ArrowRight:1,ArrowLeft:-1,ArrowDown:16,ArrowUp:-16,Home:-i,End:255-i};
+  if(!Object.hasOwn(steps,e.key))return;
+  e.preventDefault();
+  i=Math.min(255,Math.max(0,i+steps[e.key]));
+  updateByte(i-128);
+  $('cell-'+i).focus({preventScroll:true});
+});
+document.addEventListener('input',e=>{
+  const {id,valueAsNumber:v}=e.target;
+  if(!Number.isInteger(v)||v<-128||v>127)return;
+  if(id==='x')updateByte(v);
+  else if(id==='fx')updateFlags(v);
+  else if(id==='a')updatePair(v,state.b);
+  else if(id==='b')updatePair(state.a,v);
+});
+render();
+</script>
+</body>
+</html>

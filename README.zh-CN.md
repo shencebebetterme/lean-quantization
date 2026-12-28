@@ -1,6 +1,6 @@
 # lean-quantization
 
-[English](README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean)
+[English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean)
 
 把 ONNX 的有符号 int8 反量化、再量化替换为 TOSA 单次舍入的 RESCALE 时，编译器需要检查舍入差异。取输入与输出尺度之比为 1/2，两个零点都为 0。**256 个输入中有 64 个会改变，宽位修正后是 0 个**。Lean 内核验证了这个计数和修正定理。这里的 25% 衡量不同输入编码的比例，不能直接推断推理精度变化。
 

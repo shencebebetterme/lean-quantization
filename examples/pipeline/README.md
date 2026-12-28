@@ -2,6 +2,8 @@
 
 Output coordinate **[7, 13]** reads file byte **259** (zero-based). Its signed value is −3. The reference returns −2, a direct TOSA rescale returns −1 and the repaired vector path returns −2. This example checks that chain at every coordinate and proves a general statement about the transformation.
 
+[Download the bilingual offline lab](showcase/README.md) to follow a selected byte through the four libraries and try the individual counterexamples.
+
 ## Run the four libraries together
 
 Place this repository next to [lean-safetensors](https://github.com/shencebebetterme/lean-safetensors), [lean-arrow](https://github.com/shencebebetterme/lean-arrow) and [lean-stablehlo](https://github.com/shencebebetterme/lean-stablehlo). Access to each checkout is required. They share Lean 4.35.0. This optional example adds no cross-repository dependency to the main Lake package or CI.
@@ -49,3 +51,21 @@ python3.13 -m venv .venv/quant
 ```
 
 The [runtime test](runtimes.py) reads the same fixture with Rust-backed Safetensors and PyArrow, checks buffer addresses after each slice, and executes both [before](before.mlir) and [after](after.mlir) in the StableHLO reference interpreter. It feeds the resulting bytes to ONNX Runtime and the Arm reference model for both a direct and a repaired TOSA 1.0.2 graph. The Arm tool may print a version compatibility warning. The test requires `TOSA_VALID` and equality to the appropriate trace column on all 256 inputs. This is a differential test of the concrete example.
+
+## Run all four test suites together
+
+With all four checkouts present, the following command builds every project, checks its tests and axiom policy, independently replays its theorem exports and runs the shared case. The default path uses Bash, Python 3.10+, Elan and the pinned Lean toolchain. Once Lean is installed it works offline.
+
+```sh
+python3 examples/pipeline/verify.py
+```
+
+On Linux x86-64 with CPython 3.13 use the following for the backend comparisons, RISC-V emulator, DuckDB and live model metadata. Choose a new directory for each saved run.
+
+```sh
+python3.13 examples/pipeline/verify.py --all --hub --output /tmp/lean-standards-run
+```
+
+- `--all` builds isolated Python environments under `$XDG_CACHE_HOME/lean-factory/ai-standards` (default `~/.cache/lean-factory/ai-standards`). The first run downloads wheels and requires Python venv support. It prefers existing RISC-V binutils and QEMU. Otherwise it uses `ar`, GNU tar and xz to unpack [checksum-pinned Debian amd64 packages](runtime_env.py) in the cache. This fallback assumes a compatible Linux runtime with glibc 2.34+, libjansson4, zlib and libzstd. No root access is used. Pass `--cache DIR` to change the location.
+- `--hub` separately enables the [Qwen2.5-7B-Instruct metadata check](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/hub.md). No weights are requested. Omit the switch when offline.
+- `--output DIR` retains per-step logs, source revisions and the fixture under `trace/`. With `--all` it also writes the [ArgMax graphs and 191 changed decisions](../argmax/README.md) under `argmax/`. The completion report is written only after all requested steps pass. Existing output directories are never overwritten.

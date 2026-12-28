@@ -1,6 +1,6 @@
 # lean-quantization
 
-[中文说明](README.zh-CN.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
+[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
 
 **Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A corrected [TOSA graph](examples/tosa/half.mlir) restores all 256 outputs using a two-bit test on the original input. Lean proves the count and the arithmetic of the repair. The Arm reference model checks the serialized graph.
 
