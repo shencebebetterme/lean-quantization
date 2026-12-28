@@ -22,7 +22,26 @@ def span(code, zero):
     return max(abs(lo), abs(hi), abs(lo - zero[1]), abs(hi - zero[0]))
 
 
-def column_table(layer, directory):
+def bind_columns(layer, directory, bz):
+    """Write the normalized matrix plus a native i32 table in four column groups."""
+    width = 4 * ((layer.n + 3) // 4)
+    w = np.zeros((layer.k, width), dtype=layer.weights.dtype)
+    w[:, :layer.n] = layer.weights
+    z = np.full(width, bz[0], dtype=w.dtype)
+    z[:layer.n] = bz
+    packed = w.sum(axis=0, dtype=np.int64) - layer.k * z.astype(np.int64)
+    require(np.all((I32[0] <= packed) & (packed <= I32[1])), "column sum outside i32")
+    table = packed.reshape(-1, 4).T.astype("<i4")
+    files = {}
+    for name, array in [("weights", w), ("zeros", z), ("table", table)]:
+        path = directory / "columns" / f"{layer.index}.{name}.bin"
+        path.write_bytes(array.tobytes(order="C"))
+        files[name] = {"path": str(path.relative_to(directory)), "size": path.stat().st_size,
+                       "sha256": sha256(path.read_bytes()).hexdigest()}
+    return {"width": width, "files": files, "theorem": f"LinearPacked.layer_{layer.index}"}
+
+
+def column_table(layer, directory, bind):
     """Independent of the shape proof. Never treat a computed CSV as a premise."""
     weights = layer.weights
     result = {"weight_sha256": sha256(weights.tobytes(order="C")).hexdigest()}
@@ -52,6 +71,8 @@ def column_table(layer, directory):
                          "folded_bias_min", "folded_bias_max", "output_min", "output_max"])
         writer.writerows(zip(range(n), bias, bz, sums, packed, pos, neg, cmin, cmax, lower, upper,
                              strict=True))
+    if bind:
+        result["pack"] = bind_columns(layer, directory, bz)
     result.update(columns=str(output.relative_to(directory)), column_count=n,
                   columns_sha256=sha256(output.read_bytes()).hexdigest(),
                   centered_sum_range=bounds(packed),
@@ -59,7 +80,7 @@ def column_table(layer, directory):
     return result
 
 
-def analyze(layer, directory):
+def analyze(layer, directory, bind=False):
     az, bz, bias = layer.az_range, layer.bz_range, bounds(layer.bias)
     a, b = layer.activation, layer.weight
     limit = layer.max_k * span(a, az) * span(b, bz)
@@ -73,12 +94,42 @@ def analyze(layer, directory):
         "theorem": f"LinearAudit.layer_{layer.index}",
     }
     if layer.weights is not None:
-        record.update(column_table(layer, directory))
+        record.update(column_table(layer, directory, bind and safe))
     return record
 
 
 def lean_band(b):
     return f"⟨{b[0]}, {b[1]}⟩"
+
+
+def entry(r):
+    n = r["n"] or 1  # Family covers all positive N
+    bands = ", ".join(lean_band(r[key]) for key in ("az_range", "bz_range", "bias_range"))
+    return (f"⟨{r['index']},\n  ⟨.{r['activation']}, .{r['weight']}, {r['max_k']}, "
+            f"{n}, {bands}⟩, {r['limit']}⟩")
+
+
+def packed_certificate(records):
+    lines = [Path(__file__).with_name("linear_literal.lean").read_text(encoding="utf-8")]
+    proofs = []
+    for r in records:
+        if "pack" not in r:
+            continue
+        i = r["index"]
+        lines.append(f"def p{i} : Pack := ⟨{entry(r)},")
+        blobs = r["pack"]["files"]
+        for name in ("weights", "zeros", "table"):
+            ref = blobs[name]
+            delim = "⟩" if name == "table" else ","
+            lines.append(f'  packedBytes% "{ref["path"]}" {ref["size"]}{delim}')
+        lines.append(f"theorem layer_{i} : p{i}.Correct := Pack.sound (by decide +kernel)\n")
+        proofs.append((f"p{i}.Correct", f"layer_{i}"))
+    require(proofs, "no static columns with fixed zero points to bind")
+    statement = " ∧ ".join(p[0] for p in proofs)
+    proof = "⟨" + ", ".join(p[1] for p in proofs) + "⟩" if len(proofs) > 1 else proofs[0][1]
+    lines += [f"theorem checked : {statement} := {proof}",
+              "#print axioms checked", "end LinearPacked", ""]
+    return "\n".join(lines)
 
 
 def certificate(records):
@@ -89,13 +140,8 @@ def certificate(records):
     ]
     names = []
     for r in records:
-        n = r["n"] or 1  # Family covers all positive N
         i = r["index"]
-        bands = ", ".join(lean_band(r[key]) for key in ("az_range", "bz_range", "bias_range"))
-        lines.extend([
-            f"def e{i} : Entry := ⟨{i},",
-            f"  ⟨.{r['activation']}, .{r['weight']}, {r['max_k']}, {n}, {bands}⟩, {r['limit']}⟩",
-        ])
+        lines.append(f"def e{i} : Entry := {entry(r)}")
         if r["status"] == "proved":
             names.append(f"e{i}")
             lines.append(f"theorem layer_{i} : e{i}.Correct := Entry.sound (by decide +kernel)")
@@ -110,17 +156,26 @@ def certificate(records):
     return "\n".join([*lines, "", "end LinearAudit", ""])
 
 
-def check_proof(directory, proof):
-    path = directory / "Proof.lean"
+def check_proof(directory, proof, name="Proof", independent=None):
+    path = directory / f"{name}.lean"
     path.write_text(proof, encoding="utf-8")
-    process = subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", str(path)], cwd=ROOT,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
-    require(not process.returncode, f"Lean rejected certificate: {process.stdout.decode(errors='replace')[:2000]}")
-    (directory / "lean.log").write_bytes(process.stdout)
+    with tempfile.TemporaryDirectory() as tmp:
+        cmd = ["lake", "env", "lean", "-DwarningAsError=true"]
+        if independent is not None:
+            cmd += ["-R", str(directory), "-o", str(Path(tmp) / f"{name}.olean")]
+        process = subprocess.run([*cmd, str(path)], cwd=ROOT, capture_output=True, timeout=600)
+        if process.returncode or process.stderr.strip():
+            diag = (process.stderr or process.stdout).decode(errors="replace")
+            raise ValueError(f"Lean rejected certificate: {diag[:2000]}")
+        if independent is not None:
+            from linear_replay import replay_module
+            ns = "LinearPacked" if name == "Packed" else "LinearAudit"
+            independent.append(replay_module(name, f"{ns}.checked", Path(tmp)))
+    (directory / ("lean.log" if name == "Proof" else "packed.log")).write_bytes(process.stdout)
     return sha256(path.read_bytes()).hexdigest()
 
 
-def generate(source, directory, request):
+def generate(source, directory, request, independent=None):
     data = source.read_bytes()
     mode = request["mode"]
     require(mode in ("raw", "onnx"), "expected raw or onnx model")
@@ -132,9 +187,12 @@ def generate(source, directory, request):
     else:
         layers = Graph(data).select(node=request["node"], output=request["output"],
                                     all=request["all"], max_k=maximum)
-    records = [analyze(layer, directory) for layer in layers]
-    digest = check_proof(directory, certificate(records))
+    bind = request.get("bind_columns", False)
+    require(type(bind) is bool, "invalid binding flag")
+    records = [analyze(layer, directory, bind) for layer in layers]
     proved = sum(record["status"] == "proved" for record in records)
+    require(independent is None or proved == len(records), "no aggregate theorem for unresolved layers")
+    digest = check_proof(directory, certificate(records), independent=independent)
     report = {
         "schema": "lean-quantization.linear/v1",
         "scope": "i32 reduction, bias and zero-point compensation only; no floating-point or ISA claim",
@@ -142,18 +200,25 @@ def generate(source, directory, request):
         "proof_sha256": digest, "status": "proved" if proved == len(records) else "unresolved",
         "proved": proved, "layers": records,
     }
+    if bind:
+        require(proved == len(records), "cannot bind an unresolved reduction")
+        report["binding"] = {
+            "theorem": "LinearPacked.checked",
+            "columns": sum(r["n"] for r in records if "pack" in r),
+            "proof_sha256": check_proof(directory, packed_certificate(records), "Packed", independent),
+        }
     (directory / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return report
 
 
-def audit(source, output, request):
+def audit(source, output, request, independent=None):
     """Only freshly rendered numerical certificates go through Lean."""
     if request is None:
         expected = json.loads((output / "report.json").read_bytes(), object_pairs_hook=unique_keys)
         with tempfile.TemporaryDirectory() as temp:
-            result = generate(source, Path(temp), expected["request"])
+            result = generate(source, Path(temp), expected["request"], independent)
             for item in Path(temp).rglob("*"):
-                if item.is_file() and item.name != "lean.log":
+                if item.is_file() and item.suffix != ".log":
                     rel = item.relative_to(temp)
                     require((output / rel).read_bytes() == item.read_bytes(), f"replay mismatch: {rel}")
             return result
@@ -175,6 +240,12 @@ def main():
         sub = modes.add_parser(mode, help=desc)
         sub.add_argument("source", type=Path)
         sub.add_argument("directory", type=Path)
+        if mode == "verify":
+            sub.add_argument("--nanoda", action="store_true",
+                             help="also replay generated modules with leanchecker and Nanoda")
+        else:
+            sub.add_argument("--bind-columns", action="store_true", default=argparse.SUPPRESS,
+                             help="save and kernel-check prepacked i32 sums against constant B bytes")
         if mode == "onnx":
             group = sub.add_mutually_exclusive_group(required=True)
             group.add_argument("--all", action="store_true", help="all supported top-level operator kinds")
@@ -183,13 +254,18 @@ def main():
             sub.add_argument("--max-k", type=int, help="assumed bound only where both K dimensions are dynamic")
     args = parser.parse_args()
     request = {k: v for k, v in vars(args).items() if k not in ("source", "directory")}
+    independent = [] if getattr(args, "nanoda", False) else None
     try:
-        result = audit(args.source, args.directory.absolute(), None if args.mode == "verify" else request)
+        result = audit(args.source, args.directory.absolute(), None if args.mode == "verify" else request,
+                       independent=independent)
     except Exception as error:
         print(json.dumps({"status": "error", "error": str(error)}), file=sys.stderr)
         return 2
-    print(json.dumps({"status": result["status"], "proved": result["proved"], "layers": len(result["layers"]),
-                      "report": str(args.directory / "report.json")}))
+    summary = {"status": result["status"], "proved": result["proved"], "layers": len(result["layers"]),
+               "report": str(args.directory / "report.json")}
+    if independent is not None:
+        summary["nanoda"] = independent
+    print(json.dumps(summary))
     return 0 if result["status"] == "proved" else 1
 
 

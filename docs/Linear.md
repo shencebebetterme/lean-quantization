@@ -47,6 +47,47 @@ Check that the recorded selector and dynamic bounds match the deployment.
 Verification compiles fresh numerical certificates, never the supplied Lean
 text. Replay an externally supplied directory this way before opening code.
 
+## Check the deployed column cache
+
+```sh
+python scripts/linear.py onnx model.onnx packed --all --max-k 64 --bind-columns
+python scripts/linear.py verify model.onnx packed --nanoda
+```
+
+`--bind-columns` adds a concrete certificate covering each constant B with
+fixed B zero points. Other projections still have the general shape proof.
+The command requires at least one eligible projection and successful shape
+certificates. **The output includes model weights.** Keep it private.
+`--nanoda` additionally runs leanchecker, exports each aggregate theorem,
+checks that it is present, and replays its dependencies with Nanoda.
+The lean4export and Nanoda binaries must be available under `lake env`.
+
+[Pack.lean](../Quantization/Linear/Pack.lean) proves that every cached
+signed i32 is exactly `sum(B) - K*bz`, and that the deployed expression
+using these actual words satisfies the integer contract. Columns with
+different zero points are supported. The theorem covers every permitted
+activation, activation zero point and integer bias.
+
+The binary layout uses padded row width `W = 4*ceil(N/4)`. Read B as K×W
+bytes and its expanded zero points as W bytes. Byte columns 0, 4, 8, …
+form the first group of cache entries. The three other residue classes
+follow. The four groups of little-endian i32s contain W entries in all.
+For an entry with `pack.files.table.path` and logical width N, undo the
+grouping with `np.fromfile(path, dtype="<i4").reshape(4,-1).T.ravel()[:N]`.
+
+The checker avoids a kernel reduction per weight. Each residue class puts
+one byte in each base-2³² digit, flipping the sign bit of signed bytes.
+It folds all rows at once modulo `2^(8*W)-1`. This works because a whole
+row stride becomes one and the proof excludes digit carries as well as
+wrap of the whole answer. Subtracting the expanded zero points removes
+the common sign offset. See [Radix.lean](../Quantization/Linear/Radix.lean)
+and [PackedSums.lean](../Quantization/Linear/PackedSums.lean).
+[Bytes.lean](../Quantization/Linear/Bytes.lean) proves the little-endian
+reader and `Pack.Correct.fromBytes` identifies the precise byte offsets.
+The theorem starts from the literal integers read into the proof. File
+acquisition, the choice of buffers and the elaborator remain separate
+trust boundaries. The independent kernel rechecks those literal integers.
+
 ## Feed normalized weights directly
 
 This example is independent of the ONNX parser.
@@ -132,3 +173,7 @@ multiply-add needs its own check.
 QGemm，证明范围截至整数累加与可选整数偏置。浮点缩放、模型解析、
 实际硬件上的窄位饱和及 CSV 统计另行验证。退出码 0 表示全部通过，
 1 表示充分条件不足，2 表示输入不支持、工具异常或重放不匹配。
+
+加 `--bind-columns` 可把静态权重与零点的实际字节绑定到预打包 i32
+补偿表，每个列和都经内核验证。输出包含完整权重，注意保密。
+`verify` 时加 `--nanoda` 可用独立内核再检查两组证明。

@@ -197,6 +197,41 @@ class Linear(unittest.TestCase):
         file.write_text("0\n")
         self.assertIn("replay mismatch", self.invoke("verify", 2))
 
+    def test_unsigned_packed_columns_and_odd_width(self):
+        k, n = 211, 7
+        weights = np.random.default_rng(627).integers(0, 256, size=(k, n), dtype=np.uint8)
+        (self.root / "w").write_bytes(weights.tobytes())
+        bias = [30, -50, 80, 0, 0, -1, 2]
+        bz = [0, 255, 128, 178, 25, 254, 16]
+        self.source.write_text(json.dumps(dict(k=k, n=n, activation="s8", weight="u8",
+                                                weights="w", az=None, bz=bz, bias=bias)))
+        report = self.invoke("raw", 0, "--bind-columns")
+        self.assertEqual(report["binding"]["columns"], n)
+        p = report["layers"][0]["pack"]
+        self.assertEqual(p["width"], 8)
+        table = self.out / p["files"]["table"]["path"]
+        native = np.fromfile(table, dtype="<i4").reshape(4, -1).T.ravel()[:n]
+        np.testing.assert_array_equal(native, (weights.astype(np.int64) - bz).sum(axis=0))
+        self.invoke("verify", 0, "--nanoda")
+        corrupt = bytearray(table.read_bytes())
+        corrupt[2] ^= 1
+        table.write_bytes(corrupt)
+        with self.assertRaisesRegex(ValueError, "Lean rejected"):
+            check_proof(self.out, (self.out / "Packed.lean").read_text(), "Packed")
+        self.assertIn("replay mismatch", self.invoke("verify", 2))
+
+    def test_bound_signed_matrix_with_transpose(self):
+        net = fixture("QGemm", bz=np.array([-128, 127], np.int8))
+        self.source.write_bytes(net.SerializeToString())
+        r, = self.invoke("onnx", 0, "--all", "--bind-columns")["layers"]
+        inputs = r["pack"]["files"]
+        raw = np.fromfile(self.out / inputs["weights"]["path"], np.int8)
+        np.testing.assert_array_equal(raw.reshape(3, -1)[:, :2], MATRIX)
+        w = self.out / inputs["weights"]["path"]
+        w.write_bytes(w.read_bytes()[:-1])
+        with self.assertRaisesRegex(ValueError, "unexpected size"):
+            check_proof(self.out, (self.out / "Packed.lean").read_text(), "Packed")
+
     def test_shape_bound_exhausted(self):
         (self.root / "w").write_bytes(bytes([255]) * 33026)
         self.source.write_text(json.dumps(dict(k=33026, n=1, activation="u8", weight="u8",

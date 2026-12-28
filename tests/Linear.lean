@@ -39,3 +39,17 @@ example : (testShape.deploy rowA weightsB (fun _ => 12) (fun _ => 0) (fun _ => 0
 
 #print axioms Shape.Safe.family
 #print axioms AllPartials.products
+
+-- Two signed rows [-128,-1,127,-5] and [-2,127,0,113].
+abbrev signedPack : Pack :=
+  ⟨⟨7, ⟨.u8,.s8,2,4,⟨0,255⟩,⟨0,0⟩,⟨0,0⟩⟩, 65280⟩,
+    0x71007ffefb7fff80, 0, 0x6c0000007f0000007effffff7e⟩
+example : signedPack.Correct := Pack.sound (by decide +kernel)
+example : (signedPack.cached 0).toInt = -130 := by decide +kernel
+example : ({signedPack with table := signedPack.table + 1} : Pack).valid = false := by decide +kernel
+-- Recomputing the table after changing the zero point still violates its declared band.
+example : ({signedPack with zeros := 0x100, table := 0x6c0000007f0000007cffffff7e} : Pack).valid = false :=
+  by decide +kernel
+
+#print axioms Pack.sound
+#print axioms Pack.Correct.fromBytes
