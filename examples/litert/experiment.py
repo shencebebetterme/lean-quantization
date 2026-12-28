@@ -1,5 +1,6 @@
 """Compare the original integer MobileNetV2 with five TOSA lowerings on two inputs."""
 
+import base64
 from collections import Counter
 from dataclasses import dataclass
 import hashlib
@@ -49,6 +50,7 @@ def observe(taps, scores, source, reference, labels):
         "changed_logits": changes[-1],
         "changed_activations": sum(changes),
         "activations_sha256": digest.hexdigest(),
+        "logits_sha256": sha(taps[-1].tobytes()),
         "scores_sha256": sha(scores.tobytes()),
         **({"changed_per_layer": changes} if any(changes) else {}),
     }
@@ -63,6 +65,9 @@ def original(lite, tail, model, layers, labels, image):
     # Control the cut before crediting any difference to a lowering.
     equal(invoke(tail, LOGITS, taps[-1]), scores, "unmodified logits through original suffix")
     stats = observe(taps, scores, taps, scores, labels)
+    stats["layer_sha256"] = [sha(t.tobytes()) for t in taps]
+    stats["logits_b64"] = base64.b64encode(taps[-1].tobytes()).decode("ascii")
+    stats["scores_b64"] = base64.b64encode(scores.tobytes()).decode("ascii")
     return Case(feed, taps, {}, {"source": scores}, trace, {"source": stats})
 
 
@@ -137,8 +142,9 @@ def experiment(cache, offline, output: Path, guest=None):
           "selected lane no longer the first NHWC difference")
     for name, case in cases.items():
         np.save(output / f"{name}.npy", case.feed, allow_pickle=False)
+        (output / f"{name}.i8").write_bytes(case.feed.tobytes())
+        (output / f"{name}.rgb").write_bytes(inputs[name].tobytes())
     (output / "stem.bin").write_bytes(stem_bytes(layers))
-    (output / "crop.rgb").write_bytes(inputs["crop"].tobytes())
     for mode in MODES:
         print(f"Compiling {mode} with 64 returns and with logits only", flush=True)
         graph, runners = compile_graph(output / f"{mode}-taps", layers, mode, True, guest)
@@ -164,7 +170,8 @@ def experiment(cache, offline, output: Path, guest=None):
         "body": {**census(layers), "activation_count": sum(t.size for t in cases["crop"].taps),
                  "tensor_ids": [OUTPUTS.start, OUTPUTS.stop - 1]},
         "crop_witness": crop.witness,
-        "cases": {name: {"rgb_sha256": sha(inputs[name].tobytes()), **case.results}
+        "cases": {name: {"rgb_sha256": sha(inputs[name].tobytes()),
+                         "input_sha256": sha(case.feed.tobytes()), **case.results}
                   for name, case in cases.items()},
     }
     return report, layers, cases

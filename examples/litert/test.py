@@ -13,6 +13,7 @@ import numpy as np
 from tosa_tools import tosa_reference_model as arm
 
 from arm64 import executable, sites
+from board import LOGITS, tensor as dump_tensor
 from certificates import HERE, ROOT
 from channels import recorded, tables
 from lowering import Lowering
@@ -20,6 +21,16 @@ from network import INPUT, MODEL, RGB, Scale, asset, convolution, scale, schema
 
 
 class Guards(unittest.TestCase):
+    def test_board_rejects_wrong_npy_type_or_shape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "device.npy"
+            np.save(file, np.zeros((1001,), dtype=np.int8))
+            with self.assertRaisesRegex(ValueError, "shape"):
+                dump_tensor(file, LOGITS, "int8")
+            np.save(file, np.zeros(LOGITS, dtype=np.uint8))
+            with self.assertRaisesRegex(ValueError, "dtype"):
+                dump_tensor(file, LOGITS, "int8")
+
     def test_cache_integrity(self):
         with tempfile.TemporaryDirectory() as tmp, patch("network.urlopen") as fetch:
             cache = Path(tmp)

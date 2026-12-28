@@ -12,6 +12,28 @@
 
 第一个滑块支持方向键逐个检查差异位置、3×3 感受野、舍入过程和分类得分。第二个滑块展示独立编译的 64 层图，单字节图始终固定在按 NHWC 顺序出现的首个差异位置。两部分都有文字摘要，逐层结果另有完整数据表，支持中英文切换。
 
+## 核对设备输出
+
+只用 Python 标准库和原始字节转储文件，就能检查同一份固定模型的其他构建。在仓库根目录从实验页提取裁剪图的两种表示。原始 LiteRT 接口使用 `crop.rgb`（uint8），编译后的分类主干使用 `crop.i8`（int8）。两者都是连续的 `1×224×224×3` NHWC 张量。核对时应传入实际发送给设备的字节。
+
+```sh
+work=$(mktemp -d)
+python3 -S examples/litert/refresh.py --extract-crop "$work/input"
+python3 -S examples/litert/test_board.py
+```
+
+假设设备将有符号 logits 保存为 `logits.bin`，可在仓库根目录运行以下命令。
+
+```sh
+python3 -S examples/litert/board.py --input "$work/input/crop.i8" --logits logits.bin
+```
+
+- `--scores scores.bin` 核对最终 1,001 个无符号得分，可单独使用或与主干核对一起使用。logits 是同一类别顺序下的 1,001 个有符号字节。
+- 如需定位差异，用 `--trace DIR` 代替 `--logits`。按 NHWC 顺序，将 64 个连续的 int8 输出保存为 `110.bin` 至 `173.bin`。JSON 结果会指出最早出现差异的算子及张量。主机安装 NumPy 后还支持 `.npy` 文件，并检查数据类型和形状。使用 NumPy 时去掉 `-S`。
+- 退出码 0 表示**提供的全部输出**相同，1 表示字节不相同，2 表示输入或参数有误。即使首选类别没变，也可能核对失败。`matching_controls` 中的匹配只能给出诊断线索。单独核对最终得分无法证明中间激活相同。
+
+[核对脚本](board.py)只需同目录的 [results.json](results.json)。它确认输入哈希，在完整转储上检查逐层哈希，并给出 logits 和最终得分相对于实测基准的差异。运行实验时，这两个文件也会复制到导出目录，其中还包括输入文件和各种图的原始 logits、得分。
+
 ## 实验路径
 
 使用 [Google Coral](NOTICE.md) 提供的完整预训练模型 `tf2_mobilenet_v2_1.0_224_ptq.tflite`。模型共 68 个算子，所有张量都是整数类型。以 LiteRT 2.5.0 的 `BUILTIN_REF` 内核为基准，使用单线程，保留中间张量，不启用默认委托。
@@ -96,6 +118,7 @@ python -m pip install --only-binary=:all: --require-hashes -r examples/litert/re
 python examples/litert/test.py
 python examples/litert/run.py --export "$demo/run"
 python examples/litert/refresh.py --from-run "$demo/run"
+python examples/litert/test_board.py --from-run "$demo/run"
 ```
 
 默认执行全部三项。可用 `--part graphs` 单独执行编译图对照、`--part channels` 单独核对所有通道参数，或用 `--part sweep` 只运行 542 次逐点实验。默认资源缓存目录为 `~/.cache/lean-quantization/coral`，支持 `XDG_CACHE_HOME`。可通过 `--cache DIR` 指定目录。缓存齐全后可用 `--offline` 禁止因文件缺失而联网。缓存内容损坏时会拒绝运行。`--export` 需要新目录，省略后只生成临时文件。固定版本的序列化工具读取 TOSA 1.0.2 时会提示向后兼容。
@@ -108,6 +131,13 @@ iree-run-module --device=local-sync --module="$demo/run/portable/model.vmfb" --f
 ```
 
 输出是 `1×1×1×1001` 的 int8 logits。最终 uint8 分类得分由 LiteRT 后缀生成。
+
+下面分别核对恢复正确结果的导出和刻意改变舍入的导出。第二条命令会报告 `probe` 特征，按预期返回退出码 1。上面的 `test_board.py --from-run` 还会独立执行十组本机逐层图，核对全部 640 个张量。
+
+```sh
+python3 -S "$demo/run/board.py" --input "$demo/run/crop.i8" --logits "$demo/run/portable/crop.logits"
+python3 -S "$demo/run/board.py" --input "$demo/run/crop.rgb" --scores "$demo/run/probe/crop.scores"
+```
 
 ### 可选的 Cortex-A76 实验
 

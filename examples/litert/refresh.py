@@ -58,7 +58,7 @@ def contents(run, previous):
     for name, case in report["cases"].items():
         outcomes = {}
         for mode, row in case.items():
-            if mode == "rgb_sha256":
+            if mode in ("rgb_sha256", "input_sha256"):
                 continue
             changes = row.get("changed_per_layer", [0] * 64)
             if len(changes) != 64 or sum(changes) != row["changed_activations"]:
@@ -72,6 +72,8 @@ def contents(run, previous):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-run", type=Path, help="read stem.bin and crop.rgb from a fresh export")
+    parser.add_argument("--extract-crop", type=Path, metavar="DIR",
+                        help="save the verified unsigned and signed input in a new directory")
     parser.add_argument("--write", action="store_true", help="rewrite only the inline evidence")
     args = parser.parse_args()
     page = HERE / "index.html"
@@ -82,13 +84,23 @@ def main():
     full = prefix + '<pre lang="en" id="coral">' + license_text + "</pre>" + suffix
     before, payload = full.split(START)
     old, after = payload.split(END, 1)
-    new = json.dumps(contents(args.from_run, json.loads(old)), separators=(",", ":"))
+    data = contents(args.from_run, json.loads(old))
+    new = json.dumps(data, separators=(",", ":"))
     if "<" in new:
         raise ValueError("unexpected script delimiter")
     if args.write:
         page.write_text(before + START + new + END + after, encoding="utf-8")
     elif old != new or full != original:
         raise SystemExit("stale explorer data, run refresh.py --write")
+    if args.extract_crop:
+        pixels = base64.b64decode(data["rgb"], validate=True)
+        signed = bytes(x ^ 128 for x in pixels)
+        report = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
+        if hashlib.sha256(signed).hexdigest() != report["cases"]["crop"]["input_sha256"]:
+            raise ValueError("signed input digest mismatch")
+        args.extract_crop.mkdir(parents=True)
+        (args.extract_crop / "crop.rgb").write_bytes(pixels)
+        (args.extract_crop / "crop.i8").write_bytes(signed)
     print("Checked RGB input, filters, Q31 parameters, 542 observations and both 64-layer traces.")
 
 

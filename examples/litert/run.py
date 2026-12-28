@@ -1,19 +1,39 @@
 #!/usr/bin/env python3
-"""Recompile the MobileNetV2 classifier, replay the intervened lanes or do both."""
+"""Recompile MobileNetV2, certify its channel parameters and replay individual interventions."""
 
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from board import audit
 from certificates import HERE, graph_data, model_data, observations, replay
 from channels import measure, recorded, render
 from experiment import experiment, load
 from network import check, invoke, suffix
 from probe import first_layer, intervene
+
+
+def export_comparisons(report, cases, output):
+    """Keep small raw logits and scores from the real executions as board-checker controls."""
+    for name, case in cases.items():
+        for mode, logits in case.logits.items():
+            raw = output / mode / f"{name}.logits"
+            scores = output / mode / f"{name}.scores"
+            raw.write_bytes(logits.tobytes())
+            scores.write_bytes(case.scores[mode].tobytes())
+            observed = audit(report, output / f"{name}.i8", logits=raw, scores=scores)
+            expected = case.results[mode]
+            check(observed["logits"]["changed"] == expected["changed_logits"]
+                  and observed["scores"]["changed"] == expected["changed_scores"]
+                  and observed["scores"]["observed_first_max"] == expected["winner"],
+                  "board checker disagrees with measured output")
+            if not observed["matches_reference"]:
+                check(mode in observed["matching_controls"], "missed control signature")
 
 
 def graphs(cache, offline, output, guest):
@@ -23,6 +43,9 @@ def graphs(cache, offline, output, guest):
     check(result.read_bytes() == (HERE / "results.json").read_bytes(),
           "result drift, compare exported results.json with the checked-in file")
     replay("Proof.lean", model_data(layers, report["crop_witness"], cases["crop"].scores), output)
+    export_comparisons(report, cases, output)
+    for filename in ("board.py", "NOTICE.md", "LICENSE-CORAL.txt"):
+        shutil.copyfile(HERE / filename, output / filename)
     if guest is not None:
         guest.finish(output)
     print("10 host graphs × 2 inputs passed, including the single-output builds.", flush=True)
@@ -70,6 +93,8 @@ def main():
     parser.add_argument("--aarch64", action="store_true",
                         help="also cross-compile every graph and run under QEMU Cortex-A76")
     args = parser.parse_args()
+    if args.export and args.export.exists():
+        parser.error("--export requires a new directory")
     if args.aarch64 and args.part not in ("all", "graphs"):
         parser.error("--aarch64 needs --part graphs or --part all")
     with TemporaryDirectory() as tmp:

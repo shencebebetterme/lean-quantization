@@ -12,6 +12,28 @@ Open [index.html](index.html) in a browser from a local checkout, or save the [r
 
 Use the arrow keys on the first slider to inspect a signed byte, its 3×3 patch, the rounding steps and the resulting scores. The second slider examines the 64 outputs of a separately compiled graph. Its single-byte case always uses the first divergent NHWC index. Both views have text summaries and the trace has a full table. The page works in English and Chinese.
 
+## Check output from a device
+
+You can test another build of the pinned model using only Python’s standard library and raw byte dumps. Extract the two representations of the crop from the page. Run the original LiteRT interface with `crop.rgb` (uint8) or the compiled classifier body with `crop.i8` (int8). Each is a contiguous `1×224×224×3` NHWC tensor. Supply the bytes actually sent to the device.
+
+```sh
+work=$(mktemp -d)
+python3 -S examples/litert/refresh.py --extract-crop "$work/input"
+python3 -S examples/litert/test_board.py
+```
+
+For a device that wrote the signed logits to `logits.bin`, run the following from the repository root.
+
+```sh
+python3 -S examples/litert/board.py --input "$work/input/crop.i8" --logits logits.bin
+```
+
+- Use `--scores scores.bin` for the final 1,001 unsigned codes. It can be used alone or alongside a body check. Logits are 1,001 signed bytes in the same class order.
+- For localization replace `--logits` with `--trace DIR`. Supply all 64 contiguous int8 outputs in NHWC order as `110.bin` through `173.bin`. The JSON result identifies the first differing operator and tensor. A NumPy-enabled host also accepts `.npy` files and checks dtype and shape. Omit `-S` when using NumPy.
+- Exit 0 means all **supplied** outputs matched, 1 means byte drift, and 2 means invalid input or arguments. A retained top class can still fail. A match in `matching_controls` suggests a hypothesis about the cause. Scores alone cannot certify hidden activations.
+
+The [checker](board.py) needs only the adjacent [results.json](results.json). It verifies the input digest, checks per-layer hashes on full traces and reports byte deltas against the measured logits and scores. Both files are copied into the runtime export along with the input files and each variant’s raw logits and scores.
+
 ## What ran
 
 The [Google Coral model](NOTICE.md) is the full pretrained `tf2_mobilenet_v2_1.0_224_ptq.tflite`. Its 68 operators have only integer tensors. The test uses LiteRT 2.5.0, `BUILTIN_REF`, one thread, preserved intermediates and no default delegates.
@@ -96,6 +118,7 @@ python -m pip install --only-binary=:all: --require-hashes -r examples/litert/re
 python examples/litert/test.py
 python examples/litert/run.py --export "$demo/run"
 python examples/litert/refresh.py --from-run "$demo/run"
+python examples/litert/test_board.py --from-run "$demo/run"
 ```
 
 The default run includes all three parts. Choose `--part graphs` for compiled comparisons, `--part channels` for the complete parameter replay or `--part sweep` for the 542 interventions. The asset cache defaults to `~/.cache/lean-quantization/coral` and respects `XDG_CACHE_HOME`. Select another with `--cache DIR`. After filling the cache, `--offline` rejects missing files. Corrupt cache entries fail closed. `--export` requires a new directory. Without it, generated artifacts are temporary. The pinned serializer reports a compatibility warning when reading TOSA 1.0.2.
@@ -108,6 +131,13 @@ iree-run-module --device=local-sync --module="$demo/run/portable/model.vmfb" --f
 ```
 
 The returned `1×1×1×1001` int8 tensor contains logits. The LiteRT suffix produces the final uint8 codes.
+
+Check a matching export and a deliberately divergent export. The second command emits the `probe` signature and exits 1 as expected. The `test_board.py --from-run` step above independently runs the ten instrumented host cases and checks their 640 tensors.
+
+```sh
+python3 -S "$demo/run/board.py" --input "$demo/run/crop.i8" --logits "$demo/run/portable/crop.logits"
+python3 -S "$demo/run/board.py" --input "$demo/run/crop.rgb" --scores "$demo/run/probe/crop.scores"
+```
 
 ### Optional Cortex-A76 run
 
