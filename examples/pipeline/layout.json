@@ -1,0 +1,11 @@
+{
+  "input": [4,8,8],
+  "before": [
+    {"op": "transpose", "shape": [8,8,4], "permutation": [1,2,0]},
+    {"op": "transpose", "shape": [4,8,8], "permutation": [2,0,1]},
+    {"op": "reshape", "shape": [16,16]}
+  ],
+  "after": [
+    {"op": "reshape", "shape": [16,16]}
+  ]
+}
