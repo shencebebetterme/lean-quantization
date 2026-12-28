@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Replay common-table lower bounds in Lean and Nanoda from sparse signed-byte witnesses."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+import onnx
+
+import ordercover
+import orders
+from packed import CONFIG, ROOT, confirm, literal, run
+from packed_export import Export, MODULE
+
+
+NS = "Quantization.Order.Cover.Witness."
+
+
+def witnesses(index, a, b):
+    """Every nonzero record holds a direct two-byte counterexample to a safe pair."""
+    if not 0 <= index < 256 or b.shape[1] >= 2**24:
+        raise ValueError("witness site or column does not fit")
+    a = np.broadcast_to(a, b.shape)
+    bad = np.abs(a.astype(np.int16) + b) > 128
+    rows = np.flatnonzero(bad.any(axis=1))
+    cols = bad.argmax(axis=1)[rows]
+    result = np.zeros(len(a), dtype=np.int64)
+    result[rows] = ((index << 40) | (cols << 16) |
+                    (b[rows, cols].astype(np.int64) % 256 << 8) |
+                    (a[rows, cols].astype(np.int64) % 256))
+    return result
+
+
+def first(records, group):
+    """Select one witness per position from the given sites."""
+    rows = records[group]
+    return rows[np.argmax(rows != 0, axis=0), np.arange(rows.shape[1])].tolist()
+
+
+def integer(i, n):
+    if type(i) is not int or not 0 <= i < n:
+        raise ValueError("expected an integer index in range")
+    return i
+
+
+def collect(sites, entry, base):
+    k = entry["k"]
+    m = k // 2
+    star = entry["star"]
+    depth, rules = entry.get("clauses", [0, []])
+    integer(depth, 1 << 16)
+    centers = {integer(c["row"], k) for c in rules}
+    if star:
+        center, row = star
+        integer(center, len(sites))
+        centers.add(integer(row, k))
+    needs = np.zeros((len(sites), m), dtype=np.int64)
+    exclusions = {r: np.zeros((len(sites), k), dtype=np.int64) for r in centers}
+    orders_by_table = [orders.expand(k, moves) for moves in entry["tables"]]
+    cost = sum(sum(i != j for i, j in enumerate(p)) for p in orders_by_table)
+    if not len(sites) == len(entry["sites"]) == len(entry["owners"]):
+        raise ValueError("mismatched site count")
+    size = 0
+    for i, (site, expected, owner) in enumerate(zip(sites, entry["sites"], entry["owners"])):
+        w = orders.concatenate(site, base)
+        if expected != dict(indices=[j for j, _ in site], weights_sha256=orders.digest(w)):
+            raise ValueError("site indices or source bytes differ from the archive")
+        size += w.nbytes
+        order = orders_by_table[integer(owner, len(orders_by_table))]
+        if orders.costs(w[order]) != (0, 0):
+            raise ValueError("candidate includes a forbidden edge")
+        needs[i] = witnesses(i, w[::2], w[1::2])
+        for r in centers:
+            exclusions[r][i] = witnesses(i, w[r], w)
+            exclusions[r][i, r] = 0
+    indices = list(range(len(sites)))
+    base_records = first(needs, indices)
+    info = dict(k=k, bytes=size, sites=len(sites), projections=sum(len(s) for s in sites),
+                forced=int(np.count_nonzero(base_records)), moved=cost)
+    if star:
+        links = {}
+        for i in indices:
+            common = np.flatnonzero((needs[center] != 0) & (needs[i] != 0))
+            if len(common) >= 2:
+                links[i] = [[int(j), int(needs[center, j]), int(needs[i, j])] for j in common[:2]]
+        base_records = first(needs, list(links))
+        ties = [links[i] for i in sorted({t >> 40 for t in base_records if t})]
+        sources = np.flatnonzero(needs.any(axis=1)).tolist()
+        block = first(exclusions[row], sources)
+        active = []
+        for i in sorted({t >> 40 for t in block if t}):
+            j = int(np.flatnonzero(needs[i])[0])
+            active.append([j, int(needs[i, j])])
+        extra = dict(center=center, row=row, ties=ties, active=active, blocked=block)
+        kind = "star"
+    elif rules:
+        extra = []
+        for c in rules:
+            r = c["row"]
+            ids = [integer(i, len(sites)) for i in c["chain"]]
+            labels = [integer(i, m) for i in c["labels"]]
+            if type(c["restricted"]) is not bool:
+                raise ValueError("invalid clause flag")
+            links = []
+            for i, site in enumerate(ids[:-1]):
+                links.append(next([j, int(needs[site, j]), int(needs[t, j])]
+                                  for t in ids[i+1:] for j in labels if needs[site, j] and needs[t, j]))
+            block = first(exclusions[r], ids)
+            if c["restricted"]:
+                for j in range(k):
+                    if j//2 != r//2 and not base_records[j//2]:
+                        block[j] = 0
+            extra.append(dict(clause=c, links=links, blocked=block))
+        kind = "family"
+    else:
+        kind = "base"
+        extra = None
+    if info["forced"] != np.count_nonzero(base_records):
+        raise ValueError("star does not attain the union bound")
+    info.update(kind=kind, depth=depth)
+    return info, base_records, extra
+
+
+def stream(records):
+    return literal([hex(sum(int(t) << (48*j) for j, t in enumerate(records[i:i+32])))
+                    for i in range(0, len(records), 32)])
+
+
+def link(e):
+    return f"⟨{e[0]}, {e[1]}, {e[2]}⟩"
+
+
+def source(info, records, extra):
+    m = info["k"]//2
+    kind = info["kind"]
+    price = info["moved"]
+    header = f"""import Quantization.Pair.OrderWitnessStar
+import Quantization.Pair.OrderWitnessFamily
+
+namespace {MODULE}
+open Quantization.Order.Cover.Witness
+set_option maxHeartbeats 20000000
+set_option maxRecDepth 16384
+
+noncomputable def demands : Stream := {stream(records)}
+"""
+    if kind == "base":
+        body = f"""
+theorem checked : Bound {m} {price} (Demands {m} demands) :=
+  base (by decide +kernel) (by decide +kernel) (by decide +kernel)
+"""
+    elif kind == "star":
+        ties = literal([f"({link(a)}, {link(b)})" for a, b in extra["ties"]])
+        active = literal([tuple(x) for x in extra["active"]])
+        body = f"""
+noncomputable def star : Star :=
+  ⟨{extra['center']}, {extra['row']}, {ties}, {active}, {stream(extra['blocked'])}⟩
+theorem checked : Bound {m} {price} (star.BoundTo {m} demands) :=
+  Star.lower (by decide +kernel) (by decide +kernel) (by decide +kernel)
+"""
+    else:
+        body = ""
+        proof = "Family.nil"
+        names = []
+        for i, item in reversed(list(enumerate(extra))):
+            c = item["clause"]
+            clause = f"⟨{literal(c['labels'])}, {literal(c['chain'])}, {c['row']}, {str(c['restricted']).lower()}⟩"
+            links = literal([link(e) for e in item["links"]])
+            body += f"""
+noncomputable def case{i} : Family :=
+  ⟨{clause}, {links}, {stream(item['blocked'])}⟩
+theorem valid{i} : case{i}.check {m} demands = true := by decide +kernel
+"""
+            proof = f"(Family.cons valid{i} {proof})"
+            names.insert(0, f"case{i}")
+        body += f"""
+noncomputable def families : List Family := {literal(names)}
+theorem checked : Bound {m} {price} (Family.BindsAll {m} demands families) :=
+  Family.lower (depth := {info['depth']}) (by decide +kernel) (by decide +kernel)
+    {proof} (by decide +kernel) (by decide +kernel) (by decide +kernel)
+"""
+    return header + body + f"\nend {MODULE}\n"
+
+
+class Reader(Export):
+    """Recover every binding request by following the exported theorem statement."""
+
+    def records(self, expr, count):
+        result = []
+        for block in self.entries(expr, (count + 31)//32):
+            rows = min(count - len(result), 32)
+            word = self.nat(block, 48*rows)
+            result.extend(word >> (48*j) & ((1 << 48) - 1) for j in range(rows))
+        return result
+
+    def link(self, expr):
+        return [self.nat(x) for x in self.call(expr, NS + "Link.mk", 3)]
+
+    def pair(self, expr):
+        return self.call(expr, "Prod.mk", 4)[2:]
+
+    def star(self, expr, size, k):
+        self.call(expr, MODULE + ".star", 0)
+        base = self.defs[MODULE + ".star"]
+        center, row, ties, active, blocked = self.call(base, NS + "Star.mk", 5)
+        return dict(center=self.nat(center), row=self.nat(row),
+                    ties=[[self.link(e) for e in self.pair(t)]
+                          for t in self.entries(ties, len(size["ties"]))],
+                    active=[[self.nat(x) for x in self.pair(a)]
+                            for a in self.entries(active, len(size["active"]))],
+                    blocked=self.records(blocked, k))
+
+    def families(self, expr, size, k):
+        self.call(expr, MODULE + ".families", 0)
+        base = self.defs[MODULE + ".families"]
+        result = []
+        for i, item in enumerate(self.entries(base, len(size))):
+            key = f"{MODULE}.case{i}"
+            self.call(item, key, 0)
+            c, links, block = self.call(self.defs[key], NS + "Family.mk", 3)
+            labels, ids, row, flag = self.call(c, "Quantization.Order.Cover.Clause.mk", 4)
+            head, args = self.spine(flag)
+            if args or head not in ("Bool.true", "Bool.false"):
+                raise ValueError("malformed family mode")
+            template = size[i]["clause"]
+            clause = dict(labels=[self.nat(x) for x in self.entries(labels, len(template["labels"]))],
+                          chain=[self.nat(x) for x in self.entries(ids, len(template["chain"]))],
+                          row=self.nat(row), restricted=(head == "Bool.true"))
+            result.append(dict(clause=clause,
+                               links=[self.link(e) for e in self.entries(links, len(size[i]["links"]))],
+                               blocked=self.records(block, k)))
+        return result
+
+    def recover(self, info, extra):
+        k = info["k"]
+        typ = self.thms[MODULE + ".checked"]
+        m, target, binding = self.call(typ, NS + "Bound", 3)
+        if self.nat(m)*2 != k or self.nat(target) != info["moved"]:
+            raise ValueError("wrong width or lower bound in theorem")
+        if info["kind"] == "star":
+            case, width, data = self.call(binding, NS + "Star.BoundTo", 3)
+            observed = self.star(case, extra, k)
+        elif info["kind"] == "family":
+            width, data, cases = self.call(binding, NS + "Family.BindsAll", 3)
+            observed = self.families(cases, extra, k)
+        else:
+            width, data = self.call(binding, NS + "Demands", 2)
+            observed = None
+        if self.nat(width)*2 != k:
+            raise ValueError("inconsistent demand width")
+        self.call(data, MODULE + ".demands", 0)
+        return self.records(self.defs[MODULE + ".demands"], k//2), observed
+
+
+def obligations(info, demands, extra):
+    """Expand exactly the coordinates required by the Lean binding predicate."""
+    for i, t in enumerate(demands):
+        if t:
+            yield 2*i, 2*i+1, t
+    if info["kind"] == "base":
+        return
+    if info["kind"] == "star":
+        integer(extra["center"], info["sites"])
+        for pair in extra["ties"]:
+            for i, a, b in pair:
+                yield 2*i, 2*i+1, a
+                yield 2*i, 2*i+1, b
+        for i, t in extra["active"]:
+            yield 2*i, 2*i+1, t
+        for j, t in enumerate(extra["blocked"]):
+            if j != extra["row"]:
+                yield extra["row"], j, t
+    else:
+        for case in extra:
+            c = case["clause"]
+            for x in c["chain"]:
+                integer(x, info["sites"])
+            for i, a, b in case["links"]:
+                yield 2*i, 2*i+1, a
+                yield 2*i, 2*i+1, b
+            row = c["row"]
+            for j, t in enumerate(case["blocked"]):
+                donor = c["restricted"] and j//2 != row//2 and not demands[j//2]
+                if row != j and not donor:
+                    yield row, j, t
+
+
+def check_bindings(sites, entry, base, info, demands, extra):
+    """Second read of the signed bytes. No risk search or matching code is used."""
+    by_site = [{} for _ in sites]
+    count = 0
+    for i, j, token in obligations(info, demands, extra):
+        count += 1
+        integer(token, 2**48)
+        bucket = by_site[integer(token >> 40, len(sites))]
+        column = (token >> 16) & 0xffffff
+        for r, b in ((i, token & 255), (j, (token >> 8) & 255)):
+            if bucket.setdefault((r, column), b) != b:
+                raise ValueError("conflicting bytes in sparse proof")
+    for group, expected, cells in zip(sites, entry["sites"], by_site):
+        w = orders.concatenate(group, base)
+        if orders.digest(w) != expected["weights_sha256"] or len(w) != info["k"]:
+            raise ValueError("model changed during replay")
+        for (r, c), b in cells.items():
+            if r >= len(w) or c >= w.shape[1] or int(w[r, c]) % 256 != b:
+                raise ValueError(f"unbound weight at {expected['indices']} row {r} column {c}")
+    return dict(witnesses=count, distinct_bytes=sum(map(len, by_site)))
+
+
+def prove(directory, sites, entry, base):
+    info, demands, extra = collect(sites, entry, base)
+    src = directory / f"{MODULE}.lean"
+    src.write_text(source(info, demands, extra), encoding="utf-8")
+    run(directory, "lean", "-s65536", "-DwarningAsError=true", f"--root={directory}",
+        "-o", src.with_suffix(".olean"), src)
+    run(directory, "leanchecker", MODULE)
+    config = directory / "nanoda.json"
+    config.write_text(json.dumps(CONFIG), encoding="utf-8")
+    roots = [MODULE + ".checked"]
+    with (directory / "export.jsonl").open("w+b") as stream_out:
+        run(directory, "leanexport", MODULE, "--", *roots, stdout=stream_out)
+        stream_out.seek(0)
+        confirm(stream_out, roots)
+        stream_out.seek(0)
+        bound = Reader(stream_out).recover(info, extra)
+        if bound != (demands, extra):
+            raise ValueError("exported theorem refers to different witnesses")
+        bindings = check_bindings(sites, entry, base, info, *bound)
+        stream_out.seek(0)
+        log = run(directory, "nanoda_bin", config, stdin=stream_out).decode()
+    match = re.search(r"Checked ([0-9]+) declarations with no errors", log)
+    if not match or int(match[1]) < 1:
+        raise ValueError(f"incomplete Nanoda replay\n{log[-1000:]}")
+    return dict(**info, **bindings, leanchecker=True, source_bytes=src.stat().st_size,
+                nanoda_declarations=int(match[1]))
+
+
+def replay(model_path, archive, widths=None, keep=None):
+    if archive["schema"] != ordercover.SCHEMA or archive["model_sha256"] != orders.file_hash(model_path):
+        raise ValueError("unsupported or mismatched cover archive")
+    unit = archive["unit"]
+    if unit not in ("activation", "individual"):
+        raise ValueError("invalid cover policy")
+    model = onnx.load(model_path, load_external_data=False)
+    sites, _ = orders.jobs(model, unit, set(), model_path.parent)
+    groups = {}
+    for site in sites:
+        groups.setdefault(site[0][1].dims[0], []).append(site)
+    if [r["k"] for r in archive["groups"]] != list(groups):
+        raise ValueError("wrong cover widths")
+    if widths and (len(set(widths)) != len(widths) or not set(widths) <= groups.keys()):
+        raise ValueError("missing or duplicate K")
+    results = []
+    for entry in archive["groups"]:
+        k = integer(entry["k"], 16385)
+        if widths and k not in widths:
+            continue
+        print(f"Checking K={k} for {len(groups[k])} sites", file=sys.stderr, flush=True)
+        if keep:
+            folder = keep / str(k)
+            folder.mkdir(parents=True, exist_ok=False)
+            result = prove(folder, groups[k], entry, model_path.parent)
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                result = prove(Path(tmp), groups[k], entry, model_path.parent)
+        results.append(result)
+    return dict(model_sha256=archive["model_sha256"], unit=unit, groups=results,
+                lower_bound=sum(result["moved"] for result in results))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("certificates", type=Path, help="archive from ordercover.py")
+    parser.add_argument("--widths", type=int, nargs="+", help="only these K dimensions")
+    parser.add_argument("--keep", type=Path, help="new directory for literal witnesses and proof exports")
+    args = parser.parse_args()
+    keep = args.keep.resolve() if args.keep else None
+    if keep and keep.exists():
+        parser.error("--keep requires a new directory")
+    archive = json.loads(args.certificates.read_text(encoding="utf-8"))
+    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessStar",
+                    "Quantization.Pair.OrderWitnessFamily"], cwd=ROOT, check=True, stdout=sys.stderr)
+    print(json.dumps(replay(args.model, archive, args.widths, keep), indent=2))
+
+
+if __name__ == "__main__":
+    main()
