@@ -52,13 +52,14 @@ def compiled(directory, layers, name, taps):
     return compile_program(directory, program, extension)
 
 
-def compile_program(directory, program, extension=False):
+def compile_program(directory, program, extension=False, floating=False):
     directory.mkdir()
     binary, raw = directory / "model.tosa", directory / "raw.mlir"
     mlir, module = directory / "model.mlir", directory / "model.vmfb"
     binary.write_bytes(program)
     subprocess.run(["tosa-translate", "--deserialize", binary, "-o", raw], check=True)
-    target = "specification_version=1.0 profiles=pro_int level=none"
+    profiles = "pro_int,pro_fp" if floating else "pro_int"
+    target = f"specification_version=1.0 profiles={profiles} level=none"
     if extension:
         target += " extensions=doubleround"
     subprocess.run(["tosa-opt", f"--tosa-attach-target={target}",
@@ -96,13 +97,13 @@ def tapped(model):
     return bytes(builder.Output())
 
 
-def cpu(data, default=False, taps=False):
+def cpu(data, default=False, taps=False, first_output=110):
     resolver = OpResolverType.AUTO if default else OpResolverType.BUILTIN_WITHOUT_DEFAULT_DELEGATES
     lite = Interpreter(model_content=data, num_threads=1, experimental_op_resolver_type=resolver,
                        experimental_preserve_all_tensors=(taps and not default))
     lite.allocate_tensors()
     delegates = [op for op in lite._get_ops_details() if op["op_name"] == "DELEGATE"]
-    expected = list(range(110, 175)) if taps else [174]
+    expected = list(range(first_output, 175)) if taps else [174]
     check((len(delegates) == 1 and delegates[0]["outputs"].tolist() == expected)
           if default else not delegates, "unexpected delegate coverage")
     return lite

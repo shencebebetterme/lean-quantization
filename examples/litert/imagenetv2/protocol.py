@@ -11,6 +11,9 @@ HERE = Path(__file__).resolve().parent
 DEPLOYMENTS = ("first", "single", "double", "portable")
 CORRECTED = ("double", "portable")
 ALL = ("source", *DEPLOYMENTS)
+STEM = ("default", "single", "signed", "mixed", "integer")
+# Optional witness for rows where Q31 single rounding changes exactly one stem byte.
+WITNESS = struct.Struct("<IibbiiII")
 CPU = ("builtin", "reference", "default", "aligned_ext", "aligned_core")
 # Additional counters for the optimized LiteRT CPU experiment.
 CPU_FIELDS = ("default_stem_vs_single", "default_stem_vs_fp32", "third_layer_ties",

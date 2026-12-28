@@ -52,3 +52,13 @@ Run `python mean.py` using the same environment. Only the Coral model and label 
 The optimized code is one greater for **1,188** sums and equal for the remaining 11,308. Reference and optimized LiteRT agree with their respective Arm TOSA and compiled IREE results on all constructed columns. SHA-256 of the interleaved signed bytes in ascending sum order, reference first, is `ac799f22ba5847017d92242f996a1cb1b0577d249e78b425b256621befad3311`.
 
 [CPU.lean](CPU.lean) proves the signed tie condition after clipping, the exact integer formulas for both averages, the one-unit bound and the count. It takes the prepared multipliers and biases as input. The model reader, floating-point preparation, interpreter behavior and code generation remain runtime checks. A single representative per sum probes the implementations. The proof covers the sum-based formulas for every allowed sum.
+
+## An IREE partition inside the default CPU graph
+
+Run `python stem.py --split matched --workers 3 --limit 128 --export /tmp/iv2-stem` with the same dependencies. The cut is the first convolution. The default LiteRT interpreter executes the original downstream operators with its CPU delegate. A control injects the original stem tensor into the same suffix and requires identical scores. A second copy with extra outputs checks the downstream activations. Each cut implementation runs in IREE and is checked on the first row against the Arm TOSA reference and IREE CLI.
+
+- `single` and `signed` use conventional Q31 single and signed two-stage rounding.
+- `mixed` casts the int32 accumulator to binary32, multiplies by a binary32 channel scale and converts to an integer under [TOSA CAST semantics](https://www.mlplatform.org/tosa/tosa_spec_1_0_1.html#_cast). It then adds the zero point and clips to int8.
+- `integer` targets PRO-INT. It uses the Q31 candidate and two neighboring boundaries from a 32 × 257 int32 table. If the accumulator falls outside the candidate's interval, a comparison and selection adjust it by one. The 32,896-byte table is derived from the model parameters alone. The graph uses two GATHER operations and requires no floating-point multiplication at runtime.
+
+The two matched partitions must reproduce the exposed default-delegate activations and the unmodified model scores. The CPU delegate is identified by the runtime diagnostic and checked by inspecting the delegate node's output IDs. An observed match characterizes this deployment. It does not reveal the implementation of a private kernel.
