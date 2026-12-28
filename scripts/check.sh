@@ -6,5 +6,7 @@ lake --wfail build
 lake env lean -DwarningAsError=true tests/Laws.lean
 lake env lean -DwarningAsError=true examples/tosa/Half.lean
 lake env lean -DwarningAsError=true tests/Axioms.lean
+lake env lean -DwarningAsError=true examples/argmax/Rows.lean
+lake env leanchecker Quantization Main FitMain
 python3 tests/reference.py
 python3 tests/fit.py

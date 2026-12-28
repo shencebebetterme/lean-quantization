@@ -4,6 +4,10 @@
 
 把 ONNX 的有符号 int8 反量化、再量化替换为 TOSA 单次舍入的 RESCALE 时，编译器需要检查舍入差异。取输入与输出尺度之比为 1/2，两个零点都为 0。**256 个输入中有 64 个会改变，宽位修正后是 0 个**。Lean 内核验证了这个计数和修正定理。这里的 25% 衡量不同输入编码的比例，不能直接推断推理精度变化。
 
+[下游 ArgMax 实验](examples/argmax/README.md)把舍入差异追到最终决策。输入 `[1, 2]` 在 ONNX 中得到 `[0, 1]`，直接 TOSA 得到 `[1, 1]`。并列时取第一项，胜出下标从 1 变成 0。全部 65,536 个有序输入对中恰好 191 对改变决策。Lean 证明了完整反例集合，ONNX Runtime 和 Arm TOSA 模型逐对核对，修正后全部一致。
+
+[跨库实验](examples/pipeline/README.md)从一个 Safetensors 文件出发，沿两次 Arrow 切片和 StableHLO 转置、重排找到原始字节。Lean 证明修正后的 RVV 数据路径与参考计算一致。复现需要另外三个私有仓库，常规构建独立运行。
+
 安装 [Elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。项目使用 Lean 4.35.0，无外部 Lean 包依赖。
 
 ```sh

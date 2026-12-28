@@ -16,6 +16,10 @@
 
 The two standards make different choices at a tie. The 25% figure counts distinct input codes in this example. Quantifying a model's accuracy impact requires that model's activation distribution and evaluation data.
 
+**Can one code change a decision?** For `[1, 2]`, the [first-index ArgMax](examples/argmax/README.md) changes from 1 to 0. Lean proves that exactly **191 of 65,536 ordered pairs** change. ONNX Runtime and the Arm TOSA reference model agree with the full witness list. The corrected graph preserves every decision.
+
+[Trace a changed byte across four libraries](examples/pipeline/README.md) from a Safetensors checkpoint through an Arrow slice and a StableHLO rewrite to an integer output. This optional experiment requires the three sibling repositories. The main package builds independently.
+
 ## Try it
 
 Install [Elan](https://github.com/leanprover/elan) and use the pinned Lean 4.35.0 toolchain. The Lean package has no external dependencies.
@@ -99,6 +103,7 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 | [`evenTie_mask`, `roundoff_eq`](Quantization/Rvv.lean) | Derive the mask and relate RVV guard, sticky and retained bits to RNU and RNE |
 | [`Params.repaired_eq`, `Params.rvv_rne`, `Params.rvv_rnu`](Quantization/Rescale.lean) | Restore the ONNX result or choose the RVV mode for the intended semantics |
 | [`Params.accept_iff`, `Params.first_witness`, `Params.map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
+| [`ArgMax.changes_iff`, `ArgMax.robust_iff`, `ArgMax.repair_preserves`](Quantization/ArgMax.lean) | Decide whether a one-unit discrepancy can change an integer ArgMax and prove the repair preserves its winner |
 | [`Fit.solve_iff`, `Fit.candidate_none_iff`](Quantization/Fit.lean) | Find every feasible positive multiplier and shift, or prove that no such pair works |
 | [`MaskPlan.detects_tie`, `MaskPlan.lower_eq`](Quantization/MaskPlan.lean) | Use at most nine input bits to repair a TOSA graph without exposing the 64-bit product |
 | [`RvvPipeline.lane_eq`, `repair_preserves_flag`, `accept_iff`](Quantization/RvvPipeline.lean) | Check staged narrowing, sticky saturation and replacement on any finite active input list |

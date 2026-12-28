@@ -11,3 +11,4 @@ stdbuf -oL python3 -u scripts/compare_backends.py | awk '
   /^WARNING: Different TOSA spec in flatbuffer and serializer versions detected/ && seen[$0]++ { next }
   { print }
 '
+python3 examples/argmax/check.py

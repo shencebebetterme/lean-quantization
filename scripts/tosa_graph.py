@@ -6,8 +6,8 @@ import numpy as np
 from tosa_tools import tosa_serializer as serializer
 
 
-def tosa_graph(shape, channels, per_channel, *, repair=False):
-    """Build a direct RESCALE or the MaskPlan.lower graph at the supplied shape."""
+def tosa_graph(shape, channels, per_channel, *, repair=False, argmax=False):
+    """Build RESCALE or MaskPlan.lower, optionally followed by last-axis ARGMAX."""
     graph = serializer.TosaSerializer(targetMajor=1, targetMinor=0, targetPatch=2, targetDraft=False)
     if graph.getGraphTosaVersion().to_string() != "1.0.2":
         raise RuntimeError("wrong target TOSA version")
@@ -62,6 +62,14 @@ def tosa_graph(shape, channels, per_channel, *, repair=False):
         lower = op(operations.MAXIMUM, "MaximumAttribute", [upper, const("lo", -128)],
                    attributes=nan_mode)
         result = op(operations.CAST, "CastAttribute", [lower], i8)
+    if argmax:
+        if not shape or shape[-1] == 0:
+            raise ValueError("ARGMAX requires a nonempty last axis")
+        winner = graph.addIntermediate(shape[:-1], i32)
+        attr = serializer.TosaSerializerAttribute()
+        attr.ArgMaxAttribute(len(shape) - 1, serializer.NanPropagationMode.PROPAGATE)
+        graph.addOperator(operations.ARGMAX, [result.name], [winner.name], attr)
+        result = winner
     graph.addOutputTensor(result)
     return graph.serialize()
 
