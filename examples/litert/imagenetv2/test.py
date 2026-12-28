@@ -12,8 +12,10 @@ from unittest.mock import patch
 
 import artifact
 import audit
+import catalog
 import corpus
 import report
+import run_catalog
 from metrics import Measurement, order
 from protocol import ALL, CPU, STEM, WIDTH, WITNESS, unpack
 from witnesses import Cases, COUNTS, lane_rows
@@ -64,6 +66,43 @@ class CompilerInputs(unittest.TestCase):
             (root / "integer.mlir").write_text(changed[:-1], encoding="ascii")
             with patch.object(artifact, "ROOT", root), self.assertRaisesRegex(ValueError, "input changed"):
                 artifact.canonical("integer")
+
+
+class Catalogue(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.trials, cls.raw, cls.ref, cls.alt = catalog.catalogue()
+
+    def test_reachability(self):
+        self.assertEqual((len(self.raw), len(self.trials)), (224*224*3, 12))
+        params, _, _ = artifact.inputs()
+        for k, (channel, acc, values) in enumerate(self.trials):
+            w, z, *_ = params[channel]
+            self.assertEqual(len(values), 27)
+            self.assertEqual(catalog.dot(values, w, z), acc)
+            self.assertNotEqual(self.ref[k*7168+channel], self.alt[k*7168+channel])
+        self.assertEqual(sha256(run_catalog.source("single")).hexdigest(), run_catalog.SINGLE)
+
+    def test_unreachable_inside_band(self):
+        with self.assertRaisesRegex(ValueError, "unreachable accumulator"):
+            catalog.patch([2], 0, 1)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            catalog.patch([1], 1, 130)
+
+    def test_incorrect_device_bytes(self):
+        with self.assertRaisesRegex(ValueError, "401,408"):
+            catalog.compare(self.alt[1:], self.ref, self.alt, "single")
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            catalog.compare(self.alt, self.ref, self.alt, "mixed")
+
+    def test_changed_site(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "mutated.sites.xz"
+            data = bytearray(lzma.decompress((catalog.ROOT / "matched.sites.xz").read_bytes()))
+            data[4] ^= 1
+            path.write_bytes(lzma.compress(data))
+            with self.assertRaises(ValueError):
+                catalog.census("matched", path)
 
 
 class Corpus(unittest.TestCase):

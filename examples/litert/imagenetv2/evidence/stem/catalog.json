@@ -1,0 +1,247 @@
+{
+  "input_i8_sha256": "c620d55db31c22d80800f9f354d6528a2ae8a89714b18debd8d6ba54a3f8acf7",
+  "mixed_i8_sha256": "aaa11e75e658add16f8dfeb2c4b1bb6dfcc40f5f8030c1a4a1e05c68b3b78e6f",
+  "single_i8_sha256": "fb7f2081cb8bc7a8017ae7dddb60a8497d20f0abcb0e6b4003c2c858a767f5ed",
+  "channels": 11,
+  "cases": [
+    {
+      "coordinate": [
+        0,
+        0,
+        0
+      ],
+      "accumulator": 66661,
+      "mixed": 84,
+      "single": 85,
+      "one_byte_rows": {
+        "matched": 12,
+        "threshold": 9,
+        "top": 13
+      }
+    },
+    {
+      "coordinate": [
+        2,
+        0,
+        4
+      ],
+      "accumulator": 114082,
+      "mixed": 6,
+      "single": 5,
+      "one_byte_rows": {
+        "matched": 850,
+        "threshold": 798,
+        "top": 837
+      }
+    },
+    {
+      "coordinate": [
+        4,
+        0,
+        4
+      ],
+      "accumulator": 168773,
+      "mixed": 70,
+      "single": 69,
+      "one_byte_rows": {
+        "matched": 12,
+        "threshold": 14,
+        "top": 9
+      }
+    },
+    {
+      "coordinate": [
+        6,
+        0,
+        5
+      ],
+      "accumulator": 124823,
+      "mixed": 82,
+      "single": 81,
+      "one_byte_rows": {
+        "matched": 723,
+        "threshold": 674,
+        "top": 692
+      }
+    },
+    {
+      "coordinate": [
+        8,
+        0,
+        9
+      ],
+      "accumulator": 43144,
+      "mixed": 18,
+      "single": 17,
+      "one_byte_rows": {
+        "matched": 280,
+        "threshold": 256,
+        "top": 238
+      }
+    },
+    {
+      "coordinate": [
+        10,
+        0,
+        10
+      ],
+      "accumulator": 31413,
+      "mixed": 92,
+      "single": 93,
+      "one_byte_rows": {
+        "matched": 0,
+        "threshold": 0,
+        "top": 0
+      }
+    },
+    {
+      "coordinate": [
+        12,
+        0,
+        14
+      ],
+      "accumulator": 76832,
+      "mixed": -8,
+      "single": -9,
+      "one_byte_rows": {
+        "matched": 561,
+        "threshold": 587,
+        "top": 582
+      }
+    },
+    {
+      "coordinate": [
+        14,
+        0,
+        16
+      ],
+      "accumulator": 308203,
+      "mixed": -126,
+      "single": -127,
+      "one_byte_rows": {
+        "matched": 73,
+        "threshold": 63,
+        "top": 74
+      }
+    },
+    {
+      "coordinate": [
+        16,
+        0,
+        17
+      ],
+      "accumulator": 80119,
+      "mixed": 122,
+      "single": 121,
+      "one_byte_rows": {
+        "matched": 9,
+        "threshold": 12,
+        "top": 14
+      }
+    },
+    {
+      "coordinate": [
+        18,
+        0,
+        20
+      ],
+      "accumulator": 165399,
+      "mixed": 40,
+      "single": 39,
+      "one_byte_rows": {
+        "matched": 12,
+        "threshold": 13,
+        "top": 13
+      }
+    },
+    {
+      "coordinate": [
+        20,
+        0,
+        24
+      ],
+      "accumulator": 83834,
+      "mixed": -34,
+      "single": -35,
+      "one_byte_rows": {
+        "matched": 342,
+        "threshold": 355,
+        "top": 344
+      }
+    },
+    {
+      "coordinate": [
+        22,
+        0,
+        29
+      ],
+      "accumulator": 239669,
+      "mixed": 94,
+      "single": 95,
+      "one_byte_rows": {
+        "matched": 0,
+        "threshold": 0,
+        "top": 1
+      }
+    }
+  ],
+  "observed": {
+    "matched": {
+      "sha256": "ef16b78638dde5ad92fcfa065348dbff59d176acea15a37559ffcae42a882e3d",
+      "by_key": [
+        20,
+        1903,
+        24,
+        1232,
+        437,
+        0,
+        1005,
+        121,
+        18,
+        27,
+        594,
+        1
+      ],
+      "covered": 11,
+      "changed": 5382
+    },
+    "threshold": {
+      "sha256": "c9ec6c4d87cf7a11aa268a5ac30fc2d1d46592dc7e11cb7dd977f84b2abda74e",
+      "by_key": [
+        13,
+        1842,
+        27,
+        1198,
+        434,
+        0,
+        1043,
+        116,
+        30,
+        42,
+        604,
+        1
+      ],
+      "covered": 11,
+      "changed": 5350
+    },
+    "top": {
+      "sha256": "3742a02ced31759b7ef3f819de537a47671fcee15067eb2ebc0c02f5234590e6",
+      "by_key": [
+        17,
+        1940,
+        18,
+        1197,
+        418,
+        0,
+        1012,
+        135,
+        27,
+        30,
+        634,
+        1
+      ],
+      "covered": 11,
+      "changed": 5429
+    }
+  }
+}

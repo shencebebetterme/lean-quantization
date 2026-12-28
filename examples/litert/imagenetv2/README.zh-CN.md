@@ -176,6 +176,35 @@ python -S artifact.py --run /tmp/iv2-stem-run
 
 生成的 `Compiled.lean` 含有 32 个十进制字面量的精确有理数、整数乘数与移位量、滤波器、偏置、偏移量和 8,224 个查表值。[Lookup](Lookup.lean) 证明十进制数舍入后得到预期的 binary32 编码，两次 GATHER 的平坦地址均在界内且读出指定阈值。`Compiled.deployed` 覆盖任意有符号输入张量和全部 112 × 112 × 32 个输出坐标，包括最后一行与最后一列。证明检查累加与重缩放范围、零点填充、跳过越界乘法、配对分块以及两个模型输出值的相等性。`--laws` 与 `--stem` 都会调用 Lean 和 Nanoda 重放。固定文本和专用提取器把字面量数组接到手写算子模型。MLIR 解析、图结构匹配和编译器正确性仍在证明范围之外。
 
+### 一个张量触发全部可能的标量差异
+
+[差异清单](evidence/stem/catalog.json)精确列出了 Q31 单舍入和混合精度算术在首层输出不同的 **12 对（输出通道，累加器值）**，涉及 11 个通道。[Disagreements](Disagreements.lean) 用真实有符号权重为点积求界，再把 255 个阈值间隙分别与该闭区间相交。正向证明排除所有其他组合，反向证明为每一对构造一个合法的 3 × 3 × 3 有符号输入块。Python 用有界子集和搜索生成这些块。Lean 按原始滤波器和它们在同一张 224 × 224 × 3 输入上的位置逐一复核。生成的 `Catalog.lean` 中，`exact` 双向刻画可达性，`packed` 给出同时包含全部 12 例的张量。
+
+| 输入 | 首层变化字节数 | 覆盖组合数 | 通道 10、累加值 31,413 |
+|---|---:|---:|---:|
+| MatchedFrequency | 5,382 | 11 | 0 |
+| Threshold0.7 | 5,350 | 11 | 0 |
+| TopImages | 5,429 | 11 | 0 |
+| 合成探针 | 12 | 12 | 1 |
+
+每组真实数据各含 4,014,080,000 个首层字节。三组都遗漏了**同一个例外**，此时输出 92 变为 93。通道 29、累加值 239,669 在每组都只出现一次。[census.py](census.py) 重跑原始模型与编译分区，按真实输入和滤波器重新计算每一个变化位置的累加器，检查两份完整分类向量并对照首次采集的逐行差异数。`.sites.xz` 按行号和坐标顺序为每个差异保存零起点的平坦索引、累加器和两个有符号输出（`<Iibb`），每行长度由 `.lanes.xz` 给出。没有发布原照片片段。
+
+```sh
+python -S catalog.py --export /tmp/iv2-probe
+python run_catalog.py --export /tmp/iv2-host
+python -S catalog.py --check /tmp/iv2-host/integer/host.bin
+python -S catalog.py --check /tmp/iv2-host/single/host.bin --target single
+```
+
+以上命令无需下载模型或照片，默认编译只需固定版本的 IREE 编译器和运行时。对照图提取自纯整数图的第一次 RESCALE 及以前的部分，并对照原始编译输入摘要。外部测试请把 `input.bin` 作为张量 109 的**有符号** int8 NHWC 输入，写出张量 110 的 401,408 个有符号字节。校验器默认比较混合精度结果，任一差异都会失败。该输入覆盖此固定分区在建模算术下的所有标量差异。其他分区、参数准备、布局错误或与舍入无关的故障仍可能需要不同的探针。
+
+```sh
+python run_catalog.py --litert --aarch64 --export /tmp/iv2-guest
+python census.py --workers 6 --export /tmp/iv2-census
+```
+
+可选的探针运行还核对原版 LiteRT 默认委托、Arm TOSA 和模拟 Cortex-A76 程序。逐位置清点需要原始 ImageNetV2 压缩包。两条命令都支持 `--cache DIR --offline`。
+
 ## 完整复现
 
 按上面的方式完成安装后，在本目录运行。前两条命令只需标准库。其余命令会调用模型、编译器或 Lean 工具链。首次下载遵守前述数据使用条件。

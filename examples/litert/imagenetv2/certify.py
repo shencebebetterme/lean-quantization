@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 import artifact
+import catalog
 from audit import directory, load, score_rows
 from corpus import CLASSES, SPLITS, TOTAL, check
 from metrics import Measurement, order
@@ -31,10 +32,14 @@ CPU_THEOREMS = (
     "upward_eq", "tie_delta", "clipped_delta", "legal_pair", "mean_eq", "legal_mean",
     "optimized_code", "reference_code", "mean_bound", "changed_iff", "changed_count",
 )
-STEM_PROOFS = ("Threshold", "Tables", "Binary32", "Cases", "Lookup")
+STEM_PROOFS = ("Threshold", "Tables", "Binary32", "Cases", "Lookup", "Disagreements")
 LOOKUP_THEOREMS = (
     "fetch", "decimal_eq", "valid", "checked", "weight_eq", "bounds", "scale_bound",
     "unit_eq", "unit_valid", "table_size", "refine_rescales", "pointwise",
+)
+DISAGREEMENT_THEOREMS = (
+    "lane", "sum_range", "band", "mem_gap", "mem_gaps", "mem_pairs",
+    "classified", "complete", "witnesses", "exact_set",
 )
 CASE_THEOREMS = ("Cases.unique_winner", "Cases.totals_append", "Cases.join",
                  "Cases.Certified.one", "Cases.Certified.binary")
@@ -342,6 +347,8 @@ def setup(path, cpu=False, stem=False):
     if stem:
         artifact.generate(path / "Compiled.lean")
         replay_module(path, "Compiled")
+        catalog.generate(path / "Catalog.lean")
+        replay_module(path, "Catalog")
 
 
 def certify(path, split, limit, modes, jobs):
@@ -405,8 +412,11 @@ def main():
                                     *("Binary32." + x for x in FLOAT_THEOREMS), *CASE_THEOREMS])
             nanoda(path, "Compiled", [*("Lookup." + x for x in LOOKUP_THEOREMS),
                                        "Compiled.parameters", "Compiled.table", "Compiled.deployed"])
+            nanoda(path, "Catalog", [*("Disagreements." + x for x in DISAGREEMENT_THEOREMS),
+                                      "Catalog.count", "Catalog.exhaustive", "Catalog.probe_inputs",
+                                      "Catalog.exact", "Catalog.packed"])
             if args.export:
-                for module in (*STEM_PROOFS, "Compiled"):
+                for module in (*STEM_PROOFS, "Compiled", "Catalog"):
                     shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")
         if args.cpu or args.laws:
             nanoda(path, "CPU", ["CPU." + x for x in CPU_THEOREMS])

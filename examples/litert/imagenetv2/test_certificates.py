@@ -26,6 +26,7 @@ class Certificates(unittest.TestCase):
         cls.env = os.environ.get("LEAN_PATH")
         setup(cls.path, stem=True)
         cls.deployed = (cls.path / "Compiled.lean").read_text(encoding="utf-8")
+        cls.catalog = (cls.path / "Catalog.lean").read_text(encoding="utf-8")
         source = cls.path / "Observed.lean"
         generate([sample(ALL)] * 101, source)
         cls.good = source.read_text(encoding="utf-8")
@@ -49,8 +50,8 @@ class Certificates(unittest.TestCase):
             os.environ["LEAN_PATH"] = cls.env
         cls.workspace.cleanup()
 
-    def reject(self, original, mutation, expected="decide", *, paired=False, compiled=False):
-        good = self.deployed if compiled else self.paired if paired else self.good
+    def reject(self, original, mutation, expected="decide", *, paired=False, proof=None):
+        good = proof or (self.paired if paired else self.good)
         self.assertIn(original, good)
         source = self.path / "Tampered.lean"
         source.write_text(good.replace(original, mutation, 1), encoding="utf-8")
@@ -59,14 +60,20 @@ class Certificates(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(expected, (result.stdout + result.stderr).lower())
 
+    def test_missing_discrepancy(self):
+        self.reject("(10, 31413)", "(10, 31414)", proof=self.catalog)
+
+    def test_wrong_probe_patch(self):
+        self.reject("[-128, -128, -127", "[-127, -128, -127", proof=self.catalog)
+
     def test_wrong_lookup_boundary(self):
-        self.reject("157, 471, 785", "157, 472, 785", compiled=True)
+        self.reject("157, 471, 785", "157, 472, 785", proof=self.deployed)
 
     def test_shifted_gather(self):
-        self.reject("1752495685, 39, 0⟩", "1752495685, 39, 1⟩", compiled=True)
+        self.reject("1752495685, 39, 0⟩", "1752495685, 39, 1⟩", proof=self.deployed)
 
     def test_corrupt_scale_decimal(self):
-        self.reject("39847137, 12500000000", "39847140, 12500000000", compiled=True)
+        self.reject("39847137, 12500000000", "39847140, 12500000000", proof=self.deployed)
 
     def test_false_winner_under_tie(self):
         self.reject("⟨v0, 1, 0⟩", "⟨v0, 2, 0⟩")

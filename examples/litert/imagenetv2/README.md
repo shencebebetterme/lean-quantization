@@ -176,6 +176,35 @@ python -S artifact.py --run /tmp/iv2-stem-run
 
 The generated `Compiled.lean` contains exact rational forms of the 32 printed decimals, integer multipliers and shifts, filters, biases, offsets and 8,224 table entries. [Lookup](Lookup.lean) proves every decimal rounds to the expected binary32 encoding. Both flat GATHER addresses are in bounds and retrieve the specified thresholds. `Compiled.deployed` covers every signed input tensor and all 112 × 112 × 32 output coordinates, including the last row and column. It checks accumulator and rescale bounds, zero-point padding, skipped taps, paired tiling and equality of the two modeled output codes. Lean and Nanoda replay this with `--laws` and `--stem`. The pinned text and a specialized reader connect literal arrays to a hand-written operator model. Parsing MLIR, matching graph structure and compiler correctness remain outside the proof.
 
+### One tensor tests every possible scalar disparity
+
+The [exception catalogue](evidence/stem/catalog.json) contains exactly **12 distinct (output channel, accumulator) pairs across 11 channels** where the modeled Q31 single-round and mixed implementations differ. [Disagreements](Disagreements.lean) bounds the dot product using the actual signed weights. It intersects each of 255 threshold gaps with the resulting inclusive range. The forward argument eliminates all other pairs. The reverse argument supplies a legal 3 × 3 × 3 signed input patch for each pair. A bounded subset-sum search constructs these patches in Python. Lean rechecks them against the original filters, including their locations in one 224 × 224 × 3 input. In the generated `Catalog.lean`, `exact` characterizes reachability in both directions and `packed` exhibits one tensor containing all twelve cases.
+
+| Input | Different stem bytes | Distinct pairs reached | Channel 10 at 31,413 |
+|---|---:|---:|---:|
+| MatchedFrequency | 5,382 | 11 | 0 |
+| Threshold0.7 | 5,350 | 11 | 0 |
+| TopImages | 5,429 | 11 | 0 |
+| Synthetic probe | 12 | 12 | 1 |
+
+Each real split has 4,014,080,000 stem bytes. All three missed the **same** exception, where 92 becomes 93. Channel 29 at 239,669 appeared once per split. [census.py](census.py) reruns the original model and compiled cut, recomputes every changed accumulator directly from its filter and input, checks both full score vectors and compares the count on every row with the original capture. Each `.sites.xz` stream stores a zero-based flattened coordinate, accumulator and two signed codes (`<Iibb`) per change in row and coordinate order. Per-row lengths come from `.lanes.xz`. No original picture fragments are published.
+
+```sh
+python -S catalog.py --export /tmp/iv2-probe
+python run_catalog.py --export /tmp/iv2-host
+python -S catalog.py --check /tmp/iv2-host/integer/host.bin
+python -S catalog.py --check /tmp/iv2-host/single/host.bin --target single
+```
+
+These commands work without a model download or any photographs. The default compiler run needs only the pinned IREE compiler and runtime wheels. The control graph is the integer graph up to its first RESCALE, checked against the original compiler-input digest. For external testing, feed `input.bin` as **signed** int8 NHWC at tensor 109 and write 401,408 signed bytes at tensor 110. The default checker target is the mixed result. Any mismatch fails. The check spans every scalar discrepancy for this fixed cut under the modeled arithmetic. Other cuts, parameter preparation, layout bugs and faults unrelated to rounding may need different probes.
+
+```sh
+python run_catalog.py --litert --aarch64 --export /tmp/iv2-guest
+python census.py --workers 6 --export /tmp/iv2-census
+```
+
+The optional probe run also checks the intact LiteRT default delegate, Arm TOSA and emulated Cortex-A76 code. The census needs the original ImageNetV2 archives. Both accept `--cache DIR --offline`.
+
 ## Full reproduction
 
 Run these commands from this directory after the setup above. The first two use only the standard library. The remaining steps use the model, compilers or Lean toolchain.
