@@ -1,4 +1,4 @@
-"""Replay the Softmax, channel order and greedy theorems in independent kernels."""
+"""Replay the Softmax, channel order, captured column and greedy theorems."""
 
 from pathlib import Path
 import sys
@@ -13,13 +13,14 @@ from replay import invoke
 def main():
     with tempfile.TemporaryDirectory(prefix="mlas-proof-") as tmp:
         path = Path(tmp)
-        for module in ("Softmax", "Adjacent", "Boundaries"):
+        for module in ("Softmax", "Adjacent", "Boundaries", "Projection"):
             invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
                    "-o", path / f"{module}.olean", HERE / f"{module}.lean")
         for module, namespace, names in (
             ("Softmax", "Mlas", ("threshold", "captured_exact", "row_effect")),
             ("Adjacent", "Mlas.Adjacent", ("difference", "at_zero")),
             ("Boundaries", "Mlas.Boundaries", ("nearest", "replay", "captured", "double_rounding")),
+            ("Projection", "Mlas.Projection", ("offsets", "sound")),
             ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes")),
             ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),
             ("Quantization.Greedy", "Greedy.Rows", ("rank_le", "read_eq", "offset_lt", "check_iff",
