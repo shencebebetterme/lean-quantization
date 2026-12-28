@@ -1,0 +1,339 @@
+{
+  "count": 171,
+  "cpu": "cortex-a76",
+  "distinct_inputs": 128,
+  "emulator": "QEMU 7.2.22",
+  "input_bytes": 25740288,
+  "modules": {
+    "integer": {
+      "against_default": {
+        "codes": 171171,
+        "distinct_inputs": 128,
+        "errors": {
+          "absolute_sum": 0,
+          "changed": 0,
+          "largest_row_count": 0,
+          "maximum": 0,
+          "rows": 0,
+          "squared_sum": 0
+        },
+        "first_difference": null,
+        "first_winner_change": null,
+        "measured_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "reference_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "selected_rows": 171,
+        "top1": {
+          "both_correct": 48,
+          "both_wrong": 123,
+          "changed_set": 0,
+          "changed_untied": 0,
+          "classes_changed_set": 0,
+          "classes_net_gain": 0,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 122,
+          "correct": 48,
+          "gained": 0,
+          "guaranteed_correct": 34,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 54,
+          "tied_cutoff": 47
+        },
+        "top5": {
+          "both_correct": 104,
+          "both_wrong": 67,
+          "changed_set": 0,
+          "changed_untied": 0,
+          "classes_changed_set": 0,
+          "classes_net_gain": 0,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 122,
+          "correct": 104,
+          "gained": 0,
+          "guaranteed_correct": 101,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 110,
+          "tied_cutoff": 55
+        }
+      },
+      "executable_sha256": "ad4595068f4b8a8bcd8e4cfbb409fbcf36f308a9a689b7382fbbb79f57632e2b",
+      "site_counts": [
+        {
+          "runs": 171,
+          "smlal": 56,
+          "smlal2": 24,
+          "translated_sites": 1500
+        }
+      ],
+      "stem_changes": 0,
+      "stem_sha256": "ebf3bfd52805026ce282b55ef8e40b60e6513b7ebd1d974b186f02dfc779e3ef",
+      "tosa_sha256": "ba2188753ec74373e00994a077dd2698fcf0331faeab857457984e38e9b07cc9"
+    },
+    "mixed": {
+      "against_default": {
+        "codes": 171171,
+        "distinct_inputs": 128,
+        "errors": {
+          "absolute_sum": 0,
+          "changed": 0,
+          "largest_row_count": 0,
+          "maximum": 0,
+          "rows": 0,
+          "squared_sum": 0
+        },
+        "first_difference": null,
+        "first_winner_change": null,
+        "measured_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "reference_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "selected_rows": 171,
+        "top1": {
+          "both_correct": 48,
+          "both_wrong": 123,
+          "changed_set": 0,
+          "changed_untied": 0,
+          "classes_changed_set": 0,
+          "classes_net_gain": 0,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 122,
+          "correct": 48,
+          "gained": 0,
+          "guaranteed_correct": 34,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 54,
+          "tied_cutoff": 47
+        },
+        "top5": {
+          "both_correct": 104,
+          "both_wrong": 67,
+          "changed_set": 0,
+          "changed_untied": 0,
+          "classes_changed_set": 0,
+          "classes_net_gain": 0,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 122,
+          "correct": 104,
+          "gained": 0,
+          "guaranteed_correct": 101,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 110,
+          "tied_cutoff": 55
+        }
+      },
+      "executable_sha256": "2dbea3b03df6b573160e1351345237d670f17e34a16c0750a4b453ae46a19b2e",
+      "site_counts": [
+        {
+          "runs": 171,
+          "smlal": 24,
+          "smlal2": 24,
+          "translated_sites": 486
+        }
+      ],
+      "stem_changes": 0,
+      "stem_sha256": "ebf3bfd52805026ce282b55ef8e40b60e6513b7ebd1d974b186f02dfc779e3ef",
+      "tosa_sha256": "cc444e57df53426b557b90623fae5d1f9160b0293d71d0ef0f29f8a45c67a51b"
+    },
+    "signed": {
+      "against_default": {
+        "codes": 171171,
+        "distinct_inputs": 128,
+        "errors": {
+          "absolute_sum": 4372,
+          "changed": 2183,
+          "largest_row_count": 32,
+          "maximum": 30,
+          "rows": 170,
+          "squared_sum": 26858
+        },
+        "first_difference": {
+          "first_mismatch": {
+            "bytes": [
+              242,
+              243
+            ],
+            "index": 1
+          },
+          "label": 1,
+          "row": 0,
+          "split": "matched",
+          "winner": [
+            1,
+            1
+          ]
+        },
+        "first_winner_change": {
+          "first_mismatch": {
+            "bytes": [
+              2,
+              3
+            ],
+            "index": 34
+          },
+          "label": 46,
+          "row": 45,
+          "split": "matched",
+          "winner": [
+            39,
+            35
+          ]
+        },
+        "measured_sha256": "2ee6dc99023483eb5fe0a29652ea6f1e3d0fe16a37e46f70fc27bbc57d6b5840",
+        "reference_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "selected_rows": 171,
+        "top1": {
+          "both_correct": 35,
+          "both_wrong": 109,
+          "changed_set": 69,
+          "changed_untied": 37,
+          "classes_changed_set": 54,
+          "classes_net_gain": 13,
+          "classes_net_loss": 9,
+          "classes_no_net_change": 100,
+          "correct": 49,
+          "gained": 14,
+          "guaranteed_correct": 41,
+          "guaranteed_gained": 8,
+          "guaranteed_lost": 7,
+          "lost": 13,
+          "possibly_correct": 55,
+          "tied_cutoff": 34
+        },
+        "top5": {
+          "both_correct": 103,
+          "both_wrong": 64,
+          "changed_set": 54,
+          "changed_untied": 12,
+          "classes_changed_set": 41,
+          "classes_net_gain": 2,
+          "classes_net_loss": 1,
+          "classes_no_net_change": 119,
+          "correct": 106,
+          "gained": 3,
+          "guaranteed_correct": 104,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 1,
+          "lost": 1,
+          "possibly_correct": 110,
+          "tied_cutoff": 50
+        }
+      },
+      "executable_sha256": "47ca6028200b8b85a8b419a92a2aeb612577fdc4657ddfbf5a73d61e39249ff6",
+      "site_counts": [
+        {
+          "runs": 171,
+          "smlal": 24,
+          "smlal2": 24,
+          "translated_sites": 934
+        }
+      ],
+      "stem_changes": 96063,
+      "stem_sha256": "8aa3e1c4b158b6182d009efd458b22c5b4c955715a8217f9b895a800ad8bf65e",
+      "tosa_sha256": "4e53250a183403410609d9ea7b827f003bc309ed64983be01a08cdf757feddf5"
+    },
+    "single": {
+      "against_default": {
+        "codes": 171171,
+        "distinct_inputs": 128,
+        "errors": {
+          "absolute_sum": 3300,
+          "changed": 1682,
+          "largest_row_count": 26,
+          "maximum": 23,
+          "rows": 168,
+          "squared_sum": 16854
+        },
+        "first_difference": {
+          "first_mismatch": {
+            "bytes": [
+              78,
+              91
+            ],
+            "index": 152
+          },
+          "label": 677,
+          "row": 2676,
+          "split": "matched",
+          "winner": [
+            677,
+            152
+          ]
+        },
+        "first_winner_change": {
+          "first_mismatch": {
+            "bytes": [
+              78,
+              91
+            ],
+            "index": 152
+          },
+          "label": 677,
+          "row": 2676,
+          "split": "matched",
+          "winner": [
+            677,
+            152
+          ]
+        },
+        "measured_sha256": "99170ed331c55940a6955a8a9b841f5a4bff25ad33d69eb5c9803a807c13db05",
+        "reference_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "selected_rows": 171,
+        "top1": {
+          "both_correct": 3,
+          "both_wrong": 91,
+          "changed_set": 168,
+          "changed_untied": 80,
+          "classes_changed_set": 120,
+          "classes_net_gain": 26,
+          "classes_net_loss": 29,
+          "classes_no_net_change": 67,
+          "correct": 35,
+          "gained": 32,
+          "guaranteed_correct": 24,
+          "guaranteed_gained": 15,
+          "guaranteed_lost": 19,
+          "lost": 45,
+          "possibly_correct": 47,
+          "tied_cutoff": 42
+        },
+        "top5": {
+          "both_correct": 104,
+          "both_wrong": 65,
+          "changed_set": 34,
+          "changed_untied": 8,
+          "classes_changed_set": 26,
+          "classes_net_gain": 2,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 120,
+          "correct": 106,
+          "gained": 2,
+          "guaranteed_correct": 105,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 109,
+          "tied_cutoff": 47
+        }
+      },
+      "executable_sha256": "98e8f3780557a37402962e5f554b4f55b1d2e3143766c0e377f859a55a30f092",
+      "site_counts": [
+        {
+          "runs": 171,
+          "smlal": 56,
+          "smlal2": 24,
+          "translated_sites": 659
+        }
+      ],
+      "stem_changes": 168,
+      "stem_sha256": "4cb2c6716dd1656b87d53f0d64e0f14a7ba13d313c1605aba597c5d60a7a3598",
+      "tosa_sha256": "df1eb2cd3e4465c1f580678c2849c30898dff6b90781cb18357d0dcccd52df15"
+    }
+  },
+  "stem_codes_per_module": 68640768,
+  "target": "aarch64-unknown-linux-gnu"
+}

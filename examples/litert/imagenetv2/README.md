@@ -181,3 +181,35 @@ python -S certify.py --split all --jobs 4 --stem
 On the development host the three captures used 12, 9 and 6 workers and took roughly 54, 43 and 16 minutes with cached archives. These concurrent jobs under variable CPU load are useful for scheduling a replay. They provide no throughput comparison. Each full certificate covers 50,050,000 score bytes per split and profile, including both repaired copies.
 
 The [experiment page](index.html) embeds the per-row outcome flags, layer errors and all one-byte winner switches. [Short class names](evidence/classes.json) are the text before the first comma of each [Coral label](../NOTICE.md), under [Apache 2.0](../LICENSE-CORAL.txt). Pass `--labels path/to/imagenet_labels.txt` to verify them against the original file. Use `python -S report.py --write` to refresh the page data and both README tables. Run `python test_browser.py` in a separate environment with `playwright==1.66.1` and its Chromium browser, or set `CHROME_BIN` to an existing Chromium executable.
+
+## Check a device or a compiled AArch64 partition
+
+The [challenge panel](evidence/panel.json) selects **every** observed Q31 first-layer winner change with exactly one differing byte. It adds the first unchanged cut from each split as a control. The 171 rows (74 + 55 + 42) cover 128 distinct RGB inputs. Within each split, the control and first untied loss come first, followed by the remaining switches in ascending row order. This is a regression suite selected after observing the outcomes. Its hit rate has no accuracy interpretation.
+
+```sh
+python device.py pack --export /tmp/iv2-panel
+python device.py run --batch /tmp/iv2-panel --scores /tmp/litert.u8
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/litert.u8
+python -S test_device.py
+```
+
+- `pack` verifies the original archives and each selected RGB digest. Keep the resulting images local. Add `--split matched --limit 2` for just the control and the muzzle case. The default includes all three splits. A limit applies per selected split.
+- To test your own deployment, replace `run` with your runner. Feed `rgb.u8` to the pinned Coral model, one contiguous NHWC uint8 image at a time (1 × 224 × 224 × 3). Preserve the exact order from `batch.json`. Write contiguous rows of **1,001 uint8 final scores**, including background. The full files are 25,740,288 and 171,171 bytes. No headers or padding.
+- The standard-library checker verifies input identities, ordering, file lengths and every score. It reports the first difference, first switched winner, aggregate errors and paired transitions. The default target is the captured XNNPACK run. Set `--target reference` or `--target builtin` for pristine LiteRT reference or optimized outputs. The local control accepts the matching `--runtime`. Any numerical difference fails the command unless `--report-only` is supplied. Malformed inputs always fail. Correct pairing of external outputs with the input stream remains the runner's responsibility.
+
+```sh
+python aarch64.py --batch /tmp/iv2-panel --workers 4 --export /tmp/iv2-arm
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/integer.u8
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/single.u8 --report-only
+```
+
+This optional path uses the [pinned QEMU, Debian user-space libraries and AArch64 IREE runtime](../arm64.py). Allow about 80 MB of additional downloads. The four guest modules execute the **first convolution** on an emulated Cortex-A76. For each row, all 401,408 bytes must agree with both Arm TOSA and a separate host IREE build. The AArch64 output goes to the original x86-64 LiteRT CPU suffix. The [guest report](evidence/aarch64.json) checks 684 traced invocations, including AArch64 multiply-accumulate sites from the actual VMFB executable segment. Counts refer to translated instruction addresses. These experiments measure functional agreement under emulation. They do not measure board throughput.
+
+| Partition | Changed stem bytes / 68,640,768 | Changed scores / 171,171 | Winner switches |
+|---|---:|---:|---:|
+| Q31 single | 168 | 1,682 | 168 |
+| Signed two-stage | 96,063 | 2,183 | 69 |
+| FP32 correction | 0 | 0 | 0 |
+| Integer lookup | 0 | 0 | 0 |
+
+The numerical comparisons in this table use the original default delegate as baseline. All four guest outputs also matched their respective x86-64 compiled counterparts. Full guest replay took about 145 seconds using four workers here. Add `--cache DIR --offline` to `pack`, `run` and `aarch64.py` to reuse verified assets.

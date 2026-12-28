@@ -181,3 +181,35 @@ python -S certify.py --split all --jobs 4 --stem
 在开发机上，三条路线的采集分别使用 12、9、6 个进程，约耗时 54、43、16 分钟。它们并行运行，CPU 负载会变化。这些数字用于规划复现实验，不用于比较性能。采集使用本地已校验缓存。全量证明每条路线分别覆盖三组、每组五个输出向量；每组共有 50,050,000 个分数字节，含两份修正后的副本。
 
 [实验页](index.html?lang=zh)离线运行，内嵌逐行配对计数所需的标志、逐层误差和全部单字节切换记录。[类别短名](evidence/classes.json)取自 [Coral 标签](../NOTICE.md)各行第一个逗号前的内容，采用 [Apache 2.0 许可](../LICENSE-CORAL.txt)。可加 `--labels 路径/imagenet_labels.txt` 核验原始标签。更新展示内容及本文件的结果表时，运行 `python -S report.py --write`。另用安装了 `playwright==1.66.1` 和 Chromium 的环境执行 `python test_browser.py`，或通过 `CHROME_BIN` 指定 Chromium。
+
+## 核验设备输出与 AArch64 编译分区
+
+[回归样本](evidence/panel.json)收录 Q31 首层恰好只差一个字节且赢家变化的**全部**记录，另加每组第一张首层完全一致的图片作为对照。171 条记录（74 + 55 + 42）对应 128 个不同的 RGB 输入。每组先放对照和首个无并列的由对变错案例，余下按行号升序排列。这些样本是根据实测差异筛选出的回归用例，不能用其命中率估计模型准确率。
+
+```sh
+python device.py pack --export /tmp/iv2-panel
+python device.py run --batch /tmp/iv2-panel --scores /tmp/litert.u8
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/litert.u8
+python -S test_device.py
+```
+
+- `pack` 校验原始归档和每张裁剪图的摘要。图片只保留在本地。加 `--split matched --limit 2` 可只打包对照样本和口套实例。默认包含三组。限制条数按每组分别计算。
+- 实测自己的设备时，可用设备侧程序替换 `run`。把 `rgb.u8` 按 `batch.json` 的顺序逐图送入已固定的 Coral 模型，每张为连续 NHWC uint8 数据（1 × 224 × 224 × 3）。输出按同一顺序连续写入**每行 1,001 个 uint8 最终分数**，包含背景类，不加文件头或填充。完整输入与输出分别为 25,740,288 和 171,171 字节。
+- 比对器只需 Python 标准库，会检查输入身份、顺序、文件长度及每个分数，输出首个差异、首个赢家变化、误差和配对得失。默认与已记录的 XNNPACK 结果比对。可指定 `--target reference` 或 `--target builtin`，分别对照原版参考内核和优化内核。本地运行可传对应的 `--runtime`。发现任意数值差异即返回失败，可用 `--report-only` 查看故意对照的结果。格式错误始终失败。外部程序须保证实际输出与输入顺序对应。
+
+```sh
+python aarch64.py --batch /tmp/iv2-panel --workers 4 --export /tmp/iv2-arm
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/integer.u8
+python -S device.py check --batch /tmp/iv2-panel --scores /tmp/iv2-arm/single.u8 --report-only
+```
+
+此路线使用[固定摘要的 QEMU、Debian 用户态库和 AArch64 IREE 运行时](../arm64.py)，额外下载约 80 MB。四个目标模块在模拟的 Cortex‑A76 上执行**首层卷积**。每次运行的 401,408 个输出字节都须与 Arm TOSA 参考工具及独立的 x86-64 IREE 构建一致。AArch64 的输出继续送入 x86-64 上原版 LiteRT CPU 后续网络。[目标端报告](evidence/aarch64.json)核验 684 次带指令跟踪的调用，包含实际 VMFB 可执行段内的 AArch64 乘加指令地址。这里统计的是模拟器翻译过的指令地址，结果用于功能验证，不代表实体板性能。
+
+| 分区 | 首层差异 / 68,640,768 | 最终分数差异 / 171,171 | 赢家切换 |
+|---|---:|---:|---:|
+| Q31 单次舍入 | 168 | 1,682 | 168 |
+| 有符号两阶段舍入 | 96,063 | 2,183 | 69 |
+| FP32 修正 | 0 | 0 | 0 |
+| 纯整数查表 | 0 | 0 | 0 |
+
+上表均以默认委托的原始结果为对照。四种 AArch64 输出还分别与对应的 x86-64 编译结果一致。本机用四个进程重放整批约需 145 秒。对 `pack`、`run` 和 `aarch64.py` 加 `--cache DIR --offline` 可复用已校验缓存。
