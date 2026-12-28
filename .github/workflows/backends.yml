@@ -24,3 +24,10 @@ jobs:
       - run: |
           python -m pip install --only-binary=:all: -r requirements-backends.txt
       - run: ./scripts/check-backends.sh
+      - name: Compile and challenge the pinned AVX2 custom operators
+        run: |
+          if grep -qw avx2 /proc/cpuinfo; then
+            python examples/avx2/test.py --simd
+          else
+            echo "::notice::AVX2 unavailable. Standard ONNX rewrites ran in check-backends.sh."
+          fi
