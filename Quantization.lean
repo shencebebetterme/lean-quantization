@@ -10,5 +10,5 @@ import Quantization.Impact
 import Quantization.MaskPolicy
 import Quantization.Linear
 import Quantization.Pair.Scalar
-import Quantization.Assignment
+import Quantization.Pair
 import Quantization.LiteConv

@@ -64,8 +64,14 @@ def confirm(stream, requested):
 def main():
     out = invoke("lean", "-DwarningAsError=true", "tests/ReplayRoots.lean")
     roots = sorted(out.decode().splitlines())
-    if not roots or any(not name.startswith(MODULE + ".") for name in roots):
-        raise SystemExit("expected fully qualified project theorem names")
+    # ReplayRoots filters on the defining module. Generated public congruence
+    # theorems (e.g. ByteArray.get.congr_simp) can live in another namespace.
+    # Export them as well and require every emitted name in the theorem stream.
+    if not any(name.startswith(MODULE + ".") for name in roots) or any(
+        "." not in name or name.startswith("-") or any(ch.isspace() for ch in name)
+        for name in roots
+    ):
+        raise SystemExit("expected fully qualified theorem names from project modules")
     with tempfile.TemporaryDirectory() as tmp:
         config = Path(tmp) / "nanoda.json"
         config.write_text(json.dumps(CONFIG), encoding="utf-8")
