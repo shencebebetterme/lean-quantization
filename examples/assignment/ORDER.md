@@ -62,6 +62,13 @@ tables. The table count below includes identities, which can be elided.
 | [Helium-1-preview-2B activations](orders/cover-helium-activation.json) | 97 | 3 | 2560 → 373 + 2, 7040 → 7 | **382** |
 | [Granite-3.0-2B-Instruct activations](orders/cover-granite-activation.json) | 160 | 2 identities | 2048 → 0, 8192 → 0 | **0** |
 
+Add `--elide` to `ordercover.py` to assign identity to every clean site.
+The checker validates the new assignment. The output plan can be passed
+to [the deployment checker](../deploy/README.md) with `--method order`.
+One identity per affected K may appear in the plan, with zero movement
+and no stored index tensor. The [pointwise proof](WITNESS.md#which-sites-need-an-order)
+also establishes which sites must use nonidentity.
+
 For Qwen3, all 140 projections with K = 1024 cannot share one order.
 Row 271 has no partner across these matrices. Sharing across 136 of
 them works. The remaining four are the sites at [419, 423] and

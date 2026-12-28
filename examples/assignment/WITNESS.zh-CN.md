@@ -47,6 +47,26 @@
 同时服务这些站点。这适用于 Qwen3 按激活时的 K = 1024 与 Helium 的 K = 2560。
 表张数描述需要存储的排列数，实际执行的 Gather 数及延迟取决于部署方式。
 
+## 哪些站点必须重排？
+
+`--elide` 为原始顺序安全的所有站点分配恒等表，同时保持上述两个最优值。
+按激活分组并为每个重排站点插入一个 Gather 时，Qwen2.5 可省去 20 个，
+Qwen3 可省去 15 个，Helium 可省去 25 个。
+
+| 模型与单位 | 站点数 | 最少重排站点数 | 重排站点的 K 之和 |
+|---|---:|---:|---:|
+| Qwen2.5，按激活 | 96 | 76 | 119,680 |
+| Qwen3，按激活 | 112 | 97 | 164,864 |
+| Qwen3，按投影 | 196 | 162 | 231,424 |
+| Helium，按激活 | 97 | 72 | 215,680 |
+| Granite，按激活 | 160 | 0 | 0 |
+
+[OrderWitnessRoutes.lean](../../Quantization/Pair/OrderWitnessRoutes.lean)
+为每个必须重排的站点给出一个原始风险对，由此证明逐站点下界。竞争者可对每个站点
+独立选择排列。`Route.Least.weighted` 进一步证明为各站点的重排分配**任意非负整数代价**
+时，方案仍然最优。例如，末列以 K 计费，对应常规 U8 Gather 处理一行时写入的字节数。
+其他编译器可能折叠或融合 Gather。按投影统计时，同一激活的多个使用者会分别计数。
+
 ## 运行
 
 用[固定版本的模型文件](ORDER.zh-CN.md#独立复核)，环境与 [packed.py](PACKED.zh-CN.md)
@@ -64,6 +84,7 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
 python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
 python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" --elide
 ```
 
 对 Qwen3 添加 `--widths 1024` 可只重放最难的 K。添加 `--layouts` 会使用所分配的共享表，
@@ -98,7 +119,10 @@ python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
 `OrderReplay.certified` 的命题包含所提议的排列，验证成本之和，
 并在坐标约束和分配方案成立的条件下推出最优性。
 `OrderReplay.fewest` 对同一批坐标和排列证明最少非恒等表张数。其他证书若缺少此结论，
-`minimum_nonidentity` 字段为 null。Lean、leanchecker 和 Nanoda 检查全部生成的定理根。
+`minimum_nonidentity` 字段为 null。使用 `--elide` 时，`OrderReplay.routes`
+在命题中写明每个站点的表编号并验证逐站点下界。`distinct_bytes_with_routes`
+统计包含这些额外行对在内的全部证据所用的不同字节数。
+Lean、leanchecker 和 Nanoda 检查全部生成的定理根。
 默认由 NumPy 检查方案在原模型上的可行性。
 开启 `--layouts` 后，Lean 与 Nanoda 还逐段核验有符号字节、排列、移动量和饱和点积的精确性。
 

@@ -244,6 +244,24 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(run.returncode, 0)
         self.assertIn(b"matrix bytes differ", run.stderr)
 
+    def test_elide_clean_sites(self):
+        values = [np.array([[127], [2], [0], [0]], np.int8),
+                  np.array([[127], [1], [-1], [-127]], np.int8)]
+        sites = [[(i, onnx.numpy_helper.from_array(w, str(i)))] for i, w in enumerate(values)]
+        proposal = dict(k=4, tables=[[[1, 2], [2, 1]]], owners=[0, 0], star=None)
+        self.assertEqual(ordercover.verify_width(sites, proposal, ".", orders.CHECKER,
+                                                 self.root)[1]["minimum"], 2)
+        chosen = ordercover.elide(sites, proposal, ".")
+        self.assertEqual(proposal["owners"], [0, 0])
+        self.assertEqual(chosen["owners"], [0, 1])
+        self.assertEqual(chosen["tables"], [proposal["tables"][0], []])
+        self.assertEqual(ordercover.elide(sites, chosen, "."), chosen)
+        groups, report, _ = ordercover.verify_width(sites, chosen, ".", orders.CHECKER, self.root)
+        self.assertEqual(report["moved"], [2, 0])
+        self.assertEqual(groups[1]["weights_sha256"], groups[1]["rewritten_sha256"])
+        with self.assertRaisesRegex(ValueError, "invalid site owner"):
+            ordercover.elide(sites, dict(proposal, owners=[0, 1]), ".")
+
     def test_shared_cover(self):
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
                         HERE / "CoverProof.lean", self.root], cwd=ROOT, check=True,

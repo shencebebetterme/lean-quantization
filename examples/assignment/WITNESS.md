@@ -59,6 +59,30 @@ This applies at K = 1024 in Qwen3 by activation and K = 2560 in Helium.
 The count describes stored permutations. The number of executed gathers
 and their latency depend on the deployment.
 
+## Which sites need an order?
+
+`--elide` assigns identity to every site whose original layout is clean.
+This preserves both optima above. In the activation policy, a deployment
+that inserts one Gather per changed site can omit 20 gathers in Qwen2.5,
+15 in Qwen3 and 25 in Helium.
+
+| Model and unit | Sites | Minimum changed sites | K summed over changed sites |
+|---|---:|---:|---:|
+| Qwen2.5, activation | 96 | 76 | 119,680 |
+| Qwen3, activation | 112 | 97 | 164,864 |
+| Qwen3, projection | 196 | 162 | 231,424 |
+| Helium, activation | 97 | 72 | 215,680 |
+| Granite, activation | 160 | 0 | 0 |
+
+[OrderWitnessRoutes.lean](../../Quantization/Pair/OrderWitnessRoutes.lean)
+proves a pointwise lower bound from one unsafe original pair per
+changed site. A competitor may choose a different order at every site.
+`Route.Least.weighted` extends optimality to **any nonnegative integer
+cost per changed site**. For example, the last column charges K for
+each nonidentity order. A plain U8 gather of one row writes K bytes.
+Other compilers may fold or fuse gathers. The projection policy counts
+consumers, even if they read the same activation.
+
 ## Run
 
 Use the [pinned model files](ORDER.md#independent-checks) and the same
@@ -78,6 +102,7 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
 python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
 python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" --elide
 ```
 
 Use `--widths 1024` on Qwen3 to select just the difficult width.
@@ -123,6 +148,9 @@ of their costs, and proves optimality given those bindings and a valid
 schedule. `OrderReplay.fewest` proves the minimum number of nonidentity
 tables using the same bindings and plans. For other archives the
 `minimum_nonidentity` field is null if this second result is unavailable.
+With `--elide`, `OrderReplay.routes` names the owner of each site and
+verifies the pointwise minimum. `distinct_bytes_with_routes` counts
+the union of all witness coordinates, including these additional pairs.
 All generated roots are checked by Lean, leanchecker and Nanoda. The
 default run checks the supplied assignment in NumPy. With `--layouts`,
 separate Lean and Nanoda proofs also check each panel's signed bytes,

@@ -141,7 +141,7 @@ def choose(sites, base, depth=3):
     raise ValueError(f"no attaining partition found for K={k}, no optimality claim")
 
 
-def verify_width(sites, certificate, base, checker, tmp):
+def assignments(sites, certificate):
     k = sites[0][0][1].dims[0]
     owners = certificate["owners"]
     if certificate["k"] != k or len(owners) != len(sites):
@@ -151,6 +151,24 @@ def verify_width(sites, certificate, base, checker, tmp):
         raise ValueError("invalid site owner")
     if set(owners) != set(range(len(orders_by_table))):
         raise ValueError("unused table")
+    return k, owners, orders_by_table
+
+
+def elide(sites, certificate, base):
+    """Route every already-clean site through identity before replay."""
+    k, owners, tables = assignments(sites, certificate)
+    identity = list(range(k))
+    unchanged = tables.index(identity) if identity in tables else len(tables)
+    selected = [owner if orders.costs(orders.concatenate(site, base))[0] else unchanged
+                for site, owner in zip(sites, owners)]
+    payload = list(certificate["tables"])
+    if unchanged == len(tables) and unchanged in selected:
+        payload.append([])
+    return dict(certificate, tables=payload, owners=selected)
+
+
+def verify_width(sites, certificate, base, checker, tmp):
+    k, owners, orders_by_table = assignments(sites, certificate)
     source, proof = tmp / "sites.s8", tmp / "proof.json"
     groups, sizes, evidence = [], [], []
     with source.open("wb") as stream:
@@ -197,6 +215,8 @@ def main():
     parser.add_argument("--depth", type=int, default=3, help="maximum extra charges to search")
     parser.add_argument("--checker", type=Path, default=orders.CHECKER)
     parser.add_argument("--artifacts", type=Path, help="keep the checker inputs for each K")
+    parser.add_argument("--elide", action="store_true",
+                        help="use identity for every site with no original risks")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--certificates", type=Path, help="replay an existing certificate archive")
     mode.add_argument("--save-certificates", type=Path, help="save newly checked certificates")
@@ -222,6 +242,8 @@ def main():
     for (k, bucket), entry in zip(buckets.items(), entries):
         if entry is None:
             entry = choose(bucket, args.model.parent, args.depth)
+        if args.elide:
+            entry = elide(bucket, entry, args.model.parent)
         with tempfile.TemporaryDirectory() as directory:
             tmp = Path(directory)
             if args.artifacts:
@@ -235,6 +257,11 @@ def main():
     summary = dict(groups=len(plan), projections=sum(len(g["indices"]) for g in plan),
                    tables=sum(r["tables"] for r in reports), minimum=sum(r["minimum"] for r in reports),
                    widths=reports)
+    if args.elide:
+        if any((g["order"] != list(range(g["k"]))) != bool(g["initial"]) for g in plan):
+            raise ValueError("identity selection disagrees with original risks")
+        summary.update(changed_sites=sum(bool(g["initial"]) for g in plan),
+                       nonidentity_tables=sum(cost > 0 for r in reports for cost in r["moved"]))
     orders.save(args.plan, dict(**header, skipped=skipped, summary=summary, groups=plan))
     if args.save_certificates:
         orders.save(args.save_certificates, dict(**header, groups=checked))

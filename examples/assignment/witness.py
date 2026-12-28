@@ -48,7 +48,7 @@ def integer(i, n):
     return i
 
 
-def collect(sites, entry, base):
+def collect(sites, entry, base, routes=False):
     k = entry["k"]
     m = k // 2
     star = entry["star"]
@@ -134,6 +134,15 @@ def collect(sites, entry, base):
         minimum = 2
     info.update(kind=kind, depth=depth, tables=entry["tables"], table_costs=prices,
                 minimum_nonidentity=minimum)
+    if routes:
+        trace = []
+        for flags, owner in zip(needs, entry["owners"]):
+            i = int(np.argmax(flags != 0))
+            if bool(flags[i]) != bool(prices[owner]):
+                raise ValueError("a clean site still pays for a nonidentity table")
+            trace.append((i, int(flags[i])))
+        info.update(trace=trace, owners=entry["owners"],
+                    minimum_changed_sites=sum(token != 0 for _, token in trace))
     return info, base_records, extra
 
 
@@ -150,7 +159,7 @@ def source(info, records, extra):
     m = info["k"]//2
     kind = info["kind"]
     price = info["moved"]
-    header = f"""import Quantization.Pair.OrderWitnessLayout
+    header = f"""import Quantization.Pair.OrderWitnessRoutes
 
 namespace {MODULE}
 open Quantization.Order.Cover.Witness
@@ -161,9 +170,10 @@ noncomputable def demands : Stream := {stream(records)}
 """
     if kind == "base":
         binding = f"(Demands {m} demands)"
+        lower = "nontrivial" if info["forced"] == 1 else "base"
         body = f"""
 theorem checked : Bound {m} {price} (Demands {m} demands) :=
-  base (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  {lower} (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
     elif kind == "star":
         binding = f"(star.BoundTo {m} demands)"
@@ -215,6 +225,13 @@ theorem checked : Bound {m} {price} (Family.BindsAll {m} demands families) :=
         fewest = f"""
 theorem fewest : Fewest {m} {count} {binding} plans :=
   Needs.certify ({proof}) (by decide +kernel)
+"""
+    if "trace" in info:
+        fewest += f"""
+noncomputable def visits : Route.Trace := {literal(info['trace'])}
+noncomputable def owners : List Nat := {literal(info['owners'])}
+theorem routes : Route.Least {m} {info['minimum_changed_sites']} visits plans owners :=
+  Route.least (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
     return header + body + f"""
 noncomputable def plans : List Plan := {tables}
@@ -289,6 +306,18 @@ class Reader(Export):
             w, qty, b, ps = self.call(count, NS + "Fewest", 4)
             if [w, b, ps] != [m, binding, plans] or self.nat(qty) != info["minimum_nonidentity"]:
                 raise ValueError("wrong nonidentity count or schedule")
+        if "trace" in info:
+            route = self.thms[MODULE + ".routes"]
+            w, qty, visits, ps, owners = self.call(route, NS + "Route.Least", 5)
+            if [w, ps] != [m, plans] or self.nat(qty) != info["minimum_changed_sites"]:
+                raise ValueError("wrong changed-site count or schedule")
+            self.call(visits, MODULE + ".visits", 0)
+            self.call(owners, MODULE + ".owners", 0)
+            pairs = self.entries(self.defs[MODULE + ".visits"], info["sites"])
+            indices = self.entries(self.defs[MODULE + ".owners"], info["sites"])
+            if ([tuple(self.nat(x) for x in self.pair(e)) for e in pairs] != info["trace"]
+                    or [self.nat(x) for x in indices] != info["owners"]):
+                raise ValueError("wrong site witnesses or owners")
         self.call(plans, MODULE + ".plans", 0)
         values = self.defs[MODULE + ".plans"]
         for i, p in enumerate(self.entries(values, len(info["tables"]))):
@@ -349,14 +378,25 @@ def check_bindings(sites, entry, base, info, demands, extra):
     """Second read of the signed bytes. No risk search or matching code is used."""
     by_site = [{} for _ in sites]
     count = 0
-    for i, j, token in obligations(info, demands, extra):
-        count += 1
+    def bind(i, j, token):
         integer(token, 2**48)
         bucket = by_site[integer(token >> 40, len(sites))]
         column = (token >> 16) & 0xffffff
         for r, b in ((i, token & 255), (j, (token >> 8) & 255)):
             if bucket.setdefault((r, column), b) != b:
                 raise ValueError("conflicting bytes in sparse proof")
+
+    for i, j, token in obligations(info, demands, extra):
+        count += 1
+        bind(i, j, token)
+    result = dict(witnesses=count, distinct_bytes=sum(map(len, by_site)))
+    if "trace" in info:
+        if info["owners"] != entry["owners"] or len(info["trace"]) != len(sites):
+            raise ValueError("schedule owners or trace length differ")
+        for i, token in info["trace"]:
+            if token:
+                bind(2*i, 2*i+1, token)
+        result["distinct_bytes_with_routes"] = sum(map(len, by_site))
     for group, expected, cells in zip(sites, entry["sites"], by_site):
         w = orders.concatenate(group, base)
         if orders.digest(w) != expected["weights_sha256"] or len(w) != info["k"]:
@@ -364,11 +404,11 @@ def check_bindings(sites, entry, base, info, demands, extra):
         for (r, c), b in cells.items():
             if r >= len(w) or c >= w.shape[1] or int(w[r, c]) % 256 != b:
                 raise ValueError(f"unbound weight at {expected['indices']} row {r} column {c}")
-    return dict(witnesses=count, distinct_bytes=sum(map(len, by_site)))
+    return result
 
 
-def prove(directory, sites, entry, base):
-    info, demands, extra = collect(sites, entry, base)
+def prove(directory, sites, entry, base, routes=False):
+    info, demands, extra = collect(sites, entry, base, routes)
     src = directory / f"{MODULE}.lean"
     src.write_text(source(info, demands, extra), encoding="utf-8")
     run(directory, "lean", "-s65536", "-DwarningAsError=true", f"--root={directory}",
@@ -379,6 +419,8 @@ def prove(directory, sites, entry, base):
     roots = [MODULE + ".checked", MODULE + ".certified"]
     if info["minimum_nonidentity"] is not None:
         roots.append(MODULE + ".fewest")
+    if routes:
+        roots.append(MODULE + ".routes")
     with (directory / "export.jsonl").open("w+b") as stream_out:
         run(directory, "leanexport", MODULE, "--", *roots, stdout=stream_out)
         stream_out.seek(0)
@@ -394,6 +436,9 @@ def prove(directory, sites, entry, base):
     if not match or int(match[1]) < len(roots):
         raise ValueError(f"incomplete Nanoda replay\n{log[-1000:]}")
     del info["tables"]
+    if routes:
+        del info["trace"]
+        del info["owners"]
     return dict(**info, **bindings, leanchecker=True, source_bytes=src.stat().st_size,
                 nanoda_declarations=int(match[1]))
 
@@ -442,7 +487,7 @@ def check_layouts(sites, entry, base, target, directory=None):
     return records
 
 
-def replay(model_path, archive, widths=None, keep=None, layouts=False):
+def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=False):
     if archive["schema"] != ordercover.SCHEMA or archive["model_sha256"] != orders.file_hash(model_path):
         raise ValueError("unsupported or mismatched cover archive")
     unit = archive["unit"]
@@ -463,19 +508,24 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False):
         if widths and k not in widths:
             continue
         print(f"Checking K={k} for {len(groups[k])} sites", file=sys.stderr, flush=True)
+        if elide:
+            entry = ordercover.elide(groups[k], entry, model_path.parent)
         if keep:
             folder = keep / str(k)
             folder.mkdir(parents=True, exist_ok=False)
-            result = prove(folder, groups[k], entry, model_path.parent)
+            result = prove(folder, groups[k], entry, model_path.parent, elide)
         else:
             with tempfile.TemporaryDirectory() as tmp:
-                result = prove(Path(tmp), groups[k], entry, model_path.parent)
+                result = prove(Path(tmp), groups[k], entry, model_path.parent, elide)
         if layouts:
             result["layouts"] = check_layouts(groups[k], entry, model_path.parent,
                                                result["moved"], folder if keep else None)
         results.append(result)
     counts = [result["minimum_nonidentity"] for result in results]
-    return dict(model_sha256=archive["model_sha256"], unit=unit, groups=results,
+    totals = {}
+    if elide:
+        totals["minimum_changed_sites"] = sum(result["minimum_changed_sites"] for result in results)
+    return dict(model_sha256=archive["model_sha256"], unit=unit, groups=results, **totals,
                 lower_bound=sum(result["moved"] for result in results),
                 minimum_nonidentity=sum(counts) if None not in counts else None)
 
@@ -488,14 +538,16 @@ def main():
     parser.add_argument("--keep", type=Path, help="new directory for literal witnesses and proof exports")
     parser.add_argument("--layouts", action="store_true",
                         help="also replay the full weight bytes for all assigned orders")
+    parser.add_argument("--elide", action="store_true",
+                        help="prove pointwise optimal use of identity on clean sites")
     args = parser.parse_args()
     keep = args.keep.resolve() if args.keep else None
     if keep and keep.exists():
         parser.error("--keep requires a new directory")
     archive = json.loads(args.certificates.read_text(encoding="utf-8"))
-    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessLayout"],
+    subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessRoutes"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
-    print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts), indent=2))
+    print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts, args.elide), indent=2))
 
 
 if __name__ == "__main__":

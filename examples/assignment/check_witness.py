@@ -51,7 +51,7 @@ def model(directory, name):
 class Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessLayout"],
+        subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessRoutes"],
                        check=True, cwd=witness.ROOT)
 
     def setUp(self):
@@ -139,8 +139,51 @@ class Tests(unittest.TestCase):
         sites = [[(10, onnx.numpy_helper.from_array(w, "w"))]]
         entry = dict(k=2, star=None, sites=[dict(indices=[10], weights_sha256=orders.digest(w))],
                      tables=[[]], owners=[0])
-        report = witness.prove(self.folder, sites, entry, self.folder)
-        self.assertEqual((report["moved"], report["minimum_nonidentity"]), (0, 0))
+        report = witness.prove(self.folder, sites, entry, self.folder, routes=True)
+        self.assertEqual((report["moved"], report["minimum_nonidentity"],
+                          report["minimum_changed_sites"]), (0, 0, 0))
+
+    def test_one_pair(self):
+        w = np.array([[127], [2], [0], [0]], dtype=np.int8)
+        sites = [[(10, onnx.numpy_helper.from_array(w, "w"))]]
+        entry = dict(k=4, star=None, sites=[dict(indices=[10], weights_sha256=orders.digest(w))],
+                     tables=[[[1, 2], [2, 1]]], owners=[0])
+        report = witness.prove(self.folder, sites, entry, self.folder, routes=True)
+        self.assertEqual((report["forced"], report["moved"], report["minimum_nonidentity"],
+                          report["minimum_changed_sites"]), (1, 2, 1, 1))
+
+    def test_elide(self):
+        path, archive = model(self.folder, "CoverProof")
+        entry = archive["groups"][0]
+        obj = onnx.load(path)
+        zero = np.zeros((4, 1), np.int8)
+        obj.graph.initializer[1].CopyFrom(onnx.numpy_helper.from_array(zero, "b1"))
+        obj.graph.output[1].type.tensor_type.shape.dim[1].dim_value = 1
+        onnx.checker.check_model(obj)
+        onnx.save(obj, path)
+        archive.update(model_sha256=orders.file_hash(path))
+        entry.update(star=None, owners=[0, 0], tables=entry["tables"][:1])
+        entry["sites"][1]["weights_sha256"] = orders.digest(zero)
+        sites, _ = orders.jobs(obj, "activation", set())
+        with self.assertRaisesRegex(ValueError, "clean site"):
+            witness.collect(sites, entry, self.folder, routes=True)
+        chosen = witness.ordercover.elide(sites, entry, self.folder)
+        self.assertEqual(chosen["owners"], [0, 1])
+        self.assertEqual(chosen["tables"][1], [])
+        self.assertEqual(witness.ordercover.elide(sites, chosen, self.folder), chosen)
+        keep = self.folder / "proofs"
+        result = witness.replay(path, archive, keep=keep, elide=True)
+        self.assertEqual((result["lower_bound"], result["minimum_nonidentity"],
+                          result["minimum_changed_sites"]), (2, 1, 1))
+        info, demands, extra = witness.collect(sites, chosen, self.folder, routes=True)
+        with (keep / "4/export.jsonl").open("rb") as stream:
+            export = witness.Reader(stream)
+        with self.assertRaisesRegex(ValueError, "owners"):
+            export.recover(dict(info, owners=[1, 0]), extra)
+        with self.assertRaisesRegex(ValueError, "changed-site"):
+            export.recover(dict(info, minimum_changed_sites=2), extra)
+        self.reject(dict(info, owners=[0, 0]), demands, extra)
+        self.reject(dict(info, trace=info["trace"][::-1]), demands, extra)
 
 
 if __name__ == "__main__":

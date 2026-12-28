@@ -45,6 +45,24 @@ theorem Bound.one (lower : Bound m r binding) (positive : 0 < r) : Needs m 1 bin
   rw [changed, ite_eq_right (Nat.ne_of_gt gt)] at le
   exact le
 
+/-- Even a single witnessed demand costs two moved slots. The order
+serving that site is a permutation, regardless of any unused tables. -/
+theorem nontrivial {data : Stream} (hk : m ≤ 8192) (ok : demandOK m data = true)
+    (positive : 0 < count m (mark data)) : Bound m 2 (Demands m data) := by
+  intro sites matchSites z hz tables exact
+  obtain ⟨n, hn, paid⟩ := List.sum_pos_iff_exists_pos_nat.mp positive
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hn
+  have forced := Nat.lt_of_lt_of_le paid (mark_le ok matchSites (List.mem_range.mp hi))
+  have existsBad : (sites.any fun s => s.bad i) = true := by
+    apply Decidable.byContradiction
+    intro absent
+    rw [demand, ite_eq_right absent] at forced
+    exact Nat.lt_irrefl _ forced
+  obtain ⟨s, hs, bad⟩ := List.any_eq_true.mp existsBad
+  obtain ⟨p, hp, perm, valid⟩ := clean_cover hk hz exact s hs
+  exact Nat.le_trans (valid.nontrivial (List.any_eq_true.mpr ⟨i, hi, bad⟩) perm)
+    (sum_mem (moved m) hp)
+
 theorem two (obstruction : blocked m sites i = true) (cover : Covers m sites tables) :
     2 ≤ copies m tables := by
   have identity : Permutation (2*m) id := by simp [Permutation]
