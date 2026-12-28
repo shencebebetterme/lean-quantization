@@ -42,9 +42,24 @@ class Order(unittest.TestCase):
         self.exercise(rows, [0, 3, 2, 1], 1, tamper=True)
         self.exercise(rows, [0, 3, 2, 3], 1)
 
+    def test_single_unsafe_pair(self):
+        # The four Qwen down-projection weights at rows 2246..2249, column 62.
+        rows = [(-7,), (-127,), (3,), (0,)]
+        for order in itertools.permutations(range(4)):
+            moves = sum(i != v for i, v in enumerate(order))
+            safe = all(abs(rows[l][0]+rows[r][0]) <= 128
+                       for l, r in zip(order[::2], order[1::2]))
+            result = self.exercise(rows, order, 0 if safe and moves == 2 else 1)
+            if result:
+                self.assertEqual((result["initial"], result["lower_bound"]), (1, 2))
+        self.exercise(rows, [0, 2, 1, 3], 0)
+        self.exercise(rows, [0, 2, 2, 3], 1)
+
     def test_zero_lower_bound_and_strict_bound(self):
-        # A single unsafe pair needs at least a swap, so the one-slot bound is unattainable.
-        self.exercise([(127,), (127,), (-1,), (-1,)], [0, 3, 2, 1], 1)
+        # Both first rows need one of the two zero rows. A safe three-cycle
+        # cannot attain the bound of two, so the checker declines it.
+        rows = [(127, 127), (127, 127), (127, 0), (0, 0), (0, 127), (0, 0)]
+        self.exercise(rows, [0, 3, 2, 4, 1, 5], 1)
         self.exercise([(-128,), (0,), (1,), (127,)], [0, 1, 2, 3], 0)
 
 

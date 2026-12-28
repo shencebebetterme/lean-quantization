@@ -28,7 +28,7 @@ def main (args : List String) : IO UInt32 := do
       return 1
     IO.println ("{\"accepted\":true,\"k\":" ++ toString k ++ ",\"n\":" ++ toString n ++
       ",\"initial\":" ++ toString (initial w m n) ++ ",\"remaining\":0,\"moved\":" ++
-      toString (moved m p) ++ ",\"lower_bound\":" ++ toString (required w m n) ++ "}")
+      toString (moved m p) ++ ",\"lower_bound\":" ++ toString (permutationBound w m n) ++ "}")
     return 0
   catch e =>
     IO.eprintln e

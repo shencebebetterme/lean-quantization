@@ -6,8 +6,9 @@ import Quantization.Pair.Lowering
 Matrices with the same K can be concatenated along N. A single channel
 order then works for every matrix. A slot is a position in the K vector.
 If any output needs a correction at an original pair, at least one of its
-two slots must change in every safe order. The lower bound can be strict.
-This checker accepts precisely candidates that attain it.
+two slots must change in every safe order. A permutation that changes
+anything moves at least two slots. The resulting lower bound can be
+strict. This checker accepts precisely candidates that attain it.
 -/
 
 namespace Quantization.Order
@@ -78,25 +79,51 @@ theorem lower_bound {w : ByteArray} {m n : Nat} {q : Nat → Nat} (h : Clean w m
     rw [List.range_succ, List.map_append, List.map_append, List.sum_append, List.sum_append]
     simpa using Nat.add_le_add prev step
 
+/-- The preimage of a displaced position must itself be displaced. -/
+theorem moved_ne_one {m : Nat} {q : Nat → Nat} (h : Permutation (2*m) q) : moved m q ≠ 1 := by
+  rw [moved_eq, List.countP_eq_length_filter]
+  intro he
+  obtain ⟨i, hi⟩ := List.length_eq_one_iff.mp he
+  have only (j : Nat) : j ∈ List.range (2*m) ∧ q j ≠ j ↔ j = i := by
+    have mem : j ∈ (List.range (2*m)).filter (fun k => decide (q k ≠ k)) ↔ j = i := by
+      rw [hi, List.mem_singleton]
+    simpa only [List.mem_filter, decide_eq_true_eq] using mem
+  obtain ⟨inRange, displaced⟩ := (only i).mpr rfl
+  obtain ⟨j, hj, eq⟩ := List.mem_map.mp (h.mem_iff.mpr inRange)
+  have ne : j ≠ i := fun e => displaced ((congrArg q e.symm).trans eq)
+  exact ne ((only j).mp ⟨hj, fun e => ne (e.symm.trans eq)⟩)
+
+def permutationBound (w : ByteArray) (m n : Nat) : Nat :=
+  let r := required w m n
+  if r = 1 then 2 else r
+
+theorem permutation_lower {w : ByteArray} {m n : Nat} {q : Nat → Nat}
+    (h : Clean w m n q) (hp : Permutation (2*m) q) : permutationBound w m n ≤ moved m q := by
+  have hlo := lower_bound h
+  have hne := moved_ne_one hp
+  dsimp only [permutationBound]
+  split <;> omega
+
 def accept (w : ByteArray) (m n : Nat) (p : Nat → Nat) : Bool :=
   decide (0 < m ∧ m ≤ 8192 ∧ 0 < n ∧ w.size = 2*m*n) &&
   ((List.range (2*m)).map p).isPerm (List.range (2*m)) &&
   ((List.range m).all fun i => pairEdge w n (p (2*i)) (p (2*i+1)) == 0) &&
-  (moved m p == required w m n)
+  (moved m p == permutationBound w m n)
 
 theorem accept_iff {w : ByteArray} {m n : Nat} {p : Nat → Nat} :
     accept w m n p = true ↔
     (0 < m ∧ m ≤ 8192 ∧ 0 < n ∧ w.size = 2*m*n) ∧ Permutation (2*m) p ∧
-      Clean w m n p ∧ moved m p = required w m n := by
+      Clean w m n p ∧ moved m p = permutationBound w m n := by
   simp only [accept, Bool.and_eq_true, decide_eq_true_eq, List.isPerm_iff,
     List.all_eq_true, List.mem_range, beq_iff_eq, zero_iff, Clean, Permutation, and_assoc]
 
 variable {m n j : Nat} {w : ByteArray} {p : Nat → Nat}
 
-theorem accept_minimum (h : accept w m n p = true) {q : Nat → Nat} (hq : Clean w m n q) :
+theorem accept_minimum (h : accept w m n p = true) {q : Nat → Nat}
+    (hq : Clean w m n q) (hp : Permutation (2*m) q) :
     moved m p ≤ moved m q := by
   rw [(accept_iff.mp h).2.2.2]
-  exact lower_bound hq
+  exact permutation_lower hq hp
 
 theorem accepted_pairs (h : accept w m n p = true) :
     Perfect (2*m) (slots m p) := by
