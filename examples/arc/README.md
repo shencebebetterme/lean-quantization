@@ -39,6 +39,9 @@ first 16 rows of the selected split. Each proof uses `decide +kernel`,
 actual exported theorem and recovers **every byte, transition position,
 count and radius** before sending the same export to Nanoda.
 
+For the same file under **different compiler settings**, see
+[all eight pass combinations and a two-flag workaround](PASSES.md).
+
 ## What changed?
 
 Counts compare the same exported weights under an exact signed-to-unsigned

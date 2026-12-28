@@ -34,7 +34,7 @@ def environments():
                 onednn_isa=os.environ.get("ONEDNN_MAX_CPU_ISA"))
 
 
-def session(model, threads=3, plugin=None, optimized=False):
+def session(model, threads=3, plugin=None, optimized=False, *, disable=(), snapshot=None):
     options = ort.SessionOptions()
     options.intra_op_num_threads = threads
     options.inter_op_num_threads = 1
@@ -43,8 +43,11 @@ def session(model, threads=3, plugin=None, optimized=False):
                                         else ort.GraphOptimizationLevel.ORT_DISABLE_ALL)
     if plugin is not None:
         options.register_custom_ops_library(str(plugin.resolve()))
+    if snapshot is not None:
+        options.optimized_model_filepath = str(snapshot)
+    extras = {"disabled_optimizers": set(disable)} if disable else {}
     return ort.InferenceSession(model if isinstance(model, bytes) else str(model),
-                                sess_options=options, providers=["CPUExecutionProvider"])
+                                sess_options=options, providers=["CPUExecutionProvider"], **extras)
 
 
 def inputs(cache, split="test"):

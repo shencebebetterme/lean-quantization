@@ -104,7 +104,10 @@ def run(args):
     tokenizer = Tokenizer.from_file(str(args.tokenizer))
     codes = labels(tokenizer)
     questions = list(examples(args.cache, tokenizer, codes, args.limit))
-    s = session(args.model, args.threads, args.plugin, args.optimized)
+    disable = sorted(getattr(args, "disable", ()))
+    snapshot = out/"compiled.onnx" if getattr(args, "snapshot", False) else None
+    s = session(args.model, args.threads, args.plugin, args.optimized,
+                disable=disable, snapshot=snapshot)
     past = inputs(s)
     stats = {}
     prompts = sha256()
@@ -166,6 +169,10 @@ def run(args):
                 predicted_sha256=digest(out/"predicted.i32"), threads=args.threads,
                 plugin_sha256=digest(args.plugin) if args.plugin else None,
                 optimized=args.optimized, stats=stats, lean=lean)
+    if disable:
+        info["disabled"] = disable
+    if snapshot is not None:
+        info["snapshot_sha256"] = digest(snapshot)
     write_json(out/"summary.json", info)
     print(stats, flush=True)
 
@@ -181,9 +188,13 @@ def main():
     p.add_argument("--limit", type=int, help="first N questions per split")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--optimized", action="store_true")
+    p.add_argument("--disable", action="append", default=[], help="disable a specific ORT optimizer")
+    p.add_argument("--snapshot", action="store_true", help="retain compiled.onnx for local inspection")
     p.add_argument("--capture", action="store_true", help="keep every final vocabulary row")
 
     args = p.parse_args()
+    if args.disable and (not args.optimized or len(set(args.disable)) != len(args.disable)):
+        p.error("select --optimized and distinct pass names")
     if args.threads < 1 or (args.limit is not None and args.limit < 1):
         p.error("positive threads and limit required")
     run(args)

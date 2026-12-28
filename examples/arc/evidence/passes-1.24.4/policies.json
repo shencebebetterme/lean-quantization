@@ -1,0 +1,2903 @@
+{
+  "corpus": {
+    "arc/ARC-Challenge/test-00000-of-00001.parquet": {
+      "bytes": 203808,
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/test-00000-of-00001.parquet"
+    },
+    "arc/ARC-Easy/test-00000-of-00001.parquet": {
+      "bytes": 346257,
+      "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Easy/test-00000-of-00001.parquet"
+    }
+  },
+  "exact": [
+    "stock-scale-div",
+    "stock-norm-scale-div"
+  ],
+  "limit": null,
+  "minimal": [
+    "stock-scale-div"
+  ],
+  "runs": {
+    "auto-norm-scale-rule": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "Level1_RuleBasedTransformer",
+        "MatMulScaleFusion",
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model.onnx": {
+          "bytes": 512096557,
+          "sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2599,
+        "operators": {
+          "Add": 198,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "8eb9baff6a4f04d3c724d82af6295e3d1d9911589982f3aeb182fb554fcdc428",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "0a9fb2662ccbc5cc219e81a777c7ca22c3dd2e8ded14725e624d7cdfc3c20bf0",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "auto-off": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model.onnx": {
+          "bytes": 512096557,
+          "sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 3267,
+        "operators": {
+          "Add": 270,
+          "Cast": 170,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 96,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 271,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 168,
+          "Mul": 627,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Sigmoid": 24,
+          "Slice": 170,
+          "Softmax": 24,
+          "Sqrt": 49,
+          "Transpose": 121,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51
+        },
+        "projection_inputs_sha256": "8eb9baff6a4f04d3c724d82af6295e3d1d9911589982f3aeb182fb554fcdc428",
+        "projections": {
+          "MatMulInteger": 168
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d",
+      "optimized": false,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "e9fde472d9f9cefcbafc3eb3f206e07ed7effd210c5eff1573659d13b3f3a225",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "auto-scale-div": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "DivMulFusion",
+        "MatMulScaleFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model.onnx": {
+          "bytes": 512096557,
+          "sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2598,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "8eb9baff6a4f04d3c724d82af6295e3d1d9911589982f3aeb182fb554fcdc428",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "a15dacf0206348f798a4c7ba14923e8746cb170c46e7057d77d4e09ae5b60903",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "perm-norm-scale-rule": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "Level1_RuleBasedTransformer",
+        "MatMulScaleFusion",
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "perm.onnx": {
+          "bytes": 512149846,
+          "sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2743,
+        "operators": {
+          "Add": 198,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 96,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 391,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.MatMulIntegerToFloat": 166,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "4190d94dd36a239ae3a581f52d735ee682c44d7d5277d18c880edb6af21fd632",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.MatMulIntegerToFloat": 166
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "b3b25632bf1ab4d1317e65db1cc45bf080fb5ca7e4ab77e85aaa85cced28448a",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "perm-off": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "perm.onnx": {
+          "bytes": 512149846,
+          "sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 3363,
+        "operators": {
+          "Add": 270,
+          "Cast": 170,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 96,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 367,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 168,
+          "Mul": 627,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Sigmoid": 24,
+          "Slice": 170,
+          "Softmax": 24,
+          "Sqrt": 49,
+          "Transpose": 121,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51
+        },
+        "projection_inputs_sha256": "4190d94dd36a239ae3a581f52d735ee682c44d7d5277d18c880edb6af21fd632",
+        "projections": {
+          "MatMulInteger": 168
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+      "optimized": false,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "86f2c393a7c63ca67fbe55c03e43bad35ec3a6563e2bb7cc95c2efddb9afd7ff",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "perm-scale-div": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "DivMulFusion",
+        "MatMulScaleFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "perm.onnx": {
+          "bytes": 512149846,
+          "sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2742,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 96,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 391,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.MatMulIntegerToFloat": 166,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "4190d94dd36a239ae3a581f52d735ee682c44d7d5277d18c880edb6af21fd632",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.MatMulIntegerToFloat": 166
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "68c05a4474450e3b973eeef3f06e967995291869b1496ff61740ccb704454b37",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-div": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 3548,
+      "changed_words": 538255023,
+      "disabled": [
+        "DivMulFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "c37f0265d8d19af14eb1c912ceaa2f5da267ab5a5535161ccebdbd2cf36e8c00",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "48827d399bcc0e158f595958666c5a09af3812f52f2d7c3faa47dd55b5386752",
+      "inventory": {
+        "nodes": 2526,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 25,
+          "MatMulInteger": 2,
+          "Mul": 222,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 96,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.FusedMatMul": 24,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-div",
+        "sha256": "496ffadb37b291f9a32700bd30d21329eb187fe13b2ab9dbb1b17a51bccb69e8"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "b3b23ce3eefefa041d1c0fb6d0a85d78a9ce53117fc720d0201939528fed22a5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "4eb2063255c2b88eb169b7e549284bc7339a832147f5f8db82ea078a29112b77",
+      "snapshot_sha256": "ef732be28f9ee37a917c2b4509272433a98c597375480f877ba32175eca888a8",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 334,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 848,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-norm": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 3548,
+      "changed_words": 538844120,
+      "disabled": [
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "48a785334b67bef324e878ded69a8dfc74c75ca396fbb0d0fc651872f3fd6b78",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "5aab9ca9d0776c42992d0ae63165bbe4d5460b1f5f10e6eaa62f0cac65e19f2a",
+      "inventory": {
+        "nodes": 2477,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 25,
+          "MatMulInteger": 2,
+          "Mul": 173,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 96,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.FusedMatMul": 24,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-norm",
+        "sha256": "6f6b95f03d688b3f2a1fbb6646c3a1e947e1903872f70c35a0f0fc65b23a7bc3"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "34bd3301a925b8ad41bcfc47a8ed926f314469dd7e719e33a972f39a52ce44d9",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "bfa32c50c8145bcc5bceb4bb7d172280b13d66f8e06c0cbd684ad1ab38df5287",
+      "snapshot_sha256": "faa006bdb05d93a8ed37c52340df7e03ae1ef448707322f7354c8c2f03368cb3",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 318,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 850,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-norm-div": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 3548,
+      "changed_words": 538255023,
+      "disabled": [
+        "DivMulFusion",
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "c37f0265d8d19af14eb1c912ceaa2f5da267ab5a5535161ccebdbd2cf36e8c00",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "48827d399bcc0e158f595958666c5a09af3812f52f2d7c3faa47dd55b5386752",
+      "inventory": {
+        "nodes": 2526,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 25,
+          "MatMulInteger": 2,
+          "Mul": 222,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 96,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.FusedMatMul": 24,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-div",
+        "sha256": "496ffadb37b291f9a32700bd30d21329eb187fe13b2ab9dbb1b17a51bccb69e8"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "b3b23ce3eefefa041d1c0fb6d0a85d78a9ce53117fc720d0201939528fed22a5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "4eb2063255c2b88eb169b7e549284bc7339a832147f5f8db82ea078a29112b77",
+      "snapshot_sha256": "ef732be28f9ee37a917c2b4509272433a98c597375480f877ba32175eca888a8",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 334,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 848,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-norm-scale": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 3548,
+      "changed_words": 535670803,
+      "disabled": [
+        "MatMulScaleFusion",
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "d0d7b407c806f387294df1115010adc2c91ca651cc3278d37a385ac0b727da73",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "f2fbe07cdcf441cc84e058e0a151e346712d095d3fd75900121e2d0dc978a989",
+      "inventory": {
+        "nodes": 2549,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 221,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-norm-scale",
+        "sha256": "33b21cb901571e59d73f78e166268679a7411b3a7a72ed749c1e8da89a7d9b7f"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "24087c9a8fb8b04e6af63a803d67602d2d1ccb7a9550e2e077ba54826bed51a2",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "6afb50b433705927897f98363d7d00975b5debb4ea5d4a17121c0f82664669b3",
+      "snapshot_sha256": "e68d6f98ff56f0433398aba1a4b7c56c9cd552fabcc2bc73f9d3d3c9b05e8f20",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 340,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 831,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-norm-scale-div": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "DivMulFusion",
+        "MatMulScaleFusion",
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2598,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "02985d7dbafc7c97e2956b47f490991101743951056043253a02a6fabd9f7da4",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-norm-scale-rule": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "Level1_RuleBasedTransformer",
+        "MatMulScaleFusion",
+        "SimplifiedLayerNormFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2599,
+        "operators": {
+          "Add": 198,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "b4ca941136f0acd8a3157ea0ad555d08c6a7b1c0401ff8b67d47aa02cda8d054",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-off": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 3267,
+        "operators": {
+          "Add": 270,
+          "Cast": 170,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 96,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 271,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 168,
+          "Mul": 627,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Sigmoid": 24,
+          "Slice": 170,
+          "Softmax": 24,
+          "Sqrt": 49,
+          "Transpose": 121,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 168
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": false,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "2134d390f738cf08ee404d37eb257054fc62fce3dd2dbea81858698445db2279",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-on": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 3548,
+      "changed_words": 539068888,
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "f473d6130c4c19a25b593cd42efc10a27578472c44e5e87b326adba9cb307a6b",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "786d181066896ab3d3f3b4e5b4e293ce42d54880a10398a2260d30cdfbd33726",
+      "inventory": {
+        "nodes": 2237,
+        "operators": {
+          "Add": 149,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 1,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 25,
+          "MatMulInteger": 2,
+          "Mul": 125,
+          "Neg": 48,
+          "Pow": 1,
+          "Range": 5,
+          "ReduceMean": 1,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "SimplifiedLayerNormalization": 48,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 1,
+          "Transpose": 96,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.FusedMatMul": 24,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-on",
+        "sha256": "d969173c73f504e92f15bf7b25c7a04cde03f7b730fc8a35429d0fb59ba7deff"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "4c9a20f3272d668a5ba7d203da7f7f05c03cb6ad4c3700dcc33ace8f1575d56b",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "e3f8119167faf74a334a2a31d65e6c223a3127e886eec23e96c526dc00c46719",
+      "snapshot_sha256": "835596a460aa0c6e74fb521ae22e7811aa8ab97cc9679f125472f04713d7cc84",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 342,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 854,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-scale": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 3548,
+      "changed_words": 539068864,
+      "disabled": [
+        "MatMulScaleFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "dc74348c94ee9ec697f08b6fb73b6317d0e79681a28d535dde93af0123539a35",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "58052a34829b4a6cead7e066ed4b75417bac986251e24afe21ec9bb2b2b97c12",
+      "inventory": {
+        "nodes": 2309,
+        "operators": {
+          "Add": 149,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 1,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 173,
+          "Neg": 48,
+          "Pow": 1,
+          "Range": 5,
+          "ReduceMean": 1,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "SimplifiedLayerNormalization": 48,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 1,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-scale",
+        "sha256": "65812f50ef43aaadc9c095b64b5931e531d2e37853cf75c434c869c959b52b3e"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e72fc913eb831898e6d002150e1d9c77dc3230d94ab70c60eb61e27f989f2bd5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "77918646d1031397c33b112196951fd6022c6f7c9cc84d04de92e0d644d34e9a",
+      "snapshot_sha256": "498b763bac8c634aa645559534f3813c77e98085bd7e96233c14ac9263bb416a",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 352,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 886,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    },
+    "stock-scale-div": {
+      "answer_ids": [
+        362,
+        425,
+        356,
+        422,
+        468
+      ],
+      "changed_vocabulary_rows": 0,
+      "changed_words": 0,
+      "disabled": [
+        "DivMulFusion",
+        "MatMulScaleFusion"
+      ],
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "60261bfe3a7e88b4efc2e76a92f6c5903bce5fa6d393e1cb07dcabf93cc44890",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "files": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "final_logits_sha256": "248f3d9c721964e1c337cf226df0ea3bfcf81df3c91bf60b079d32ef5d011847",
+      "inventory": {
+        "nodes": 2598,
+        "operators": {
+          "Add": 197,
+          "Cast": 4,
+          "Concat": 267,
+          "ConstantOfShape": 1,
+          "DequantizeLinear": 5,
+          "Div": 49,
+          "DynamicQuantizeLinear": 48,
+          "Equal": 51,
+          "Expand": 54,
+          "Gather": 295,
+          "Greater": 1,
+          "MatMul": 49,
+          "MatMulInteger": 2,
+          "Mul": 270,
+          "Neg": 48,
+          "Pow": 49,
+          "Range": 5,
+          "ReduceMean": 49,
+          "Reshape": 148,
+          "ScatterND": 1,
+          "Shape": 149,
+          "Slice": 74,
+          "Softmax": 24,
+          "Split": 48,
+          "Sqrt": 49,
+          "Transpose": 120,
+          "Trilu": 1,
+          "Unsqueeze": 299,
+          "Where": 51,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118,
+          "com.microsoft.QuickGelu": 24
+        },
+        "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+        "projections": {
+          "MatMulInteger": 2,
+          "com.microsoft.DynamicQuantizeMatMul": 48,
+          "com.microsoft.MatMulIntegerToFloat": 118
+        }
+      },
+      "lean": {
+        "accepted": true,
+        "blocks": 28,
+        "rows": 3548,
+        "vocab": 5
+      },
+      "model_proto_sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+      "optimized": true,
+      "paired": {
+        "key": "stock-off",
+        "sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825"
+      },
+      "plugin_sha256": null,
+      "predicted_sha256": "e915961da077e2f636a4c5193c89657c53575262907161bf3ef6d140c6031ff5",
+      "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+      "protocol": "plain-v1",
+      "requests": 3548,
+      "scores_sha256": "14632af872e2bbbe4e4ec2b657ab51a8de163330220bfc3c5f553102ad07ab35",
+      "snapshot_sha256": "02985d7dbafc7c97e2956b47f490991101743951056043253a02a6fabd9f7da4",
+      "stats": {
+        "ARC-Challenge": {
+          "correct": 355,
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 845,
+          "rows": 2376
+        }
+      },
+      "system": {
+        "arch": "x86_64",
+        "cpu": "AMD EPYC 9654 96-Core Processor",
+        "cpu_flags": {
+          "avx2": true,
+          "avx512_vnni": true,
+          "avx512f": true,
+          "avx_vnni": false
+        },
+        "numpy": "2.1.3",
+        "onednn_isa": "AVX2",
+        "onnx": "1.20.1",
+        "onnxruntime": "1.24.4",
+        "python": "3.13.2"
+      },
+      "threads": 4,
+      "tokenizer_sha256": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+      "tokens": 208360,
+      "vocab": 151936
+    }
+  },
+  "scalar_divisions": [
+    "/model/layers.0/input_layernorm/Div",
+    "/model/layers.0/post_attention_layernorm/Div",
+    "/model/layers.1/input_layernorm/Div",
+    "/model/layers.1/post_attention_layernorm/Div",
+    "/model/layers.10/input_layernorm/Div",
+    "/model/layers.10/post_attention_layernorm/Div",
+    "/model/layers.11/input_layernorm/Div",
+    "/model/layers.11/post_attention_layernorm/Div",
+    "/model/layers.12/input_layernorm/Div",
+    "/model/layers.12/post_attention_layernorm/Div",
+    "/model/layers.13/input_layernorm/Div",
+    "/model/layers.13/post_attention_layernorm/Div",
+    "/model/layers.14/input_layernorm/Div",
+    "/model/layers.14/post_attention_layernorm/Div",
+    "/model/layers.15/input_layernorm/Div",
+    "/model/layers.15/post_attention_layernorm/Div",
+    "/model/layers.16/input_layernorm/Div",
+    "/model/layers.16/post_attention_layernorm/Div",
+    "/model/layers.17/input_layernorm/Div",
+    "/model/layers.17/post_attention_layernorm/Div",
+    "/model/layers.18/input_layernorm/Div",
+    "/model/layers.18/post_attention_layernorm/Div",
+    "/model/layers.19/input_layernorm/Div",
+    "/model/layers.19/post_attention_layernorm/Div",
+    "/model/layers.2/input_layernorm/Div",
+    "/model/layers.2/post_attention_layernorm/Div",
+    "/model/layers.20/input_layernorm/Div",
+    "/model/layers.20/post_attention_layernorm/Div",
+    "/model/layers.21/input_layernorm/Div",
+    "/model/layers.21/post_attention_layernorm/Div",
+    "/model/layers.22/input_layernorm/Div",
+    "/model/layers.22/post_attention_layernorm/Div",
+    "/model/layers.23/input_layernorm/Div",
+    "/model/layers.23/post_attention_layernorm/Div",
+    "/model/layers.3/input_layernorm/Div",
+    "/model/layers.3/post_attention_layernorm/Div",
+    "/model/layers.4/input_layernorm/Div",
+    "/model/layers.4/post_attention_layernorm/Div",
+    "/model/layers.5/input_layernorm/Div",
+    "/model/layers.5/post_attention_layernorm/Div",
+    "/model/layers.6/input_layernorm/Div",
+    "/model/layers.6/post_attention_layernorm/Div",
+    "/model/layers.7/input_layernorm/Div",
+    "/model/layers.7/post_attention_layernorm/Div",
+    "/model/layers.8/input_layernorm/Div",
+    "/model/layers.8/post_attention_layernorm/Div",
+    "/model/layers.9/input_layernorm/Div",
+    "/model/layers.9/post_attention_layernorm/Div",
+    "/model/norm/Div"
+  ],
+  "source": {
+    "nodes": 3264,
+    "operators": {
+      "Add": 270,
+      "Cast": 170,
+      "Concat": 267,
+      "ConstantOfShape": 1,
+      "DequantizeLinear": 2,
+      "Div": 49,
+      "DynamicQuantizeLinear": 96,
+      "Equal": 51,
+      "Expand": 54,
+      "Gather": 271,
+      "Greater": 1,
+      "MatMul": 49,
+      "MatMulInteger": 168,
+      "Mul": 627,
+      "Neg": 48,
+      "Pow": 49,
+      "Range": 5,
+      "ReduceMean": 49,
+      "Reshape": 148,
+      "ScatterND": 1,
+      "Shape": 149,
+      "Sigmoid": 24,
+      "Slice": 170,
+      "Softmax": 24,
+      "Sqrt": 49,
+      "Transpose": 121,
+      "Trilu": 1,
+      "Unsqueeze": 299,
+      "Where": 51
+    },
+    "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+    "projections": {
+      "MatMulInteger": 168
+    }
+  },
+  "transitions": {
+    "auto-norm-scale-rule": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "auto-off": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "auto-scale-div": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "perm-norm-scale-rule": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "perm-off": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "perm-scale-div": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "stock-div": {
+      "ARC-Challenge": {
+        "answers": [
+          304,
+          477,
+          305,
+          86,
+          0
+        ],
+        "changed": 584,
+        "changed_rows": 1172,
+        "changed_scores": 4673,
+        "correct": 334,
+        "gained": 159,
+        "lost": 180,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 245
+      },
+      "ARC-Easy": {
+        "answers": [
+          696,
+          896,
+          572,
+          212,
+          0
+        ],
+        "changed": 1141,
+        "changed_rows": 2375,
+        "changed_scores": 9453,
+        "correct": 848,
+        "gained": 336,
+        "lost": 333,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 472
+      },
+      "overall": {
+        "answers": [
+          1000,
+          1373,
+          877,
+          298,
+          0
+        ],
+        "changed": 1725,
+        "changed_rows": 3547,
+        "changed_scores": 14126,
+        "correct": 1182,
+        "gained": 495,
+        "lost": 513,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 717
+      }
+    },
+    "stock-norm": {
+      "ARC-Challenge": {
+        "answers": [
+          327,
+          450,
+          309,
+          86,
+          0
+        ],
+        "changed": 598,
+        "changed_rows": 1172,
+        "changed_scores": 4685,
+        "correct": 318,
+        "gained": 144,
+        "lost": 181,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 273
+      },
+      "ARC-Easy": {
+        "answers": [
+          686,
+          928,
+          570,
+          192,
+          0
+        ],
+        "changed": 1148,
+        "changed_rows": 2375,
+        "changed_scores": 9486,
+        "correct": 850,
+        "gained": 344,
+        "lost": 339,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 465
+      },
+      "overall": {
+        "answers": [
+          1013,
+          1378,
+          879,
+          278,
+          0
+        ],
+        "changed": 1746,
+        "changed_rows": 3547,
+        "changed_scores": 14171,
+        "correct": 1168,
+        "gained": 488,
+        "lost": 520,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 738
+      }
+    },
+    "stock-norm-div": {
+      "ARC-Challenge": {
+        "answers": [
+          304,
+          477,
+          305,
+          86,
+          0
+        ],
+        "changed": 584,
+        "changed_rows": 1172,
+        "changed_scores": 4673,
+        "correct": 334,
+        "gained": 159,
+        "lost": 180,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 245
+      },
+      "ARC-Easy": {
+        "answers": [
+          696,
+          896,
+          572,
+          212,
+          0
+        ],
+        "changed": 1141,
+        "changed_rows": 2375,
+        "changed_scores": 9453,
+        "correct": 848,
+        "gained": 336,
+        "lost": 333,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 472
+      },
+      "overall": {
+        "answers": [
+          1000,
+          1373,
+          877,
+          298,
+          0
+        ],
+        "changed": 1725,
+        "changed_rows": 3547,
+        "changed_scores": 14126,
+        "correct": 1182,
+        "gained": 495,
+        "lost": 513,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 717
+      }
+    },
+    "stock-norm-scale": {
+      "ARC-Challenge": {
+        "answers": [
+          312,
+          445,
+          326,
+          89,
+          0
+        ],
+        "changed": 413,
+        "changed_rows": 1172,
+        "changed_scores": 4623,
+        "correct": 340,
+        "gained": 107,
+        "lost": 122,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 184
+      },
+      "ARC-Easy": {
+        "answers": [
+          735,
+          908,
+          533,
+          200,
+          0
+        ],
+        "changed": 748,
+        "changed_rows": 2374,
+        "changed_scores": 9334,
+        "correct": 831,
+        "gained": 214,
+        "lost": 228,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 306
+      },
+      "overall": {
+        "answers": [
+          1047,
+          1353,
+          859,
+          289,
+          0
+        ],
+        "changed": 1161,
+        "changed_rows": 3546,
+        "changed_scores": 13957,
+        "correct": 1171,
+        "gained": 321,
+        "lost": 350,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 490
+      }
+    },
+    "stock-norm-scale-div": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "stock-norm-scale-rule": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "stock-off": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    },
+    "stock-on": {
+      "ARC-Challenge": {
+        "answers": [
+          327,
+          433,
+          323,
+          89,
+          0
+        ],
+        "changed": 629,
+        "changed_rows": 1172,
+        "changed_scores": 4687,
+        "correct": 342,
+        "gained": 177,
+        "lost": 190,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 262
+      },
+      "ARC-Easy": {
+        "answers": [
+          676,
+          916,
+          591,
+          193,
+          0
+        ],
+        "changed": 1231,
+        "changed_rows": 2376,
+        "changed_scores": 9501,
+        "correct": 854,
+        "gained": 369,
+        "lost": 360,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 502
+      },
+      "overall": {
+        "answers": [
+          1003,
+          1349,
+          914,
+          282,
+          0
+        ],
+        "changed": 1860,
+        "changed_rows": 3548,
+        "changed_scores": 14188,
+        "correct": 1196,
+        "gained": 546,
+        "lost": 550,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 764
+      }
+    },
+    "stock-scale": {
+      "ARC-Challenge": {
+        "answers": [
+          333,
+          443,
+          306,
+          89,
+          1
+        ],
+        "changed": 571,
+        "changed_rows": 1172,
+        "changed_scores": 4687,
+        "correct": 352,
+        "gained": 154,
+        "lost": 157,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 260
+      },
+      "ARC-Easy": {
+        "answers": [
+          710,
+          885,
+          565,
+          216,
+          0
+        ],
+        "changed": 1057,
+        "changed_rows": 2376,
+        "changed_scores": 9501,
+        "correct": 886,
+        "gained": 342,
+        "lost": 301,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 414
+      },
+      "overall": {
+        "answers": [
+          1043,
+          1328,
+          871,
+          305,
+          1
+        ],
+        "changed": 1628,
+        "changed_rows": 3548,
+        "changed_scores": 14188,
+        "correct": 1238,
+        "gained": 496,
+        "lost": 458,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 674
+      }
+    },
+    "stock-scale-div": {
+      "ARC-Challenge": {
+        "answers": [
+          337,
+          432,
+          323,
+          79,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 355,
+        "gained": 0,
+        "lost": 0,
+        "recode": 355,
+        "rows": 1172,
+        "switched": 0
+      },
+      "ARC-Easy": {
+        "answers": [
+          715,
+          924,
+          508,
+          229,
+          0
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 845,
+        "gained": 0,
+        "lost": 0,
+        "recode": 845,
+        "rows": 2376,
+        "switched": 0
+      },
+      "overall": {
+        "answers": [
+          1052,
+          1356,
+          831,
+          308,
+          1
+        ],
+        "changed": 0,
+        "changed_rows": 0,
+        "changed_scores": 0,
+        "correct": 1200,
+        "gained": 0,
+        "lost": 0,
+        "recode": 1200,
+        "rows": 3548,
+        "switched": 0
+      }
+    }
+  }
+}

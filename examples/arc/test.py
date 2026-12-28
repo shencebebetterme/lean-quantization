@@ -1,5 +1,6 @@
 """Offline proof and corruption tests, with no inference or Python packages required."""
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -9,6 +10,7 @@ import tempfile
 import unittest
 
 import binding
+import policy
 import prove
 
 HERE = Path(__file__).resolve().parent
@@ -16,6 +18,23 @@ EVIDENCE = HERE/"evidence"
 
 
 class Tests(unittest.TestCase):
+    def test_optimizer_policies(self):
+        src = EVIDENCE / "passes-1.24.4"
+        data, scored = policy.load(src)
+        self.assertEqual(len(scored), 6)
+        tags = ("on", "norm", "scale", "norm-scale", "div", "norm-div", "scale-div", "norm-scale-div")
+        self.assertEqual([data["transitions"]["stock-"+tag]["overall"]["changed"] for tag in tags],
+                         [1860, 1746, 1628, 1161, 1725, 1725, 0, 0])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for item in src.glob("*.bin"):
+                (folder / item.name).symlink_to(item)
+            (folder / "proofs.json").symlink_to(src / "proofs.json")
+            data["runs"]["stock-div"]["disabled"] = ["MatMulScaleFusion"]
+            (folder / "policies.json").write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "compiler matrix mismatch"):
+                policy.load(folder)
+
     def test_example(self):
         raw = (HERE/"Example.lean").read_text(encoding="utf-8")
         records = [bytes.fromhex(h)[::-1] for h in re.findall(r"0x([0-9a-f]{88})", raw)]

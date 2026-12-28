@@ -71,11 +71,12 @@ def full_check(path, info, questions):
                                               .encode("ascii")).hexdigest())
 
 
-def checked_mode(family, mode, path, questions, codes, optimized):
+def checked_mode(family, mode, path, questions, codes, optimized, *, disable=()):
     info = load(path/"summary.json")
     token_hash, files = pinned(family, mode)
     n = len(questions)
     validate(info["protocol"] == "plain-v1" and info["requests"] == n
+             and info.get("disabled", []) == sorted(disable)
              and info["answer_ids"] == codes and info["tokenizer_sha256"] == token_hash
              and info["optimized"] == optimized and info["files"] == files
              and [v["sha256"] for k, v in files.items() if k.endswith(".onnx")]

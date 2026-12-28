@@ -1,0 +1,182 @@
+{
+  "stock-div": {
+    "changed_sha256": "6765d7302a8edd942316a79e2db725060c7933ee944d78a5ddfc073cc8823e3f",
+    "first_limit": {
+      "challenger": 3,
+      "gap_units": "114334875285435323723693868097074119049216",
+      "path": "raw",
+      "sample_id": 2395,
+      "winner": 2
+    },
+    "lean_sha256": "d8def246ead0a990493b26f8349380910cc6d89cf514f44c11a386e70fb972f2",
+    "offset": 0,
+    "proof": {
+      "declarations": 2768,
+      "exported_bytes_and_positions": true,
+      "root": "ArcTrial.result"
+    },
+    "radius": 8.0108642578125e-05,
+    "radius_units": "57167437642717661861846934048537059524608",
+    "records_sha256": "496ffadb37b291f9a32700bd30d21329eb187fe13b2ab9dbb1b17a51bccb69e8",
+    "rows": 3548,
+    "totals": {
+      "changed": 1725,
+      "gained": 495,
+      "lost": 513,
+      "raw": 1182,
+      "recode": 1200,
+      "rows": 3548,
+      "switched": 717
+    }
+  },
+  "stock-norm": {
+    "changed_sha256": "ba3ea246c77935f9efcd77a93dc0f4237ae830ebc699e072c9754c29983f7858",
+    "first_limit": {
+      "challenger": 2,
+      "gap_units": "122501652091537846846814858675436556124160",
+      "path": "raw",
+      "sample_id": 870,
+      "winner": 1
+    },
+    "lean_sha256": "e5d81d9c9c4889b6482eb51b0f3804dbe9f363bf98b5478d346f21118d4a2e86",
+    "offset": 0,
+    "proof": {
+      "declarations": 2768,
+      "exported_bytes_and_positions": true,
+      "root": "ArcTrial.result"
+    },
+    "radius": 8.58306884765625e-05,
+    "radius_units": "61250826045768923423407429337718278062080",
+    "records_sha256": "6f6b95f03d688b3f2a1fbb6646c3a1e947e1903872f70c35a0f0fc65b23a7bc3",
+    "rows": 3548,
+    "totals": {
+      "changed": 1746,
+      "gained": 488,
+      "lost": 520,
+      "raw": 1168,
+      "recode": 1200,
+      "rows": 3548,
+      "switched": 738
+    }
+  },
+  "stock-norm-scale": {
+    "changed_sha256": "54cc85851cf3c0b9133c3022b22ff91306941c40586fc57384748a4031231b8c",
+    "first_limit": {
+      "challenger": 1,
+      "gap_units": "151085370912896677777738325699705085886464",
+      "path": "recode",
+      "sample_id": 2756,
+      "winner": 2
+    },
+    "lean_sha256": "7bb20f2759ba8ba11319fe8c25493acccd0c8fc1c066c98c091a1ee7d6bd9d74",
+    "offset": 0,
+    "proof": {
+      "declarations": 2768,
+      "exported_bytes_and_positions": true,
+      "root": "ArcTrial.result"
+    },
+    "radius": 0.00010585784912109375,
+    "radius_units": "75542685456448338888869162849852542943231",
+    "records_sha256": "33b21cb901571e59d73f78e166268679a7411b3a7a72ed749c1e8da89a7d9b7f",
+    "rows": 3548,
+    "totals": {
+      "changed": 1161,
+      "gained": 321,
+      "lost": 350,
+      "raw": 1171,
+      "recode": 1200,
+      "rows": 3548,
+      "switched": 490
+    }
+  },
+  "stock-off": {
+    "changed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first_limit": {
+      "challenger": 1,
+      "gap_units": "151085370912896677777738325699705085886464",
+      "path": "raw",
+      "sample_id": 2756,
+      "winner": 2
+    },
+    "lean_sha256": "2bb8e5faee0c5f85e941adcdc6d948a36ce6605eb26fd3e00178bc79a507a8b4",
+    "offset": 0,
+    "proof": {
+      "declarations": 2768,
+      "exported_bytes_and_positions": true,
+      "root": "ArcTrial.result"
+    },
+    "radius": 0.00010585784912109375,
+    "radius_units": "75542685456448338888869162849852542943231",
+    "records_sha256": "d1667237697c30f58526b01896e64bf4e2f2172d2facfe9da7b3872ca4678825",
+    "rows": 3548,
+    "totals": {
+      "changed": 0,
+      "gained": 0,
+      "lost": 0,
+      "raw": 1200,
+      "recode": 1200,
+      "rows": 3548,
+      "switched": 0
+    }
+  },
+  "stock-on": {
+    "changed_sha256": "a0fc3d4c13115c72b8e8dcd6c3feecdb6e9a4fb7626ba03e3c5e90062f945bb7",
+    "first_limit": {
+      "challenger": 1,
+      "gap_units": "151085370912896677777738325699705085886464",
+      "path": "recode",
+      "sample_id": 2756,
+      "winner": 2
+    },
+    "lean_sha256": "644fae82d2d0741ffdaf84c313360c84729837197840d5ca474a2bbf22b2e131",
+    "offset": 0,
+    "proof": {
+      "declarations": 2768,
+      "exported_bytes_and_positions": true,
+      "root": "ArcTrial.result"
+    },
+    "radius": 0.00010585784912109375,
+    "radius_units": "75542685456448338888869162849852542943231",
+    "records_sha256": "d969173c73f504e92f15bf7b25c7a04cde03f7b730fc8a35429d0fb59ba7deff",
+    "rows": 3548,
+    "totals": {
+      "changed": 1860,
+      "gained": 546,
+      "lost": 550,
+      "raw": 1196,
+      "recode": 1200,
+      "rows": 3548,
+      "switched": 764
+    }
+  },
+  "stock-scale": {
+    "changed_sha256": "b9981ee21a695274ef703b1569215c060c21a86377fb8afc26cc402cd9a88498",
+    "first_limit": {
+      "challenger": 0,
+      "gap_units": "77584379657973969669649410494443152211968",
+      "path": "raw",
+      "sample_id": 3314,
+      "winner": 2
+    },
+    "lean_sha256": "f4f0eb2812cebd44d421f6db2983072d0deb123b6461bdef2959c04fd4f55f81",
+    "offset": 0,
+    "proof": {
+      "declarations": 2768,
+      "exported_bytes_and_positions": true,
+      "root": "ArcTrial.result"
+    },
+    "radius": 5.435943603515625e-05,
+    "radius_units": "38792189828986984834824705247221576105983",
+    "records_sha256": "65812f50ef43aaadc9c095b64b5931e531d2e37853cf75c434c869c959b52b3e",
+    "rows": 3548,
+    "totals": {
+      "changed": 1628,
+      "gained": 496,
+      "lost": 458,
+      "raw": 1238,
+      "recode": 1200,
+      "rows": 3548,
+      "switched": 674
+    }
+  }
+}
