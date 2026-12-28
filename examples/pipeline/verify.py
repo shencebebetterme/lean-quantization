@@ -110,6 +110,9 @@ def verify(args, output):
         if args.output:
             check("argmax-export", QUANT, quant, quant["PYTHON"], "examples/argmax/check.py",
                   "--output", output / "argmax")
+            for label, env in (("tables", quant), ("rewrites", data), ("dictionary", data)):
+                check(label + "-export", QUANT, env, env["PYTHON"], HERE / "exports.py",
+                      label, output / label, "--workspace", root)
         if args.digits:
             data_args = ["--archive", args.archive.resolve()] if args.archive else ["--download"]
             print("  Checking all 1,797 labeled digit rows in the Lean kernel")

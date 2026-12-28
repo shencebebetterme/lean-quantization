@@ -75,3 +75,26 @@ python3.13 examples/pipeline/verify.py --all --digits --hub --output /tmp/lean-s
 - Either Hub option also verifies a [concrete shard certificate](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/certificates.md) with Lean and Nanoda. See `qwen/Checkpoint.lean` for the 339 bindings and `qwen/QwenRows.lean` for ownership and minimality over all 152,064 embedding rows.
 - `--digits` requires `--all`. It downloads the checksum-pinned [UCI archive](https://doi.org/10.24432/C50P49), or uses a local ZIP with `--archive FILE`. It trains the classifier, checks its graphs, replays the labeled score certificate and checks the same run across the four projects. Models, reports and replayable evidence are retained under `digits/` when `--output` is set. Without `--digits`, `--all` replays the checked-in cohort proof offline using Lean and Nanoda.
 - `--output DIR` retains per-step logs, source revisions and the fixture under `trace/`. With `--all` it also writes the [ArgMax graphs and 191 changed decisions](../argmax/README.md) under `argmax/`. The completion report is written only after all requested steps pass. Existing output directories are never overwritten.
+
+### Review a saved backend run
+
+With `--all --output DIR` the [export step](exports.py) keeps the following additional cases.
+They use synthetic inputs and require no model download.
+
+| Output under DIR | What to check |
+| --- | --- |
+| `tables/float/rows.csv` and `Proof.lean` | The observed float32 path with scales 0.1 and 16 returns 0 at −80 and 80. The exact stored ratio would give −1 and 1. The fitted TOSA model agrees with all 256 observed entries. |
+| `tables/conflict/report.json` | With scales 0.1 and 1, two observed entries rule out every legal single RESCALE at the fixed zero points. |
+| `tables/disagree/report.json` | The pinned reference evaluator and CPU runtime disagree at 64 inputs on an extreme scale. The tool withholds the target and issues no certificate. See [the measurement boundary](../../docs/Measured.md). |
+| `rewrites/convolution/` and `rewrites/reduction/` | Compare the actual `before.mlir`, `after.mlir` and `Checked.lean` side by side. The first eliminates three transposes and the second passes 512 local sums to a merge tree. These are logical graph sizes. |
+| `dictionary/stale.json` and `dictionary/report.json` | A dictionary replacement changes the interpretation of identical indices. Reusing the first dictionary changes rows 4, 5 and 6 of the eight-row slice. The remapped IPC and decoded Parquet columns both pass. |
+
+Replay an individual artifact from a sibling checkout after building it.
+
+```sh
+run=/tmp/lean-standards-run
+lake env lean "$run/tables/float/Proof.lean"
+(cd ../lean-stablehlo && lake env lean "$run/rewrites/convolution/Checked.lean")
+# Expected exit 1 on the stale dictionary, with the first three differing indices
+../lean-arrow/.lake/build/bin/arrow-slice --diff-limit 3 --trace < "$run/dictionary/stale.json"
+```
