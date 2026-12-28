@@ -60,4 +60,28 @@ python examples/onednn/q3fold.py --cache .work/qwen-cache --output .work/q3-fold
   --onednn-prefix .work/dnnl/install --qemu /path/to/qemu-x86_64 --pairs 80
 ```
 
-省略 `--qemu` 或 `--onednn-prefix` 即可跳过对应后端。缓存好 Qwen3、WikiText 和可选的构建输入后，可加 `--offline`。输出保留 `explicit.onnx`、`folded.onnx`、证明记录和原始计时对。启用 oneDNN 还会生成 `dnnl.onnx`、`kernel.so` 和两份详细日志。[形式化边界](Deployment.zh-CN.md#形式化边界)与 Qwen2.5 相同。此次数值对照覆盖这个问题和这个 WikiText 片段。
+省略 `--qemu` 或 `--onednn-prefix` 即可跳过对应后端。缓存好 Qwen3、WikiText 和可选的构建输入后，可加 `--offline`。输出保留 `explicit.onnx`、`folded.onnx`、证明记录和原始计时对。启用 oneDNN 还会生成 `dnnl.onnx`、`kernel.so` 和两份详细日志。[形式化边界](Deployment.zh-CN.md#形式化边界)与 Qwen2.5 相同。上面的生成测试覆盖这个问题和这个 WikiText 片段。
+
+## 使用七个独立会话测试 ARC
+
+[ARC 回放程序](q3arc.py)按照数据集原始顺序，先运行 ARC-Challenge，再运行 ARC-Easy，保留每题最后位置的全部 151,936 个分数。[答题协议](../arc/README.zh-CN.md)要求每题从空 KV 缓存开始。两种优化级别各自运行一次独立的原模型参考，ORT 均使用四个线程。
+
+| ORT 优化 | CPU 参考 | 显式重排 | 折叠重排 | 原始布局诊断 |
+|---|---|---|---|---|
+| 全部启用 | 原模型 | ORT | ORT | — |
+| 禁用 | 原模型 | oneDNN AVX2 | oneDNN AVX2 | oneDNN AVX2 |
+
+诊断路径先重建已固定的直接 AVX2 图，核对图字节，然后只改算子注册，把原始操作数送入 oneDNN。这项对照保留原模型中的危险相邻权重，依赖自定义算子和 AVX2 指令集上限。[日志检查器](arc_capture.py)逐题核验 196 次 JIT 矩阵乘法的描述符，包括当前输入长度。
+
+同一行分数接受两次检查。[Choices.lean](../mlas/Choices.lean)按选项顺序提取合法答案，[qgreedy](../../Quantization/Greedy.lean)按词表 ID 顺序扫描全部分数。[并列定理](ChoiceScope.lean)解释了词表第一名属于合法选项，强制答案却选了另一个选项的情形。后者必须排在前面、分数完全相同且词表 ID 更大。全词表下一 token 单独统计，ARC 正确率只依据强制答案。
+
+从前面包含 oneDNN 的 `.work/q3-fold` 目录开始。下面的小测试在两个拆分各取前两题。完整测试去掉 `--first 2`，换用新输出目录。除已有模型外，建议留出 20 GiB 保存七份词表输出、控制模型、临时文件和执行日志。`--jobs` 控制并行进程数，默认为一。
+
+```sh
+python examples/onednn/q3arc.py --cache .work/qwen-cache --graphs .work/q3-fold \
+  --output .work/q3-arc-four --first 2 --jobs 2
+python examples/onednn/q3arc.py --cache .work/qwen-cache --graphs .work/q3-fold \
+  --output .work/q3-arc-four --first 2 --verify-only
+```
+
+第二条命令离线复核本地记录。它重新生成两个 oneDNN 对照模型，把每条修复路径的全部词表字逐位与相应参考比较，重跑两个 Lean 检查器，并从 oneDNN 折叠与原始布局两条路径逐字节重建 [q3.bin](../arc/evidence/q3.bin) 的相应记录。[ARC 数据归属与验证范围](../arc/README.zh-CN.md)同样适用。

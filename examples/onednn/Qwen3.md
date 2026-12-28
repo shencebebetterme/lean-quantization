@@ -60,4 +60,28 @@ python examples/onednn/q3fold.py --cache .work/qwen-cache --output .work/q3-fold
   --onednn-prefix .work/dnnl/install --qemu /path/to/qemu-x86_64 --pairs 80
 ```
 
-Omit `--qemu` or `--onednn-prefix` to skip that backend. Use `--offline` after the Qwen3, WikiText and optional build inputs are cached. The output retains `explicit.onnx`, `folded.onnx`, proof records and raw timing pairs. With oneDNN it also contains `dnnl.onnx`, `kernel.so` and both verbose logs. The [formal scope](Deployment.md#formal-boundary) is shared with Qwen2.5. Numerical checks here cover this prompt and WikiText block.
+Omit `--qemu` or `--onednn-prefix` to skip that backend. Use `--offline` after the Qwen3, WikiText and optional build inputs are cached. The output retains `explicit.onnx`, `folded.onnx`, proof records and raw timing pairs. With oneDNN it also contains `dnnl.onnx`, `kernel.so` and both verbose logs. The [formal scope](Deployment.md#formal-boundary) is shared with Qwen2.5. The generation checks above cover this prompt and WikiText block.
+
+## ARC test with seven independent sessions
+
+The [ARC replay](q3arc.py) keeps all 151,936 final scores per question in source order, ARC-Challenge followed by ARC-Easy. The [answer protocol](../arc/README.md#definition-of-one-decision) uses a fresh empty KV cache each time. Both optimization levels have a separate original-model run with four ORT threads.
+
+| ORT optimization | CPU reference | Explicit repair | Folded repair | Direct diagnostic |
+|---|---|---|---|---|
+| All | Original | ORT | ORT | — |
+| Disabled | Original | oneDNN AVX2 | oneDNN AVX2 | oneDNN AVX2 |
+
+The diagnostic recreates the pinned direct AVX2 graph, checks its bytes, then changes only the operator registration to route the original operands through oneDNN. This deliberately exercises the adjacent-pair contract on unmodified weights. It requires a custom operator and an AVX2 cap. The [log reader](arc_capture.py) checks the descriptors of each of the 196 JIT matmuls per question, including the current token count.
+
+Two checks use the same full row. [Choices.lean](../mlas/Choices.lean) extracts only allowed answers in answer order. [qgreedy](../../Quantization/Greedy.lean) scans the entire vocabulary in ID order. The [tie theorem](ChoiceScope.lean) explains how a legal vocabulary winner can differ from the forced answer. An earlier answer must have exactly the same score and a larger vocabulary ID. The unrestricted next token is a separate diagnostic. ARC accuracy uses only the forced answer.
+
+Start with the oneDNN-enabled `.work/q3-fold` directory above. The small run uses the first two rows of each split. For the complete run, omit `--first 2` and use a new output directory. Allow 20 GiB beyond the existing graphs for seven vocabulary captures, models, temporary files and verbose logs. `--jobs` controls concurrent processes, defaulting to one.
+
+```sh
+python examples/onednn/q3arc.py --cache .work/qwen-cache --graphs .work/q3-fold \
+  --output .work/q3-arc-four --first 2 --jobs 2
+python examples/onednn/q3arc.py --cache .work/qwen-cache --graphs .work/q3-fold \
+  --output .work/q3-arc-four --first 2 --verify-only
+```
+
+The second command rechecks the local captures offline. It regenerates the two oneDNN controls, compares every vocabulary word to the corresponding reference for each repaired path, reruns both Lean checkers and reconstructs the selected records of [q3.bin](../arc/evidence/q3.bin) from the folded and direct oneDNN paths. The [ARC attribution](../arc/README.md#attribution-and-scope) and the limits of these checks apply here too.

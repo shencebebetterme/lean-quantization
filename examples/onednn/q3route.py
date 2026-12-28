@@ -33,3 +33,20 @@ def route_dnnl(source, target):
         n.ClearField("domain")
     require(sha256(model.SerializeToString()).hexdigest() == digest(source), "extra plugin edits")
     return dict(**result, model_sha256=digest(target))
+
+
+def diagnostic(source, target):
+    """Recreate only the pinned direct AVX2 control and swap its kernel registration."""
+    require(digest(source) == PINS["graphs"]["stock"], "diagnostic needs the original Qwen3 checkpoint")
+    model = onnx.load(source)
+    model.opset_import.append(onnx.helper.make_opsetid(DOMAIN, 1))
+    nodes = [n for n in model.graph.node if n.op_type == "MatMulInteger"]
+    require(len(nodes) == 196, "unexpected diagnostic projection count")
+    for n in nodes:
+        n.op_type, n.domain = "PairRaw", DOMAIN
+    direct = sha256(model.SerializeToString(deterministic=True)).hexdigest()
+    require(direct == PINS["graphs"]["raw"], "diagnostic differs from the ARC direct control")
+    for n in nodes:
+        n.op_type = "PairDnnl"
+    onnx.save(model, target)
+    return dict(projections=len(nodes), direct_sha256=direct, model_sha256=digest(target))

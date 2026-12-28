@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+import arc_capture
 from certificate import prove, reconstruct, source
 from threshold_test import ThresholdTests as ThresholdTests
 from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layout, compare,
@@ -44,6 +45,77 @@ def balanced():
     b = np.array([127, -127] * 518 + [7, -7])
     a = np.where(b > 0, 255, 0)
     return Projection.read(arrays([a, 255 - a], b[:, None], z=136))
+
+
+class ArcCaptureTests(unittest.TestCase):
+    def test_compare_full_rows(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a = np.zeros((33, 7), "<f4")
+            b = a.copy()
+            b[0, 0] = -0.0
+            b[32, 6] = 1.0
+            a.tofile(root / "a")
+            b.tofile(root / "b")
+            observed = arc_capture.words(root / "b", 33, 7)
+            source = arc_capture.words(root / "a", 33, 7)
+            self.assertEqual(arc_capture.differences(source, observed), {"rows": 2, "words": 2})
+            self.assertEqual(arc_capture.differences(source, source), {"rows": 0, "words": 0})
+            for rows in (32, 34):
+                with self.assertRaises(RuntimeError):
+                    arc_capture.words(root / "a", rows, 7)
+            b[0, 6] = np.inf
+            with self.assertRaises(RuntimeError):
+                arc_capture.differences(source, b.view("<u4"))
+
+    def test_dispatch_by_question(self):
+        header = sorted(arc_capture.BUILD)
+        calls = [arc_capture.KERNEL + f"{m}x{k}:{k}x5,0.22" for m in (7, 8) for k in (2, 3, 3)]
+
+        def check(lines):
+            return arc_capture.dispatch(lines, [7, 8], {(2, 5): 1, (3, 5): 2})
+
+        result = check(header + calls)
+        self.assertEqual(result["calls"], 6)
+        self.assertEqual(result["by_weight"], {"2x5": 2, "3x5": 4})
+        for altered in (calls[:-1], calls + [calls[0]], calls[3:] + calls[:3],
+                        [s.replace("gemm:jit", "ref") for s in calls],
+                        [s.replace("src0:0:s32", "src0:0:f32") for s in calls]):
+            with self.assertRaises(RuntimeError):
+                check(header + altered)
+        with self.assertRaises(RuntimeError):
+            check(header[:-1] + calls)
+
+    def test_answer_order_and_vocabulary_order(self):
+        codes = [3, 4, 1, 0, 2]
+        low = np.finfo("<f4").min
+        first = np.asarray([5, 4, 5, low, low], "<f4").tobytes()
+        second = np.asarray([5, 6, 1, low, low], "<f4").tobytes()
+        changed = bytes([2, 0, 0, 1]) + first + second
+        steady = bytes([2, 0, 0, 0]) + first + first
+        rows = changed*2 + steady*2
+        ids = np.array([[1, 7], [6, 6], [6, 7], [1, 1]], "<i4")
+        stats = arc_capture.choice_scope(rows, ids, codes, 8)
+        self.assertEqual(stats["changes"], dict(both=1, neither=1, vocabulary_only=1, answer_only=1))
+        self.assertEqual(stats["folded"], dict(outside=2, earlier_tie=2, agreed=0))
+        self.assertEqual(stats["direct"], dict(outside=3, earlier_tie=1, agreed=0))
+        for wrong in (4, 8, -1):
+            ids[0, 0] = wrong
+            with self.assertRaises(RuntimeError):
+                arc_capture.choice_scope(rows, ids, codes, 8)
+
+    def test_recode_binding(self):
+        rows = [(None, 0, 3, 2, None)]
+        scores = np.asarray([[4.0, 3.0, 1.0, -1.0, -1.0]], "<f4")
+        raw = bytes([2, 2, 0, 1]) + scores.tobytes() + bytes(20)
+        match = arc_capture.recode(raw, rows, np.array([0]), scores)
+        self.assertEqual(match, {"changed_scores": 0, "changed_winners": 0})
+        scores[0, 1] = 5
+        diff = arc_capture.recode(raw, rows, np.array([1]), scores)
+        self.assertEqual(diff, {"changed_scores": 1, "changed_winners": 1})
+        for bad in (raw[:-1], bytes([3]) + raw[1:]):
+            with self.assertRaises(RuntimeError):
+                arc_capture.recode(bad, rows, np.array([0]), scores)
 
 
 class ReferenceTests(unittest.TestCase):
