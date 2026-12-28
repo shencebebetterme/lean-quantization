@@ -1,0 +1,1034 @@
+{
+  "fixture": {
+    "columns": 16,
+    "inputs": {
+      "dnnl.onnx": "9bc92a47e290bc777938530ebb685b0c6944e488d3d83628484b6b4198c850a1",
+      "incidents.json": "d3b975c5c779c781588dead02992ff0a508363365db1d5be353f1c0e334a16f8",
+      "inputs.npz": "7e8fda2df8fcd4ac08166a71debaad439bc437d986adcfc4764bf578d8e00bd1",
+      "model.onnx": "ee4f7d76ae9563abf16451bc5ea28dcda4a270ba092632c3f77f0173f5d5d4e7",
+      "paired.i32": "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90",
+      "raw.onnx": "8fcac8e7e7eed1d0d86901466115035086632fb891b251466734126b8b3d2875",
+      "weights.bin": "8fa174f9552d2256473012dd8171e31074eef4a8f0178db6ed017d1b6f72edc7",
+      "wide.i32": "994b4f4bd665840e6ac282aee51eea4cbadb731ff2b6fcfc206f3b903d68bd03"
+    },
+    "manifest": "dbb43de7984c31a975d2c8286ef45fa8f4e5dfd382409f1fbdd4824a5e217f43",
+    "observed": "045ac3552901c942fc8245b5a3050e4764400940f605fe20398599450e4727a7",
+    "physical_signed": 1,
+    "physical_unsafe": 512,
+    "predicted": {
+      "paired": "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90",
+      "wide": "994b4f4bd665840e6ac282aee51eea4cbadb731ff2b6fcfc206f3b903d68bd03"
+    },
+    "projections": 1,
+    "recovered": {
+      "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90": {
+        "active_columns": 5,
+        "active_projections": 1,
+        "cancelled": 1,
+        "clips": 512,
+        "max_per_column": 255,
+        "max_zero": {
+          "clips": 1,
+          "column": 3,
+          "node": 0,
+          "zero": 32512
+        },
+        "zero_failures": 4
+      },
+      "994b4f4bd665840e6ac282aee51eea4cbadb731ff2b6fcfc206f3b903d68bd03": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 1,
+          "implementation": {
+            "gemm:jit": 1
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90"
+      },
+      "haswell": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90"
+      },
+      "haswell-opt": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90"
+      },
+      "host": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "994b4f4bd665840e6ac282aee51eea4cbadb731ff2b6fcfc206f3b903d68bd03"
+      },
+      "host-opt": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "994b4f4bd665840e6ac282aee51eea4cbadb731ff2b6fcfc206f3b903d68bd03"
+      },
+      "raw": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "1cd86bdfa213ae1e2d2ffecae3df8df3248c5e004caa6123d5ec482f4e775c90"
+      }
+    },
+    "sources": {},
+    "values": 64,
+    "weights": 8192,
+    "widths": {
+      "512": 1
+    }
+  },
+  "he.auto": {
+    "columns": 693120,
+    "inputs": {
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "3f0b3f036e74318b317cb01179645d1571d8dd2d72bb2b25a8c166a24fe21bcb",
+      "model.onnx": "c2fc3e284731408f1c79cad294e21c5fb9a4084c2c0e468c619ea7da651a8d7f",
+      "paired.i32": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f",
+      "weights.bin": "7851202f94c9f469a97534a69299f2c5580688bb21c6ab2f9c201bfe7a53a2f9",
+      "wide.i32": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+    },
+    "manifest": "aff80b62832a3f1908f50689be7be0b93602264f5d22c8e2c74decef7f186f4d",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 35,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f",
+      "wide": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+    },
+    "projections": 169,
+    "recovered": {
+      "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+      }
+    },
+    "sources": {
+      "model.onnx": {
+        "bytes": 767607,
+        "sha256": "1b785d99dd33a09af3f0e77d2c9dc28da36fa9a8c58d905da330a3a3cee2b75d"
+      },
+      "model_int8.onnx_data": {
+        "bytes": 2173022208,
+        "sha256": "f10fe0ac0758cc39d63dbcb9c552e62e661b876b0e45dfddea79efcc818858a0"
+      }
+    },
+    "values": 6036480,
+    "weights": 2049638400,
+    "widths": {
+      "2560": 145,
+      "7040": 24
+    }
+  },
+  "he.perm": {
+    "columns": 693120,
+    "inputs": {
+      "dnnl.onnx": "6599fdb5403c2a0db782c3779fe42d70f4e792ef534351527ab3519c05e77775",
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "3f0b3f036e74318b317cb01179645d1571d8dd2d72bb2b25a8c166a24fe21bcb",
+      "model.onnx": "99bd9455a93be8796403a928a5db9cffd6bc22aed9e889078f5fcd86fa06bb77",
+      "paired.i32": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327",
+      "raw.onnx": "dc988a140b251455357de1a9cf66b96cda75e7180764eb2e8e081851711d4dcc",
+      "weights.bin": "ea30c111531e9ea4c5fb0eb75c3a2e955d4c97032d7622633b68727e962d64c2",
+      "wide.i32": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+    },
+    "manifest": "cff969b43616b957aabc7fde77245d5eeacabd543b728a7b28146b13654593e5",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 169,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327",
+      "wide": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+    },
+    "projections": 169,
+    "recovered": {
+      "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 169,
+          "implementation": {
+            "gemm:jit": 169
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+      },
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+      },
+      "raw": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "56a705763ea8070a8ed38e6fbe71e6f4d2783de0078a3a512d45d8f48dfde327"
+      }
+    },
+    "sources": {
+      "model.onnx": {
+        "bytes": 873513,
+        "sha256": "deddd18789db1213b5eb7fccd495fc34585583c128f7cf813342ec8098dcff93"
+      },
+      "model_int8.onnx_data": {
+        "bytes": 2173022208,
+        "sha256": "25a5bd85d71abe8bfb26ac4f653d326b72bbfcaab4dc29e01e23d718d4aa283f"
+      }
+    },
+    "values": 6036480,
+    "weights": 2049638400,
+    "widths": {
+      "2560": 145,
+      "7040": 24
+    }
+  },
+  "he.stock": {
+    "columns": 693120,
+    "inputs": {
+      "dnnl.onnx": "645d62204f25d61b957d65bda7d3d766ce554a2b99d5138df54a826a737e224f",
+      "incidents.json": "b6b9a0f43c1454f94ae2cacc88255a1b3fbd745bf2f459030f0be55530354a4b",
+      "inputs.npz": "3f0b3f036e74318b317cb01179645d1571d8dd2d72bb2b25a8c166a24fe21bcb",
+      "model.onnx": "6326944568760d3d9bcb4ffba4de096e869d9c6659441d88d951669d632d0efd",
+      "paired.i32": "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20",
+      "raw.onnx": "e766ce7aaebb5eae112d7cab2fab05086234d773ae5672a93172d4f8b3a20de3",
+      "weights.bin": "cc12fdc6a0525da845070cc48ebf7ccedb1a82926a31082981fbe28b3540a8ab",
+      "wide.i32": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+    },
+    "manifest": "4274475cabd46e36c004c3c0118cee2afd2c7ab580791861d80c9e7cfeeb3d01",
+    "observed": "27c352596f107627d0de55f09b3bad235e49f769b2fcac8d239f3d1584dafcbd",
+    "physical_signed": 169,
+    "physical_unsafe": 526,
+    "predicted": {
+      "paired": "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20",
+      "wide": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+    },
+    "projections": 169,
+    "recovered": {
+      "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20": {
+        "active_columns": 187,
+        "active_projections": 95,
+        "cancelled": 0,
+        "clips": 526,
+        "max_per_column": 59,
+        "max_zero": {
+          "clips": 54,
+          "column": 1637,
+          "node": 2384,
+          "zero": -97182
+        },
+        "zero_failures": 187
+      },
+      "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 169,
+          "implementation": {
+            "gemm:jit": 169
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20"
+      },
+      "haswell": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20"
+      },
+      "haswell-opt": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20"
+      },
+      "host": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+      },
+      "host-opt": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "307df6600d77f6a481139aea46b25fea12e165737d4b40b088b0d362f307e27f"
+      },
+      "raw": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "1d7ea6ba2cd5cebe2a69f418536749a7defd5c76fe984028bb2bc2a48317ea20"
+      }
+    },
+    "sources": {
+      "model_int8.onnx": {
+        "bytes": 767607,
+        "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01"
+      },
+      "model_int8.onnx_data": {
+        "bytes": 2173022208,
+        "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17"
+      }
+    },
+    "values": 6036480,
+    "weights": 2049638400,
+    "widths": {
+      "2560": 145,
+      "7040": 24
+    }
+  },
+  "ibm.stock": {
+    "columns": 942080,
+    "inputs": {
+      "dnnl.onnx": "936af9cf8d2d67f020ec097cabe606e1fe6401859b417e7027a752f6886e7ab6",
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "2c645ced3b4ff09853c0ec2ccbdda1bff737de2fbbb15efa420484d091e7b38f",
+      "model.onnx": "ca1e9faa840cfbb2955194cbb6d339f80a18595432654339ab5bf979303f74de",
+      "paired.i32": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865",
+      "raw.onnx": "03703618fb5c64c113d12f7bb03bb9797734aeecdf9f5f632a7a3df42c4dd576",
+      "weights.bin": "cf2f42db53679e47eebac845a0040107365fc8cdd435453f3dfdc80fc1d42fe3",
+      "wide.i32": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+    },
+    "manifest": "5663a414b9d6ba4c1a9de0f416342f62b52a7f756c274f92d767bc9593f631cf",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 280,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865",
+      "wide": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+    },
+    "projections": 280,
+    "recovered": {
+      "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 280,
+          "implementation": {
+            "gemm:jit": 280
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+      },
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+      },
+      "raw": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "1b65dc4aaad2103292cb9f4a14079ce8f194496ec7faf8f93656ffd9b2d8c865"
+      }
+    },
+    "sources": {
+      "model_int8.onnx": {
+        "bytes": 6331402,
+        "sha256": "43d343fc00f0ec01ae7cfffa7b7eb0aa6f3e4914f6d98f4db3cd689865cd3efa"
+      },
+      "model_int8.onnx_data": {
+        "bytes": 2534029312,
+        "sha256": "1bda69b8319cbd986ea21ebbc054bd7ef43c53931773539f03149eb384e8ea9d"
+      }
+    },
+    "values": 7577600,
+    "weights": 2432696320,
+    "widths": {
+      "2048": 240,
+      "8192": 40
+    }
+  },
+  "q3.auto": {
+    "columns": 344064,
+    "inputs": {
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "e00dd40f77754f52a03126d0f02b0225d4784e49d6356ff3aef02ea9e4e22df3",
+      "model.onnx": "fac91c7ae64a60d0c3e4c567f113ac38dfc9f2d03286b8453ba550657add977f",
+      "paired.i32": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c",
+      "weights.bin": "f68ea030d1313a924b0ac6e6ac06d7275e05274bc33352061a98a1c7b30481e4",
+      "wide.i32": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+    },
+    "manifest": "1f05a8df80638258d9e950c0b65ce44434da7c5b0cf066c0dedc2f8e20f9717c",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 20,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c",
+      "wide": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+    },
+    "projections": 196,
+    "recovered": {
+      "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+      }
+    },
+    "sources": {
+      "model.onnx": {
+        "bytes": 617687478,
+        "sha256": "483cb8e1f6ecbf01b9b0529d40b4d58d7833612c8614c1cbc8ca4fd7b2acd3e0"
+      }
+    },
+    "values": 1892352,
+    "weights": 440401920,
+    "widths": {
+      "1024": 140,
+      "2048": 28,
+      "3072": 28
+    }
+  },
+  "q3.perm": {
+    "columns": 344064,
+    "inputs": {
+      "dnnl.onnx": "3a2e27c56489e5c8f19cd9ef483ba664f34d41aa10d27489c21edd46be3e0807",
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "e00dd40f77754f52a03126d0f02b0225d4784e49d6356ff3aef02ea9e4e22df3",
+      "model.onnx": "c39656be4bb0ebd10e6a4d2a8055407e40356b806c3e44b931e96d44032348a8",
+      "paired.i32": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef",
+      "raw.onnx": "ae40ae818ca40ee9a2680488e276518d5c0734c6322450dc11c635d2947419e9",
+      "weights.bin": "aa4b559b3a35fee3ed84460a38c107203a11d327a5f805bf480cf604bafc0258",
+      "wide.i32": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+    },
+    "manifest": "f57177c5b5ef0d5bac1e8bd0de9824bae48468d8482e3826e41ca432d35d3e12",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 196,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef",
+      "wide": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+    },
+    "projections": 196,
+    "recovered": {
+      "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 196,
+          "implementation": {
+            "gemm:jit": 196
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+      },
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+      },
+      "raw": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "a22ae9ce08ad1bd3ecb2f87b756e136c51e5bed52f618b402b489b75d053bdef"
+      }
+    },
+    "sources": {
+      "model.onnx": {
+        "bytes": 617755096,
+        "sha256": "b677357a2e66350caa58a2e40a9255315ca5b9010ef2bdb7d6a91795794938df"
+      }
+    },
+    "values": 1892352,
+    "weights": 440401920,
+    "widths": {
+      "1024": 140,
+      "2048": 28,
+      "3072": 28
+    }
+  },
+  "q3.stock": {
+    "columns": 344064,
+    "inputs": {
+      "dnnl.onnx": "b8d7c58902c261c61c0a97164e26462ee176cb182859fa9d38a78deaebf8bc4a",
+      "incidents.json": "63517fba8cfefe90e18b320471d2727fa2ee4609727a01a0ac9190fee723657a",
+      "inputs.npz": "e00dd40f77754f52a03126d0f02b0225d4784e49d6356ff3aef02ea9e4e22df3",
+      "model.onnx": "72a4649b60ede18daff60a359b760455324aea42a4fc0edef3a75a162dc70035",
+      "paired.i32": "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45",
+      "raw.onnx": "8bcdc767be09d80e3ba8de5a578e5bf8fe1422559d2cebc03e3664ad384fcb79",
+      "weights.bin": "7dda6ff487a5b1fc1bc36700cf6139167e5db68f9bbe5a9def718c07dfa69420",
+      "wide.i32": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+    },
+    "manifest": "fa8a73a61bf7c980c47873b0fd385845072d9f32ba993f1c0c36ba48e35e5e24",
+    "observed": "fdcf1a43edfb59934ffe5c8317e38b6f59c0b45fa59e268344a6ecd68533b9d7",
+    "physical_signed": 196,
+    "physical_unsafe": 2283,
+    "predicted": {
+      "paired": "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45",
+      "wide": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+    },
+    "projections": 196,
+    "recovered": {
+      "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45": {
+        "active_columns": 1737,
+        "active_projections": 162,
+        "cancelled": 0,
+        "clips": 2283,
+        "max_per_column": 15,
+        "max_zero": {
+          "clips": 3,
+          "column": 828,
+          "node": 215,
+          "zero": -33534
+        },
+        "zero_failures": 1737
+      },
+      "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 196,
+          "implementation": {
+            "gemm:jit": 196
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45"
+      },
+      "haswell": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45"
+      },
+      "haswell-opt": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45"
+      },
+      "host": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+      },
+      "host-opt": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "9d7c13a7d8a8ac19ac731ff95b6725ad0c1a65af3602a896b93a93edc01ca05c"
+      },
+      "raw": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "5219be1c48b84afb264a3b74e74080b23a6b5b37f87939e8eb1ecaf7113b1d45"
+      }
+    },
+    "sources": {
+      "model_int8.onnx": {
+        "bytes": 617687478,
+        "sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75"
+      }
+    },
+    "values": 1892352,
+    "weights": 440401920,
+    "widths": {
+      "1024": 140,
+      "2048": 28,
+      "3072": 28
+    }
+  },
+  "qwen.auto": {
+    "columns": 304128,
+    "inputs": {
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "b03188638cdd30151d2f496ed7d6838f153a8d781d4991acde0594e64db7afc2",
+      "model.onnx": "b3e0bc2c1e3e6955567cd643a5ff680631cf62e124da7c6107b0fb0599d2e476",
+      "paired.i32": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+      "weights.bin": "19587ac4ed796b8f5a78ee947661dece48669ecb376969d507b2e99c2cd7a3e9",
+      "wide.i32": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+    },
+    "manifest": "32967bf6dd42cfd8cdb39ea36967f02ef18394c517502ad2c6989486c4d3bce4",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 26,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73",
+      "wide": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+    },
+    "projections": 168,
+    "recovered": {
+      "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+      }
+    },
+    "sources": {
+      "model.onnx": {
+        "bytes": 512096557,
+        "sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d"
+      }
+    },
+    "values": 1388544,
+    "weights": 357826560,
+    "widths": {
+      "4864": 24,
+      "896": 144
+    }
+  },
+  "qwen.perm": {
+    "columns": 304128,
+    "inputs": {
+      "dnnl.onnx": "21f2088cc00cc9085e79eac39ed055696380ebfaec6ba3f1aec914e072791d2a",
+      "incidents.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "inputs.npz": "b03188638cdd30151d2f496ed7d6838f153a8d781d4991acde0594e64db7afc2",
+      "model.onnx": "8a11f03c262548a0e7fb0a0bad3979fd5da771c49b0b22a74feb6a2bb9f4eaf8",
+      "paired.i32": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129",
+      "raw.onnx": "de432c6a8167fd02e11ed08faff3b77300b57d0ae3fb011ce4e1b917dc13ab2e",
+      "weights.bin": "636701566e89f9bae9cbb363a8d41823f9e4e14eae54d9f01983db1a26f6c2dd",
+      "wide.i32": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+    },
+    "manifest": "49eb27a05e0f3fdd1fece5ead1d434c3d497ee78e1a68d01cb531bc20eea8b01",
+    "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "physical_signed": 168,
+    "physical_unsafe": 0,
+    "predicted": {
+      "paired": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129",
+      "wide": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+    },
+    "projections": 168,
+    "recovered": {
+      "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 168,
+          "implementation": {
+            "gemm:jit": 168
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+      },
+      "haswell": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+      },
+      "haswell-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+      },
+      "host": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+      },
+      "host-opt": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+      },
+      "raw": {
+        "matches": [
+          "wide",
+          "paired"
+        ],
+        "sha256": "8f962adf3f1ef2c4a7988565487f45d2967e2876e501aecb5b3dc2c5c7dba129"
+      }
+    },
+    "sources": {
+      "perm.onnx": {
+        "bytes": 512149846,
+        "sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6"
+      }
+    },
+    "values": 1388544,
+    "weights": 357826560,
+    "widths": {
+      "4864": 24,
+      "896": 144
+    }
+  },
+  "qwen.stock": {
+    "columns": 304128,
+    "inputs": {
+      "dnnl.onnx": "9558a27601d9373741f451c583f24cc4289d74e8818b3002118600daec52e429",
+      "incidents.json": "81ff83c2892f8f1a2e99b22d2ec10b582e596d48aa699217603764036f5f0278",
+      "inputs.npz": "b03188638cdd30151d2f496ed7d6838f153a8d781d4991acde0594e64db7afc2",
+      "model.onnx": "24fdb394ef03786e684999fa25566e31d187a5659b8e36cbb2f168b7b1aacef6",
+      "paired.i32": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920",
+      "raw.onnx": "a5ff7034c928e48a97035b3cdda4faa14926b3713d8b900106d4eb70d846dd10",
+      "weights.bin": "8cdcf61c2017f81bded95fe0c24febc4fb7d252b4d9397f5a79268832890c7ac",
+      "wide.i32": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+    },
+    "manifest": "88869c0326370eb63830675bf13055fd47235684f2901ac68391e4f5010f6c68",
+    "observed": "2396ed8cd713a1b4d51a92bceeb03582fa4cf856954b9bc38aa434ad96316a1f",
+    "physical_signed": 168,
+    "physical_unsafe": 715,
+    "predicted": {
+      "paired": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920",
+      "wide": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+    },
+    "projections": 168,
+    "recovered": {
+      "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920": {
+        "active_columns": 539,
+        "active_projections": 123,
+        "cancelled": 0,
+        "clips": 715,
+        "max_per_column": 19,
+        "max_zero": {
+          "clips": 9,
+          "column": 567,
+          "node": 2980,
+          "zero": -53427
+        },
+        "zero_failures": 539
+      },
+      "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73": {
+        "active_columns": 0,
+        "active_projections": 0,
+        "cancelled": 0,
+        "clips": 0,
+        "max_per_column": 0,
+        "max_zero": null,
+        "zero_failures": 0
+      }
+    },
+    "runs": {
+      "dnnl": {
+        "matches": [
+          "paired"
+        ],
+        "oneDNN": {
+          "calls": 168,
+          "implementation": {
+            "gemm:jit": 168
+          },
+          "version": "oneDNN v3.15.0 (commit N/A)"
+        },
+        "sha256": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920"
+      },
+      "haswell": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920"
+      },
+      "haswell-opt": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920"
+      },
+      "host": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+      },
+      "host-opt": {
+        "matches": [
+          "wide"
+        ],
+        "sha256": "c6caa4d88175b85a994b9564947d743985d4e605e028386001721e1a8c796f73"
+      },
+      "raw": {
+        "matches": [
+          "paired"
+        ],
+        "sha256": "9ddec4f9fbbadf0d90da0d9adfbe20141c4e2e8c0a4775afecf72de4911a1920"
+      }
+    },
+    "sources": {
+      "model_int8.onnx": {
+        "bytes": 512096557,
+        "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+      }
+    },
+    "values": 1388544,
+    "weights": 357826560,
+    "widths": {
+      "4864": 24,
+      "896": 144
+    }
+  }
+}

@@ -27,6 +27,7 @@ lake env lean -DwarningAsError=true tests/Axioms.lean
 lake env lean -DwarningAsError=true examples/argmax/Rows.lean
 lake env lean -DwarningAsError=true examples/arc/Example.lean
 python3 examples/arc/test.py
+python3 examples/census/test.py
 lake env leanchecker Quantization Main FitMain HeadMain OrderMain ZeroMain ServingMain
 python3 tests/reference.py
 python3 tests/probes.py

@@ -1,0 +1,54 @@
+{
+  "fixture": {
+    "clips": 512,
+    "columns": 5,
+    "exported_records_sha256": "045ac3552901c942fc8245b5a3050e4764400940f605fe20398599450e4727a7",
+    "lean_sha256": "ae96850471d981b5f823cedea98168a8c89bb7c1b863013f3d3a7808e55fd963",
+    "max_per_column": 255,
+    "nonzero": 4,
+    "peak": 32512,
+    "proof": {
+      "declarations": 514,
+      "root": "ProbeTrial.result"
+    }
+  },
+  "he.stock": {
+    "clips": 526,
+    "columns": 187,
+    "exported_records_sha256": "27c352596f107627d0de55f09b3bad235e49f769b2fcac8d239f3d1584dafcbd",
+    "lean_sha256": "425a5aec05a59bdcfdce146a455a7a5b334c0ab33348042267f238f8b88d6f65",
+    "max_per_column": 59,
+    "nonzero": 187,
+    "peak": 97182,
+    "proof": {
+      "declarations": 645,
+      "root": "ProbeTrial.result"
+    }
+  },
+  "q3.stock": {
+    "clips": 2283,
+    "columns": 1737,
+    "exported_records_sha256": "fdcf1a43edfb59934ffe5c8317e38b6f59c0b45fa59e268344a6ecd68533b9d7",
+    "lean_sha256": "effe1219bf1044027816dc5ec8d89abbe550ffd7917fda19a3bf42bc92e21b67",
+    "max_per_column": 15,
+    "nonzero": 1737,
+    "peak": 33534,
+    "proof": {
+      "declarations": 925,
+      "root": "ProbeTrial.result"
+    }
+  },
+  "qwen.stock": {
+    "clips": 715,
+    "columns": 539,
+    "exported_records_sha256": "2396ed8cd713a1b4d51a92bceeb03582fa4cf856954b9bc38aa434ad96316a1f",
+    "lean_sha256": "a2fead6d21c69249b6cc6ca870907c4aea933a06d2555f77adaa0246fe3ffe4c",
+    "max_per_column": 19,
+    "nonzero": 539,
+    "peak": 53427,
+    "proof": {
+      "declarations": 765,
+      "root": "ProbeTrial.result"
+    }
+  }
+}

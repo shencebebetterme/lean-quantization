@@ -1,0 +1,17 @@
+{
+  "guest": {
+    "amxtile": "0",
+    "avx2": "1",
+    "avx512f": "0",
+    "avx512vnni": "0",
+    "avxvnni": "0",
+    "avxvnniint8": "0",
+    "fma": "1",
+    "xcr0": "0x7"
+  },
+  "library": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+  "onnxruntime": "1.24.4",
+  "provider": "CPUExecutionProvider",
+  "qemu": "36d35ffe5363bd49bfa9c2b6a048e9fb2e798fea38285a5a45f52d34f9869089",
+  "threads": 4
+}
