@@ -8,14 +8,20 @@ import numpy as np
 import onnxruntime as ort
 
 
-def session(model, library=None, threads=3):
+def session(model, library=None, threads=3, *, enable_all=False, save_optimized=None):
     if ort.__version__ != "1.24.4" or "2d924974ef" not in ort.get_build_info():
         raise RuntimeError(f"expected ORT 1.24.4 (2d924974ef), found {ort.__version__} {ort.get_build_info()}")
     cfg = ort.SessionOptions()
     cfg.intra_op_num_threads = threads
     cfg.inter_op_num_threads = 1
     cfg.add_session_config_entry("session.intra_op.allow_spinning", "0")
-    cfg.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    if enable_all:
+        if cfg.graph_optimization_level != ort.GraphOptimizationLevel.ORT_ENABLE_ALL:
+            raise RuntimeError("expected ORT_ENABLE_ALL as the default optimization level")
+        if save_optimized is not None:
+            cfg.optimized_model_filepath = str(save_optimized)
+    else:
+        cfg.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     if library is not None:
         cfg.register_custom_ops_library(str(library.resolve()))
     return ort.InferenceSession(str(model), sess_options=cfg, providers=["CPUExecutionProvider"])

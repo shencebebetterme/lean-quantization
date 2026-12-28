@@ -14,7 +14,8 @@
 
 ```bash
 QOUT="$T/qwen"
-"$PY" examples/qwen/run.py prepare --cache "$CACHE" --output "$QOUT"
+"$PY" examples/qwen/run.py fetch --cache "$CACHE" --output "$QOUT"
+"$PY" examples/qwen/run.py prepare --cache "$CACHE" --output "$QOUT" --offline
 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/qwen.py \
   --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" --jobs 3 --custom --switch --wiki
 ```
@@ -114,6 +115,40 @@ python3 examples/mlas/test_greedy.py
 
 这些数值只对应这一个数据块，不能用于估计整份语料上的质量或物理 Haswell 机器上的性能。
 
+## ORT 默认图优化
+
+```bash
+"$PY" examples/mlas/qwen.py --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" \
+  --jobs 3 --wiki --optimized --adjacent
+```
+
+`--optimized` 增加使用 [ORT 默认优化级别](https://onnxruntime.ai/docs/performance/model-optimizations/graph-optimizations.html)的运行。
+脚本确认新会话的默认级别为 `ORT_ENABLE_ALL`，保持 CPU 执行提供程序、输入和线程设置相同。
+每张图另用一个会话导出优化后的图，要求与未导出的会话逐字节匹配全部 logits、KV 和词元。
+与硬件相关的临时 ONNX 文件每张约占 650 MB，检查后自动移除。
+
+虚拟 CPU 上，优化后的原图从词元 2610 开始，输出 “You're a helpful assistant, but you're not a helpful assistant. I'm”。
+两种全局修复和局部交换都回答 Paris。只重排其余 167 个投影时，开头变成 “You are a Python program.”
+原生 CPU 上三张标准图都回答 Paris。在各自的 CPU 上，优化后的 `perm` 与 `recode` 从预填充到生成，
+以及对固定 WikiText 数据块的全部输出，均逐字节相同。
+
+| 虚拟 CPU 上的模型 | 优化前后节点数 | MatMulIntegerToFloat | DynamicQuantizeMatMul | WikiText 命中数 / 128 | 困惑度 |
+|---|---:|---:|---:|---:|---:|
+| `stock` | 3,264 → 2,237 | 118 | 48 | 25 | 687.92 |
+| `recode` | 3,264 → 2,237 | 118 | 48 | 46 | 51.12 |
+| `perm` | 3,360 → 2,381 | 166 | 0 | 46 | 51.12 |
+| `adjacent` | 3,265 → 2,239 | 119 | 47 | 51 | 37.15 |
+| `except` | 3,359 → 2,379 | 165 | 1 | 25 | 661.14 |
+
+每行剩下两个 `MatMulInteger`，对应第 14 层的门控投影和上投影，在优化图中共用量化尺度的乘积。
+原生三张标准图均命中 49 个，困惑度 59.54。这些数值只对应一个 128 词元的数据块，不能用于给其他输入上的修复效果排序。
+
+[qfusion.py](qfusion.py) 按节点名称逐一匹配 168 个投影，沿激活路径追溯到浮点输入，
+对比源张量名称、Gather 索引与轴、权重、尺度和零点。常量核对形状、数据类型和内容摘要。
+`trace.json` 的 `optimized` 部分记录每个投影的算子和全部算子计数。
+这些图级检查未涉及内核内部打包权重的布局，也没有将浮点差异归因于某个融合算子。
+加 `--exec-trace` 可核对虚拟 CPU 的指令证据。前述逐整数单元检查仍针对未融合的图。
+
 ## 流式核对教师强制下的逐行预测
 
 同一个程序也能逐行核对互相独立的预测，不使用停止条件。第一个文件按行存储小端 binary32 logits，
@@ -130,4 +165,6 @@ python3 examples/mlas/test_greedy.py
 对每个数据块，`Quantization.Greedy.Rows.check_iff` 证明，通过检查当且仅当字节长度正确、
 所有值均有限、每个预测都与 `ArgMax.first` 一致。编译后的循环每次把四个字节读入定长整数。
 正负零的排序键相同，同分取下标最小者，负数及越界 ID 均被拒绝。证明将这种比较与以 2⁻¹⁴⁹ 为单位的精确整数比较联系起来。
-文件 I/O、分块调度、参考词元对齐和困惑度计算仍在该定理范围外。
+`stream` 将这一结论扩展到所有已通过数据块的有序拼接。`stream_unique` 证明，对于完全相同的 logits 字节，
+更改分块边界不可能得到不同的已通过预测。`--wiki` 会核对全部 128 个预测并在报告旁保存 ID 文件。
+文件 I/O、参考词元对齐和困惑度计算仍在证明范围外。

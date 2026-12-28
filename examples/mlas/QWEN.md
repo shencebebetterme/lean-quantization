@@ -19,7 +19,8 @@ uses a separate output directory and the [pinned public files](../avx2/assets.js
 
 ```bash
 QOUT="$T/qwen"
-"$PY" examples/qwen/run.py prepare --cache "$CACHE" --output "$QOUT"
+"$PY" examples/qwen/run.py fetch --cache "$CACHE" --output "$QOUT"
+"$PY" examples/qwen/run.py prepare --cache "$CACHE" --output "$QOUT" --offline
 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/qwen.py \
   --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" --jobs 3 --custom --switch --wiki
 ```
@@ -155,6 +156,53 @@ Cross-entropy uses float64 arithmetic after reading the FP32 logits.
 These are single-block measurements. They do not estimate whole-corpus
 quality or performance on physical Haswell hardware.
 
+## Default ORT graph optimizations
+
+```bash
+"$PY" examples/mlas/qwen.py --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" \
+  --jobs 3 --wiki --optimized --adjacent
+```
+
+`--optimized` adds sessions using ORT's [default optimization level](https://onnxruntime.ai/docs/performance/model-optimizations/graph-optimizations.html).
+The driver checks that a fresh session selects `ORT_ENABLE_ALL`, keeping the
+same CPU provider, inputs and thread settings. For each graph it repeats
+the run in a separate session with graph export enabled. Every logit,
+KV byte and token must match the session without export. Temporary
+hardware-specific ONNX files require about 650 MB per optimized graph
+and are removed after inspection.
+
+The optimized original on the guest starts with token 2610 and produces
+“You're a helpful assistant, but you're not a helpful assistant. I'm”.
+Both repairs and the single swap answer Paris. With only the other 167
+projections permuted, the output begins “You are a Python program.”
+All three standard graphs answer Paris on the native CPU. On each CPU
+the optimized `perm` and `recode` agree byte for byte throughout the
+prompt, generation and fixed WikiText block.
+
+| Guest graph | Nodes before → after | MatMulIntegerToFloat | DynamicQuantizeMatMul | WikiText hits / 128 | Perplexity |
+|---|---:|---:|---:|---:|---:|
+| `stock` | 3,264 → 2,237 | 118 | 48 | 25 | 687.92 |
+| `recode` | 3,264 → 2,237 | 118 | 48 | 46 | 51.12 |
+| `perm` | 3,360 → 2,381 | 166 | 0 | 46 | 51.12 |
+| `adjacent` | 3,265 → 2,239 | 119 | 47 | 51 | 37.15 |
+| `except` | 3,359 → 2,379 | 165 | 1 | 25 | 661.14 |
+
+The remaining two `MatMulInteger` nodes in every row are the gate and up
+projections in layer 14. They share the product of the quantization
+scales in the optimized graphs. The three native standard runs agree
+at 49 hits and perplexity 59.54. The figures describe one 128-token
+block and must not be used to rank repairs for other inputs.
+
+[qfusion.py](qfusion.py) matches every projection by node name, traces its
+activation back to the float input, and compares its source tensor name,
+Gather indices and axis, weight, scale and zero point with the original.
+It checks constant shapes, data types and content hashes. The `optimized`
+section of `trace.json` lists every projection's operator and all operator
+counts. These graph checks do not establish the layout of packed weights
+inside a kernel or attribute a floating-point change to a specific fusion.
+Add `--exec-trace` for guest instruction evidence. The integer-cell audit
+above remains specific to the unfused graphs.
+
 ## Streaming teacher-forced predictions
 
 The same executable checks independent decisions without a stop rule.
@@ -177,5 +225,9 @@ the byte extents, finiteness of every cell and exact agreement with
 `ArgMax.first`. The native loop loads four bytes into a bounded word.
 Both signs of zero have the same key, ties favor the earliest index, and
 negative or out-of-range IDs fail. The proof links this comparison to
-integer values scaled by 2⁻¹⁴⁹. File I/O, block scheduling, reference-token
-alignment and perplexity remain outside the theorem.
+integer values scaled by 2⁻¹⁴⁹. The theorem `stream` extends this contract
+to the ordered concatenation of all accepted blocks. `stream_unique`
+shows that different partitions of identical logit bytes cannot yield
+different accepted predictions. The `--wiki` run checks all 128 choices
+and writes the ID files alongside the trace. File I/O, reference-token
+alignment and perplexity remain outside the proof.

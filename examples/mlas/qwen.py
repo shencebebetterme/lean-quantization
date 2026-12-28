@@ -14,6 +14,7 @@ import numpy as np
 from tokenizers import Tokenizer
 
 from audit import check, check_trace
+from qfusion import compare
 from qproj import diagnose, local_graphs
 from qworker import EOS, HEADS, LAYERS, VOCAB, WIDTH
 from verify import HERE, check_cpu, launch, options, sha256
@@ -35,6 +36,7 @@ class Job:
     reference: str
     native: bool = False
     prefill: str | None = None
+    optimized: bool = False
 
 
 def jobs(args):
@@ -71,17 +73,22 @@ def tensors(path, count, length):
     return logits, kv
 
 
-def wiki(path, ids, expected):
+def wiki(path, ids, expected, predictions):
     logits, kv = tensors(path, 128, 128)
     check(digest(logits).hexdigest() == expected["logits_sha256"] and
           digest(kv).hexdigest() == expected["kv_sha256"], "WikiText output mismatch")
     top = logits.argmax(1)
+    top.astype("<i4").tofile(predictions)
+    verified = json.loads(subprocess.check_output(
+        [ROOT / ".lake/build/bin/qgreedy", "--rows", path.with_suffix(".logits"), predictions], text=True))
+    check(verified == dict(accepted=True, rows=128, blocks=1, vocab=VOCAB), "Lean rejected WikiText rows")
     targets = ids[1:]
     maximum = logits.max(1).astype(np.float64)
     shifted = logits - maximum[:, None]
     np.exp(shifted, out=shifted)
     loss = np.log(shifted.sum(1)) + maximum - logits[np.arange(128), targets]
-    return dict(**expected, top=top.tolist(), correct=int(np.count_nonzero(top == targets)),
+    return dict(**expected, top=top.tolist(), greedy=verified, predictions_sha256=sha256(predictions),
+                correct=int(np.count_nonzero(top == targets)),
                 mean_nll=float(loss.mean()), perplexity=float(np.exp(loss.mean())))
 
 
@@ -122,7 +129,7 @@ def summarize(job, work, out, data, tokenizer):
                   logits_sha256=all_logits.hexdigest(), kv_sha256=all_kv.hexdigest(),
                   text=tokenizer.decode(tokens), greedy=verified, rows_sha256=sha256(rows))
     if "wiki" in expected and "wiki" in data:
-        result["wiki"] = wiki(path / "wiki", data["wiki"], expected["wiki"])
+        result["wiki"] = wiki(path / "wiki", data["wiki"], expected["wiki"], out / f"{job.name}.wiki.i32")
     if job.name != job.reference:
         for value in path.iterdir():
             check(filecmp.cmp(value, work / job.reference / value.name, shallow=False),
@@ -155,6 +162,10 @@ def verify(args, work):
             graphs[key] = model
             batch.append(Job(key, key, key))
     report["graphs"] = {key: PINS["graphs"][key] for key in graphs}
+    if args.optimized:
+        additions = [Job("optimized-" + job.name, job.model, "optimized-" + job.reference,
+                         native=job.native, optimized=True) for job in batch if job.model not in CUSTOM]
+        batch.extend(additions)
 
     def execute(job):
         archive = "inputs.json" if "wiki" in PINS["outputs"][job.reference] else "prompt.json"
@@ -163,10 +174,27 @@ def verify(args, work):
             cmd.extend(["--library", library])
         if job.prefill:
             cmd.extend(["--prefill", work / job.prefill])
-        trace = work / f"{job.name}.blocks" if args.exec_trace and job.name in STANDARD else None
-        launch([] if job.native else guest, cmd, trace=trace, dynamic=bool(trace))
+        if job.optimized:
+            cmd.append("--enable-all")
+        traced = args.exec_trace and not job.native and not job.prefill and job.model in STANDARD
+        trace = work / f"{job.name}.blocks" if traced else None
+        prefix = [] if job.native else guest
+        launch(prefix, cmd, trace=trace, dynamic=bool(trace))
         if trace:
-            check_trace(trace, {"U8U8" if job.name == "recode" else "U8S8"}, dynamic=True)
+            check_trace(trace, {"U8U8" if job.model == "recode" else "U8S8"}, dynamic=True)
+        if job.optimized:
+            # Repeat in a separate session so saving the graph cannot silently
+            # change the measured results of the default ORT execution.
+            with tempfile.TemporaryDirectory(prefix="optimized-", dir=work) as tmp:
+                capture = Path(tmp) / "outputs"
+                launch(prefix, [HERE / "qworker.py", graphs[job.model], work / archive, capture,
+                                "--enable-all", "--save-optimized", work / f"{job.name}.onnx"])
+                production = work / job.name
+                check(set(p.name for p in production.iterdir()) == set(p.name for p in capture.iterdir()),
+                      "optimized session output files changed")
+                for p in production.iterdir():
+                    check(filecmp.cmp(p, capture / p.name, shallow=False),
+                          f"saving the optimized graph changed {job.name}/{p.name}")
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         list(pool.map(execute, batch))
@@ -178,6 +206,14 @@ def verify(args, work):
     out = args.output / "mlas-qwen"
     out.mkdir(exist_ok=True)
     report["results"] = {job.name: summarize(job, work, out, data, tokenizer) for job in batch}
+    if args.optimized:
+        report["optimized"] = {}
+        for job in batch:
+            if job.optimized:
+                details = compare(graphs[job.model], work / f"{job.name}.onnx")
+                for key, expected in PINS["fusion"][job.model].items():
+                    check(details[key] == expected, f"optimized graph changed {job.name} {key}")
+                report["optimized"][job.name] = details
     if args.audit:
         report["integer_audit"] = diagnose(guest, graphs, work)
     write_json(out / "trace.json", report)
@@ -192,6 +228,8 @@ if __name__ == "__main__":
     parser.add_argument("--switch", action="store_true", help="swap stock and perm after prefill")
     parser.add_argument("--adjacent", action="store_true", help="test one swap and the other 167 projections")
     parser.add_argument("--audit", action="store_true", help="audit every guest stock and perm integer dot")
+    parser.add_argument("--optimized", action="store_true",
+                        help="also check standard graphs with ORT_ENABLE_ALL and inspect the fusions")
     parser.add_argument("--exec-trace", action="store_true", help="verify QEMU block entries")
     with tempfile.TemporaryDirectory(prefix="mlas-qwen-") as tmp:
         verify(parser.parse_args(), Path(tmp))

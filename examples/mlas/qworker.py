@@ -40,8 +40,9 @@ def empty():
     return [np.empty((1, HEADS, 0, WIDTH), dtype="<f4") for _ in NAMES]
 
 
-def run(model, inputs, out, library=None, prefill=None, taps=False):
-    s = session(model, library, threads=4)
+def run(model, inputs, out, library=None, prefill=None, taps=False,
+        enable_all=False, save_optimized=None):
+    s = session(model, library, threads=4, enable_all=enable_all, save_optimized=save_optimized)
     outputs = [v.name for v in s.get_outputs()]
     expected = ["logits", *(f"present.{k}" for k in NAMES)]
     if outputs[:len(expected)] != expected or len(outputs) != len(expected) + (360 if taps else 0):
@@ -76,4 +77,6 @@ if __name__ == "__main__":
     parser.add_argument("--library", type=Path)
     parser.add_argument("--prefill", type=Path)
     parser.add_argument("--taps", action="store_true", help="capture diagnostic projection outputs")
+    parser.add_argument("--enable-all", action="store_true", help="retain ORT's default optimizations")
+    parser.add_argument("--save-optimized", type=Path, help="save the ORT_ENABLE_ALL graph for inspection")
     run(**vars(parser.parse_args()))
