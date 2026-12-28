@@ -6,4 +6,5 @@ import Quantization.Pair.ByteShift
 import Quantization.Pair.Isolated
 import Quantization.Pair.OrderClauses
 import Quantization.Pair.OrderWitnessLayout
+import Quantization.Pair.OrderWitnessRoutes
 import Quantization.Pair.CensusRecords
