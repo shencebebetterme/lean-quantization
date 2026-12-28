@@ -18,10 +18,11 @@ python3 examples/litert/refresh.py
 python3 examples/litert/replay_proofs.py
 python3 examples/scores/check.py
 python3 examples/assignment/check.py
+python3 examples/assignment/replay_examples.py
 lake env lean -DwarningAsError=true examples/tosa/Half.lean
 lake env lean -DwarningAsError=true tests/Axioms.lean
 lake env lean -DwarningAsError=true examples/argmax/Rows.lean
-lake env leanchecker Quantization Main FitMain HeadMain OrderMain
+lake env leanchecker Quantization Main FitMain HeadMain OrderMain ZeroMain
 python3 tests/reference.py
 python3 tests/probes.py
 python3 tests/decisions.py
