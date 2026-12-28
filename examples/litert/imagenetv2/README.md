@@ -62,3 +62,37 @@ Run `python stem.py --split matched --workers 3 --limit 128 --export /tmp/iv2-st
 - `integer` targets PRO-INT. It uses the Q31 candidate and two neighboring boundaries from a 32 × 257 int32 table. If the accumulator falls outside the candidate's interval, a comparison and selection adjust it by one. The 32,896-byte table is derived from the model parameters alone. The graph uses two GATHER operations and requires no floating-point multiplication at runtime.
 
 The two matched partitions must reproduce the exposed default-delegate activations and the unmodified model scores. The CPU delegate is identified by the runtime diagnostic and checked by inspecting the delegate node's output IDs. An observed match characterizes this deployment. It does not reveal the implementation of a private kernel.
+
+## Check the published decisions offline
+
+The following commands use the Python standard library. They require no photos, model or compiler. Run them in this directory.
+
+```sh
+python -S test.py
+python -S audit.py
+python -S audit.py --split threshold
+python -S audit.py --run /tmp/iv2-smoke
+```
+
+The default split is MatchedFrequency. Choose a single target with `--profile reference`, `--profile cpu` or `--profile stem`. A fresh capture supplies its own target and split list. The auditor verifies the archive, input and output digests and checks the corrected activations during reduction. It compares complete reports against the pinned JSON and smoke-test scores against the corresponding published prefix. Offline score replay checks the complete vectors and the equality of the two corrected copies. The raw activations are recomputed only during a fresh capture.
+
+The [evidence](evidence) directory holds XZ streams with 10,000 rows of 5 × 1,001 unsigned scores, in the [declared order](protocol.py). Each JSON digest covers the uncompressed bytes. Ties go to the smaller index. Top-5 changes count set changes, ignoring order within the five. The `guaranteed_correct` and `possibly_correct` fields put tied competitors before and after the label, respectively. Each split and target has a separate report including logit errors, per-layer counts and class coverage. The stem profile also stores compact one-lane arithmetic diagnostics for independent replay.
+
+### Kernel replay
+
+Use the repository's pinned Lean toolchain and Nanoda installation. These commands read the public scores and generate temporary proof sources.
+
+```sh
+python -S test_certificates.py
+python -S certify.py --laws
+python -S certify.py --split matched --limit 20
+python -S certify.py --split matched --jobs 4
+python -S certify.py --split matched --jobs 4 --cpu
+python -S certify.py --split matched --jobs 4 --stem
+```
+
+Omit `--limit` to verify each full split. A prefix still checks the digest of the complete score stream. Use `--export DIR` to keep the generated Lean files in a new directory. The four-worker MatchedFrequency reference replay took about four minutes on the development host. Budget several gigabytes of RAM and temporary space.
+
+[Rank](Rank.lean) proves a parallel packed rank and Hamming-distance calculation equal to ordinary per-class comparisons. [Paired](Paired.lean) checks each winner, label rank, repaired vector and score difference count. Blocks join into a single theorem about all rows in the given order. The summary covers top-1 and top-5 hits, losses and gains, winner switches and total differing final bytes. It uses exact counts. [Threshold](Threshold.lean) proves the two-lookup correction under a checkable interleaving condition. [Tables](Tables.lean) discharges that condition on all 32 channel scales, for every accumulator in `[-2^30, 2^30)`. The specification compares exact dyadic products at the binary32 half-spacing boundaries. The measured one-byte discrepancies are replayed against this formula as well.
+
+The kernel checks arithmetic on the supplied literals. Dataset labels, preprocessing, model execution, compiler output, extraction, byte packing and agreement with physical FP32 multiplication remain outside the Lean proof. The ordinary Python audit also reports top-5 set movement, tie sensitivity, class coverage, intermediate tensors and error magnitudes.

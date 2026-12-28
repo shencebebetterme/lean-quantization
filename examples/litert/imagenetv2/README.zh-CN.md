@@ -62,3 +62,37 @@ python capture.py --split matched --limit 12 --workers 3 --export /tmp/iv2-smoke
 - `integer` 面向 PRO-INT，先计算 Q31 候选值，再用两次 GATHER 从 32 × 257 的 int32 阈值表读取相邻边界。累加器在候选区间外时，通过比较与选择修正一个码值。阈值表占 32,896 字节，仅由模型参数生成。运行时无需浮点乘法。
 
 两种匹配方案都必须复现默认委托的可观测张量以及原版模型的最终分数。委托信息来自运行时日志，并通过检查委托节点输出编号核对。观测相符只说明这个部署上的行为，不能据此反推内核内部实现。
+
+## 离线核验已发布的分类结果
+
+在本目录运行以下命令即可。前三条只依赖 Python 标准库，无需照片、模型或编译器。最后一条重放前面生成的小样本。
+
+```sh
+python -S test.py
+python -S audit.py
+python -S audit.py --split threshold
+python -S audit.py --run /tmp/iv2-smoke
+```
+
+默认核验 MatchedFrequency，可加 `--profile reference`、`--profile cpu` 或 `--profile stem` 选择一条路线。新采集的目录会自动提供路线和分组名称。归约脚本核验数据集和结果摘要，检查修正后的激活。完整运行对照已发布的 JSON，小样本则逐字节检查对应的分数前缀。离线检查会重算全量分数统计并检查两个修正版。中间激活需要重新运行模型才能复现。
+
+[evidence](evidence) 目录中的每条 XZ 分数流有 10,000 行，每行按[固定顺序](protocol.py)存储 5 × 1,001 个无符号字节。JSON 中的摘要对应解压后的字节。并列按输出索引从小到大取舍。Top‑5 变化按集合统计，忽略前五名内部换位。`guaranteed_correct` 和 `possibly_correct` 分别把所有同分竞争者放在真实标签之前、之后。报告还列出 logits 误差、逐层变化及类别覆盖。首层实验额外保存单字节差异的标量证据，支持独立重放。
+
+### 证明重放
+
+使用仓库固定的 Lean 工具链和 Nanoda。以下命令从公开分数生成临时证明文件。
+
+```sh
+python -S test_certificates.py
+python -S certify.py --laws
+python -S certify.py --split matched --limit 20
+python -S certify.py --split matched --jobs 4
+python -S certify.py --split matched --jobs 4 --cpu
+python -S certify.py --split matched --jobs 4 --stem
+```
+
+去掉 `--limit` 核验整组。即使只验证前缀，脚本仍然检查整份分数摘要。加 `--export DIR` 可把生成的 Lean 源码保存在新目录中。本机用四个进程重放 MatchedFrequency 参考路线约需四分钟。请预留数 GB 内存和临时空间。
+
+[Rank](Rank.lean) 证明打包并行排名及汉明距离等价于逐类别比较。[Paired](Paired.lean) 逐行检查赢家、真实标签排名、修正后向量与分数差异数量，再把分块定理合成一份覆盖整组顺序的定理。汇总涵盖 top‑1、top‑5 命中数、由对变错、由错变对、赢家切换总数和最终字节差异数。[Threshold](Threshold.lean) 证明两个相邻阈值足以在满足交错条件时完成修正。[Tables](Tables.lean) 对全部 32 个通道的参数验证该条件，累加器范围为 `[-2^30, 2^30)`。目标公式在 binary32 半个间隔的边界比较精确的二进制有理数。实测单字节差异也会按该公式重放。
+
+证明核检查给定字面量上的数学结论。数据标签、预处理、模型运行、编译结果、数据提取和打包、硬件浮点行为仍须实测。Top‑5 集合变化、并列敏感性、类别覆盖、中间张量与误差幅度由 Python 另行统计。
