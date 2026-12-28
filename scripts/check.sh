@@ -9,12 +9,14 @@ lake env lean -DwarningAsError=true tests/Pair.lean
 lake env lean -DwarningAsError=true examples/litert/Laws.lean
 lake env lean -DwarningAsError=true examples/litert/Proof.lean
 lake env lean -DwarningAsError=true examples/litert/Sensitivity.lean
+lake env lean -DwarningAsError=true examples/onednn/Replay.lean
 python3 examples/assignment/check.py
 lake env lean -DwarningAsError=true examples/tosa/Half.lean
 lake env lean -DwarningAsError=true tests/Axioms.lean
 lake env lean -DwarningAsError=true examples/argmax/Rows.lean
-lake env leanchecker Quantization Main FitMain
+lake env leanchecker Quantization Main FitMain HeadMain
 python3 tests/reference.py
 python3 tests/probes.py
 python3 tests/decisions.py
 python3 tests/fit.py
+python3 tests/head.py

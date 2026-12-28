@@ -1,6 +1,6 @@
 name = "lean-quantization"
 version = "0.1.0"
-defaultTargets = ["Quantization", "qaudit", "qfit", "qassign"]
+defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool"]
 
 [[lean_lib]]
 name = "Quantization"
@@ -16,3 +16,7 @@ root = "FitMain"
 [[lean_exe]]
 name = "qassign"
 root = "Quantization.AssignmentMain"
+
+[[lean_exe]]
+name = "qpool"
+root = "HeadMain"
