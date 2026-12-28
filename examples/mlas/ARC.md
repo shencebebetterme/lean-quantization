@@ -1,6 +1,6 @@
 # Multiple choice under AVX2 emulation
 
-[简体中文](ARC.zh-CN.md) · [Qwen2.5](QWEN.md) · [Qwen3](QWEN3.md) · [A zero row](MERCURY.md)
+[简体中文](ARC.zh-CN.md) · [Qwen2.5](QWEN.md) · [Qwen3](QWEN3.md) · [A zero row](MERCURY.md) · [Original layout](DIRECT.md)
 
 In a fixed sample of **32 ARC questions**, reordering signed channels
 changed **23** answers from Qwen2.5-0.5B-Instruct and **12** from Qwen3-0.6B on the

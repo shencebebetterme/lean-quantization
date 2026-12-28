@@ -14,11 +14,42 @@ from arc_gain import certify_cell, events, verify_values
 from arc_prefix import audit_pair
 from arc_proof import captures, load, unpack, verify
 from arc_scores import compare, select, transition, units
+from direct_run import measured
 from projection import Query
 from qworker import VOCAB
 
 
 class TestArc(unittest.TestCase):
+    def test_unreordered_repetitions(self):
+        positions = np.array([-1, 7, 8, 8, 7, -1], "<i4")
+        a = np.zeros((6, 9, 4864), "u1")
+        a[:, 7:, :] = 253
+        z = np.full(6, 253, "u1")
+        raw = np.zeros((6, 9, 896), "<i4")
+        raw[:, 7:, 62] = 1134
+        changed = raw.copy()
+        changed[[1, 4], 7, 62] = 0
+        changed[[2, 3], 8, 62] = 0
+        scores = np.zeros((6, VOCAB), "<f4")
+        with tempfile.TemporaryDirectory(prefix="direct-") as tmp:
+            def run():
+                np.savez(Path(tmp)/"guest-24-7.npz", positions=positions, activation=a, zero=z,
+                         raw=raw, changed=changed, scores=scores)
+                return measured(Path(tmp), 24, "guest", 9, scores[0])
+
+            self.assertEqual(run()[1], 253)
+            scores[4, -1] = -0.
+            with self.assertRaisesRegex(ValueError, "repeat"):
+                run()
+            scores[4, -1] = 0.
+            changed[1, 8, 62] = 0
+            with self.assertRaisesRegex(ValueError, "integer"):
+                run()
+            changed[1, 8, 62] = 1134
+            a[-1, 6, 0] = 3
+            with self.assertRaisesRegex(ValueError, "raw integers"):
+                run()
+
     def test_single_cell(self):
         a = np.array([[3, 4, 5, 6], [7, 8, 253, 253]], dtype="<u1")
         b = np.array([[0, 1], [2, 3], [-7, 4], [-127, 5]], dtype="<i1")

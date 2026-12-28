@@ -1,6 +1,6 @@
 # Greedy Qwen2.5 generation on the unmodified ORT CPU provider
 
-[简体中文](QWEN.zh-CN.md) · [Qwen3](QWEN3.md) · [ARC choices](ARC.md) · [MiniLM experiment and environment](README.md) · [A zero row](MERCURY.md)
+[简体中文](QWEN.zh-CN.md) · [Qwen3](QWEN3.md) · [ARC choices](ARC.md) · [MiniLM experiment and environment](README.md) · [A zero row](MERCURY.md) · [Original layout](DIRECT.md)
 
 We asked the [ONNX Community Qwen2.5-0.5B-Instruct INT8 export](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct)
 “What is the capital of France?” on an emulated Haswell-v2 CPU.

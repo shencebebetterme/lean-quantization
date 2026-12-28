@@ -17,7 +17,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mlas-proof-") as tmp:
         path = Path(tmp)
         for module in ("Softmax", "Adjacent", "Boundaries", "Projection", "Choices", "OnePair",
-                       "Correction", "Mercury", "Layouts"):
+                       "Correction", "Mercury", "Layouts", "Direct"):
             invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
                    "-o", path / f"{module}.olean", HERE / f"{module}.lean")
         for module, namespace, names in (
@@ -32,6 +32,8 @@ def main():
             ("Mercury", "Mlas.Mercury", ("sound", "centered", "defects", "one_cell", "offsets",
                                         "record_valid", "unrestricted", "answers")),
             ("Layouts", "Mlas.Layouts", ("sound", "pattern", "hits", "reversal")),
+            ("Direct", "Mlas.Direct", ("sound", "offsets", "centered", "one_cell", "unrestricted",
+                                      "selected", "answers", "direct")),
             ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes",
                                                  "from_clean_bytes")),
             ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),

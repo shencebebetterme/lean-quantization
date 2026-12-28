@@ -218,7 +218,7 @@ def run(args):
     if args.custom and (not args.replay or args.protocol_check):
         info["kernel_sha256"] = sha256(library)
     targets = ["qgreedy", "qorder"] if args.isolate or args.gain or args.adjacent else ["qgreedy"]
-    if args.gain:
+    if args.gain or args.direct:
         targets.append("Quantization.Pair.Zero")
     if args.adjacent:
         targets.append("Quantization.Choice")
@@ -253,6 +253,10 @@ def run(args):
         encoded = json.dumps(found, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         check(digest(encoded).hexdigest() == pins["gain"][args.family], "gain experiment changed")
         report["gain"] = found
+    if args.direct:
+        import direct_run
+        report["direct"] = direct_run.run(args, graphs, directory, prompts, questions, info["answer_ids"],
+                                           full, library)
     arc_proof.verify(report)
     protocol.write_json(directory / "trace.json", report)
     print("PASS", len(questions), "questions on", len(results), "routes")
@@ -271,6 +275,8 @@ def main():
     parser.add_argument("--isolate", action="store_true", help="isolate one projection on the first changed answer")
     parser.add_argument("--gain", action="store_true", help="isolate one pair correction on the first gained answer")
     parser.add_argument("--adjacent", action="store_true", help="test Qwen2.5's layer 3 swap and its complement")
+    parser.add_argument("--direct", action="store_true",
+                        help="test individual zero rows in the original Qwen2.5 layout, includes --adjacent")
     parser.add_argument("--library", type=Path, help="control library for --custom")
     parser.add_argument("--protocol-check", action="store_true", help="repeat native runs through evaluate.py")
     parser.add_argument("--reference", type=Path, help="compare existing evaluate.py runs in DIR/stock etc.")
@@ -281,12 +287,14 @@ def main():
     mode.add_argument("--replay", action="store_true", help="use existing pinned vocabulary captures")
     mode.add_argument("--resume", action="store_true", help="reuse complete captures after an interruption")
     args = parser.parse_args()
+    if args.direct:
+        args.adjacent = True
     if args.guest_only and (args.protocol_check or args.reference):
         parser.error("native reference checks require native captures")
     if args.native_only and (args.isolate or args.gain or args.adjacent):
-        parser.error("--isolate, --gain and --adjacent require the guest runs")
+        parser.error("--isolate, --gain, --direct and --adjacent require the guest runs")
     if args.adjacent and args.family != "qwen25":
-        parser.error("--adjacent requires Qwen2.5")
+        parser.error("--adjacent and --direct require Qwen2.5")
     run(args)
 
 

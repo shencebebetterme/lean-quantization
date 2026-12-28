@@ -1,6 +1,6 @@
 # 一行全零激活如何改变 ARC 作答
 
-[English](MERCURY.md) · [ARC 实验方案](ARC.zh-CN.md) · [Qwen2.5](QWEN.zh-CN.md)
+[English](MERCURY.md) · [ARC 实验方案](ARC.zh-CN.md) · [Qwen2.5](QWEN.zh-CN.md) · [原图单点干预](DIRECT.zh-CN.md)
 
 在长 91 个词元的 ARC-Challenge 题目 `Mercury_407327` 上，
 **81,536 个整数中仅一个从 1,134 变为 0**。四个选项的第一名和

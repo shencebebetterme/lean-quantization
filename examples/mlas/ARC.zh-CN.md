@@ -1,6 +1,6 @@
 # 在 AVX2 模拟环境中验证多项选择
 
-[English](ARC.md) · [Qwen2.5](QWEN.zh-CN.md) · [Qwen3](QWEN3.zh-CN.md) · [全零行干预](MERCURY.zh-CN.md)
+[English](ARC.md) · [Qwen2.5](QWEN.zh-CN.md) · [Qwen3](QWEN3.zh-CN.md) · [全零行干预](MERCURY.zh-CN.md) · [原图单点干预](DIRECT.zh-CN.md)
 
 对固定的 **32 道 ARC 题**，原版 ORT CPU 执行提供程序关闭图优化时，
 有符号通道重排使 Qwen2.5-0.5B-Instruct 改选 **23** 题，Qwen3-0.6B 改选 **12** 题。

@@ -1,0 +1,1584 @@
+{
+  "node": "/model/layers.3/mlp/down_proj/MatMul_quant",
+  "weight_sha256": "402f6f46a540d5308cf2ce703eeb49bd07d7fd16689898c9bf9f5a2b418ece26",
+  "instrumented": {
+    "guest": "256f768aa8aa871f81e5fd69d3255ce40b6b6174da906330a8cdc4f7eabc958a",
+    "native": "851620e7ba416dae3749b7185ae742b7ebad05e59051ff793b665f4ae67416f2"
+  },
+  "cases": {
+    "3": {
+      "id": "Mercury_407327",
+      "split": "ARC-Challenge",
+      "row": 3,
+      "gold": 3,
+      "prompt_sha256": "83bc18a68d9d997ab023fc14fdf4334cbba0890fe836b35a96eeab2a3b74489e",
+      "rows": 91,
+      "groups": [
+        [
+          24,
+          78,
+          61
+        ],
+        [
+          18,
+          22,
+          36
+        ],
+        [
+          47,
+          63,
+          67
+        ],
+        [
+          72,
+          73,
+          75
+        ],
+        [
+          77,
+          86,
+          88
+        ]
+      ],
+      "activation_sha256": {
+        "guest": "bff1e3777706685d3e047940f9ec330ad61f11b34f315be2aff22adbdd931152",
+        "native": "bff1e3777706685d3e047940f9ec330ad61f11b34f315be2aff22adbdd931152"
+      },
+      "controls": {
+        "stock": {
+          "logits_sha256": "852f46ab73b9353c0cb4b4ee78058a072e61efe983826376fb27ce09594295e9",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1098410042,
+            1094622621,
+            1095478561,
+            1097875178
+          ]
+        },
+        "adjacent": {
+          "logits_sha256": "52ff93455dd568efb6a5681f4bd20791833e797ed95b677bd28bfa38ebbd3185",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097662360,
+            1095060348,
+            1093994791,
+            1093892951
+          ]
+        },
+        "except": {
+          "logits_sha256": "7f95590e2b87991d9311cf1dab123f0231cea3f95b8eb6c6628254bf864f07d1",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097944591,
+            1094223781,
+            1095957980,
+            1097631582
+          ]
+        },
+        "both": {
+          "logits_sha256": "1f2dfef3eb30a12dcdca0b8cbb64fc8e2c1d64cfac40cdd5019c3818c009ab54",
+          "answer": 3,
+          "top": 576,
+          "bits": [
+            1099432777,
+            1099622841,
+            1099826468,
+            1100093089
+          ]
+        },
+        "perm": {
+          "logits_sha256": "1f2dfef3eb30a12dcdca0b8cbb64fc8e2c1d64cfac40cdd5019c3818c009ab54",
+          "answer": 3,
+          "top": 576,
+          "bits": [
+            1099432777,
+            1099622841,
+            1099826468,
+            1100093089
+          ]
+        }
+      },
+      "zero": 253,
+      "guest": {
+        "-1": {
+          "logits_sha256": "852f46ab73b9353c0cb4b4ee78058a072e61efe983826376fb27ce09594295e9",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1098410042,
+            1094622621,
+            1095478561,
+            1097875178
+          ],
+          "changed_sha256": "e0a0ad909b46e1c7309a2dc9b16209fbb538b9881434537d472b1743b561326f"
+        },
+        "18": {
+          "logits_sha256": "cfba5483c728b3dfbdd192c09812f9ba3e1bd250dc020be5d1b22a8f2926e8aa",
+          "answer": 0,
+          "top": 264,
+          "bits": [
+            1097243572,
+            1093439883,
+            1094892980,
+            1096526148
+          ],
+          "changed_sha256": "e9ddd4d3e31609b4262ca4a106ea99bb4c4d7dd330cd779ed33ecf945c821cef"
+        },
+        "22": {
+          "logits_sha256": "5b33e5986b20a1ffa7c1674ba47dffa7a081b987b64920af1c8d0b20ffc2e5be",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1098350843,
+            1093572958,
+            1093131156,
+            1097261303
+          ],
+          "changed_sha256": "e7e76ed33a1e2f0cdfed8c5c7a5fa4a64815ac5bb79e96b5b17999f814726ca3"
+        },
+        "24": {
+          "logits_sha256": "f8be7f93366b93c20106a717ca48067a4064ac21356c251b3ef98f8621b1b9ba",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097738407,
+            1093361453,
+            1095733854,
+            1097343224
+          ],
+          "changed_sha256": "11ecc000978b2979ca09ec4ec7de73974147e8014843b870361d33f7e44eede9"
+        },
+        "36": {
+          "logits_sha256": "e8388cfbd483d413b012e79d255e43dae8cd906777687327e9647e635af14cd3",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1098956572,
+            1094406452,
+            1095939224,
+            1097648966
+          ],
+          "changed_sha256": "97f2f4ed98189a870cb452f0d32f3a729df60d197c4c593b369930fafd93cd55"
+        },
+        "47": {
+          "logits_sha256": "0411e49926170134f5afd6d03fbf99313dd5c10dd936330625823263bf89aec5",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1097101469,
+            1093522330,
+            1096407733,
+            1097674423
+          ],
+          "changed_sha256": "b25561fca1f3c1a81c74f8234c7f66009d1f1139481935a02a65f2418b1dc25b"
+        },
+        "61": {
+          "logits_sha256": "8a60edbfcae3418af2e0f6fc75355afe5bd7a4bcae7e1237ee4e71a887cbd854",
+          "answer": 2,
+          "top": 330,
+          "bits": [
+            1096470669,
+            1094225059,
+            1097471670,
+            1097197626
+          ],
+          "changed_sha256": "acb458c201292c937f3cb0ecc7fa0df006f334be7bc7cfd143a548ec29402203"
+        },
+        "63": {
+          "logits_sha256": "1e9459681bb3e12be5261c41ab8ee673cf563c4f89d956b18b077ba38955103c",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1095543600,
+            1091007244,
+            1095892178,
+            1098517839
+          ],
+          "changed_sha256": "4cd732755a4ea3e93a1320693aa62015d8876004d88641108ac264810dea7f1d"
+        },
+        "67": {
+          "logits_sha256": "96055919c30519602bb589e4d0eaea2fa4c4d6d20dce69a0c236e77425585aeb",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1098433254,
+            1094700513,
+            1093274945,
+            1095975428
+          ],
+          "changed_sha256": "ec889ce127e0f0e0070e3ec9287c2360a0e29fab123e0d563c4c7cf215bf3936"
+        },
+        "72": {
+          "logits_sha256": "c16d3dc25c0acd6fad4bb2c5982fe23a85dcdd26e7ec80a90af0bba6f1680240",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1096877416,
+            1091865157,
+            1093901808,
+            1098412506
+          ],
+          "changed_sha256": "db819bcb70b90da14050cc3bc3b54b75237e27e0d35c2d53d0b255febcce5e8b"
+        },
+        "73": {
+          "logits_sha256": "c3fc1a057e59db355c9d45ef9f41a2b56b302a0fc93b835c1d305f219bd52a9c",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1096856237,
+            1093149593,
+            1093758184,
+            1097501061
+          ],
+          "changed_sha256": "d1141996cd19fc335232afa7a6b7ba43d621e872239176b751e1b2f822147a99"
+        },
+        "75": {
+          "logits_sha256": "12106b6d579a2bd7175219e667cc9f2b49818efb1f68ed755685c45c4ddaf064",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1098031476,
+            1091828492,
+            1093695260,
+            1094991437
+          ],
+          "changed_sha256": "75704ada49e6a55bafbc4399238c98f6cfab606c5afc5e991bc0659952c55d40"
+        },
+        "77": {
+          "logits_sha256": "02d032e4822c655939739a6e889d09692ab5fa50a4ac3404e05248b84f64c793",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097469131,
+            1091995283,
+            1095003588,
+            1095460154
+          ],
+          "changed_sha256": "82224c2f37714ebdadb50e933091e4b1142e007f49b31164db3651eecca98eb4"
+        },
+        "78": {
+          "logits_sha256": "63309a381ae56c7649d9cd3aeada995cd44f2a55b16c9ba7515636d1862fa016",
+          "answer": 3,
+          "top": 422,
+          "bits": [
+            1098782751,
+            1092689733,
+            1093839918,
+            1099955272
+          ],
+          "changed_sha256": "15648674806ddeabf02f945d90ee28d8b77adacea4551e39b1acc066d98a35f2"
+        },
+        "86": {
+          "logits_sha256": "6ab5cde7279392637c23f2afd20666eb9db51046957afae776e9ab44605ae087",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1097974280,
+            1093595992,
+            1096046898,
+            1098352657
+          ],
+          "changed_sha256": "f1aa9ed05e956efbfedeb59a658564d717efbad79a1daa7990ec7a15cde33867"
+        },
+        "88": {
+          "logits_sha256": "7eab2932b39fe1a51aab6216cae5ea2b4e33a57bad6fe62e1d08cec7987ae0fb",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1098385184,
+            1091179440,
+            1094955171,
+            1095037721
+          ],
+          "changed_sha256": "141ca5dfc26719c5897caad44ca2ccc526a794a9dfbf68dc2606b01476432aed"
+        }
+      },
+      "native": {
+        "-1": {
+          "logits_sha256": "bb1e025ae808d49e23eaf3034da970977f9582b0504c8d3b17700f59cf4c0766",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097860548,
+            1094372094,
+            1095246904,
+            1097252272
+          ],
+          "changed_sha256": "e0a0ad909b46e1c7309a2dc9b16209fbb538b9881434537d472b1743b561326f"
+        },
+        "18": {
+          "logits_sha256": "20eb5802b4cedb88739f1103c75e967033064087940e279433c85c674dc08849",
+          "answer": 0,
+          "top": 264,
+          "bits": [
+            1097243575,
+            1093439885,
+            1094892981,
+            1096526148
+          ],
+          "changed_sha256": "e9ddd4d3e31609b4262ca4a106ea99bb4c4d7dd330cd779ed33ecf945c821cef"
+        },
+        "22": {
+          "logits_sha256": "e058c3a5a483192d4929061732d3da0b42870ea6d252458a5fb2f708229622c4",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097902122,
+            1092820640,
+            1092996139,
+            1097268921
+          ],
+          "changed_sha256": "e7e76ed33a1e2f0cdfed8c5c7a5fa4a64815ac5bb79e96b5b17999f814726ca3"
+        },
+        "24": {
+          "logits_sha256": "eb5f921b7c48bf2f7d76b339a0aaef00db48ddccd0f89107b094f78fb0485cc2",
+          "answer": 3,
+          "top": 18,
+          "bits": [
+            1097432667,
+            1093044313,
+            1094791046,
+            1097492933
+          ],
+          "changed_sha256": "11ecc000978b2979ca09ec4ec7de73974147e8014843b870361d33f7e44eede9"
+        },
+        "36": {
+          "logits_sha256": "0f75db70be342bcc31bc10fd783f73a060f47c32d3716a7ff9dd9e8b62f50104",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1099062937,
+            1094529870,
+            1096226359,
+            1097947416
+          ],
+          "changed_sha256": "97f2f4ed98189a870cb452f0d32f3a729df60d197c4c593b369930fafd93cd55"
+        },
+        "47": {
+          "logits_sha256": "fbc54346dcf61a66dbfd9f83799c0998ab631e67a01dd32ce003a4dc7e750566",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097867377,
+            1093966894,
+            1096031088,
+            1097702288
+          ],
+          "changed_sha256": "b25561fca1f3c1a81c74f8234c7f66009d1f1139481935a02a65f2418b1dc25b"
+        },
+        "61": {
+          "logits_sha256": "8ba425380e1f8f4ed6d8be9d33bcf2889f8d20be3e3495bb3d24ed4273a59767",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1096930227,
+            1094058199,
+            1097230212,
+            1097850838
+          ],
+          "changed_sha256": "acb458c201292c937f3cb0ecc7fa0df006f334be7bc7cfd143a548ec29402203"
+        },
+        "63": {
+          "logits_sha256": "a07b977a914d24772f25a2bf69cb64219872627496350d6d796bd4f20aad7406",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1095008854,
+            1091091087,
+            1095300016,
+            1097898682
+          ],
+          "changed_sha256": "4cd732755a4ea3e93a1320693aa62015d8876004d88641108ac264810dea7f1d"
+        },
+        "67": {
+          "logits_sha256": "5b46eeca756bc36f20e497efce249f1d0caa63aec01f88bbd0e2a6717a292ea1",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1096920590,
+            1092478513,
+            1094325049,
+            1096920434
+          ],
+          "changed_sha256": "ec889ce127e0f0e0070e3ec9287c2360a0e29fab123e0d563c4c7cf215bf3936"
+        },
+        "72": {
+          "logits_sha256": "6091c5f7549ea7b589cc95c7381e7c89024bc3a3b368e5806d3f0ab96f347cac",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1096877416,
+            1091865157,
+            1093901807,
+            1098412505
+          ],
+          "changed_sha256": "db819bcb70b90da14050cc3bc3b54b75237e27e0d35c2d53d0b255febcce5e8b"
+        },
+        "73": {
+          "logits_sha256": "ec79cfe7efac3b3d130e8b7fa242b3e6a006af2a29e642d872a7e1154e0c632d",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1097211404,
+            1095571965,
+            1096051950,
+            1098807411
+          ],
+          "changed_sha256": "d1141996cd19fc335232afa7a6b7ba43d621e872239176b751e1b2f822147a99"
+        },
+        "75": {
+          "logits_sha256": "b42a1b1298cbc1def35072a1b84a5b233a7b5f7a47b6010d0eadda578ddbd975",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097714105,
+            1093153822,
+            1095335145,
+            1095728201
+          ],
+          "changed_sha256": "75704ada49e6a55bafbc4399238c98f6cfab606c5afc5e991bc0659952c55d40"
+        },
+        "77": {
+          "logits_sha256": "0434fd91afc07ab839ba41c00b1eeb5fdeddd332cfa3d38648bbb12b50c60185",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097469132,
+            1091995283,
+            1095003586,
+            1095460154
+          ],
+          "changed_sha256": "82224c2f37714ebdadb50e933091e4b1142e007f49b31164db3651eecca98eb4"
+        },
+        "78": {
+          "logits_sha256": "117abfdb169ce85421044d290283160b5cba66b51658598353c2345fa9383306",
+          "answer": 3,
+          "top": 422,
+          "bits": [
+            1099034645,
+            1094331368,
+            1095531034,
+            1099728664
+          ],
+          "changed_sha256": "15648674806ddeabf02f945d90ee28d8b77adacea4551e39b1acc066d98a35f2"
+        },
+        "86": {
+          "logits_sha256": "7ae3cb0b86758040add506c1b419716eb637a23eeacffda4c2806076da792add",
+          "answer": 3,
+          "top": 330,
+          "bits": [
+            1097974279,
+            1093595993,
+            1096046900,
+            1098352659
+          ],
+          "changed_sha256": "f1aa9ed05e956efbfedeb59a658564d717efbad79a1daa7990ec7a15cde33867"
+        },
+        "88": {
+          "logits_sha256": "c7dc6fd92247e206d05ecd84b7b616c728b1f864fe383fada80b2fbf061658f9",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1097256856,
+            1089816512,
+            1093024880,
+            1093515140
+          ],
+          "changed_sha256": "141ca5dfc26719c5897caad44ca2ccc526a794a9dfbf68dc2606b01476432aed"
+        }
+      }
+    },
+    "10": {
+      "id": "Mercury_7250058",
+      "split": "ARC-Challenge",
+      "row": 10,
+      "gold": 1,
+      "prompt_sha256": "b32605aa18b9c3b4340447f9f3ee59905d21a1ad5ebb054706bdaddd9588f5a8",
+      "rows": 62,
+      "groups": [
+        [
+          44,
+          49,
+          54,
+          59,
+          2
+        ],
+        [
+          20,
+          24,
+          40,
+          58,
+          60
+        ]
+      ],
+      "activation_sha256": {
+        "guest": "7fe6a58b2a056c651ccd788e144beed1c066c30fd73dd5fac9e49808bcaff782",
+        "native": "7fe6a58b2a056c651ccd788e144beed1c066c30fd73dd5fac9e49808bcaff782"
+      },
+      "controls": {
+        "stock": {
+          "logits_sha256": "4c514868a80bb37677e843540bd6e0ac3ad17315c1e4ef0b95868f8011eaf522",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097675099,
+            1095601926,
+            1096175742,
+            1093146210
+          ]
+        },
+        "adjacent": {
+          "logits_sha256": "2576b5512154bcc48008a2a10e6fdce411e04d73abd46dc40c0cd36e5b23211b",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1100547429,
+            1099578488,
+            1101422674,
+            1101369504
+          ]
+        },
+        "except": {
+          "logits_sha256": "cbb9f1e3c6ac4bb753506b8598c3d95820779ea331563371340c8358abc431e8",
+          "answer": 0,
+          "top": 15920,
+          "bits": [
+            1097276512,
+            1095955586,
+            1095408455,
+            1094632048
+          ]
+        },
+        "both": {
+          "logits_sha256": "784692eebfdd21e9f6d078faafda18d4b3b60b38c77371b7a2fbc5ea660715b2",
+          "answer": 3,
+          "top": 422,
+          "bits": [
+            1100496628,
+            1100294462,
+            1101450644,
+            1101473701
+          ]
+        },
+        "perm": {
+          "logits_sha256": "784692eebfdd21e9f6d078faafda18d4b3b60b38c77371b7a2fbc5ea660715b2",
+          "answer": 3,
+          "top": 422,
+          "bits": [
+            1100496628,
+            1100294462,
+            1101450644,
+            1101473701
+          ]
+        }
+      },
+      "zero": 252,
+      "guest": {
+        "-1": {
+          "logits_sha256": "4c514868a80bb37677e843540bd6e0ac3ad17315c1e4ef0b95868f8011eaf522",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097675099,
+            1095601926,
+            1096175742,
+            1093146210
+          ],
+          "changed_sha256": "2837e1ca7fadc31e8424321a037ee88753e0909d21c3fbac404721d305431a57"
+        },
+        "2": {
+          "logits_sha256": "c17fbadde840dc2d0dc1da5d87b3c4873d5da1afc324211ac48682d0f57c8c6d",
+          "answer": 0,
+          "top": 468,
+          "bits": [
+            1097793211,
+            1097170323,
+            1097502147,
+            1094417211
+          ],
+          "changed_sha256": "3152d5bd17f9d95dbcba8ad907e6771e8a17d3f306a3bded641faac53451fd93"
+        },
+        "20": {
+          "logits_sha256": "54ceeb1f99291a5c57f63822a0f4bc755819ba5e6bd23d170c49fe78eedf5daa",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1096523852,
+            1096715809,
+            1095583960,
+            1094522238
+          ],
+          "changed_sha256": "5d2ea3504d36a261e6427c0d9a638af4dcd218853407952df22db2258bbb60a9"
+        },
+        "24": {
+          "logits_sha256": "701c78e6eef5d62bf6bd18140c336272d8d4646d087b8d4ee969c6e2a3d3b5fd",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1098761063,
+            1096324106,
+            1096356868,
+            1094040707
+          ],
+          "changed_sha256": "fefc634a13b1ac8f80d730d64c46163e553ac76851cdafb82a78dcdd1445f69b"
+        },
+        "40": {
+          "logits_sha256": "be261b67e6d6d6d0ac2e47f7b8be9d31e316907bc4449ca2b973817ee71d29d0",
+          "answer": 0,
+          "top": 15920,
+          "bits": [
+            1096326093,
+            1096123352,
+            1095530767,
+            1092892816
+          ],
+          "changed_sha256": "11a9bccd16083010390aa8ba95a033c83d0bf7b2fa89f9491479f945f03c9fbc"
+        },
+        "44": {
+          "logits_sha256": "42dedca61194db565294be0d270cd0ef92f7fb7b457bb7afa8f5e0dba8ef466d",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1096434104,
+            1097976989,
+            1095785079,
+            1094024597
+          ],
+          "changed_sha256": "5565511890c79e011abd602da6659735f905faaac9863b49e6690b15186a0dab"
+        },
+        "49": {
+          "logits_sha256": "3986cb72d2f859c3e9fb4e062a476ade92a0975e04bd5168cd9d980e679b8970",
+          "answer": 0,
+          "top": 2779,
+          "bits": [
+            1096284997,
+            1095737677,
+            1095226055,
+            1094048631
+          ],
+          "changed_sha256": "5313f085ddb8529e6db30c6486dc90c76b8b179770fe00bf525975443392dd8f"
+        },
+        "54": {
+          "logits_sha256": "b9884d75df38897988643f950a45e3307ddc35a505a00f7d5e1b074c1bf7ed97",
+          "answer": 1,
+          "top": 2779,
+          "bits": [
+            1096413524,
+            1097577099,
+            1097123473,
+            1094782752
+          ],
+          "changed_sha256": "263ddb6b4708d8cb5c34667098572804c15b83950c2de7ad45b27156c5d7a534"
+        },
+        "58": {
+          "logits_sha256": "a1741544ce7037f4f8465134ce16a9c975321fa6c61fffdf77d3519907b85672",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1098104993,
+            1097723824,
+            1096489666,
+            1094033683
+          ],
+          "changed_sha256": "e9bc6cc61995801fc6f78002145667f3a4090b4cf3a060206752dd808a2df255"
+        },
+        "59": {
+          "logits_sha256": "efa0f5233c8a5e9e6f8ca94d8c903e056abc4e946a4c9bc910bc010cbbc64b7b",
+          "answer": 2,
+          "top": 2779,
+          "bits": [
+            1095987686,
+            1095967535,
+            1096683716,
+            1094356592
+          ],
+          "changed_sha256": "cfd854a43af73497d9c6f99f9d54408acc30fe477da88e7d8869812ce80e2724"
+        },
+        "60": {
+          "logits_sha256": "686387f9e1ad13fd29310cb98633c3cc81f187b412c84e0a50d167c8877364d9",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1099479609,
+            1097720701,
+            1096411860,
+            1094098965
+          ],
+          "changed_sha256": "339b16753228bdf8b63da57e6f066d2cff7c20e162d8dadd84fbbbfbcb70b822"
+        }
+      },
+      "native": {
+        "-1": {
+          "logits_sha256": "a46936247b2093a033a2bd641bc10b0526a64a2a12ca6cbb33fb8d63c6499cb3",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1096862269,
+            1097804413,
+            1097317199,
+            1094634341
+          ],
+          "changed_sha256": "2837e1ca7fadc31e8424321a037ee88753e0909d21c3fbac404721d305431a57"
+        },
+        "2": {
+          "logits_sha256": "4279d2e8a3300d788271cd8f1b2097abd7d16ad4f44f2c2e4e374106c9e8607b",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1098280936,
+            1096719878,
+            1097459664,
+            1094385282
+          ],
+          "changed_sha256": "3152d5bd17f9d95dbcba8ad907e6771e8a17d3f306a3bded641faac53451fd93"
+        },
+        "20": {
+          "logits_sha256": "164bc5e5cc37631f482c2cbf69f3a988d5aab8986e5c9346e70186841c19fff6",
+          "answer": 2,
+          "top": 2779,
+          "bits": [
+            1096221378,
+            1095710428,
+            1096655032,
+            1093783712
+          ],
+          "changed_sha256": "5d2ea3504d36a261e6427c0d9a638af4dcd218853407952df22db2258bbb60a9"
+        },
+        "24": {
+          "logits_sha256": "c53fab366aa2805c8b7d059a2304e24aee5c22e57aabcda930c2d87c43fe8c51",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1098922469,
+            1095890995,
+            1096596288,
+            1093573981
+          ],
+          "changed_sha256": "fefc634a13b1ac8f80d730d64c46163e553ac76851cdafb82a78dcdd1445f69b"
+        },
+        "40": {
+          "logits_sha256": "60045c25ed9fc80029c75593dc6cde31269402d3f94c41acb2beb8a673e4c20e",
+          "answer": 0,
+          "top": 15920,
+          "bits": [
+            1096777380,
+            1095041308,
+            1094983102,
+            1094300704
+          ],
+          "changed_sha256": "11a9bccd16083010390aa8ba95a033c83d0bf7b2fa89f9491479f945f03c9fbc"
+        },
+        "44": {
+          "logits_sha256": "c9b4b688e32bbb80ce7fde7a2084b4f09f7ea8678321e750029ec6e8af5b6349",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1096773844,
+            1098134142,
+            1095684724,
+            1094044351
+          ],
+          "changed_sha256": "5565511890c79e011abd602da6659735f905faaac9863b49e6690b15186a0dab"
+        },
+        "49": {
+          "logits_sha256": "163c3b279157b2bdbac0ef199bd07be0cafe81b89871f8bfabfc66039a3bc1a6",
+          "answer": 1,
+          "top": 2779,
+          "bits": [
+            1095551553,
+            1097148446,
+            1095656066,
+            1094196904
+          ],
+          "changed_sha256": "5313f085ddb8529e6db30c6486dc90c76b8b179770fe00bf525975443392dd8f"
+        },
+        "54": {
+          "logits_sha256": "d9db33b3601f0ee042ebf7f16d3e14118cab4df8c39d716e0f6eb934a63ab16c",
+          "answer": 1,
+          "top": 2779,
+          "bits": [
+            1096073208,
+            1096965668,
+            1096726519,
+            1094294987
+          ],
+          "changed_sha256": "263ddb6b4708d8cb5c34667098572804c15b83950c2de7ad45b27156c5d7a534"
+        },
+        "58": {
+          "logits_sha256": "57e674dc70061bce86f0ea217fb80187d2fef212a4b2b3b0c3f3f785d6be0e9d",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097898856,
+            1094778018,
+            1097302282,
+            1094693368
+          ],
+          "changed_sha256": "e9bc6cc61995801fc6f78002145667f3a4090b4cf3a060206752dd808a2df255"
+        },
+        "59": {
+          "logits_sha256": "f3922f673792431e0e1a02a1b19bc296203bf5421dbb9923a4aa5773ec221701",
+          "answer": 1,
+          "top": 2779,
+          "bits": [
+            1097240028,
+            1097818592,
+            1097710213,
+            1095359246
+          ],
+          "changed_sha256": "cfd854a43af73497d9c6f99f9d54408acc30fe477da88e7d8869812ce80e2724"
+        },
+        "60": {
+          "logits_sha256": "35f2c6c150019afe258f2391127aa94ee234b14f8ef0c365314a785f0bf85b03",
+          "answer": 0,
+          "top": 15920,
+          "bits": [
+            1098722185,
+            1096589469,
+            1096732397,
+            1094404996
+          ],
+          "changed_sha256": "339b16753228bdf8b63da57e6f066d2cff7c20e162d8dadd84fbbbfbcb70b822"
+        }
+      }
+    },
+    "14": {
+      "id": "Mercury_7212993",
+      "split": "ARC-Challenge",
+      "row": 14,
+      "gold": 2,
+      "prompt_sha256": "44cd96ce67e17eed5c603572eb4d7cc2b6cf3a1a3d1e572283929e5a118e8468",
+      "rows": 39,
+      "groups": [
+        [
+          7,
+          12,
+          16,
+          22,
+          31
+        ],
+        [
+          37,
+          26,
+          33
+        ]
+      ],
+      "activation_sha256": {
+        "guest": "235b9fd0b97fb9133a533327e725ab03782e16031586de0465b341c805eaf4aa",
+        "native": "235b9fd0b97fb9133a533327e725ab03782e16031586de0465b341c805eaf4aa"
+      },
+      "controls": {
+        "stock": {
+          "logits_sha256": "e43fd7c9834acee78f3ff9538921061330b8a478e306d699128c20af840c50dc",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1095605480,
+            1098005196,
+            1096651821,
+            1093550246
+          ]
+        },
+        "adjacent": {
+          "logits_sha256": "47412c263b8a22645ea45352e02fff885ad19e106a23825cf42e9f25e82c2fdb",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1099490209,
+            1100621264,
+            1100668431,
+            1100613044
+          ]
+        },
+        "except": {
+          "logits_sha256": "da585474ec3d6fcd4f7741332b71e23478f7b78911583fa659dec148eb7e1fd9",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1096417370,
+            1096840891,
+            1097362402,
+            1094181046
+          ]
+        },
+        "both": {
+          "logits_sha256": "30a002f3b590b40ad15a99797ca3f9540ceb252ba384b694d4bb85523a1c218e",
+          "answer": 3,
+          "top": 422,
+          "bits": [
+            1099657522,
+            1100632585,
+            1100441484,
+            1100648030
+          ]
+        },
+        "perm": {
+          "logits_sha256": "30a002f3b590b40ad15a99797ca3f9540ceb252ba384b694d4bb85523a1c218e",
+          "answer": 3,
+          "top": 422,
+          "bits": [
+            1099657522,
+            1100632585,
+            1100441484,
+            1100648030
+          ]
+        }
+      },
+      "zero": 252,
+      "guest": {
+        "-1": {
+          "logits_sha256": "e43fd7c9834acee78f3ff9538921061330b8a478e306d699128c20af840c50dc",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1095605480,
+            1098005196,
+            1096651821,
+            1093550246
+          ],
+          "changed_sha256": "1467597160bcdccdfe2621713a1a966381eb0c5368efda8aab97cc90d5c4f8fa"
+        },
+        "7": {
+          "logits_sha256": "b5569d74dc525078eb778d4da27582b4fd997c2852d3a8b8e34638b0033961e7",
+          "answer": 2,
+          "top": 15920,
+          "bits": [
+            1094270330,
+            1095494126,
+            1095541589,
+            1093446550
+          ],
+          "changed_sha256": "3aa30eb1d0db89c67cf0d40cc12ee43587bb5cf52e573560c1b3c4a3fee516c7"
+        },
+        "12": {
+          "logits_sha256": "0d711419395530478f4924ffb7ce6470a677c23520382354bcd87acd913021de",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1095707266,
+            1096645561,
+            1097123549,
+            1093376416
+          ],
+          "changed_sha256": "c7844f2528d7da5c9858478a12209bd65f83fe9340193596b56fefe36995d18b"
+        },
+        "16": {
+          "logits_sha256": "50744eaaf3ca60caee4e74859c2722d5921423fd1ddc741711e3b3183499162d",
+          "answer": 2,
+          "top": 59983,
+          "bits": [
+            1095508633,
+            1096127186,
+            1096365991,
+            1091977724
+          ],
+          "changed_sha256": "4d151f0d6c4ca7e01e26c47cf860b2fd2c9ae775f011961919e409c4d4015595"
+        },
+        "22": {
+          "logits_sha256": "087406906438a1ad23bf79a155c8f0c3de49e77aac900f5f355a54c6f2d83fe5",
+          "answer": 2,
+          "top": 330,
+          "bits": [
+            1095231806,
+            1095892486,
+            1096818824,
+            1093020773
+          ],
+          "changed_sha256": "21db2180d60dad14933fcd78874b83506c1c9e9906b95449301b83aa214baf1b"
+        },
+        "26": {
+          "logits_sha256": "f439c021a8de800c77ef634a33ee8bbe157ef685b35b497b0d67adf474e2c186",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1095995019,
+            1093215860,
+            1094765618,
+            1091669271
+          ],
+          "changed_sha256": "e45f007ea23f864d91ea300117a00d19589dcddb87052dc9114058979f13dbdb"
+        },
+        "31": {
+          "logits_sha256": "a02a90318d2ba2a3addcb89d9938329b388079aa4c4c35c99ae9e69af580a698",
+          "answer": 2,
+          "top": 330,
+          "bits": [
+            1095672445,
+            1095457065,
+            1095988532,
+            1093132860
+          ],
+          "changed_sha256": "0408141cf3d9f2a19e84b929b350530b1881722460dc6211d12bd6b981726e56"
+        },
+        "33": {
+          "logits_sha256": "e41de86cd79db5c40a0f317bce08b106edb61d7e1cf831399e4f81e25131db95",
+          "answer": 3,
+          "top": 15920,
+          "bits": [
+            1095566392,
+            1092069378,
+            1094481352,
+            1096169670
+          ],
+          "changed_sha256": "deb18afab717dd14629eb6491af50e1ba2c02cf7eb1f7d46f3df626ecdadb269"
+        },
+        "37": {
+          "logits_sha256": "01f31161acd3817ffdce09009dc75295c747c64d5d152f92249650b2fd7dfb1e",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1096944268,
+            1095975726,
+            1096969937,
+            1093694418
+          ],
+          "changed_sha256": "66802088e949e07b1aa25dc7681199117d00052230fce4e95b10bf21664de19f"
+        }
+      },
+      "native": {
+        "-1": {
+          "logits_sha256": "d8fce613585f863f39c5430d927d35a33f9437bf2f52705eeffc8af1532cf5d2",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1095605480,
+            1098005196,
+            1096651821,
+            1093550246
+          ],
+          "changed_sha256": "1467597160bcdccdfe2621713a1a966381eb0c5368efda8aab97cc90d5c4f8fa"
+        },
+        "7": {
+          "logits_sha256": "c441da74a8502dda666c15a47fd0b892e7e8f49e2d6e1b58fd7bf5bb3b80b06c",
+          "answer": 2,
+          "top": 15920,
+          "bits": [
+            1094752226,
+            1095761058,
+            1095861221,
+            1093353393
+          ],
+          "changed_sha256": "3aa30eb1d0db89c67cf0d40cc12ee43587bb5cf52e573560c1b3c4a3fee516c7"
+        },
+        "12": {
+          "logits_sha256": "c1d2e9c179633e563bbe7cd8a0e2b1c90d78e470fb62d6746e841f30a7f0e8c8",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1095811352,
+            1097192270,
+            1097405472,
+            1093554670
+          ],
+          "changed_sha256": "c7844f2528d7da5c9858478a12209bd65f83fe9340193596b56fefe36995d18b"
+        },
+        "16": {
+          "logits_sha256": "225ae91eb91f2b49f5413f3e3af9019af15549cc45959507b77949d32f5c25e8",
+          "answer": 2,
+          "top": 59983,
+          "bits": [
+            1095508636,
+            1096127187,
+            1096365991,
+            1091977724
+          ],
+          "changed_sha256": "4d151f0d6c4ca7e01e26c47cf860b2fd2c9ae775f011961919e409c4d4015595"
+        },
+        "22": {
+          "logits_sha256": "f736d89c47aea2028f080b1be044aa376da1e02e868719613144e079b8bbc845",
+          "answer": 2,
+          "top": 15920,
+          "bits": [
+            1095332366,
+            1094713552,
+            1096663550,
+            1093899132
+          ],
+          "changed_sha256": "21db2180d60dad14933fcd78874b83506c1c9e9906b95449301b83aa214baf1b"
+        },
+        "26": {
+          "logits_sha256": "23110045dace77f2c65c126b78a9d1afe0a0b9323d6070f183e58aa6c234c4f9",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1096175394,
+            1092732676,
+            1095154852,
+            1092002797
+          ],
+          "changed_sha256": "e45f007ea23f864d91ea300117a00d19589dcddb87052dc9114058979f13dbdb"
+        },
+        "31": {
+          "logits_sha256": "89b6ac90c2f5035a381ae2722f46ec39410b97e273e02f819d4b7fabe016752e",
+          "answer": 2,
+          "top": 330,
+          "bits": [
+            1095464329,
+            1095411220,
+            1095868385,
+            1093083582
+          ],
+          "changed_sha256": "0408141cf3d9f2a19e84b929b350530b1881722460dc6211d12bd6b981726e56"
+        },
+        "33": {
+          "logits_sha256": "cc02abc882ba56355323d61977bc32f46b61b731a8e36d28ead22a4916901f63",
+          "answer": 3,
+          "top": 15920,
+          "bits": [
+            1095588920,
+            1092062669,
+            1094537059,
+            1096213709
+          ],
+          "changed_sha256": "deb18afab717dd14629eb6491af50e1ba2c02cf7eb1f7d46f3df626ecdadb269"
+        },
+        "37": {
+          "logits_sha256": "6ec2da77e1e47d4f4a4f7dc049d5a396b54971cea87bd1e4007f880bb1de5523",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1096944276,
+            1095975728,
+            1096969939,
+            1093694424
+          ],
+          "changed_sha256": "66802088e949e07b1aa25dc7681199117d00052230fce4e95b10bf21664de19f"
+        }
+      }
+    },
+    "21": {
+      "id": "CSZ20679",
+      "split": "ARC-Easy",
+      "row": 5,
+      "gold": 2,
+      "prompt_sha256": "45a34f8708ec26d717f15049348b2e128832c1ea5c7b18967fbc03522b69a801",
+      "rows": 45,
+      "groups": [
+        [
+          34,
+          21,
+          22,
+          26,
+          27
+        ],
+        [
+          29,
+          42
+        ]
+      ],
+      "activation_sha256": {
+        "guest": "4a48199b200bb7c213b7a83050b4a112a34298b641c9478b096d6fb75c63afbd",
+        "native": "4a48199b200bb7c213b7a83050b4a112a34298b641c9478b096d6fb75c63afbd"
+      },
+      "controls": {
+        "stock": {
+          "logits_sha256": "0115650614a4d8671e7f5d29d2a4cdd20d5855e6647b936fa818c69da92e1fb1",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1096966664,
+            1095843053,
+            1096814793,
+            1093286740
+          ]
+        },
+        "adjacent": {
+          "logits_sha256": "a569b19de5151352173a77aea9448aaad541f9da51c432030914d227f57f246b",
+          "answer": 0,
+          "top": 576,
+          "bits": [
+            1099176049,
+            1098986206,
+            1098929807,
+            1096528681
+          ]
+        },
+        "except": {
+          "logits_sha256": "50be7bbd83df2ff2cac177d135a2e1dfc45051c67f8758c87973113b205395e5",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097416046,
+            1094110324,
+            1095159402,
+            1091343990
+          ]
+        },
+        "both": {
+          "logits_sha256": "981d6c433fd7e1031595dc999c0d74e4ff3214acfe9031c23b42e439c1462545",
+          "answer": 1,
+          "top": 2014,
+          "bits": [
+            1098201484,
+            1098510498,
+            1097420290,
+            1096572973
+          ]
+        },
+        "perm": {
+          "logits_sha256": "981d6c433fd7e1031595dc999c0d74e4ff3214acfe9031c23b42e439c1462545",
+          "answer": 1,
+          "top": 2014,
+          "bits": [
+            1098201484,
+            1098510498,
+            1097420290,
+            1096572973
+          ]
+        }
+      },
+      "zero": 253,
+      "guest": {
+        "-1": {
+          "logits_sha256": "0115650614a4d8671e7f5d29d2a4cdd20d5855e6647b936fa818c69da92e1fb1",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1096966664,
+            1095843053,
+            1096814793,
+            1093286740
+          ],
+          "changed_sha256": "536e43743f80789e88b917aefb3b7ade0f4d0e0bb06eb5338c00d457d403cfcf"
+        },
+        "21": {
+          "logits_sha256": "ee155b7ed9e116aac7df09628b2e7c8546574002d290257142251682b1f15e83",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1096560974,
+            1094811922,
+            1094063165,
+            1091156086
+          ],
+          "changed_sha256": "d5a5bc6c3b1b481f9d45c56e65296f97fbcfbe7e13804dab3f2b2b8b32046d02"
+        },
+        "22": {
+          "logits_sha256": "511692ea24f50575a892058758f3cf17f8b95374a987f9e21744cf6bb6fce247",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1097544515,
+            1093646294,
+            1094919310,
+            1093499273
+          ],
+          "changed_sha256": "ab3af6bab68f2d62b0b721d2174287ee6b0518dcb9f6ae008c2b11728a1feef4"
+        },
+        "26": {
+          "logits_sha256": "9bcc5218ac9c601fe1b413296aa15bd0a70dd132a9ca17734138742754209066",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1096692682,
+            1093216787,
+            1094268524,
+            1091476770
+          ],
+          "changed_sha256": "1069eb9c30818fe2705cce2d671a7efc96593571d808ad808671e1fd1456017a"
+        },
+        "27": {
+          "logits_sha256": "b16f13e248042077482cdd565742a625c3fea7716cbcbf14a8936d8ab83bffab",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1096465140,
+            1096326626,
+            1094255228,
+            1091413631
+          ],
+          "changed_sha256": "8200b12a79da93fa721cb00e9309ec5e1566c4d1b715b10b19e0510a2150f37c"
+        },
+        "29": {
+          "logits_sha256": "6538a586e25319dad846a23856af45f36cf237fbff01baf4ed549a371f4bb432",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1096740893,
+            1096079811,
+            1094951116,
+            1091653903
+          ],
+          "changed_sha256": "bc793357f31246f138b6f62f988678012d278ee7cd29b55291db1da8e552a424"
+        },
+        "34": {
+          "logits_sha256": "149c86552dcb076d2e633448ec1b1a459a6e1dc8cddc1322a1aa09aa49e522a5",
+          "answer": 0,
+          "top": 22962,
+          "bits": [
+            1095829071,
+            1093963017,
+            1095797653,
+            1090855374
+          ],
+          "changed_sha256": "b44761bea97e1848da177714bfdd7fcc720dae7195b96560a90f8eaadbdea81d"
+        },
+        "42": {
+          "logits_sha256": "a9d89fe24686ed78ee2cbca3d13f26b9d80a26b1b525fa4e5823277b07df02a5",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1096797304,
+            1094653804,
+            1095298866,
+            1093496280
+          ],
+          "changed_sha256": "e5cd10b97d50f9dc7412f491b0324168995a859ef3c3d2379b5746d5e1254f0c"
+        }
+      },
+      "native": {
+        "-1": {
+          "logits_sha256": "906ebe03c4a92b24f3c2f1b89cf26500bc03254254137604398f9b11447e2214",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1096966664,
+            1095843054,
+            1096814794,
+            1093286740
+          ],
+          "changed_sha256": "536e43743f80789e88b917aefb3b7ade0f4d0e0bb06eb5338c00d457d403cfcf"
+        },
+        "21": {
+          "logits_sha256": "9ace4d4a955951866a23fd6c7039a46cc901f6518e5be0290366d5e8df495095",
+          "answer": 0,
+          "top": 20467,
+          "bits": [
+            1096785393,
+            1095442810,
+            1094348870,
+            1092103732
+          ],
+          "changed_sha256": "d5a5bc6c3b1b481f9d45c56e65296f97fbcfbe7e13804dab3f2b2b8b32046d02"
+        },
+        "22": {
+          "logits_sha256": "104985c2a139812e1fd361fb33e3f8f5c76cdc7fa24657bf1ca2cd4de980032b",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1097287701,
+            1092691231,
+            1094513567,
+            1092387869
+          ],
+          "changed_sha256": "ab3af6bab68f2d62b0b721d2174287ee6b0518dcb9f6ae008c2b11728a1feef4"
+        },
+        "26": {
+          "logits_sha256": "b17f28cf4ae9a86d049f88dda9c48ad63a902bb11128e79c4119118545d5b606",
+          "answer": 0,
+          "top": 362,
+          "bits": [
+            1097155842,
+            1094298040,
+            1094837423,
+            1092746688
+          ],
+          "changed_sha256": "1069eb9c30818fe2705cce2d671a7efc96593571d808ad808671e1fd1456017a"
+        },
+        "27": {
+          "logits_sha256": "b16f13e248042077482cdd565742a625c3fea7716cbcbf14a8936d8ab83bffab",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1096465140,
+            1096326626,
+            1094255228,
+            1091413631
+          ],
+          "changed_sha256": "8200b12a79da93fa721cb00e9309ec5e1566c4d1b715b10b19e0510a2150f37c"
+        },
+        "29": {
+          "logits_sha256": "e4c46423c856a205014d96f844e73719602be9979325ef76ded14ea9e39642cb",
+          "answer": 0,
+          "top": 38516,
+          "bits": [
+            1096894590,
+            1095755763,
+            1095277427,
+            1092165661
+          ],
+          "changed_sha256": "bc793357f31246f138b6f62f988678012d278ee7cd29b55291db1da8e552a424"
+        },
+        "34": {
+          "logits_sha256": "74a2013f3a7e8344cd08f22e181493ea98ebd8ee3a83baae0b5b0bc766aecda3",
+          "answer": 2,
+          "top": 356,
+          "bits": [
+            1095501027,
+            1093655604,
+            1096082362,
+            1091248243
+          ],
+          "changed_sha256": "b44761bea97e1848da177714bfdd7fcc720dae7195b96560a90f8eaadbdea81d"
+        },
+        "42": {
+          "logits_sha256": "cfe4aeb99d3f6de0bd4c352307776e6729cac84255eaebeb48dfe1650aa18cb4",
+          "answer": 0,
+          "top": 576,
+          "bits": [
+            1096071554,
+            1093589105,
+            1094021506,
+            1092303806
+          ],
+          "changed_sha256": "e5cd10b97d50f9dc7412f491b0324168995a859ef3c3d2379b5746d5e1254f0c"
+        }
+      }
+    },
+    "24": {
+      "id": "MCAS_2001_5_19",
+      "split": "ARC-Easy",
+      "row": 8,
+      "gold": 2,
+      "prompt_sha256": "ac0eb44394b524da1ff94236c4119b3f0097696ea2525531064a6d7f6bd5f5c6",
+      "rows": 26,
+      "groups": [
+        [
+          7,
+          8
+        ]
+      ],
+      "activation_sha256": {
+        "guest": "f5c3a4787fe45248459dbc755b0029208c52f09088774d059ab5e2149378e024",
+        "native": "f5c3a4787fe45248459dbc755b0029208c52f09088774d059ab5e2149378e024"
+      },
+      "controls": {
+        "stock": {
+          "logits_sha256": "65015c6d5cdd7e117cbb03f318130bca3c1c1b844764f21652069bbf44237a85",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1094995710,
+            1097198270,
+            1095593856,
+            1093974955
+          ]
+        },
+        "adjacent": {
+          "logits_sha256": "936a6286873e3243f6f8c67d08a528349730ae1f0f4ba77bc81e8453ef39a41e",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1099500294,
+            1099763508,
+            1098999997,
+            1098981375
+          ]
+        },
+        "except": {
+          "logits_sha256": "5eb1186fdf5ebb886da2e0f15503216c93a9019015286bf826b31750ee98c94e",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1095326612,
+            1096524057,
+            1095642073,
+            1094704076
+          ]
+        },
+        "both": {
+          "logits_sha256": "3e6656000862af63a673a6888ea165ccfea35dae5d4e289cd56f33a81c27874b",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1099105308,
+            1099815590,
+            1098924558,
+            1098081022
+          ]
+        },
+        "perm": {
+          "logits_sha256": "3e6656000862af63a673a6888ea165ccfea35dae5d4e289cd56f33a81c27874b",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1099105308,
+            1099815590,
+            1098924558,
+            1098081022
+          ]
+        }
+      },
+      "zero": 253,
+      "guest": {
+        "-1": {
+          "logits_sha256": "65015c6d5cdd7e117cbb03f318130bca3c1c1b844764f21652069bbf44237a85",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1094995710,
+            1097198270,
+            1095593856,
+            1093974955
+          ],
+          "changed_sha256": "47c8a0ee06058b5d426ef7042459f374ee01409a152a43fb131b0418cc33e9a9"
+        },
+        "7": {
+          "logits_sha256": "49111ab6559ceb053918f4e8acb9a506c18158b3f2f9e2fa8ebef5aeea18ce0d",
+          "answer": 1,
+          "top": 32972,
+          "bits": [
+            1094436824,
+            1095960950,
+            1095336574,
+            1091614824
+          ],
+          "changed_sha256": "cad39aa29a6ded848deda9f68a0ad6ba0d3c0c544052bb55019f8f34d10e1c7f"
+        },
+        "8": {
+          "logits_sha256": "6150cfa9b09cc07194ce6e61cc6c0e7f71f13f3e33011b2ae9aed5b78766f17c",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1096322942,
+            1094880522,
+            1094303983,
+            1091042779
+          ],
+          "changed_sha256": "7ded2e96a81ae69e29df898f45191978f095a05b945226c3c0d2230df6b7056e"
+        }
+      },
+      "native": {
+        "-1": {
+          "logits_sha256": "65015c6d5cdd7e117cbb03f318130bca3c1c1b844764f21652069bbf44237a85",
+          "answer": 1,
+          "top": 425,
+          "bits": [
+            1094995710,
+            1097198270,
+            1095593856,
+            1093974955
+          ],
+          "changed_sha256": "47c8a0ee06058b5d426ef7042459f374ee01409a152a43fb131b0418cc33e9a9"
+        },
+        "7": {
+          "logits_sha256": "49111ab6559ceb053918f4e8acb9a506c18158b3f2f9e2fa8ebef5aeea18ce0d",
+          "answer": 1,
+          "top": 32972,
+          "bits": [
+            1094436824,
+            1095960950,
+            1095336574,
+            1091614824
+          ],
+          "changed_sha256": "cad39aa29a6ded848deda9f68a0ad6ba0d3c0c544052bb55019f8f34d10e1c7f"
+        },
+        "8": {
+          "logits_sha256": "6150cfa9b09cc07194ce6e61cc6c0e7f71f13f3e33011b2ae9aed5b78766f17c",
+          "answer": 0,
+          "top": 330,
+          "bits": [
+            1096322942,
+            1094880522,
+            1094303983,
+            1091042779
+          ],
+          "changed_sha256": "7ded2e96a81ae69e29df898f45191978f095a05b945226c3c0d2230df6b7056e"
+        }
+      }
+    }
+  }
+}

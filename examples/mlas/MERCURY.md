@@ -1,6 +1,6 @@
 # A zero activation row changed an ARC answer
 
-[简体中文](MERCURY.zh-CN.md) · [ARC protocol](ARC.md) · [Qwen2.5](QWEN.md)
+[简体中文](MERCURY.zh-CN.md) · [ARC protocol](ARC.md) · [Qwen2.5](QWEN.md) · [Original layout](DIRECT.md)
 
 On `Mercury_407327`, a 91-token ARC-Challenge prompt, **one of 81,536
 integers** changed from **1,134 to 0**. The winning answer changed from
