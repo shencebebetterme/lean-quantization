@@ -2,6 +2,7 @@ import Quantization.Half
 import Quantization.RvvPipeline
 import Quantization.MaskPlan
 import Quantization.FitExamples
+import Quantization.Measured
 import Quantization.ArgMax
 import Quantization.Decisions
 import Quantization.Impact

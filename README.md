@@ -73,6 +73,7 @@ All commands return 2 for invalid arguments or profiles. A legal profile has a p
 ### From a graph to machine instructions
 
 - **[Check a real ONNX model](docs/ONNX.md).** Extract direct opset 23 DQ→Q edges with exact binary32 intermediates and scalar or last-axis scales. Emit per-channel Lean proofs and replay them locally. In the six-channel example the direct lowering changes 171 of 1,536 values.
+- **[Fit an observed runtime table](docs/Measured.md).** For a scalar edge outside the exact fragment, compare all 256 inputs across three ONNX executions. With float32 scales 0.1 and 16 the measured output at 80 is 0 while exact-ratio arithmetic gives 1. Lean checks a single RESCALE against the literal table. Runtime disagreement blocks the fit.
 - **[Emit a corrected TOSA graph](examples/tosa/README.md).** The converter selects a direct rescale where safe. With `--fit` it can also retune individual channels. Otherwise it emits a nine-operation integer graph with a per-channel input mask, a validated FlatBuffer, MLIR, and a [Lean proof for the arithmetic](examples/tosa/Half.lean).
 - **[Try the RVV probe](examples/rvv/README.md).** Run `.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127`. Every output byte agrees, yet this command returns 1. Only RNU sets the sticky saturation flag at input 127. Two QEMU policies cover 41,472 signed results and 162 sticky flags across three vector lengths. A negative control exposes a masked-write error that a default run can miss.
 
@@ -116,6 +117,7 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 | [`ArgMax.changes_iff`, `ArgMax.robust_iff`, `ArgMax.repair_preserves`](Quantization/ArgMax.lean) | Decide whether a one-unit discrepancy can change an integer ArgMax and prove the repair preserves its winner |
 | [`ArgMax.audit_spec`, `ArgMax.robust_same`](Quantization/Decisions.lean) | Relate the compiled linear scan to the first-index specification and interpret its robustness flag |
 | [`Fit.solve_iff`, `Fit.candidate_none_iff`](Quantization/Fit.lean) | Find every feasible positive multiplier and shift, or prove that no such pair works |
+| [`Measured.solution_of_table`, `Measured.conflict_sound`](Quantization/Measured.lean) | Replay a concrete byte table or rule out a single RESCALE from a small set of conflicting rows |
 | [`MaskPlan.detects_tie`, `MaskPlan.lower_eq`](Quantization/MaskPlan.lean) | Use at most nine input bits to repair a TOSA graph without exposing the 64-bit product |
 | [`RvvPipeline.lane_eq`, `repair_preserves_flag`, `accept_iff`](Quantization/RvvPipeline.lean) | Check staged narrowing, sticky saturation and replacement on any finite active input list |
 

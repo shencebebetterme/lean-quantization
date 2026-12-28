@@ -35,3 +35,11 @@ example : MaskPlan.fromRatio 3 2 13 = ⟨3, 3⟩ := by decide
 example : MaskPlan.fromRatio 1 8 127 = ⟨9, 255⟩ := by decide
 example : MaskPlan.fromRatio 1 32 0 = ⟨0, 1⟩ := by decide
 example : ((MaskPlan.mk 2 1).lower (half 0 (-128)) 1).toInt = -128 := by decide
+
+-- Two observed rows suffice to exclude every shift, but a bad index can
+-- never serve as a contradiction and either row alone is feasible.
+example : ¬∃ s m, Fit.Solution (Fit.ratio 1 10 0 0) 0 0 m s :=
+  Measured.conflict_sound (xs := [-15, 5]) (by decide +kernel)
+example : Measured.conflict (Fit.ratio 1 10 0 0) 0 0 [-15] = false := by decide +kernel
+example : Measured.conflict (Fit.ratio 1 10 0 0) 0 0 [5] = false := by decide +kernel
+example : Measured.conflict (fun _ => 100) 0 0 [-129, 0] = false := by decide +kernel

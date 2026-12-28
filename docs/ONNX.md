@@ -23,6 +23,8 @@ Replace the model argument with your own self-contained ONNX file. The tool scan
 
 Unsupported edges take precedence over mismatches. The JSON retains results for other supported edges. `--emit-lean` writes a **new** file only for a complete supported scan. The generated theorems prove legality and equality to the extracted rational scale ratio. Each agreeing channel gets a proof for all signed bytes. Each differing channel gets a concrete disproof of value equality and a universally quantified repair theorem. The generated file also checks the proposed input mask and the repaired graph’s scalar result. The model decoder and extractor remain part of the trusted input preparation.
 
+For a non-dyadic ratio or inexact binary32 intermediate, a separate [measured-table experiment](Measured.md) can test one static scalar edge. Its theorem starts from observed bytes. The exact gate above keeps the same rejection rules.
+
 ## Six-channel example
 
 The example uses input zero point 13 and output zero point −4. Each channel sees all 256 signed input codes.

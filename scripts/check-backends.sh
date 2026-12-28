@@ -6,6 +6,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 lake --wfail build
 python3 tests/models.py
 python3 tests/lowering.py
+python3 tests/measured.py
 # The native serializer repeats its version notice for every FlatBuffer.
 stdbuf -oL python3 -u scripts/compare_backends.py | awk '
   /^WARNING: Different TOSA spec in flatbuffer and serializer versions detected/ && seen[$0]++ { next }

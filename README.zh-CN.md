@@ -61,6 +61,20 @@ printf '[1,2]\n[2,3,7]\n' | .lake/build/bin/qaudit argmax 1073741824 31 0 0
 .lake/build/bin/qfit ratio 1 2 0 0   # 无解时返回 1
 ```
 
+### 实测不能精确表示的尺度比
+
+原检查器会拒绝 1/3 等无法精确表示的尺度比，也会拒绝中间乘除不精确的情况。[独立实测工具](docs/Measured.md)可以隔离其中一条静态标量 DQ→Q 边，保持张量形状，用 ONNX 参考解释器及开启、关闭优化的 ONNX Runtime CPU 遍历全部 256 个编码。命令中的 `y` 是 QuantizeLinear 输出张量名，`audit` 是新目录。
+
+```sh
+python -m pip install --only-binary=:all: -r requirements-backends.txt
+python scripts/measure_onnx.py model.onnx audit --edge y
+lake env lean -DwarningAsError=true audit/Proof.lean
+```
+
+在固定版本的 Linux x86-64 环境中，尺度 0.125 和 0.375 的实测表可以用一次 RESCALE 实现。取 float32 尺度 0.1 和 16，输入 80 实测为 0，按存储的尺度比只舍入一次则得到 1。改用 0.1 和 1 时，−15 映到 −2、5 映到 0 这两行就能排除原零点下的全部合法乘数和移位。
+
+只有 Lean 内核逐字节核验候选参数、TOSA 1.0.2 实际序列化图也全部匹配时才返回 0 并输出 `target.tosa`。返回 1 时查看 `report.json`，无解时有 Lean 反证，运行时分歧或数值警告会阻止拟合。参数不支持或执行失败返回 2。证明始于记录的表，浮点实现、图提取和部署环境仍须实测。
+
 ### 直接生成 TOSA 图
 
 [转换器](examples/tosa/README.md)可以读取 ONNX 文件，按原始静态形状为每个支持的 DQ→Q 边导出独立 TOSA FlatBuffer、MLIR、参数清单与 Lean 证明。若每个通道都安全，只需一个 RESCALE。加上 `--fit` 还会先尝试逐通道调整乘数和移位，并生成候选参数的证明。如果仍无法匹配，则使用九个非 CONST 整数算子完成修正。除了逐通道常量，只需测试原始输入的至多 9 个低位，省去在图中重新计算 64 位乘积。[通用证明](Quantization/MaskPlan.lean)覆盖掩码推导、零点选择、32 位加法和饱和裁剪。

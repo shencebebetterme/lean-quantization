@@ -10,6 +10,10 @@ open Lean
 #print axioms Quantization.ArgMax.mem_changedPairs
 #print axioms Quantization.ArgMax.changedPairs_count
 #print axioms Quantization.Params.accept_iff
+#print axioms Quantization.Measured.mem_differences
+#print axioms Quantization.Measured.solution_of_table
+#print axioms Quantization.Measured.word_matches
+#print axioms Quantization.Measured.conflict_sound
 #print axioms Quantization.Params.repaired_eq
 #print axioms Quantization.wordScale32_exact
 #print axioms Quantization.roundoff_eq

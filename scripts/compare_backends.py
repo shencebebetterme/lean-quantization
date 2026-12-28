@@ -40,6 +40,17 @@ def lean_table(channel):
     return np.genfromtxt(io.StringIO(rows), names=True, delimiter=",", dtype=np.int64)
 
 
+def onnx_runners(model):
+    """Build all three evaluators once per isolated probe graph."""
+    yield "reference", ReferenceEvaluator(model)
+    for opt in ("ORT_DISABLE_ALL", "ORT_ENABLE_ALL"):
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = opts.inter_op_num_threads = 1
+        opts.graph_optimization_level = getattr(ort.GraphOptimizationLevel, opt)
+        yield opt, ort.InferenceSession(model.SerializeToString(), sess_options=opts,
+                                       providers=["CPUExecutionProvider"])
+
+
 def compare_edge(name, edge, export=None, generated=None):
     # Isolate the pair. A user-supplied graph is never run.
     channels, per_channel = edge["channels"], edge["per_channel"]
@@ -50,15 +61,8 @@ def compare_edge(name, edge, export=None, generated=None):
     x = np.arange(-128, 128, dtype=np.int8)
     if per_channel:
         x = np.repeat(x[:, None], len(channels), axis=1)
-    ref = ReferenceEvaluator(model).run(None, {"x": x})[0]
-    outputs = {}
-    for opt in ("ORT_DISABLE_ALL", "ORT_ENABLE_ALL"):
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = opts.inter_op_num_threads = 1
-        opts.graph_optimization_level = getattr(ort.GraphOptimizationLevel, opt)
-        session = ort.InferenceSession(model.SerializeToString(), sess_options=opts,
-                                       providers=["CPUExecutionProvider"])
-        outputs[opt] = session.run(None, {"x": x})[0]
+    outputs = {key: session.run(None, {"x": x})[0] for key, session in onnx_runners(model)}
+    ref = outputs.pop("reference")
     tosa = tosa_graph(list(x.shape), channels, per_channel)
     values, status = reference_model.run(tosa, [x])
     if status != reference_model.GraphStatus.TOSA_VALID:

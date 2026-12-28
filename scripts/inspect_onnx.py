@@ -126,13 +126,19 @@ def read_operand(node, constants, shape):
     return scale, int(zp.flat[0])
 
 
-def inspect_edge(dq, q, constants, tensors):
+def edge_operands(dq, q, constants, tensors):
+    """Common shape and operand checks before choosing a numerical model."""
     source = tensors.get(dq.input[0])
     if source is None or source.elem_type != TensorProto.INT8:
         raise ValueError("cannot establish INT8 input type")
     shape = [d.dim_value if d.HasField("dim_value") else None for d in source.shape.dim]
     a, iz = read_operand(dq, constants, shape)
     b, oz = read_operand(q, constants, shape)
+    return shape if source.HasField("shape") else None, a, b, iz, oz
+
+
+def inspect_edge(dq, q, constants, tensors):
+    shape, a, b, iz, oz = edge_operands(dq, q, constants, tensors)
     aa, bb = np.broadcast_arrays(a, b)
     channels = []
     for i, (src, dst) in enumerate(zip(aa.flat, bb.flat, strict=True)):
@@ -144,12 +150,13 @@ def inspect_edge(dq, q, constants, tensors):
             raise ValueError(f"channel {i}: {error}") from error
         channels.append({"channel": i, "input_scale": src, "output_scale": dst,
                          "repair": mask_plan(profile), **result})
-    return {"input_shape": shape if source.HasField("shape") else None,
+    return {"input_shape": shape,
             "per_channel": bool(aa.ndim), "channels": channels,
             "equivalent": all(c["equivalent"] for c in channels)}
 
 
-def inspect_model(model):
+def direct_edges(model):
+    """Validate a self-contained opset-23 model and find direct top-level pairs."""
     if [op.version for op in model.opset_import if not op.domain] != [23]:
         raise ValueError("expected default-domain ONNX opset 23")
     if any(onnx.external_data_helper.uses_external_data(t) for t in model.graph.initializer):
@@ -163,19 +170,23 @@ def inspect_model(model):
     constants = read_constants(graph)
     producers = {n.output[0]: n for n in graph.node
                  if not n.domain and n.op_type == "DequantizeLinear"}
+    pairs = [(producers[q.input[0]], q) for q in graph.node
+             if not q.domain and q.op_type == "QuantizeLinear" and q.input[0] in producers]
+    if not pairs:
+        raise ValueError("no direct top-level DequantizeLinear -> QuantizeLinear edge")
+    return pairs, constants, tensors
+
+
+def inspect_model(model):
+    pairs, constants, tensors = direct_edges(model)
     edges = []
-    for q in graph.node:
-        if q.domain or q.op_type != "QuantizeLinear" or q.input[0] not in producers:
-            continue
-        dq = producers[q.input[0]]
+    for dq, q in pairs:
         edge = {"input": dq.input[0], "intermediate": q.input[0], "output": q.output[0]}
         try:
             edge.update(inspect_edge(dq, q, constants, tensors))
         except ValueError as error:
             edge["unsupported"] = str(error)
         edges.append(edge)
-    if not edges:
-        raise ValueError("no direct top-level DequantizeLinear -> QuantizeLinear edge")
     status = "equivalent"
     if any(not e.get("equivalent") for e in edges):
         status = "mismatch"
