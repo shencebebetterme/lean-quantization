@@ -2,8 +2,9 @@ import Quantization.Half
 
 /-!
 First-index ArgMax on a nonempty row of quantized scores. All comparisons are
-between integer output codes, as when the output scale is shared and positive.
-With per-channel output scales, the result describes ArgMax *on the codes* only.
+between integer output codes. A shared positive scale and shared zero point
+preserve this ranking for reconstructed real scores. For other parameters
+the result describes ArgMax *on the codes* only.
 -/
 
 namespace Quantization.ArgMax

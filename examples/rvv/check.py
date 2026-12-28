@@ -26,6 +26,9 @@ CASES = (
     ((1 << 31) - 1, 62, 127, -1),    # largest legal shift
 )
 VLENS = (128, 256, 512)
+# A legal alternative to retaining the old contents of agnostic lanes.
+FILL_ONES = ",rvv_ma_all_1s=true,rvv_ta_all_1s=true"
+CONFIGS = ("", FILL_ONES)
 INPUTS = range(-128, 128)
 COLUMNS = ("x", "onnx", "tosa", "corrected", "rvv_rne", "rvv_rnu")
 OUTPUTS = ("rvv_rne", "rvv_rnu", "corrected")
@@ -72,10 +75,10 @@ def lean_table(params):
     return rows, flags
 
 
-def assemble(tmp, params):
+def assemble(tmp, params, source=HERE / "rescale.s"):
     (tmp / "case.bin").write_bytes(struct.pack("<4q256b", *params, *INPUTS))
     run(["riscv64-linux-gnu-as", "-march=rv64gcv", "-mabi=lp64d",
-         HERE / "rescale.s", "-o", "test.o"], cwd=tmp)
+         source, "-o", "test.o"], cwd=tmp)
     run(["riscv64-linux-gnu-ld", "-static", "test.o", "-o", "probe"], cwd=tmp)
 
 
@@ -92,6 +95,30 @@ def compare(raw, rows, flags, case):
             raise ValueError(f"{case} {name}: vxsat={flag}, expected {int(flags[j])}")
 
 
+def negative_control(tmp, qemu):
+    """Show that the strict run is sensitive to the mask policy."""
+    src = (HERE / "rescale.s").read_text()
+    policy = "e64, m8, ta, mu"
+    if src.count(policy) != 1:
+        raise ValueError("expected one mask-undisturbed 64-bit stage")
+    broken = tmp / "agnostic.s"
+    broken.write_text(src.replace(policy, "e64, m8, ta, ma"))
+    assemble(tmp, CASES[0], broken)
+    cpu = f"rv64,v=true,vlen=128,elen=64,vext_spec=v1.0{FILL_ONES}"
+    raw = run([qemu, "-cpu", cpu, "./probe"], cwd=tmp)
+    # x = 0 is in the body but is masked off for the decrement. Filling that
+    # element with ones changes the subsequent unmasked output to -1.
+    if len(raw) != 3 * 257:
+        raise ValueError("wrong negative-control reply length")
+    start = OUTPUTS.index("corrected") * 257
+    flag, *actual = struct.unpack_from("<B256b", raw, start)
+    expected = [round(x / 2) if x % 4 == 1 else -1 for x in INPUTS]
+    wrong = sum(out != round(x / 2) for x, out in zip(INPUTS, actual))
+    if flag or actual != expected or wrong != 191:
+        raise ValueError("mask-agnostic negative control failed to expose clobbered lanes")
+    print(f"Negative control: mu to ma changes {wrong} of 256 bytes, including x=0 from 0 to -1")
+
+
 def main():
     qemu = shutil.which("qemu-riscv64") or shutil.which("qemu-riscv64-static")
     if not qemu or not all(shutil.which("riscv64-linux-gnu-" + t) for t in ("as", "ld")):
@@ -106,13 +133,15 @@ def main():
             assemble(tmp, params)
             for vlen in VLENS:
                 cpu = f"rv64,v=true,vlen={vlen},elen=64,vext_spec=v1.0"
-                raw = run([qemu, "-cpu", cpu, "./probe"], cwd=tmp)
-                compare(raw, rows, flags, (params, vlen))
+                for flags_mode in CONFIGS:
+                    raw = run([qemu, "-cpu", cpu + flags_mode, "./probe"], cwd=tmp)
+                    compare(raw, rows, flags, (params, vlen, flags_mode or "default"))
             delta = sum(r[1] != r[2] for r in rows)
             sticky = "/".join(str(int(flag)) for flag in flags)
             print(f"{params}  RNE vs RNU: {delta}/256, residual after correction: 0,"
                   f" vxsat (RNE/RNU/repaired): {sticky}")
-    runs = len(CASES) * len(VLENS) * len(OUTPUTS)
+        negative_control(tmp, qemu)
+    runs = len(CASES) * len(VLENS) * len(OUTPUTS) * len(CONFIGS)
     print(f"PASS  {runs * len(INPUTS):,} lane results, {runs} sticky vxsat flags")
 
 

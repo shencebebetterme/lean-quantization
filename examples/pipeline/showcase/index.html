@@ -484,7 +484,7 @@ function flags(){
     <div class="rules"><b>${t('这里从 vxsat = 0 出发','Initial vxsat = 0')}</b><p>${t('每个格子单独测试一次。向量连续执行时，这个标志一旦置位就会保持，直到显式清除。','Each tile starts a fresh test. Across a vector stream this flag stays set until explicitly cleared.')}</p></div></section>
     <section><h2>${t('先舍入，再加零点并饱和','Round, add the offset, then saturate')}</h2><div id="result" aria-live="polite" class="stack"></div></section>`;
   updateFlags(state.fx);
-  refs(t('Lean 证明修正会保留 RNE 的输出和粘滞饱和标志。QEMU 探针在三种向量长度上复核了 20,736 个结果和 81 个标志。未使用实体芯片。','Lean proves that repair preserves RNE values and the sticky flag. QEMU checked 20,736 lane results and 81 flags at three vector lengths. No physical chip was measured.'),
+  refs(t('Lean 证明修正会保留 RNE 的输出和粘滞饱和标志。QEMU 探针在三种向量长度、两种掩码执行方式下复核了 41,472 个结果和 162 个标志。未使用实体芯片。','Lean proves that repair preserves RNE values and the sticky flag. QEMU checked 41,472 results and 162 flags at three vector lengths under two execution policies. No physical chip was measured.'),
     'Quantization/RvvPipeline.lean','repair_preserves_flag', 'lake build\n.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127',
     'examples/rvv/README.md',t('指令实验','Instruction probe'),1);
 }

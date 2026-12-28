@@ -4,6 +4,8 @@
 
 把 ONNX 的有符号 int8 反量化、再量化替换为 TOSA 单次舍入的 RESCALE 时，编译器需要检查舍入差异。取输入与输出尺度之比为 1/2，两个零点都为 0。**256 个输入中有 64 个会改变，宽位修正后是 0 个**。Lean 内核验证了这个计数和修正定理。这里的 25% 衡量不同输入编码的比例，不能直接推断推理精度变化。
 
+![半尺度舍入在 −3 和 1 处产生差异。输入分数 ［1, 2］ 的获胜下标由 1 变成 0，修正后回到 1。](docs/rounding-and-argmax.svg)
+
 [下游 ArgMax 实验](examples/argmax/README.md)把舍入差异追到最终决策。输入 `[1, 2]` 在 ONNX 中得到 `[0, 1]`，直接 TOSA 得到 `[1, 1]`。并列时取第一项，胜出下标从 1 变成 0。全部 65,536 个有序输入对中恰好 191 对改变决策。Lean 证明了完整反例集合，ONNX Runtime 和 Arm TOSA 模型逐对核对，修正后全部一致。
 
 [跨库实验](examples/pipeline/README.md)从一个 Safetensors 文件出发，沿两次 Arrow 切片和 StableHLO 转置、重排找到原始字节。Lean 证明修正后的 RVV 数据路径与参考计算一致。复现需要另外三个私有仓库，常规构建独立运行。
@@ -63,7 +65,9 @@ lake env lean "$demo/target/Proof.lean"
 
 可选的 `./scripts/check-backends.sh` 会生成 13 个 ONNX 图及各自的直接和修正 TOSA 图，逐项与 ONNX ReferenceEvaluator、ONNX Runtime CPU（优化开关各一次）及 TOSA 参考模型核对。5,376 个值均与对应 Lean 模型一致。刻意选择的用例中两个标准之间有 572 个差异，实际运行修正后的 TOSA FlatBuffer 时差异为零。
 
-[RVV 探针](examples/rvv/README.md)展示仅对比字节会漏掉的情况。`.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127` 返回 1，虽然 256 个输出字节全部相同，但输入 127 时只有 RNU 会置位 `vxsat`。QEMU 实测覆盖三种向量长度、20,736 个有符号结果和 81 个饱和标志。
+[RVV 探针](examples/rvv/README.md)展示仅对比字节会漏掉的情况。`.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127` 返回 1，虽然 256 个输出字节全部相同，但输入 127 时只有 RNU 会置位 `vxsat`。QEMU 用两种策略检查了三种向量长度、41,472 个有符号结果和 162 个饱和标志。
+
+[掩码策略定理](Quantization/MaskPolicy.lean)解释了为什么修正时必须保留掩码未选中的向量元素。下一条指令会读取它们。如果把 `mu` 改成 `ma`，规范允许写入全 1。取输入等于输入零点，任何合法参数都可能产生错误的输出字节或饱和标志。回归测试在临时副本中改回这个错误选项，确认能够检出。
 
 ### 证据边界
 

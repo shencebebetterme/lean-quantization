@@ -1,14 +1,18 @@
 # lean-quantization
 
-[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
+[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md)
 
 **Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A corrected [TOSA graph](examples/tosa/half.mlir) restores all 256 outputs using a two-bit test on the original input. Lean proves the count and the arithmetic of the repair. The Arm reference model checks the serialized graph.
+
+![Half-scale rounding differs at −3 and 1. The pair (1, 2) changes the winner from index 1 to index 0, then correction restores index 1.](docs/rounding-and-argmax.svg)
 
 | Input | ONNX nearest even | TOSA single round | With correction |
 |---:|---:|---:|---:|
 | −3 | −2 | −1 | −2 |
 | −1 | 0 | 0 | 0 |
+| 0 | 0 | 0 | 0 |
 | 1 | 0 | 1 | 0 |
+| 2 | 1 | 1 | 1 |
 | 3 | 2 | 2 | 2 |
 | 5 | 2 | 3 | 2 |
 
@@ -65,7 +69,7 @@ All four return 2 for invalid arguments or profiles. A legal profile has a posit
 
 - **[Check a real ONNX model](docs/ONNX.md).** Extract direct opset 23 DQ→Q edges with exact binary32 intermediates and scalar or last-axis scales. Emit per-channel Lean proofs and replay them locally. In the six-channel example the direct lowering changes 171 of 1,536 values.
 - **[Emit a corrected TOSA graph](examples/tosa/README.md).** The converter selects a direct rescale where safe. With `--fit` it can also retune individual channels. Otherwise it emits a nine-operation integer graph with a per-channel input mask, a validated FlatBuffer, MLIR, and a [Lean proof for the arithmetic](examples/tosa/Half.lean).
-- **[Try the RVV probe](examples/rvv/README.md).** Run `.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127`. Every output byte agrees, yet this command returns 1. Only RNU sets the sticky saturation flag at input 127. The optional QEMU test checks 20,736 signed results and 81 sticky flags across three vector lengths.
+- **[Try the RVV probe](examples/rvv/README.md).** Run `.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127`. Every output byte agrees, yet this command returns 1. Only RNU sets the sticky saturation flag at input 127. Two QEMU policies cover 41,472 signed results and 162 sticky flags across three vector lengths. A negative control exposes a masked-write error that a default run can miss.
 
 ## What the proofs buy
 
@@ -103,6 +107,7 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 | [`evenTie_mask`, `roundoff_eq`](Quantization/Rvv.lean) | Derive the mask and relate RVV guard, sticky and retained bits to RNU and RNE |
 | [`Params.repaired_eq`, `Params.rvv_rne`, `Params.rvv_rnu`](Quantization/Rescale.lean) | Restore the ONNX result or choose the RVV mode for the intended semantics |
 | [`Params.accept_iff`, `Params.first_witness`, `Params.map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
+| [`RvvPipeline.policy_safe_iff`, `ma_witness`](Quantization/MaskPolicy.lean) | Prove the mask policy needed when an unmasked instruction consumes the result of a masked correction |
 | [`ArgMax.changes_iff`, `ArgMax.robust_iff`, `ArgMax.repair_preserves`](Quantization/ArgMax.lean) | Decide whether a one-unit discrepancy can change an integer ArgMax and prove the repair preserves its winner |
 | [`Fit.solve_iff`, `Fit.candidate_none_iff`](Quantization/Fit.lean) | Find every feasible positive multiplier and shift, or prove that no such pair works |
 | [`MaskPlan.detects_tie`, `MaskPlan.lower_eq`](Quantization/MaskPlan.lean) | Use at most nine input bits to repair a TOSA graph without exposing the 64-bit product |

@@ -14,6 +14,8 @@ open Lean
 #print axioms Quantization.RvvPipeline.repair_preserves_flag
 #print axioms Quantization.RvvPipeline.accept_iff
 #print axioms Quantization.RvvPipeline.flagCase_verdict
+#print axioms Quantization.RvvPipeline.ma_witness
+#print axioms Quantization.RvvPipeline.policy_safe_iff
 
 -- Scan the imported project modules, including private declarations and
 -- dependencies of definitions. Unused *public* axioms must fail the scan too.

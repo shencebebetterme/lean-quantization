@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="310" viewBox="0 0 1000 310" role="img" aria-labelledby="title desc">
+<title id="title">One rounding decision changes the winning class</title>
+<desc id="desc">For [1, 2] at a scale of one half, ONNX selects index 1. TOSA selects 0, then correction restores 1.</desc>
+<rect x="0" y="0" width="1000" height="310" rx="16" fill="#F4F7F6"/>
+<text x="32" y="37" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700" fill="#065E52" text-anchor="start">ROUNDING   /   INT8 × ½</text>
+<text x="32" y="70" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" font-weight="700" fill="#112F32" text-anchor="start">Where the codes diverge</text>
+<path d="M491 28 L491 282" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<path d="M64 228 L452 228" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<text x="43" y="233" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#456366" text-anchor="middle">-2</text>
+<path d="M64 196 L452 196" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<text x="43" y="201" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#456366" text-anchor="middle">-1</text>
+<path d="M64 164 L452 164" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<text x="43" y="169" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#456366" text-anchor="middle">0</text>
+<path d="M64 132 L452 132" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<text x="43" y="137" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#456366" text-anchor="middle">1</text>
+<path d="M64 100 L452 100" stroke="#D0DEDA" stroke-width="1" fill="none"/>
+<text x="43" y="105" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#456366" text-anchor="middle">2</text>
+<rect x="61" y="87" width="34" height="158" rx="8" fill="#FFE2CF"/>
+<path d="M78 228 L78 196" stroke="#DA5B2D" stroke-width="2" fill="none"/>
+<circle cx="78" cy="228" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M78 189 l7 7 -7 7 -7 -7z"/>
+<text x="78" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">-3</text>
+<circle cx="131" cy="196" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M145 189 l7 7 -7 7 -7 -7z"/>
+<text x="138" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">-2</text>
+<circle cx="191" cy="164" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M205 157 l7 7 -7 7 -7 -7z"/>
+<text x="198" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">-1</text>
+<circle cx="251" cy="164" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M265 157 l7 7 -7 7 -7 -7z"/>
+<text x="258" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">0</text>
+<rect x="301" y="87" width="34" height="158" rx="8" fill="#FFE2CF"/>
+<path d="M318 164 L318 132" stroke="#DA5B2D" stroke-width="2" fill="none"/>
+<circle cx="318" cy="164" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M318 125 l7 7 -7 7 -7 -7z"/>
+<text x="318" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">1</text>
+<circle cx="371" cy="132" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M385 125 l7 7 -7 7 -7 -7z"/>
+<text x="378" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">2</text>
+<circle cx="431" cy="100" r="6.2" fill="#047462"/>
+<path fill="#DA5B2D" d="M445 93 l7 7 -7 7 -7 -7z"/>
+<text x="438" y="265" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="500" fill="#456366" text-anchor="middle">3</text>
+<text x="462" y="265" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="500" fill="#456366" text-anchor="end">x</text>
+<circle cx="40" cy="287" r="6.2" fill="#047462"/>
+<text x="55" y="292" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#065E52" text-anchor="start">ONNX · ties to even</text>
+<path fill="#DA5B2D" d="M255 280 l7 7 -7 7 -7 -7z"/>
+<text x="270" y="292" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#AD3914" text-anchor="start">TOSA · single round</text>
+<text x="524" y="37" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="700" fill="#065E52" text-anchor="start">FIRST-INDEX ARGMAX</text>
+<text x="524" y="70" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" font-weight="700" fill="#112F32" text-anchor="start">Who wins for [1, 2]?</text>
+<rect x="524" y="87" width="443" height="43" rx="7" fill="#FFFFFF"/>
+<text x="540" y="115" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="650" fill="#112F32" text-anchor="start">ONNX</text>
+<text x="750" y="116" font-family="DejaVu Sans Mono,monospace" font-size="19" font-weight="600" fill="#112F32" text-anchor="middle">[0, 1]</text>
+<text x="948" y="115" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="650" fill="#112F32" text-anchor="end">index 1</text>
+<rect x="524" y="139" width="443" height="43" rx="7" fill="#FFE2CF"/>
+<text x="540" y="167" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="650" fill="#AD3914" text-anchor="start">Direct TOSA</text>
+<text x="750" y="168" font-family="DejaVu Sans Mono,monospace" font-size="19" font-weight="600" fill="#AD3914" text-anchor="middle">[1, 1]</text>
+<text x="948" y="167" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="650" fill="#AD3914" text-anchor="end">index 0</text>
+<rect x="524" y="191" width="443" height="43" rx="7" fill="#D9F2E9"/>
+<text x="540" y="219" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="650" fill="#065E52" text-anchor="start">Corrected</text>
+<text x="750" y="220" font-family="DejaVu Sans Mono,monospace" font-size="19" font-weight="600" fill="#065E52" text-anchor="middle">[0, 1]</text>
+<text x="948" y="219" font-family="DejaVu Sans,Arial,sans-serif" font-size="17" font-weight="650" fill="#065E52" text-anchor="end">index 1</text>
+<text x="524" y="266" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#112F32" text-anchor="start">191 of 65,536 ordered pairs change winners.</text>
+<text x="524" y="290" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="600" fill="#047462" text-anchor="start">All winners match after correction.</text>
+</svg>

@@ -41,7 +41,9 @@ chunk:
     bgtu    t3, t4, 1f
     mv      t4, t3
 1:
-    vsetvli t0, t4, e64, m8, ta, ma
+    # The masked decrement feeds an unmasked add. Preserve inactive body
+    # elements of v16. Tail elements are never read in this chunk.
+    vsetvli t0, t4, e64, m8, ta, mu
     vle8.v  v4, (t1)
     vsext.vf8 v8, v4
     vsub.vx v8, v8, s2

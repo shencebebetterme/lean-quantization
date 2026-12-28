@@ -34,9 +34,18 @@ python3 examples/rvv/check.py
 | Vector length | 128, 256 and 512 bits |
 | Legal profiles | 9 including shifts 9 and 62, both clipping endpoints, and the flag example |
 | Paths | RNE, RNU, RNU with a masked decrement before narrowing |
-| Observations | 20,736 signed results and 81 sticky flags |
+| Emulator choices | Default and explicit all-ones writes to agnostic mask and tail lanes |
+| Observations | 41,472 signed results and 162 sticky flags, excluding the negative control |
 
 The loop uses the actual `vl` and caps the requested length at 29 to exercise short tails at larger vector lengths. It sign-extends the byte, subtracts the input zero point, multiplies at SEW=64, and uses `vssra.vx` with the selected `vxrm`. In the third pass it detects a tie with an even lower neighbor using the product's low `s+1` bits. The masked addition subtracts one only there. After the output offset, three `vnclip.wi` instructions with shift zero narrow 64→32→16→8. Each pass clears `vxsat` once at the start. See the [RISC-V V specification](https://docs.riscv.org/reference/isa/unpriv/v-st-ext) for fixed-point rounding and narrowing.
+
+## Why one mask bit matters
+
+In the corrected path `vadd.vi v16, v16, -1, v0.t` decrements only selected ties. The **next unmasked add reads every body element** of `v16`. At `e64, m8` this requires the mask-undisturbed policy `mu`. Under `ma`, the [RVV mask policy](https://github.com/riscvarchive/riscv-v-spec/blob/master/v-spec.adoc#sec-agnostic) allows each inactive element to be retained or filled with ones. An all-ones 64-bit word is −1. The tail can be agnostic because these operations use the same active length and never consume the tail.
+
+This mistake is easy to miss when an emulator leaves agnostic elements untouched. The probe also sets `rvv_ma_all_1s=true,rvv_ta_all_1s=true`. It includes a negative control that assembles a temporary copy with only `mu` changed to `ma`. For the half-scale profile at VLEN 128 the forced-fill run then changes 191 of 256 corrected **lane values**. At input zero, the mask is false and −1 replaces the required zero. This count concerns a deliberately broken program and a particular emulator choice. The [ArgMax experiment](../argmax/README.md) counts a different phenomenon on a different domain.
+
+[MaskPolicy.lean](../../Quantization/MaskPolicy.lean) proves more than this example. For **every legal profile**, input `x = input_zp` makes the product zero, disabling the decrement. A permitted all-ones write changes the wide result after bias from `output_zp` to `output_zp − 1`. At `output_zp = −128` only the saturation event changes. The theorem `policy_safe_iff` shows that guaranteeing both observations for every allowed body write in this sequence requires and suffices to use `mu`.
 
 ## What the proofs cover
 
@@ -44,4 +53,4 @@ In [RvvPipeline.lean](../../Quantization/RvvPipeline.lean), `lane_eq` relates a 
 
 `run_append` covers changing chunk boundaries. `repair_preserves_flag` proves equality for any finite list on the repaired path. `accept_iff` proves the flag-aware check and `flagCase_verdict` proves the two verdicts above.
 
-The Lean model starts at active input lanes. Its claim includes result bytes and the sticky saturation flag. A caller remains responsible for restoring `vxrm` if required. Instruction decoding, loads, stores, mask scheduling, the assembler and QEMU are outside the proof. The probe supplies execution evidence for these cases. It gives no timing or silicon measurements.
+The Lean model starts at active input lanes. Its claim includes result bytes and the sticky saturation flag. A caller remains responsible for restoring `vxrm` if required. Instruction decoding, loads, stores, instruction scheduling, the assembler and QEMU are outside the proof. The probe supplies execution evidence for these cases. It gives no timing or silicon measurements.
