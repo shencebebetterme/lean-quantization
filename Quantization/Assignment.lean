@@ -76,13 +76,13 @@ def Optimal (m : Nat) (c : Cost) (p : Nat → Nat) : Prop :=
 
 variable {c : Cost} {u v : Nat → Int}
 
-private theorem sum_add (xs : List Nat) (f g : Nat → Int) :
+theorem sum_map_add {α : Type} (xs : List α) (f g : α → Int) :
     (xs.map fun i => f i + g i).sum = (xs.map f).sum + (xs.map g).sum := by
   induction xs with
   | nil => rfl
   | cons i xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
 
-private theorem sum_le (xs : List Nat) (f g : Nat → Int)
+theorem sum_map_le {α : Type} (xs : List α) (f g : α → Int)
     (h : ∀ i, i ∈ xs → f i ≤ g i) : (xs.map f).sum ≤ (xs.map g).sum := by
   induction xs with
   | nil => exact Int.le_refl _
@@ -92,14 +92,14 @@ private theorem sum_le (xs : List Nat) (f g : Nat → Int)
 
 theorem Permutation.dual_eq (hp : Permutation m p) (u v : Nat → Int) :
     dual m u v = ((List.range m).map fun i => u i + v (p i)).sum := by
-  rw [dual, ← Linear.sum_perm (hp.map v), List.map_map, ← sum_add]
+  rw [dual, ← Linear.sum_perm (hp.map v), List.map_map, ← sum_map_add]
   rfl
 
 /-- Every dual-feasible pair bounds every permitted matching, including `id`. -/
 theorem Feasible.lower_bound (h : Feasible m c u v) (hq : Permutation m q) :
     dual m u v ≤ total m c q := by
   rw [hq.dual_eq, total]
-  exact sum_le _ _ _ fun i hi =>
+  exact sum_map_le _ _ _ fun i hi =>
     h i (List.mem_range.mp hi) _ (hq.lt (List.mem_range.mp hi))
 
 theorem Tight.attained (h : Tight m c p u v) (hp : Permutation m p) :
@@ -190,17 +190,25 @@ private theorem scan_eq (w : ByteArray) (a b limit width acc : Nat) (ha : acc �
       simp only [needsCorrection_iff]
       split <;> omega
 
-def edge (w : ByteArray) (n i j : Nat) : Nat :=
-  scan w (2*i*n) ((2*j+1)*n) n n 0
+/-- Exact count for two arbitrary rows, used also by general matchings. -/
+def pairEdge (w : ByteArray) (n x y : Nat) : Nat :=
+  scan w (x*n) (y*n) n n 0
+
+theorem pairEdge_eq (w : ByteArray) (n : Nat) : pairEdge w n = pairCost w n := by
+  funext x y
+  rw [pairEdge, scan_eq _ _ _ _ _ _ (Nat.zero_le _), Nat.zero_add]
+  apply Nat.min_eq_right
+  change pairCost w n x y ≤ n
+  unfold pairCost
+  simpa only [List.length_range] using List.countP_le_length (l := List.range n)
+    (p := fun t => decide (128 < (weight w n x t + weight w n y t).natAbs))
+
+def edge (w : ByteArray) (n i j : Nat) : Nat := pairEdge w n (2*i) (2*j+1)
 
 theorem edge_eq (w : ByteArray) (n : Nat) : edge w n = corrections w n := by
   funext i j
-  rw [edge, scan_eq _ _ _ _ _ _ (Nat.zero_le _), Nat.zero_add]
-  apply Nat.min_eq_right
-  change corrections w n i j ≤ n
-  unfold corrections pairCost
-  simpa only [List.length_range] using List.countP_le_length (l := List.range n)
-    (p := fun t => decide (128 < (weight w n (2*i) t + weight w n (2*j+1) t).natAbs))
+  rw [edge, pairEdge_eq]
+  rfl
 
 private def covers (w : ByteArray) (n i j : Nat) (z : Int) : Bool :=
   let limit := z.toNat
