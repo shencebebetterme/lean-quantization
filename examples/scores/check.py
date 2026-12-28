@@ -1,6 +1,9 @@
 """Offline boundary, mutation and multi-block replay tests. No model download."""
 
+import json
+import os
 from pathlib import Path
+import random
 import struct
 import subprocess
 import tempfile
@@ -39,6 +42,35 @@ class ReplayTest(unittest.TestCase):
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", replay.HERE / "Edges.lean"],
                        check=True, cwd=replay.ROOT)
         cls.files = fixture()
+
+    def test_sample(self):
+        saved = json.loads((replay.HERE / "sample.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["ids"], [1, 3, 93, 138])
+        files = {k: bytes.fromhex("".join(saved["hex"][k])) for k in FILES}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for name, data in files.items():
+                (path / name).write_bytes(data)
+            records = replay.rows(replay.read_inputs(path, 77), 77)
+            self.assertEqual([r[2:] for r in records],
+                             [(11, 11, 11), (12, 11, 11), (32, 67, 32), (34, 63, 17)])
+            # The four-row proof uses local positions 0..3.
+            summary = dict(rows=4, recodeCorrect=2, rawCorrect=2,
+                           changes=[1, 2, 3], regressions=[2], improvements=[1], wrongSwitches=[3])
+            replay.prove(path, files, 77, records, summary)
+
+    def test_snapshot(self):
+        reference = json.loads((replay.HERE / "banking77.json").read_text(encoding="utf-8"))
+        self.assertTrue(replay.banking77(reference, True))
+        for key in FILES:
+            altered = dict(reference, sha256={**reference["sha256"], key: "0"*64})
+            with self.assertRaisesRegex(ValueError, "snapshot mismatch"):
+                replay.banking77(altered, True)
+            if key.endswith(".scores.bin"):
+                self.assertFalse(replay.banking77(altered, False))
+            else:
+                with self.assertRaisesRegex(ValueError, "snapshot mismatch"):
+                    replay.banking77(altered, False)
 
     def test_shapes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -103,6 +135,37 @@ class ReplayTest(unittest.TestCase):
                 src.write_text(replay.source(3, record, replay.summarize(0, record)), encoding="utf-8")
                 with self.assertRaisesRegex(ValueError, r"(?s)decide.*verify 3 0 block0.*is false"):
                     replay.run(tmp, "lean", f"--root={tmp}", src)
+
+
+    @unittest.skipUnless(os.environ.get("SCORE_STRESS") == "1", "set SCORE_STRESS=1 for 3080 rows")
+    def test_dense(self):
+        # Every prediction differs. Nonpositive scores cover a wide range of
+        # exponents and include later ties between oppositely signed zeros.
+        rng = random.Random(219)
+        files = {}
+        for shift, key in enumerate(("recode", "raw")):
+            scores, predictions = bytearray(), bytearray()
+            sign = 1 << 63
+            for i in range(3080):
+                j = (i + shift) % 77
+                row = [sign | rng.randrange(2, 0x7ff0000000000000) for _ in range(77)]
+                row[j] = sign + 1
+                if i % 7 == 0 and j < 76:
+                    row[j+1] = row[j]
+                if i % 11 == 0:
+                    row[j] = sign
+                    if j < 76:
+                        row[j+1] = 0
+                predictions.append(j)
+                scores.extend(struct.pack("<77Q", *row))
+            files[f"{key}.pred.bin"] = bytes(predictions)
+            files[f"{key}.scores.bin"] = bytes(scores)
+        files["labels.bin"] = bytes((i + i % 3) % 77 for i in range(3080))
+        records = replay.rows(files, 77)
+        result = replay.summarize(0, records)
+        self.assertEqual(result["changes"], list(range(3080)))
+        with tempfile.TemporaryDirectory() as tmp:
+            replay.prove(Path(tmp), files, 77, records, result)
 
 
 if __name__ == "__main__":

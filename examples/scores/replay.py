@@ -64,6 +64,15 @@ def snapshot(classes, files, summary):
             "sha256": {k: hashlib.sha256(data).hexdigest() for k, data in files.items()}}
 
 
+def sample(files):
+    ids = [1, 3, 93, 138]
+    extracted = {}
+    for name in FILES:
+        size = 77 * 8 if name.endswith(".scores.bin") else 1
+        extracted[name] = [files[name][i*size:(i+1)*size].hex() for i in ids]
+    return {"ids": ids, "hex": extracted}
+
+
 def banking77(current, exact_bytes):
     expected = json.loads((HERE / "banking77.json").read_text(encoding="utf-8"))
     if current["classes"] != expected["classes"] or current["summary"] != expected["summary"]:
@@ -196,6 +205,9 @@ def main():
     result = snapshot(args.classes, files, summary)
     if args.banking77 or args.exact_bytes:
         result["banking77AllBytesMatch"] = banking77(result, args.exact_bytes)
+        if result["banking77AllBytesMatch"]:
+            if sample(files) != json.loads((HERE / "sample.json").read_text(encoding="utf-8")):
+                raise ValueError("the four checked-in sample rows differ from the full run")
     if args.keep and args.keep.exists():
         raise ValueError(f"--keep requires a new path, already exists: {args.keep}")
     subprocess.run(["lake", "--wfail", "build", "Quantization.ScoreCohort"],
