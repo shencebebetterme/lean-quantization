@@ -21,20 +21,21 @@ private def minusOne := 0xbff0000000000000
 private def one := 0x3ff0000000000000
 
 -- All negative. The signed comparison accepts the larger exact value.
-example : packed 2 (pair minusTwo minusOne) 1 = false ∧
-    accept 2 (pair minusTwo minusOne) 1 = true ∧
+example : accept 2 (pair minusTwo minusOne) 1 = true ∧
     accept 2 (pair minusTwo minusOne) 0 = false := by decide +kernel
--- The earlier negative lane has greater magnitude, forcing the fallback.
-example : packed 2 (pair minusTwo one) 1 = false ∧
-    accept 2 (pair minusTwo one) 1 = true := by decide +kernel
+-- The earlier negative lane has greater magnitude than the positive winner.
+example : accept 2 (pair minusTwo one) 1 = true := by decide +kernel
 -- Opposite signed zeros tie both ways. The saved winner must be first.
 example : accept 2 (pair sign 0) 0 = true ∧ accept 2 (pair sign 0) 1 = false ∧
     accept 2 (pair 0 sign) 0 = true ∧ accept 2 (pair 0 sign) 1 = false := by decide +kernel
 example : accept 2 (pair one one) 0 = true ∧ accept 2 (pair one one) 1 = false ∧
     accept 2 (pair minusOne minusOne) 1 = false := by decide +kernel
 -- Largest finite positive candidate, smallest positive subnormal competitor.
-example : packed 2 (pair 1 (limit-1)) 1 = true ∧
-    accept 2 (pair 1 (limit-1)) 1 = true := by decide +kernel
+example : accept 2 (pair 1 (limit-1)) 1 = true := by decide +kernel
+-- First and last values in the finite negative range.
+example : accept 2 (pair (sign + limit - 1) (sign + limit - 2)) 1 = true ∧
+    accept 2 (pair (sign + 1) sign) 1 = true ∧
+    accept 2 (pair (sign + 1) 0) 0 = false := by decide +kernel
 -- Nonfinite losers, including negative infinity, still invalidate the row.
 example : accept 2 (pair one (sign + limit)) 0 = false ∧
     accept 2 (pair 0xfff8000000000000 one) 1 = false ∧

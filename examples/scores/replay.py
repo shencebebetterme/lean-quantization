@@ -102,6 +102,8 @@ def summary_term(summary):
 
 
 def source(classes, records, summary):
+    # Literals are proof inputs only. Skip native code generation so a long
+    # list of changes cannot overflow the compiler's recursive traversal.
     lines = ["import Quantization.ScoreCohort", "open Quantization.Score", "namespace ScoreReplay",
              "set_option maxHeartbeats 4000000", "set_option maxRecDepth 4096"]
     blocks, proofs = [], []
@@ -112,7 +114,7 @@ def source(classes, records, summary):
         target = summary_term(summarize(start, part))
         blocks.append(f"block{start}")
         proofs.append(f"checked{start}")
-        lines.extend([f"\ndef block{start} : List Row := {term}",
+        lines.extend([f"\nnoncomputable def block{start} : List Row := {term}",
                       f"theorem checked{start} : Checked {classes} {start} block{start} {target} :=",
                       "  verify_iff.mp (by decide +kernel)"])
     n = classes - 1
@@ -120,8 +122,8 @@ def source(classes, records, summary):
     eqs += [f"s.{k}.length = {len(summary[k])}" for k in LISTS]
     equalities = " ∧\n    ".join(eqs)
     lines.append(f"""
-def items := {concat(blocks, "List.append")}
-def result : Summary := {summary_term(summary)}
+noncomputable def items := {concat(blocks, "List.append")}
+noncomputable def result : Summary := {summary_term(summary)}
 
 theorem checked : Checked {classes} 0 items result :=
   {concat(proofs, "Checked.append")}
