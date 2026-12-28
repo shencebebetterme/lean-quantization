@@ -2,7 +2,7 @@
 
 [English](SIGNED.md) · [全部分数](evidence/signed/logits.csv) · [分类对照](evidence/signed/decisions.json) · [权重统计、延迟与摘要](evidence/signed/capture.json) · [真实矩阵块](evidence/signed/tile.json)
 
-如果后端能够正确执行 U8×U8，优先考虑[标准 U8 导出](README.zh-CN.md)。若后端需要有符号权重，下面七份导出都保持原有逐通道尺度，只用标准 ONNX 算子。所有相邻权重对均通过 U8×S8 饱和检查。**其中四种策略仍然会改判**，原因是它们丢弃了部分权重修正量。
+如果后端能够正确执行 U8×U8，优先考虑[标准 U8 导出](README.zh-CN.md)。若后端需要有符号权重，下面七份导出都保持原有逐通道尺度，只用标准 ONNX 算子。检查沿 K 轴相邻的 (0,1)、(2,3) 等权重对。后端若改变配对顺序，需要重新判定。**其中四种策略仍然会改判**，原因是它们丢弃了部分权重修正量。
 
 ## 代价与效果
 
@@ -38,6 +38,12 @@
 
 [tile.py](tile.py) 截取真实的 16 列，交替重复两条激活行各 8 次，核对两个布局的全部 512 个整数输出。原生 VNNI 上两种布局结果相同。QEMU Haswell-v2 上的原版 ORT 复现了表中差异。程序还从执行日志确认进入了包含 U8×S8 AVX2 矩阵乘指令片段的代码块。
 
+### 检查全部受影响的列
+
+[gathers.py](gathers.py) 把每个矩阵块中保留的 K 行排回原顺序，将补零移到末尾。它检查非零系数及其索引，并生成[全部 32 列的核验证据](evidence/signed/gathers.json)。对每一列，Lean 证明补零隔离后任意 U8 行和零点均保持精确结果，同时为未经检查的布局逐个核验反例。两种布局的带索引系数完全相同。
+
+使用精确参考图的激活时，**32 列中的 17 列**能在真实非填充位置找到反例，证书按 ID 和词元顺序选第一个。其余 15 列使用全部为 255 的合成行，零点为 0。在全部位置共发现 669,175 次潜在配对饱和，非填充位置占 261,250 次。这里固定了参考图的激活。真正运行未经检查的图时，早期误差可能改变后续激活。Python 负责确定受影响的列和计数，内核检查给定布局与具体反例。
+
 ## 复现与核验
 
 按[主案例](README.zh-CN.md)安装环境。回放和离线测试无需模型。实测前先执行 `run.py prepare` 或 `run.py all`。仅导出图可用 `signed.py prepare`。`measure` 包含导出，同时打开 12 个 ORT 会话。导出默认保存在 `.work/distilbert/run/repair`。
@@ -48,6 +54,7 @@ python examples/distilbert/signed.py replay
 python examples/distilbert/signed.py measure
 python examples/distilbert/signed.py verify
 python examples/distilbert/tile.py --qemu qemu-x86_64 --exec-trace
+python examples/distilbert/gathers.py
 ```
 
 计时可用 `taskset -c` 绑定同一 NUMA 节点上的四个可用物理核心。矩阵块对照需要原生宽位计算主机和[已测 QEMU](DEPLOY.zh-CN.md)。可选的入口追踪需要 GNU grep。仅在本机运行可省去两个 QEMU 选项。证明命令可加 `--nanoda` 做独立内核验证。

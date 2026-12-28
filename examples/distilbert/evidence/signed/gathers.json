@@ -1,0 +1,614 @@
+{
+  "columns": 32,
+  "compact_sha256": "35c193a99387267a03579185ecd0220903c646ffc9dbfe369204acb118a7ff2a",
+  "diagnostic_sha256": "df4b5ca1377c37fc2d92c7431d1f069568f07ab83bec8f6bbea628c051d16325",
+  "nonpadding": 261250,
+  "observed": 17,
+  "potential": 669175,
+  "proof": {
+    "independent": {
+      "declarations": 2926,
+      "root": "SST2.Compact.Gather.checked"
+    },
+    "proof_sha256": "0c9f42a748fbced637f869219f6b23f6bb529ba8f4e189cb754f527871e3795e",
+    "root": "SST2.Compact.Gather.checked"
+  },
+  "reference_sha256": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681",
+  "witnesses": [
+    {
+      "activation_sha256": "f3639ff5d528aaaef4df8eb7815036f3153d975c73a568769c4f7f3ab773408c",
+      "adjacent": [
+        683,
+        697
+      ],
+      "column": 322,
+      "endpoint": false,
+      "exact": -9130,
+      "index": 180,
+      "nonpadding": 4030,
+      "observed": {
+        "id": 0,
+        "token": 3
+      },
+      "potential": 4503,
+      "theorem": "site180column322",
+      "unguarded": -8076,
+      "zero": 195
+    },
+    {
+      "activation_sha256": "dd9e0f0e2b4ad423bd6890da9caff5f7982f7573062c08e5cc5672e4051f65e9",
+      "adjacent": [
+        479,
+        493
+      ],
+      "column": 743,
+      "endpoint": false,
+      "exact": -265,
+      "index": 180,
+      "nonpadding": 13210,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 32326,
+      "theorem": "site180column743",
+      "unguarded": -950,
+      "zero": 195
+    },
+    {
+      "activation_sha256": "243b07913fceb808fc13664e858f039f05566f40c5549fe71c869da6f8fb2aa3",
+      "adjacent": [
+        55,
+        63
+      ],
+      "column": 1081,
+      "endpoint": false,
+      "exact": -14416,
+      "index": 236,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site236column1081",
+      "unguarded": -17908,
+      "zero": 239
+    },
+    {
+      "activation_sha256": "243b07913fceb808fc13664e858f039f05566f40c5549fe71c869da6f8fb2aa3",
+      "adjacent": [
+        499,
+        501
+      ],
+      "column": 2391,
+      "endpoint": false,
+      "exact": -5515,
+      "index": 236,
+      "nonpadding": 19728,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 46409,
+      "theorem": "site236column2391",
+      "unguarded": -5606,
+      "zero": 239
+    },
+    {
+      "activation_sha256": "243b07913fceb808fc13664e858f039f05566f40c5549fe71c869da6f8fb2aa3",
+      "adjacent": [
+        699,
+        703
+      ],
+      "column": 3050,
+      "endpoint": false,
+      "exact": -6146,
+      "index": 236,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site236column3050",
+      "unguarded": -8751,
+      "zero": 239
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        205,
+        225
+      ],
+      "column": 547,
+      "endpoint": true,
+      "exact": -200175,
+      "index": 270,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site270column547",
+      "unguarded": -199793,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "357fc99827e379e601f17137161e7464a26fe5b00e8964c0b703a8da24da9d9b",
+      "adjacent": [
+        93,
+        97
+      ],
+      "column": 433,
+      "endpoint": false,
+      "exact": -31097,
+      "index": 271,
+      "nonpadding": 6,
+      "observed": {
+        "id": 106,
+        "token": 6
+      },
+      "potential": 6,
+      "theorem": "site271column433",
+      "unguarded": -30927,
+      "zero": 197
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        177,
+        199
+      ],
+      "column": 618,
+      "endpoint": true,
+      "exact": 47685,
+      "index": 271,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site271column618",
+      "unguarded": 51637,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "459538272d5c74518edeaf8ceb31de04e4dbea126026cd5d7102dca23402158b",
+      "adjacent": [
+        755,
+        757
+      ],
+      "column": 2439,
+      "endpoint": false,
+      "exact": -9576,
+      "index": 327,
+      "nonpadding": 21787,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55598,
+      "theorem": "site327column2439",
+      "unguarded": -10829,
+      "zero": 237
+    },
+    {
+      "activation_sha256": "0a04a391ba9e59bff553d67cf6182b458e2bca4e0fc1631ddc4ae2847f811fbf",
+      "adjacent": [
+        137,
+        149
+      ],
+      "column": 61,
+      "endpoint": false,
+      "exact": 3910,
+      "index": 362,
+      "nonpadding": 21917,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55782,
+      "theorem": "site362column61",
+      "unguarded": 6542,
+      "zero": 202
+    },
+    {
+      "activation_sha256": "008ef787bd050beb5a78020b85b19cbf88420ce0acdc0d5b916dbf3b1b31fa1d",
+      "adjacent": [
+        683,
+        713
+      ],
+      "column": 576,
+      "endpoint": false,
+      "exact": -7132,
+      "index": 418,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site418column576",
+      "unguarded": -6061,
+      "zero": 246
+    },
+    {
+      "activation_sha256": "008ef787bd050beb5a78020b85b19cbf88420ce0acdc0d5b916dbf3b1b31fa1d",
+      "adjacent": [
+        635,
+        643
+      ],
+      "column": 673,
+      "endpoint": false,
+      "exact": -2949,
+      "index": 418,
+      "nonpadding": 17870,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 48486,
+      "theorem": "site418column673",
+      "unguarded": -2753,
+      "zero": 246
+    },
+    {
+      "activation_sha256": "008ef787bd050beb5a78020b85b19cbf88420ce0acdc0d5b916dbf3b1b31fa1d",
+      "adjacent": [
+        253,
+        267
+      ],
+      "column": 2071,
+      "endpoint": false,
+      "exact": -4812,
+      "index": 418,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site418column2071",
+      "unguarded": -9224,
+      "zero": 246
+    },
+    {
+      "activation_sha256": "2cfe304bba0d26697b4283aebf0bdff04a56ce5a5bb34bd9a8d2b80a53ac58fa",
+      "adjacent": [
+        395,
+        403
+      ],
+      "column": 663,
+      "endpoint": false,
+      "exact": 7107,
+      "index": 451,
+      "nonpadding": 8922,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 34869,
+      "theorem": "site451column663",
+      "unguarded": 8317,
+      "zero": 204
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        85,
+        93
+      ],
+      "column": 169,
+      "endpoint": true,
+      "exact": -244035,
+      "index": 452,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site452column169",
+      "unguarded": -242123,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "34a23ae72476ae8b697e0ad73761ea193732684e6e4dfa0fbd90834bd7e253c1",
+      "adjacent": [
+        179,
+        199
+      ],
+      "column": 628,
+      "endpoint": false,
+      "exact": 17883,
+      "index": 453,
+      "nonpadding": 113,
+      "observed": {
+        "id": 1,
+        "token": 3
+      },
+      "potential": 131,
+      "theorem": "site453column628",
+      "unguarded": 18606,
+      "zero": 204
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        29,
+        37
+      ],
+      "column": 197,
+      "endpoint": true,
+      "exact": 99960,
+      "index": 493,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site493column197",
+      "unguarded": 104422,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        469,
+        477
+      ],
+      "column": 417,
+      "endpoint": true,
+      "exact": -255000,
+      "index": 493,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site493column417",
+      "unguarded": -263288,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "8d455c4701d413908956c04210f54e7b6873e16e3a1e79f52c429eb502d12ef7",
+      "adjacent": [
+        225,
+        245
+      ],
+      "column": 829,
+      "endpoint": false,
+      "exact": -5669,
+      "index": 509,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site509column829",
+      "unguarded": -2503,
+      "zero": 245
+    },
+    {
+      "activation_sha256": "8d455c4701d413908956c04210f54e7b6873e16e3a1e79f52c429eb502d12ef7",
+      "adjacent": [
+        721,
+        727
+      ],
+      "column": 1691,
+      "endpoint": false,
+      "exact": -9099,
+      "index": 509,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site509column1691",
+      "unguarded": -4706,
+      "zero": 245
+    },
+    {
+      "activation_sha256": "8d455c4701d413908956c04210f54e7b6873e16e3a1e79f52c429eb502d12ef7",
+      "adjacent": [
+        329,
+        347
+      ],
+      "column": 2737,
+      "endpoint": false,
+      "exact": -767,
+      "index": 509,
+      "nonpadding": 21943,
+      "observed": {
+        "id": 0,
+        "token": 0
+      },
+      "potential": 55808,
+      "theorem": "site509column2737",
+      "unguarded": 3359,
+      "zero": 245
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        399,
+        401
+      ],
+      "column": 399,
+      "endpoint": true,
+      "exact": -1682235,
+      "index": 542,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site542column399",
+      "unguarded": -1680323,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        417,
+        427
+      ],
+      "column": 612,
+      "endpoint": true,
+      "exact": -59160,
+      "index": 542,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site542column612",
+      "unguarded": -58268,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        525,
+        529
+      ],
+      "column": 611,
+      "endpoint": true,
+      "exact": 2603295,
+      "index": 542,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site542column611",
+      "unguarded": 2602912,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        547,
+        571
+      ],
+      "column": 95,
+      "endpoint": true,
+      "exact": -178755,
+      "index": 543,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site543column95",
+      "unguarded": -176078,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        191,
+        205
+      ],
+      "column": 144,
+      "endpoint": true,
+      "exact": -137955,
+      "index": 543,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site543column144",
+      "unguarded": -137063,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        67,
+        69
+      ],
+      "column": 492,
+      "endpoint": true,
+      "exact": -911370,
+      "index": 544,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site544column492",
+      "unguarded": -910478,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        77,
+        91
+      ],
+      "column": 350,
+      "endpoint": true,
+      "exact": -78030,
+      "index": 584,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site584column350",
+      "unguarded": -79178,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        121,
+        125
+      ],
+      "column": 1844,
+      "endpoint": true,
+      "exact": 158100,
+      "index": 600,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site600column1844",
+      "unguarded": 157207,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "be75bf5561b4581d447e43cc9c9a80102fac1a5762b054858998de7a0d693ad4",
+      "adjacent": [
+        605,
+        609
+      ],
+      "column": 736,
+      "endpoint": false,
+      "exact": -8259,
+      "index": 633,
+      "nonpadding": 66,
+      "observed": {
+        "id": 63,
+        "token": 22
+      },
+      "potential": 409,
+      "theorem": "site633column736",
+      "unguarded": -8256,
+      "zero": 220
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        525,
+        533
+      ],
+      "column": 750,
+      "endpoint": true,
+      "exact": -41310,
+      "index": 635,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site635column750",
+      "unguarded": -38888,
+      "zero": 0
+    },
+    {
+      "activation_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+      "adjacent": [
+        555,
+        557
+      ],
+      "column": 359,
+      "endpoint": true,
+      "exact": -3212745,
+      "index": 691,
+      "nonpadding": 0,
+      "observed": null,
+      "potential": 0,
+      "theorem": "site691column359",
+      "unguarded": -3210833,
+      "zero": 0
+    }
+  ]
+}

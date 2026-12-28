@@ -5,7 +5,8 @@
 Use [the U8 recode](README.md) when the target supports a correct
 U8×U8 kernel. For a backend that needs signed weights, all seven exports
 below keep the original per-channel scales and rely only on standard ONNX
-operators. Every adjacent weight pair is safe for U8×S8 pair saturation.
+operators. The pair checks assume adjacent indices (0,1), (2,3), and
+so on along K. A backend that changes pairing must recheck its order.
 **Four policies still change decisions.** They discard part of the
 original weights to meet the safety condition.
 
@@ -79,6 +80,25 @@ layouts. Both layouts agree on the native VNNI host. The stock ORT wheel
 under QEMU Haswell-v2 reproduces the table. A filtered execution trace
 matches entry to a block containing the U8×S8 AVX2 GEMM fragment.
 
+### Checking every affected column
+
+[gathers.py](gathers.py) sorts each tile's surviving K rows into their
+original order and moves zero padding to the end. It checks the
+nonzero indexed coefficients and produces [32 column certificates](evidence/signed/gathers.json).
+For every affected column, Lean proves the guarded layout is exact for
+every U8 row and zero point. It checks a counterexample to the unguarded
+layout even though that layout has the same indexed coefficients.
+
+On the widened reference trajectory, **17 of 32** columns have a
+counterexample at a real non-padding position. The certificate uses the
+first such position in validation ID and token order. For the remaining
+15 it uses a synthetic row of 255s and zero point 0. Across all positions
+there are 669,175 potential pair clips, of which 261,250 are outside
+padding. This count holds the reference activations fixed. Earlier errors
+can change later activations when the unguarded graph actually runs.
+The Python scan identifies the set of columns and the counts. The
+kernel checks the supplied layouts and witnesses.
+
 ## Reproduce and verify
 
 Use the [main environment](README.md#reproduce-from-the-repository-root).
@@ -93,6 +113,7 @@ python examples/distilbert/signed.py replay
 python examples/distilbert/signed.py measure
 python examples/distilbert/signed.py verify
 python examples/distilbert/tile.py --qemu qemu-x86_64 --exec-trace
+python examples/distilbert/gathers.py
 ```
 
 For timing, set CPU affinity with `taskset -c` using four available
@@ -120,6 +141,6 @@ proof commands for an independent kernel check.
   contributes 42,479,648 net output cells. All three complete repairs
   match the reference activation, zero-point and output fingerprints.
   For partial repairs we recompute the original dot on that graph's
-  current activation, isolating the local error. Graph construction, indexing outside the proved column,
+  current activation, isolating the local error. Graph construction, indexing outside the proved columns,
   the runtime, traces, latency and floating-point evaluation remain
   empirical.

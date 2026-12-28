@@ -140,6 +140,25 @@ end CheckTile
         with self.assertRaisesRegex(ValueError, "layer report"):
             verify_capture(report)
 
+    def test_every_new_adjacency_has_a_counterexample(self):
+        root = HERE / "evidence/signed"
+        cases = json.loads((root / "gathers.json").read_text(encoding="utf-8"))
+        stats = json.loads((root / "capture.json").read_text(encoding="utf-8"))["profiles"]
+        rows = cases["witnesses"]
+        self.assertEqual(cases["compact_sha256"], stats["models"]["compact"])
+        self.assertEqual(cases["reference_sha256"], stats["models"]["reference"])
+        self.assertEqual(len({(t["index"], t["column"]) for t in rows}), cases["columns"])
+        self.assertEqual(len(rows), stats["stats"]["compact"]["repaired_adjacencies"])
+        self.assertEqual(sum(t["potential"] for t in rows), cases["potential"])
+        self.assertEqual(sum(t["nonpadding"] for t in rows), cases["nonpadding"])
+        self.assertEqual(sum(t["observed"] is not None for t in rows), cases["observed"])
+        self.assertEqual((cases["columns"], cases["observed"], cases["nonpadding"]), (32, 17, 261250))
+        for t in rows:
+            self.assertNotEqual(t["unguarded"], t["exact"])
+            self.assertEqual(t["endpoint"], t["observed"] is None)
+            self.assertEqual(t["endpoint"], t["nonpadding"] == 0)
+            self.assertTrue(0 <= t["nonpadding"] <= t["potential"] <= 872*64)
+
 
 if __name__ == "__main__":
     unittest.main()
