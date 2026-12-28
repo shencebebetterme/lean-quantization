@@ -4,6 +4,68 @@
 
 Reproduce the same labeled examples on the unmodified [Coral integer MobileNetV2](../NOTICE.md) and four alternative lowerings of its 64-operator learned body. Every execution uses the original LiteRT input conversion and the original reshape, softmax and unsigned output conversion. ImageNetV2 photos, trained weights and compiled programs stay out of the repository.
 
+## Identical top-1 accuracy, 293 different winners
+
+**TopImages** gives both the LiteRT reference and a deliberately single-rounded IREE model **7,345/10,000** top-1 hits. Yet 78 examples go from right to wrong, 78 go from wrong to right and 137 change between two wrong answers. Both winners are unique on 188 of those 293 switches. The two repaired bodies match every reference output byte.
+
+[Explore the paired results offline](index.html) · [One-byte example](index.html?profile=stem&split=matched&mode=single&row=2676#witnessTitle) · [Replay without a model](#check-the-published-decisions-offline)
+
+Each of the three ImageNetV2 splits has 10,000 images and 1,000 classes. The [overlap audit](evidence/overlap.json) finds **20,683 distinct inputs** by both JPEG and cropped RGB digests. All three splits share 1,935 inputs. No digest has conflicting labels. This exact-byte check does not detect near duplicates. Report the splits separately.
+
+The first row of each group is its baseline. Hits and directional changes are counts for top-1 and top-5. Switches count different winners, with the subset having two unique winners in parentheses. The last column counts different bytes among 10,010,000 signed logits and 10,010,000 unsigned scores. Each split links to the complete report, including error magnitudes and per-layer counts.
+
+<!-- begin:paired -->
+
+### LiteRT reference vs IREE
+
+| Split | Run | Hits 1 / 5 | Switches (untied) | Lost / gained 1 | Lost / gained 5 | Δ logits / scores |
+|---|---|---:|---:|---:|---:|---:|
+| [matched](evidence/matched.json) | `source` | 5,820 / 8,015 | — | — | — | — |
+|  | `first` | 5,803 / 8,018 | 381 (242) | 87 / 70 | 56 / 59 | 6,922,503 / 72,423 |
+|  | `single` | 5,811 / 8,012 | 428 (289) | 89 / 80 | 62 / 59 | 7,060,086 / 75,135 |
+| [threshold](evidence/threshold.json) | `source` | 6,728 / 8,836 | — | — | — | — |
+|  | `first` | 6,713 / 8,825 | 329 (211) | 93 / 78 | 46 / 35 | 6,814,511 / 61,258 |
+|  | `single` | 6,711 / 8,825 | 366 (244) | 97 / 80 | 49 / 38 | 6,959,166 / 63,471 |
+| [top](evidence/top.json) | `source` | 7,345 / 9,179 | — | — | — | — |
+|  | `first` | 7,346 / 9,177 | 278 (169) | 82 / 83 | 36 / 34 | 6,714,929 / 52,859 |
+|  | `single` | 7,345 / 9,180 | 293 (188) | 78 / 78 | 42 / 43 | 6,858,140 / 54,357 |
+
+### Optimized builtins vs other intact LiteRT runs
+
+| Split | Run | Hits 1 / 5 | Switches (untied) | Lost / gained 1 | Lost / gained 5 | Δ logits / scores |
+|---|---|---:|---:|---:|---:|---:|
+| [matched](evidence/cpu/matched.json) | `builtin` | 5,819 / 8,013 | — | — | — | — |
+|  | `reference` | 5,820 / 8,015 | 385 (247) | 77 / 78 | 58 / 60 | 6,866,663 / 71,325 |
+|  | `default` | 5,821 / 8,024 | 380 (268) | 79 / 81 | 58 / 69 | 7,066,241 / 74,984 |
+| [threshold](evidence/cpu/threshold.json) | `builtin` | 6,705 / 8,829 | — | — | — | — |
+|  | `reference` | 6,728 / 8,836 | 322 (205) | 70 / 93 | 39 / 46 | 6,747,546 / 60,085 |
+|  | `default` | 6,725 / 8,825 | 314 (208) | 72 / 92 | 55 / 51 | 6,957,706 / 63,653 |
+| [top](evidence/cpu/top.json) | `builtin` | 7,344 / 9,189 | — | — | — | — |
+|  | `reference` | 7,345 / 9,179 | 265 (163) | 72 / 73 | 44 / 34 | 6,651,031 / 52,095 |
+|  | `default` | 7,348 / 9,179 | 244 (168) | 71 / 75 | 46 / 36 | 6,860,300 / 54,778 |
+
+### Default XNNPACK vs IREE at the first convolution
+
+| Split | Run | Hits 1 / 5 | Switches (untied) | Lost / gained 1 | Lost / gained 5 | Δ logits / scores |
+|---|---|---:|---:|---:|---:|---:|
+| [matched](evidence/stem/matched.json) | `default` | 5,821 / 8,024 | — | — | — | — |
+|  | `single` | 5,819 / 8,024 | 96 (52) | 19 / 17 | 19 / 19 | 2,167,142 / 20,606 |
+|  | `signed` | 5,816 / 8,016 | 379 (235) | 80 / 75 | 64 / 56 | 6,921,495 / 72,513 |
+| [threshold](evidence/stem/threshold.json) | `default` | 6,725 / 8,825 | — | — | — | — |
+|  | `single` | 6,718 / 8,822 | 63 (30) | 21 / 14 | 14 / 11 | 2,073,721 / 17,248 |
+|  | `signed` | 6,732 / 8,812 | 297 (186) | 68 / 75 | 47 / 34 | 6,812,563 / 61,443 |
+| [top](evidence/stem/top.json) | `default` | 7,348 / 9,179 | — | — | — | — |
+|  | `single` | 7,347 / 9,170 | 56 (29) | 17 / 16 | 15 / 6 | 2,073,045 / 14,839 |
+|  | `signed` | 7,340 / 9,172 | 235 (151) | 70 / 62 | 41 / 34 | 6,711,060 / 53,104 |
+
+<!-- end:paired -->
+
+**Every repair matched its own baseline** for all three splits. Each comparison covered 68,967,770,000 int8 activations at the 64 operator outputs and 10,010,000 final score bytes per split. The repair pairs are `double` and `portable` for reference kernels, `aligned_ext` and `aligned_core` for optimized builtins, and `mixed` and `integer` for the XNNPACK cut. The measurements characterize the pinned versions on this x86-64 CPU. The intentional substitutions are experimental controls. Accuracy changes of either sign here do not establish a general accuracy advantage or an IREE compiler defect.
+
+- **Kernel selection matters.** On MatchedFrequency, the reference and optimized builtins differ by just one total top-1 hit but switch 385 winners. At operator 3, 3,067,561 visible negative ties account for every byte difference on identical inputs. Switching only the suffix on the optimized logits changes 53 final score bytes.
+- **Ties are common.** The MatchedFrequency reference has 5,013 tied top-5 cutoffs after the uint8 softmax output, compared with 970 on signed logits. The primary metric ranks emitted scores. The report includes both boundaries, smaller-index priority and best/worst counts over independent per-row tie orders.
+- **One byte can decide a real label.** On MatchedFrequency the Q31 stem differs from the XNNPACK stem on 5,382 of 4,014,080,000 bytes. Among 2,874 inputs with exactly one differing byte, 73 switch winners. Of those, 36 have two unique winners, including four losses and seven gains. [Row 2676](evidence/stem/matched.json) changes at coordinate (38, 40, 4) from 6 to 5. Class 677 (muzzle) and 152 (Chihuahua) score 83/78 before and 70/91 after. The same capture recurs as Threshold0.7 row 1676. The 32,896-byte integer correction restores every measured stem byte without consulting labels.
+
 ## Capture
 
 Use Linux x86-64 and CPython 3.13. From the repository root, the commands below run a 12-image smoke test. The pinned dependencies are shared with the [single-image audit](../requirements.txt). The archive is verified in full even for a smoke test.
@@ -98,3 +160,24 @@ Omit `--limit` to verify each full split. A prefix still checks the digest of th
 The kernel checks arithmetic on the supplied literals. Dataset labels, preprocessing, model execution, compiler output, extraction, byte packing and agreement with physical FP32 multiplication remain outside the Lean proof. The ordinary Python audit also reports top-5 set movement, tie sensitivity, class coverage, intermediate tensors and error magnitudes.
 
 [Cases](Cases.lean) pairs each measured first-layer distance with the final predictions at that row. A distance of one requires a checked accumulator and two signed output codes. The kernel checks the number of one-byte cases, winner changes, losses and gains and repeats the latter counts while requiring both winners to be unique. The distance itself comes from runtime tensor comparison. Each published `.lanes.xz` record contains three unsigned 32-bit difference counts and the optional [scalar witness](protocol.py), all little-endian.
+
+## Full reproduction
+
+Run these commands from this directory after the setup above. The first two use only the standard library. The remaining steps use the model, compilers or Lean toolchain.
+
+```sh
+python -S audit.py --split all
+python -S report.py
+for profile in capture cpu stem
+do
+  python "$profile.py" --split all --workers 6 --export "/tmp/iv2-$profile-run"
+  python -S audit.py --run "/tmp/iv2-$profile-run"
+done
+python -S certify.py --split all --jobs 4
+python -S certify.py --split all --jobs 4 --cpu
+python -S certify.py --split all --jobs 4 --stem
+```
+
+On the development host the three captures used 12, 9 and 6 workers and took roughly 54, 43 and 16 minutes with cached archives. These concurrent jobs under variable CPU load are useful for scheduling a replay. They provide no throughput comparison. Each full certificate covers 50,050,000 score bytes per split and profile, including both repaired copies.
+
+The [experiment page](index.html) embeds the per-row outcome flags, layer errors and all one-byte winner switches. [Short class names](evidence/classes.json) are the text before the first comma of each [Coral label](../NOTICE.md), under [Apache 2.0](../LICENSE-CORAL.txt). Pass `--labels path/to/imagenet_labels.txt` to verify them against the original file. Use `python -S report.py --write` to refresh the page data and both README tables. Run `python test_browser.py` in a separate environment with `playwright==1.66.1` and its Chromium browser, or set `CHROME_BIN` to an existing Chromium executable.

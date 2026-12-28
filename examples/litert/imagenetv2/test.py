@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import audit
 import corpus
+import report
 from metrics import Measurement, order
 from protocol import ALL, CPU, STEM, WIDTH, WITNESS, unpack
 from witnesses import Cases, COUNTS, lane_rows
@@ -198,6 +199,29 @@ class Partitions(unittest.TestCase):
                 path.write_bytes(lzma.compress(broken))
                 with self.assertRaises(ValueError):
                     list(lane_rows(path, digest))
+
+
+class Report(unittest.TestCase):
+    def test_mask_order_and_ties(self):
+        a = order(vector((1, 10), (2, 10)), 1)
+        b = order(vector((2, 12), (1, 8)), 1)
+        self.assertEqual(report.encode(a, b), 0b11011101)
+        self.assertEqual(report.encode(b, a), 0b11011110)
+        self.assertEqual(report.encode(b, b), 0b10001100)
+        # A different winner can preserve the same top-five set.
+        self.assertEqual(report.encode(a, b) & 32, 0)
+
+    def test_json_cannot_terminate_script(self):
+        text = report.OPEN + "{}" + report.CLOSE
+        result = report.replace(text, {"text": "</script>"})
+        self.assertEqual(result.count(report.CLOSE), 1)
+        with self.assertRaises(ValueError):
+            report.replace(text + text, {})
+
+    def test_published_tables_are_current(self):
+        for cn, file in ((False, "README.md"), (True, "README.zh-CN.md")):
+            intro = (report.HERE / file).read_text(encoding="utf-8")
+            self.assertEqual(report.table_section(intro, cn), intro)
 
 
 if __name__ == "__main__":
