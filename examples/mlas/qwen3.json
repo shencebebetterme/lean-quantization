@@ -1,0 +1,88 @@
+{
+  "prompt": [151644, 872, 198, 3838, 374, 279, 6722, 315, 9625, 30, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271],
+  "wiki_ids_sha256": "f731530f626536e21afa82b5a5155fec2b04f53ec627802d8d313f8752a6b3d4",
+  "graphs": {
+    "stock": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75",
+    "perm": "b677357a2e66350caa58a2e40a9255315ca5b9010ef2bdb7d6a91795794938df",
+    "recode": "d45788c56d79124902904d02ed644ac1153da44efb3e0c9292bc9c46eedc7ec6",
+    "raw": "ac3921d5db0574e9a3e9a3e8ea76d3980250f135c835488d8256ef278497a2e0",
+    "safe": "b73b27991d9948148e64bc355e2723ff4e45a1c3dd0b815ab0bb4a397f367c58",
+    "sparse": "8001c68e101b185e9755ed67dab9d5e125aca5f78d4db646c7dcdd86607ba0ae"
+  },
+  "assets": {
+    "Qwen3-0.6B-ONNX/config.json": "8a04114ba59cc42b47d804d35d1d5c61d746ae4634f41f796768c6e302d39b9e",
+    "Qwen3-0.6B-ONNX/generation_config.json": "9e9e031ae8bca36eefcdcdd0b35d83c61baa01e31d68d5f5a961c9ca1a4b95bf",
+    "Qwen3-0.6B-ONNX/tokenizer.json": "e7a95fce95bf5b0946d0ddb3f9d7caa030b7e850bbe92b0edb26bcf563e9f3d5",
+    "Qwen3-0.6B-ONNX/tokenizer_config.json": "7c5194eecfd95a4dcbd6b4b502af785d2541fd65a388d1cae7ad43693c67b802",
+    "wiki/wikitext-2-raw-v1/test-00000-of-00001.parquet": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  },
+  "outputs": {
+    "stock": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "e36914b0624cb5032f0a564c73070946f17ca6212c1b5c2e3682c913cda0ac1d",
+      "kv_sha256": "05d115acabd4b4ebfed2e31091282773021999a8bc4c91a53152cadaf2e1f662",
+      "wiki": {
+        "logits_sha256": "b1d3f02fc2f1451b304c1579fde773c1dc40f34643651f76c676922428b09291",
+        "kv_sha256": "1e7f2b408917e14b400e233d9166a82d08fef0cde662828edcbcdb84de1b48c3"
+      }
+    },
+    "perm": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "1dab05d07702422ac58325bc2dc53b2955c4b629812880e43a46dcc78dbc762c",
+      "kv_sha256": "0f189695c45ed524e3c0544d12947be0c2ee033f7ad3bca01ead86da04912dc5",
+      "wiki": {
+        "logits_sha256": "2008f6d65f7037766f13dfd86fb8ece37ff93bb2c0d84e29ab735bd496f26e4a",
+        "kv_sha256": "f4e074c0bcee49504064cd71435f4e1298ad61ea9007b26edf5a82f5e5d6363a"
+      }
+    },
+    "native-stock": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "917fd8a1287115cb155018ea722bd135bf49fcee32ad9e02cbd336f756ac4eb8",
+      "kv_sha256": "29c0d87b66e4d786b979358dc8eaa2fef90fecc1c386098dc154883d84548529",
+      "wiki": {
+        "logits_sha256": "13238b242c18e8e84e82327453e6502f7a1e0921487893f42b200d02e55c8017",
+        "kv_sha256": "53acf6635a5b648365547a1829f641e40a3f808c8846c796a655190f5ea5a7f0"
+      }
+    },
+    "native-raw": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "ccb8792c301bcb701ce7355a946b1c9e101a077ff5ae8a167174e2a7d2a6f51c",
+      "kv_sha256": "add51003825211ea0cd5771a94d96656336c21753a9e0737901c3af90237c5d2",
+      "wiki": {
+        "logits_sha256": "b9fc12bb7047e176326bc0490d78a5884750c17f17093e106e6392edb55ea4c4",
+        "kv_sha256": "3515679289104d52d551ae26fb133258433fefc70347487a5db91be1aaa4762c"
+      }
+    }
+  },
+  "fusion": {
+    "stock": {
+      "source_nodes": 1312,
+      "nodes": 638,
+      "projection_operators": {
+        "com.microsoft.MatMulIntegerToFloat": 138,
+        "com.microsoft.DynamicQuantizeMatMul": 56,
+        "MatMulInteger": 2
+      },
+      "projection_inputs_sha256": "2b91d096b56dd251ce0b9d3d5923d4c208d480ceeb1fb3e0135a1978611e7534"
+    },
+    "perm": {
+      "source_nodes": 1424,
+      "nodes": 806,
+      "projection_operators": {
+        "com.microsoft.MatMulIntegerToFloat": 194,
+        "MatMulInteger": 2
+      },
+      "projection_inputs_sha256": "43287ddc6e05fd2f1b3aa3185794928c48b2251269f4ae827c24017158bb8790"
+    },
+    "recode": {
+      "source_nodes": 1312,
+      "nodes": 638,
+      "projection_operators": {
+        "com.microsoft.MatMulIntegerToFloat": 138,
+        "com.microsoft.DynamicQuantizeMatMul": 56,
+        "MatMulInteger": 2
+      },
+      "projection_inputs_sha256": "af0a400d3ae3f41f35205c884567ffcc7860e7b3d4b310b8c0378888d0b57d34"
+    }
+  }
+}

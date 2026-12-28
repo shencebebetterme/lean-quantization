@@ -1,4 +1,4 @@
-"""Compare all 168 quantized projections before and after ORT graph optimization."""
+"""Compare each quantized projection before and after ORT graph optimization."""
 
 from collections import Counter
 from hashlib import sha256
@@ -8,6 +8,7 @@ from onnx import helper, load, numpy_helper
 
 from audit import check
 from qproj import TARGET
+from qworker import QWEN25, QWEN3
 
 OPS = {"MatMulInteger", "com.microsoft.MatMulIntegerToFloat", "com.microsoft.DynamicQuantizeMatMul"}
 
@@ -21,7 +22,7 @@ def packed(t):
     return dict(shape=list(a.shape), dtype=a.dtype.str, sha256=sha256(a).hexdigest())
 
 
-def extract(path):
+def extract(path, layout):
     g = load(path).graph
     init = {t.name: t for t in g.initializer}
     prod = {key: n for n in g.node for key in n.output if key}
@@ -59,19 +60,20 @@ def extract(path):
             source, = dynamic.input
         records[n.name] = dict(activation=source, gather=gather, weight=packed(init[weight]),
                                scale=packed(init[bscale]), zero=packed(init[bzero]))
-    check(len(kinds) == 168 and TARGET in kinds, f"wrong projection set in {path}")
-    if len(scales) != 168:
-        expected = {f"/model/layers.14/mlp/{kind}_proj/MatMul_quant" for kind in ("gate", "up")}
+    check(len(kinds) == layout.projections and TARGET in kinds, f"wrong projection set in {path}")
+    if len(scales) != layout.projections:
+        layer = {QWEN25: 14, QWEN3: 16}[layout]
+        expected = {f"/model/layers.{layer}/mlp/{kind}_proj/MatMul_quant" for kind in ("gate", "up")}
         check(scales.keys() == expected and len(set(scales.values())) == 1,
-              "the two unfused layer 14 projections should share a scale product")
+              f"the two unfused layer {layer} projections should share a scale product")
     return records, kinds, Counter(map(label, g.node))
 
 
-def compare(original, optimized):
-    before, _, old = extract(original)
-    after, ops, new = extract(optimized)
+def compare(original, optimized, layout=QWEN25):
+    before, _, old = extract(original, layout)
+    after, ops, new = extract(optimized, layout)
     check(before == after, f"projection input, order or constants changed in {optimized}")
-    check(old["MatMulInteger"] == 168 and new["MatMulInteger"] == 2, "unexpected fusion count")
+    check(old["MatMulInteger"] == layout.projections and new["MatMulInteger"] == 2, "unexpected fusion count")
     encoded = json.dumps(before, sort_keys=True, separators=(",", ":")).encode()
     return dict(source_nodes=old.total(), nodes=new.total(), operators=dict(new),
                 projection_operators=dict(Counter(ops.values())), projection_kernels=ops,

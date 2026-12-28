@@ -1,6 +1,6 @@
 # 在原版 ORT CPU 执行提供程序上运行 Qwen2.5 贪婪生成
 
-[English](QWEN.md) · [MiniLM 实验和环境配置](README.zh-CN.md)
+[English](QWEN.md) · [Qwen3](QWEN3.zh-CN.md) · [MiniLM 实验和环境配置](README.zh-CN.md)
 
 在 QEMU 的 Haswell-v2 虚拟 CPU 上，我们向 [ONNX Community 导出的 Qwen2.5-0.5B-Instruct INT8 模型](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct)
 提问 “What is the capital of France?”。原图开始重复问题中的短语。使用两张共享通道重排表的图回答 “The capital of France is Paris.”。

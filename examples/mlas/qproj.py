@@ -11,10 +11,16 @@ import onnx
 from onnx import helper, numpy_helper
 
 from audit import check, dynamic_names, matmuls, saturation
+from projection import capture, certify
+from qworker import LAYOUTS, QWEN25, QWEN3
 from verify import HERE, launch, sha256
 
 ROOT = HERE.parents[1]
 TARGET = "/model/layers.3/mlp/down_proj/MatMul_quant"
+COUNTS = {
+    QWEN25: {"stock": [12469248, 536, 176], "perm": [10036224, 0, 0]},
+    QWEN3: {"stock": [8945664, 472, 403], "perm": [8945664, 0, 0]},
+}
 
 
 def projection(model):
@@ -79,7 +85,7 @@ def local_graphs(stock, perm, work):
     return {"adjacent": adjacent, "except": other}, proof
 
 
-def expose(path, dest):
+def expose(path, dest, layout):
     model = onnx.load(path)
     specs = {}
     weights = {t.name: t for t in model.graph.initializer}
@@ -88,11 +94,21 @@ def expose(path, dest):
         specs[n.input[0]] = onnx.TensorProto.UINT8, [1, "sequence_length", k]
         specs[n.input[2]] = onnx.TensorProto.UINT8, []
         specs[n.output[0]] = onnx.TensorProto.INT32, [1, "sequence_length", width]
-    check(len(specs) == 360 and specs.keys() == dynamic_names(model), "unexpected projection inputs")
+    check(len(specs) == layout.taps and specs.keys() == dynamic_names(model), "unexpected projection inputs")
+    initial = len(model.graph.output)
     model.graph.output.extend(helper.make_tensor_value_info(name, dtype, shape)
                               for name, (dtype, shape) in sorted(specs.items()))
     onnx.save(model, dest)
-    onnx.checker.check_model(str(dest))
+    if layout == QWEN25:
+        onnx.checker.check_model(str(dest))
+    else:
+        # The published Qwen3 graph already uses ORT's SimplifiedLayerNormalization
+        # extension in domain "" at opset 14. ONNX 1.20.1 has no schema for it.
+        # Remove only the appended descriptors and compare the complete messages.
+        del model
+        restored = onnx.load(dest)
+        del restored.graph.output[initial:]
+        check(restored == onnx.load(path), "diagnostic changed more than the declared outputs")
 
 
 def local_witness(a, b, z, exact, actual):
@@ -118,7 +134,7 @@ def local_witness(a, b, z, exact, actual):
     return rows
 
 
-def audit(path, taps, steps, key):
+def audit(path, taps, steps, key, layout, prompt_length):
     model = onnx.load(path)
     names = sorted(dynamic_names(model))
     values = {k: [] for k in names}
@@ -128,14 +144,16 @@ def audit(path, taps, steps, key):
             for j, name in enumerate(names):
                 values[name].append(tensors[f"arr_{j}"])
     weights = {t.name: t for t in model.graph.initializer}
-    counts = np.zeros((26 + steps - 1, 3), dtype=np.int64)
+    counts = np.zeros((prompt_length + steps - 1, 3), dtype=np.int64)
     locations, witness = {}, []
     nodes = matmuls(model)
-    check(len(nodes) == 168, "wrong number of signed projections")
+    check(len(nodes) == layout.projections, "wrong number of signed projections")
+    widths = {QWEN25: (896, 4864), QWEN3: (1024, 2048, 3072)}[layout]
+    local = key == "stock" and layout == QWEN25
     for node in nodes:
         x, weight, zero, bz = node.input
         b = numpy_helper.to_array(weights[weight])
-        check(b.dtype == np.int8 and b.shape[0] in (896, 4864) and
+        check(b.dtype == np.int8 and b.shape[0] in widths and
               np.all(numpy_helper.to_array(weights[bz]) == 0), "bad signed weight or zero point")
         a = np.concatenate(values[x], axis=1)
         z = np.concatenate([np.full((1, activation.shape[1], 1), zp, dtype=np.int32)
@@ -151,27 +169,30 @@ def audit(path, taps, steps, key):
         if len(rows):
             locations[node.name] = dict(pairs=len(rows), cells=int(np.count_nonzero(correction)),
                                         columns=np.flatnonzero(np.any(correction[0], axis=0)).tolist())
-        if key == "stock" and node.name == TARGET:
+        if local and node.name == TARGET:
             witness = local_witness(a, b, z, exact, observed)
     total = counts.sum(0).tolist()
-    expected = [12469248, 536, 176] if key == "stock" else [10036224, 0, 0]
-    check(total == expected and bool(witness) == (key == "stock"), f"{key} projection counts changed")
+    check(total == COUNTS[layout][key] and bool(witness) == local, f"{key} projection counts changed")
     print(key, "integer cells, clipped pairs, corrected cells", total, flush=True)
-    return dict(total=total, prefill=counts[:26].sum(0).tolist(), decode=counts[26:].sum(0).tolist(),
-                per_step=[counts[:26].sum(0).tolist(), *counts[26:].tolist()],
-                affected=locations, local_witness=witness)
+    prefill, decode = counts[:prompt_length].sum(0).tolist(), counts[prompt_length:]
+    details = dict(total=total, prefill=prefill, decode=decode.sum(0).tolist(),
+                   per_step=[prefill, *decode.tolist()], affected=locations, local_witness=witness)
+    return details, capture(model, weights, values) if layout == QWEN3 else None
 
 
-def diagnose(guest, graphs, work):
-    results = {}
+def diagnose(guest, graphs, work, family, prompt_length):
+    layout = LAYOUTS[family]
+    results, queries = {}, {}
     for key in ("stock", "perm"):
         with tempfile.TemporaryDirectory(prefix="diagnostic-", dir=work) as root:
             path, taps = Path(root) / "diagnostic.onnx", Path(root) / "outputs"
-            expose(graphs[key], path)
-            launch(guest, [HERE / "qworker.py", path, work / "prompt.json", taps, "--taps"])
+            expose(graphs[key], path, layout)
+            launch(guest, [HERE / "qworker.py", path, work / "prompt.json", taps, "--family", family, "--taps"])
             for f in (work / key).iterdir():
                 if f.stem != "wiki":
                     check(filecmp.cmp(f, taps / f.name, shallow=False), f"diagnostic changed {f}")
             tokens = json.loads((taps / "tokens.json").read_text(encoding="utf-8"))
-            results[key] = audit(graphs[key], taps, len(tokens), key)
+            results[key], queries[key] = audit(graphs[key], taps, len(tokens), key, layout, prompt_length)
+    if layout == QWEN3:
+        results["query_column"] = certify(queries["stock"], queries["perm"], work)
     return results
