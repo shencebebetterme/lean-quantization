@@ -2,6 +2,7 @@
 
 import csv
 from hashlib import sha256
+from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,9 @@ from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layo
                    execute, inspect_dispatch)
 from reference import (MODEL_SHA, Projection, demo, domain_counts, oracle, pair_starts,
                        peak_weight)
+
+if find_spec("onnx") and find_spec("onnxruntime"):
+    from fold_test import FoldTests as FoldTests
 
 EVIDENCE = Path(__file__).with_name("evidence")
 
