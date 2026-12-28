@@ -127,6 +127,17 @@ class Oracle:
     saturated: int
 
 
+def pair_starts(k):
+    """Even K on oneDNN v3.15 sequential AVX2. See Blocking.lean.
+
+    In the two-odd-tile case leave the last byte of each tile unpaired.
+    The second part starts on an odd global index.
+    """
+    if 256 < k < 768 and k % 4 == 2:
+        return np.concatenate([np.arange(0, k // 2 - 1, 2), np.arange(k // 2, k - 1, 2)])
+    return np.arange(0, k, 2)
+
+
 def oracle(case: Projection) -> Oracle:
     """Exact centered i64 GEMM plus the lost amount in each saturated i16 word."""
     a, b = case.a.astype(np.int64), np.asfortranarray(case.b, dtype=np.int64)
@@ -139,13 +150,14 @@ def oracle(case: Projection) -> Oracle:
     # abs(left + right) test. Safe pairs contribute zero clipping error.
     pos = np.maximum(b, 0)
     neg = np.minimum(b, 0)
-    i, n = np.nonzero((255 * (pos[::2] + pos[1::2]) > 32767)
-                      | (255 * (neg[::2] + neg[1::2]) < -32768))
+    starts = pair_starts(len(b))
+    i, n = np.nonzero((255 * (pos[starts] + pos[starts+1]) > 32767)
+                      | (255 * (neg[starts] + neg[starts+1]) < -32768))
     saturated = 0
     # Avoid materializing M x K x N. Different K pairs may affect one output.
     batch = max(1, 2**20 // len(a))
     for start in range(0, len(i), batch):
-        k = 2 * i[start:start + batch]
+        k = starts[i[start:start + batch]]
         col = n[start:start + batch]
         left, right = b[k, col], b[k + 1, col]
         p = a[:, k] * left + a[:, k + 1] * right

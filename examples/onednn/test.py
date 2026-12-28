@@ -13,8 +13,8 @@ from unittest.mock import patch
 import numpy as np
 
 from certificate import prove, reconstruct, source
-from check import Q_SHA, compare, execute, inspect_dispatch
-from reference import MODEL_SHA, Projection, demo, domain_counts, oracle
+from check import LAYOUTS, Q_SHA, check_layout, compare, execute, inspect_dispatch
+from reference import MODEL_SHA, Projection, demo, domain_counts, oracle, pair_starts
 
 EVIDENCE = Path(__file__).with_name("evidence")
 
@@ -59,14 +59,31 @@ class ReferenceTests(unittest.TestCase):
 
     def test_against_dense_pair_sums(self):
         rng = np.random.default_rng(1984)
-        for k, z in ((2, 0), (6, 1), (36, 127), (130, 128), (384, 255)):
+        for k, z in ((2, 0), (6, 1), (36, 127), (130, 128), (384, 255),
+                     (258, 136), (514, 140), (766, 0), (768, 97), (770, 13)):
             a = rng.integers(256, size=(13, k), dtype=np.uint8)
             b = rng.integers(-128, 128, size=(k, 23), dtype=np.int8)
             ref = oracle(Projection.read(arrays(a, b, z)))
-            raw = (a[:, :, None].astype(np.int64) * b).reshape(13, -1, 2, 23).sum(axis=2)
+            # Pad each tile separately, keeping singleton products unchanged.
+            products = a[:, :, None].astype(np.int64) * b
+            width = k if k <= 256 else (k + 1) // 2 if k < 768 else 384
+            tiles = np.split(products, range(width, k, width), axis=1)
+            padded = [np.pad(t, ((0, 0), (0, t.shape[1] % 2), (0, 0))) for t in tiles]
+            raw = np.concatenate(padded, axis=1).reshape(13, -1, 2, 23).sum(axis=2)
             clipped = np.clip(raw, -32768, 32767)
             self.assertEqual(ref.saturated, np.count_nonzero(raw != clipped))
             np.testing.assert_array_equal(ref.paired, clipped.sum(axis=1) - z * b.sum(axis=0))
+
+    def test_odd_restart(self):
+        a = np.full((1, 258), 255)
+        b = np.zeros((258, 2))
+        b[129:131, 0] = 127  # the first pair of tile 2
+        b[128:130, 1] = 127  # a singleton followed by a new tile
+        ref = oracle(Projection.read(arrays(a, b)))
+        self.assertEqual((ref.unsafe, ref.saturated), (1, 1))
+        np.testing.assert_array_equal(ref.exact, [[30226, 30226]])
+        np.testing.assert_array_equal(ref.paired, [[-1777, 30226]])
+        np.testing.assert_array_equal(ref.primary, [[15232, 30226]])
 
     def test_cancellation_and_permutation(self):
         # Two opposite clipping errors cancel in the final i32.
@@ -122,6 +139,25 @@ class ReferenceTests(unittest.TestCase):
 class EvidenceTests(unittest.TestCase):
     def setUp(self):
         self.report = json.loads((EVIDENCE / "minilm.json").read_text())
+
+    def test_layout_counts(self):
+        report = json.loads((EVIDENCE / "layout.json").read_text())
+        self.assertEqual(report["groups"], json.loads(json.dumps(LAYOUTS)))
+        for mode, backend in report["backends"].items():
+            for group, shapes in LAYOUTS.items():
+                total = direct = misses = 0
+                for m, k, n in shapes:
+                    ranges = backend["observed_starts"][str(k)]
+                    actual = [i for first, last in ranges for i in range(first, last + 1, 2)]
+                    expected = pair_starts(k).tolist() if mode == "avx2" else []
+                    self.assertEqual(actual, expected)
+                    self.assertIn(f"{m}x{k}:{k}x{n}", backend["execution"][f"{m}x{k}x{n}"])
+                    total += m * (k - 1)
+                    direct += m * len(actual)
+                    misses += m * sum(i % 2 for i in actual)
+                self.assertEqual(backend["counts"][group], dict(
+                    shapes=len(shapes), observations=total, direct_changes=direct,
+                    global_errors=misses, blocked_errors=0))
 
     def test_totals(self):
         rows, totals = self.report["projections"], self.report["totals"]
@@ -196,10 +232,18 @@ class BackendTests(unittest.TestCase):
         rng = np.random.default_rng(456)
         tail = Projection.read(arrays(rng.integers(256, size=(3, 18)),
                                       rng.integers(-128, 128, size=(18, 37)), z=0))
-        for case in (demo(), corners(), tail):
+        odd = Projection.read(arrays(rng.integers(256, size=(5, 514)),
+                                     rng.integers(-128, 128, size=(514, 37))))
+        for case in (demo(), corners(), tail, odd):
             ref = oracle(case)
             changes, *_ = execute(self.args, "avx2", 0, case, ref, {})
             self.assertEqual(changes, np.count_nonzero(ref.paired != ref.exact))
+
+    def test_shifted_edges(self):
+        for k, total, missed in [(256, 128, 0), (258, 128, 64), (514, 256, 128),
+                                  (766, 382, 191), (768, 384, 0), (770, 385, 0)]:
+            _, edges, misses = check_layout(self.args, "avx2", 0, (1, k, k - 1))
+            self.assertEqual((edges.count("1"), misses.count("1")), (total, missed))
 
     def test_bad_binary(self):
         with TemporaryDirectory() as tmp:

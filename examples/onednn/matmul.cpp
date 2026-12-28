@@ -23,21 +23,34 @@ struct Residual {
     int32_t value;
 };
 
+// oneDNN v3.15, sequential AVX2 GEMM with unpacked row-major arguments.
+// See get_k_padd in gemm_driver.cpp and the AVX2 constants in gemm_info.cpp.
+// A pair cannot cross a K tile. An odd tile leaves one single product.
+static size_t tile_width(size_t k) {
+    if (k <= 256) return k;
+    return k < 768 ? (k + 1) / 2 : 384;
+}
+
 // One signed-byte change per unsafe pair. No dense second matmul is needed.
 struct Plan {
     vector<int8_t> primary;
     vector<Residual> residuals;
 
-    Plan(const vector<int8_t> &b, size_t K, size_t N) : primary(b) {
+    Plan(const vector<int8_t> &b, size_t K, size_t N, bool ignore_tiles = false)
+        : primary(b) {
         vector<int> norms(N);
-        for (size_t k = 1; k < K; k += 2) {
+        const size_t width = ignore_tiles ? K : tile_width(K);
+        for (size_t k = 0; k < K; ++k) {
+            const bool second = (k % width) % 2 == 1;
             for (size_t n = 0; n < N; ++n) {
-                const int left = b[(k - 1) * N + n], right = b[k * N + n];
+                const int right = b[k * N + n];
                 // Keep every column's absolute raw sum bound <= 2^24, even
                 // for kernels that use an intermediate f32 conversion.
-                norms[n] += std::abs(left) + std::abs(right);
+                norms[n] += std::abs(right);
                 if (norms[n] > (1 << 24) / 255)
                     throw std::runtime_error("column outside accumulator profile");
+                if (!second) continue;
+                const int left = b[(k - 1) * N + n];
                 const int s = left + right;
                 const int e = s - std::clamp(s, -128, 128);
                 if (e) {
@@ -60,11 +73,64 @@ struct Plan {
     }
 };
 
-static void describe(const lf_dnnl::Kernel &kernel, size_t rows, const Plan &plan) {
+static void describe(const lf_dnnl::Kernel &kernel, size_t rows, size_t unsafe) {
     const auto *v = dnnl_version();
     std::cout << "probe " << v->major << '.' << v->minor << '.' << v->patch
               << ' ' << dnnl_cpu_isa2str(dnnl_get_effective_cpu_isa())
-              << ' ' << kernel.implementation(rows) << ' ' << plan.residuals.size() << '\n';
+              << ' ' << kernel.implementation(rows) << ' ' << unsafe << '\n';
+}
+
+// Identify the actual edges by placing equal extreme weights only at i,i+1
+// in each column. A clipped output means those two rows shared a signed word.
+// Run both repair plans independently. The launcher checks all K-1 edge bits.
+static int layout(size_t M, size_t K, size_t N) {
+    if (!M || M > 1024 || K < 2 || K > 4864 || K % 2 || !N || N > 4864)
+        throw std::invalid_argument("unsupported edge probe dimensions");
+    constexpr int z = 136;
+    vector<uint8_t> a(M * K, 255);
+    vector<int8_t> b(K * N);
+    vector<int32_t> direct(M * N), global(M * N), blocked(M * N);
+    std::string edges(K-1, '0'), misses(K-1, '0');
+    size_t unsafe = 0;
+    for (size_t start = 0; start < K-1; start += N) {
+        std::fill(b.begin(), b.end(), 0);
+        for (size_t j = 0; j < N && start+j < K-1; ++j) {
+            const size_t i = start + j;
+            b[i*N+j] = b[(i+1)*N+j] = (i % 4 < 2) ? 127 : -128;
+        }
+        lf_dnnl::Kernel original(K, N, b.data());
+        original.run(M, a.data(), z, direct.data());
+        auto repair = [&](bool ignore_tiles, vector<int32_t> &out) {
+            Plan plan(b, K, N, ignore_tiles);
+            lf_dnnl::Kernel guarded(K, N, plan.primary.data());
+            guarded.run(M, a.data(), z, out.data());
+            plan.restore(out, a, M, K, N, z);
+            return plan.residuals.size();
+        };
+        repair(true, global);
+        unsafe += repair(false, blocked);
+        for (size_t m = 0; m < M; ++m) {
+            for (size_t j = 0; j < N; ++j) {
+                const size_t i = start + j, p = m*N + j;
+                const int w = i < K-1 ? b[i*N+j] : 0;
+                const int exact = (255-z) * 2*w;
+                const int clipped = std::clamp(510*w, -32768, 32767) - z*2*w;
+                if (blocked[p] != exact || (direct[p] != exact && direct[p] != clipped)
+                        || (global[p] != exact && global[p] != clipped))
+                    throw std::runtime_error("unexpected edge probe output");
+                if (i >= K-1) continue;
+                const char hit = direct[p] == exact ? '0' : '1';
+                const char miss = global[p] == exact ? '0' : '1';
+                if (m && (edges[i] != hit || misses[i] != miss))
+                    throw std::runtime_error("inconsistent layout between rows");
+                edges[i] = hit;
+                misses[i] = miss;
+            }
+        }
+        if (start + N >= K-1) describe(original, M, unsafe);
+    }
+    std::cout << "layout " << edges << ' ' << misses << '\n';
+    return 0;
 }
 
 // K=2. Visit every u8 pair against every s8 pair, keeping only 128 rows
@@ -79,7 +145,7 @@ static int domain() {
     }
     Plan plan(b, K, N);
     lf_dnnl::Kernel original(K, N, b.data()), guarded(K, N, plan.primary.data());
-    describe(original, M, plan);
+    describe(original, M, plan.residuals.size());
     const bool avx2 = dnnl_get_effective_cpu_isa() == dnnl_cpu_isa_avx2;
     vector<uint8_t> a(M * K);
     vector<int32_t> direct(M * N), repaired(M * N);
@@ -115,7 +181,9 @@ static int domain() {
 
 int main(int argc, char **argv) try {
     if (argc == 2 && std::string(argv[1]) == "--domain") return domain();
-    if (argc != 1) throw std::invalid_argument("usage: matmul [--domain]");
+    if (argc == 5 && std::string(argv[1]) == "--layout")
+        return layout(std::stoul(argv[2]), std::stoul(argv[3]), std::stoul(argv[4]));
+    if (argc != 1) throw std::invalid_argument("usage: matmul [--domain | --layout M K N]");
     std::ifstream input("input.bin", std::ios::binary);
     input.exceptions(std::ios::failbit | std::ios::badbit);
     uint32_t header[4];
@@ -135,7 +203,7 @@ int main(int argc, char **argv) try {
 
     lf_dnnl::Kernel original(K, N, b.data());
     lf_dnnl::Kernel protected_kernel(K, N, plan.primary.data());
-    describe(original, M, plan);
+    describe(original, M, plan.residuals.size());
     auto run = [&](lf_dnnl::Kernel &mm, const vector<uint8_t> &x, uint8_t zero) {
         vector<int32_t> out(M * N);
         mm.run(M, x.data(), zero, out.data());

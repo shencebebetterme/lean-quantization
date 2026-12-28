@@ -1,0 +1,566 @@
+{
+  "groups": {
+    "boundary": [
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        1,
+        254,
+        253
+      ],
+      [
+        1,
+        256,
+        255
+      ],
+      [
+        1,
+        258,
+        257
+      ],
+      [
+        1,
+        260,
+        259
+      ],
+      [
+        1,
+        262,
+        261
+      ],
+      [
+        1,
+        510,
+        509
+      ],
+      [
+        1,
+        512,
+        511
+      ],
+      [
+        1,
+        514,
+        513
+      ],
+      [
+        1,
+        516,
+        515
+      ],
+      [
+        1,
+        764,
+        763
+      ],
+      [
+        1,
+        766,
+        765
+      ],
+      [
+        1,
+        768,
+        767
+      ],
+      [
+        1,
+        770,
+        769
+      ]
+    ],
+    "minilm": [
+      [
+        1024,
+        384,
+        384
+      ],
+      [
+        1024,
+        384,
+        1536
+      ],
+      [
+        1024,
+        1536,
+        384
+      ]
+    ],
+    "qwen": [
+      [
+        1,
+        896,
+        128
+      ],
+      [
+        1,
+        896,
+        896
+      ],
+      [
+        1,
+        896,
+        4864
+      ],
+      [
+        1,
+        4864,
+        128
+      ],
+      [
+        1,
+        4864,
+        896
+      ],
+      [
+        1,
+        4864,
+        4864
+      ],
+      [
+        26,
+        896,
+        128
+      ],
+      [
+        26,
+        896,
+        896
+      ],
+      [
+        26,
+        896,
+        4864
+      ],
+      [
+        26,
+        4864,
+        128
+      ],
+      [
+        26,
+        4864,
+        896
+      ],
+      [
+        26,
+        4864,
+        4864
+      ],
+      [
+        29,
+        896,
+        128
+      ],
+      [
+        29,
+        896,
+        896
+      ],
+      [
+        29,
+        896,
+        4864
+      ],
+      [
+        29,
+        4864,
+        128
+      ],
+      [
+        29,
+        4864,
+        896
+      ],
+      [
+        29,
+        4864,
+        4864
+      ],
+      [
+        64,
+        896,
+        128
+      ],
+      [
+        64,
+        896,
+        896
+      ],
+      [
+        64,
+        896,
+        4864
+      ],
+      [
+        64,
+        4864,
+        128
+      ],
+      [
+        64,
+        4864,
+        896
+      ],
+      [
+        64,
+        4864,
+        4864
+      ],
+      [
+        128,
+        896,
+        128
+      ],
+      [
+        128,
+        896,
+        896
+      ],
+      [
+        128,
+        896,
+        4864
+      ],
+      [
+        128,
+        4864,
+        128
+      ],
+      [
+        128,
+        4864,
+        896
+      ],
+      [
+        128,
+        4864,
+        4864
+      ]
+    ]
+  },
+  "backends": {
+    "avx2": {
+      "max_isa": "AVX2",
+      "execution": {
+        "1x2x1": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x2:2x1",
+        "1x254x253": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x254:254x253",
+        "1x256x255": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x256:256x255",
+        "1x258x257": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x258:258x257",
+        "1x260x259": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x260:260x259",
+        "1x262x261": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x262:262x261",
+        "1x510x509": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x510:510x509",
+        "1x512x511": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x512:512x511",
+        "1x514x513": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x514:514x513",
+        "1x516x515": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x516:516x515",
+        "1x764x763": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x764:764x763",
+        "1x766x765": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x766:766x765",
+        "1x768x767": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x768:768x767",
+        "1x770x769": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x770:770x769",
+        "1024x384x384": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1024x384:384x384",
+        "1024x384x1536": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1024x384:384x1536",
+        "1024x1536x384": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1024x1536:1536x384",
+        "1x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x128",
+        "1x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x896",
+        "1x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x4864",
+        "1x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x128",
+        "1x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x896",
+        "1x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x4864",
+        "26x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x128",
+        "26x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x896",
+        "26x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x4864",
+        "26x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x128",
+        "26x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x896",
+        "26x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x4864",
+        "29x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x896:896x128",
+        "29x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x896:896x896",
+        "29x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x896:896x4864",
+        "29x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x4864:4864x128",
+        "29x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x4864:4864x896",
+        "29x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x4864:4864x4864",
+        "64x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x896:896x128",
+        "64x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x896:896x896",
+        "64x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x896:896x4864",
+        "64x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x4864:4864x128",
+        "64x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x4864:4864x896",
+        "64x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x4864:4864x4864",
+        "128x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x896:896x128",
+        "128x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x896:896x896",
+        "128x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x896:896x4864",
+        "128x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x4864:4864x128",
+        "128x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x4864:4864x896",
+        "128x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,gemm:jit,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x4864:4864x4864"
+      },
+      "observed_starts": {
+        "2": [
+          [
+            0,
+            0
+          ]
+        ],
+        "254": [
+          [
+            0,
+            252
+          ]
+        ],
+        "256": [
+          [
+            0,
+            254
+          ]
+        ],
+        "258": [
+          [
+            0,
+            126
+          ],
+          [
+            129,
+            255
+          ]
+        ],
+        "260": [
+          [
+            0,
+            258
+          ]
+        ],
+        "262": [
+          [
+            0,
+            128
+          ],
+          [
+            131,
+            259
+          ]
+        ],
+        "510": [
+          [
+            0,
+            252
+          ],
+          [
+            255,
+            507
+          ]
+        ],
+        "512": [
+          [
+            0,
+            510
+          ]
+        ],
+        "514": [
+          [
+            0,
+            254
+          ],
+          [
+            257,
+            511
+          ]
+        ],
+        "516": [
+          [
+            0,
+            514
+          ]
+        ],
+        "764": [
+          [
+            0,
+            762
+          ]
+        ],
+        "766": [
+          [
+            0,
+            380
+          ],
+          [
+            383,
+            763
+          ]
+        ],
+        "768": [
+          [
+            0,
+            766
+          ]
+        ],
+        "770": [
+          [
+            0,
+            768
+          ]
+        ],
+        "384": [
+          [
+            0,
+            382
+          ]
+        ],
+        "1536": [
+          [
+            0,
+            1534
+          ]
+        ],
+        "896": [
+          [
+            0,
+            894
+          ]
+        ],
+        "4864": [
+          [
+            0,
+            4862
+          ]
+        ]
+      },
+      "counts": {
+        "boundary": {
+          "shapes": 14,
+          "observations": 6398,
+          "direct_changes": 3201,
+          "global_errors": 575,
+          "blocked_errors": 0
+        },
+        "minilm": {
+          "shapes": 3,
+          "observations": 2356224,
+          "direct_changes": 1179648,
+          "global_errors": 0,
+          "blocked_errors": 0
+        },
+        "qwen": {
+          "shapes": 30,
+          "observations": 4283952,
+          "direct_changes": 2142720,
+          "global_errors": 0,
+          "blocked_errors": 0
+        }
+      },
+      "dispatch": {
+        "version": "3.15.0",
+        "effective_isa": "cpu_isa_avx2",
+        "implementation": "gemm:jit",
+        "emitted": [
+          "vpmaddubsw",
+          "vpmaddwd",
+          "vpaddd"
+        ]
+      }
+    },
+    "native": {
+      "max_isa": null,
+      "execution": {
+        "1x2x1": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x2:2x1",
+        "1x254x253": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x254:254x253",
+        "1x256x255": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x256:256x255",
+        "1x258x257": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x258:258x257",
+        "1x260x259": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x260:260x259",
+        "1x262x261": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x262:262x261",
+        "1x510x509": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x510:510x509",
+        "1x512x511": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x512:512x511",
+        "1x514x513": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x514:514x513",
+        "1x516x515": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x516:516x515",
+        "1x764x763": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x764:764x763",
+        "1x766x765": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x766:766x765",
+        "1x768x767": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x768:768x767",
+        "1x770x769": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x770:770x769",
+        "1024x384x384": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1024x384:384x384",
+        "1024x384x1536": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1024x384:384x1536",
+        "1024x1536x384": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1024x1536:1536x384",
+        "1x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x128",
+        "1x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x896",
+        "1x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x896:896x4864",
+        "1x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x128",
+        "1x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x896",
+        "1x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,1x4864:4864x4864",
+        "26x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x128",
+        "26x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x896",
+        "26x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x896:896x4864",
+        "26x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x128",
+        "26x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x896",
+        "26x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,26x4864:4864x4864",
+        "29x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x896:896x128",
+        "29x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x896:896x896",
+        "29x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x896:896x4864",
+        "29x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x4864:4864x128",
+        "29x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x4864:4864x896",
+        "29x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,29x4864:4864x4864",
+        "64x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x896:896x128",
+        "64x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x896:896x896",
+        "64x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x896:896x4864",
+        "64x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x4864:4864x128",
+        "64x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x4864:4864x896",
+        "64x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,64x4864:4864x4864",
+        "128x896x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x896:896x128",
+        "128x896x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x896:896x896",
+        "128x896x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x896:896x4864",
+        "128x4864x128": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x4864:4864x128",
+        "128x4864x896": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x4864:4864x896",
+        "128x4864x4864": "onednn_verbose,v1,primitive,exec,cpu,matmul,brg_matmul:avx512_core_vnni,undef,src:u8::blocked:ab::f0 wei:s8::blocked:ab::f0 dst:s32::blocked:ab::f0,attr-scratchpad:user attr-zero-points:src0:0:s32,,128x4864:4864x4864"
+      },
+      "observed_starts": {
+        "2": [],
+        "254": [],
+        "256": [],
+        "258": [],
+        "260": [],
+        "262": [],
+        "510": [],
+        "512": [],
+        "514": [],
+        "516": [],
+        "764": [],
+        "766": [],
+        "768": [],
+        "770": [],
+        "384": [],
+        "1536": [],
+        "896": [],
+        "4864": []
+      },
+      "counts": {
+        "boundary": {
+          "shapes": 14,
+          "observations": 6398,
+          "direct_changes": 0,
+          "global_errors": 0,
+          "blocked_errors": 0
+        },
+        "minilm": {
+          "shapes": 3,
+          "observations": 2356224,
+          "direct_changes": 0,
+          "global_errors": 0,
+          "blocked_errors": 0
+        },
+        "qwen": {
+          "shapes": 30,
+          "observations": 4283952,
+          "direct_changes": 0,
+          "global_errors": 0,
+          "blocked_errors": 0
+        }
+      },
+      "dispatch": {
+        "version": "3.15.0",
+        "effective_isa": "cpu_isa_avx512_core_bf16",
+        "implementation": "brg_matmul:avx512_core_vnni",
+        "emitted": [
+          "vpdpbusd"
+        ]
+      }
+    }
+  },
+  "cpu": "AMD EPYC 9654 96-Core Processor"
+}

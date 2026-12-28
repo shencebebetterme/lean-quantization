@@ -13,13 +13,20 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from reference import MODEL_SHA, domain_counts, oracle, projections
+from reference import MODEL_SHA, domain_counts, oracle, pair_starts, projections
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_RUNNER = HERE.parents[1] / ".work/onednn-3.15/matmul"
 CAPS = {"avx2": "AVX2", "vnni": "AVX512_CORE_VNNI", "native": None}
 Q_SHA = "6321e5600bfd156678d771459c82d5bbea17a0227cf75fd06ce63e79d8ffdc48"
 DOTS = ["vpmaddubsw", "vpmaddwd", "vpaddd"]
+LAYOUTS = {
+    "boundary": [(1, k, k - 1) for k in
+                 (2, 254, 256, 258, 260, 262, 510, 512, 514, 516, 764, 766, 768, 770)],
+    "minilm": [(1024, 384, 384), (1024, 384, 1536), (1024, 1536, 384)],
+    "qwen": [(m, k, n) for m in (1, 26, 29, 64, 128) for k in (896, 4864)
+             for n in (128, 896, 4864)],
+}
 
 
 def require(condition, message):
@@ -113,7 +120,7 @@ def compare(values, case, ref, mode):
     return int(np.count_nonzero(direct != ref.exact))
 
 
-def launch(args, mode, index, work):
+def launch(args, mode, index, work, shape=None):
     # oneDNN reads ISA limits on initialization. Use independent child processes
     # and clear both spellings so a caller's environment cannot cap "native".
     env = {k: v for k, v in os.environ.items() if not k.startswith(("ONEDNN_", "DNNL_"))}
@@ -121,6 +128,8 @@ def launch(args, mode, index, work):
         env["ONEDNN_MAX_CPU_ISA"] = CAPS[mode]
     env.update(ONEDNN_VERBOSE="1", ONEDNN_JIT_DUMP="1")
     cmd = [args.runner, "--domain"] if args.domain else [args.runner]
+    if shape:
+        cmd += ["--layout", *map(str, shape)]
     log = subprocess.check_output(cmd, env=env, cwd=work, text=True)
     if args.artifacts:
         target = args.artifacts / f"{index:02d}-{mode}"
@@ -129,6 +138,65 @@ def launch(args, mode, index, work):
         for dump in work.glob("dnnl_dump_cpu_*.bin"):
             shutil.copyfile(dump, target / dump.name)
     return env, log
+
+
+def edge_ranges(bits):
+    """Inclusive ranges with stride two, e.g. 0..126 and 129..255 for K=258."""
+    ranges = []
+    for i, bit in enumerate(bits):
+        if bit == "1":
+            if ranges and i == ranges[-1][1] + 2:
+                ranges[-1][1] = i
+            else:
+                ranges.append([i, i])
+    return ranges
+
+
+def check_layout(args, mode, index, shape):
+    _, k, n = shape
+    starts = pair_starts(k)
+    with TemporaryDirectory(prefix="lf-layout-") as tmp:
+        work = Path(tmp)
+        _, log = launch(args, mode, index, work, shape)
+        chunks = (k - 1 + n - 1) // n
+        dispatch = inspect_dispatch(log, work, mode, len(starts), shape, calls=3 * chunks)
+        line, = (s for s in log.splitlines() if s.startswith("layout "))
+        _, edges, misses = line.split()
+        want = np.zeros(k - 1, dtype=np.uint8)
+        if mode == "avx2":
+            want[starts] = 1
+        require(edges == "".join(map(str, want)), f"unexpected JIT pairing at {shape}")
+        want[::2] = 0  # a global repair covers only even starts
+        require(misses == "".join(map(str, want)), f"unexpected global repair at {shape}")
+    return dispatch, edges, misses
+
+
+def run_layout(args):
+    report = {"groups": LAYOUTS, "backends": {}}
+    for mode in args.isa:
+        backend = dict(max_isa=CAPS[mode], execution={}, observed_starts={}, counts={})
+        report["backends"][mode] = backend
+        index = 0
+        for group, shapes in LAYOUTS.items():
+            outputs = direct = global_errors = 0
+            for shape in shapes:
+                m, k, n = shape
+                dispatch, edges, misses = check_layout(args, mode, index, shape)
+                index += 1
+                backend["execution"][f"{m}x{k}x{n}"] = dispatch.pop("execution")
+                require(backend.setdefault("dispatch", dispatch) == dispatch,
+                        "implementation changed between probes")
+                ranges = edge_ranges(edges)
+                require(backend["observed_starts"].setdefault(str(k), ranges) == ranges,
+                        "different K pairing across M and N")
+                outputs += m * (k - 1)
+                direct += m * edges.count("1")
+                global_errors += m * misses.count("1")
+            backend["counts"][group] = dict(shapes=len(shapes), observations=outputs,
+                                            direct_changes=direct, global_errors=global_errors,
+                                            blocked_errors=0)
+            print(f"{mode} {group}: {backend['counts'][group]}", flush=True)
+    return report
 
 
 def run_domain(args):
@@ -229,7 +297,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--runner", type=Path, default=DEFAULT_RUNNER, help="executable from build.sh")
     p.add_argument("--input", type=Path, help="projection NPZ or, with --model, input IDs NPZ")
-    p.add_argument("--domain", action="store_true", help="test all 2^32 ordered byte quadruples")
+    probes = p.add_mutually_exclusive_group()
+    probes.add_argument("--domain", action="store_true", help="test all 2^32 ordered byte quadruples")
+    probes.add_argument("--layout", action="store_true", help="probe every adjacent edge on 47 shapes")
     p.add_argument("--model", type=Path, help="replay all 36 constant MiniLM projections")
     p.add_argument("--isa", nargs="+", choices=CAPS, default=["avx2"],
                    help="native requires VPDPBUSD, vnni caps the ISA at AVX512_CORE_VNNI")
@@ -241,8 +311,8 @@ def main():
     args.runner = args.runner.resolve()
     if not args.runner.is_file():
         p.error(f"run {HERE / 'build.sh'} first or set --runner")
-    if args.domain and (args.input or args.model or args.lean or args.trace):
-        p.error("--domain is a separate exhaustive run")
+    if (args.domain or args.layout) and (args.input or args.model or args.lean or args.trace):
+        p.error("--domain and --layout are separate runs")
     if args.lean:
         args.trace = True
         if "avx2" not in args.isa or len(args.isa) != 2:
@@ -253,13 +323,17 @@ def main():
         p.error("choose each ISA once")
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
-    report = run_domain(args) if args.domain else run(args)
+    if args.layout:
+        report = run_layout(args)
+    else:
+        report = run_domain(args) if args.domain else run(args)
     cpu = Path("/proc/cpuinfo")
     if cpu.is_file():
         names = re.findall(r"^model name\s*:\s*(.+)$", cpu.read_text(), re.MULTILINE)
         if names:
             report["cpu"] = names[0]
-    print(json.dumps({k: v for k, v in report.items() if k != "projections"}, indent=2))
+    if not args.layout:
+        print(json.dumps({k: v for k, v in report.items() if k != "projections"}, indent=2))
     if args.report:
         args.report.write_text(json.dumps(report, indent=2) + "\n")
 
