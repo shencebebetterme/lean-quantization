@@ -1,5 +1,5 @@
 {
-  "compared_full_rows": false,
+  "compared_full_rows": true,
   "dispatch": {
     "by_weight": {
       "1024x1024": 336,

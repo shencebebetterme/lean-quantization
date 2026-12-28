@@ -1,0 +1,515 @@
+{
+  "answer_ids": [
+    362,
+    425,
+    356,
+    422,
+    468
+  ],
+  "arc_evaluator_sha256": "07805ed2fbdcd30e7a60f78576e6be8557f5c9a5c39b702565c8774d024d9f2c",
+  "arc_records_sha256": "34979dbc7f8fdd769031cac81ef7138537ee8c50959695754857848e29ee42c2",
+  "choice_checker_sha256": "1d1ccd5594d7c2ca4c3bed4460103d85389d14f4fe342f2fb5eea838beb78c7b",
+  "choice_scope": {
+    "all": {
+      "changes": {
+        "answer_only": 87,
+        "both": 1520,
+        "neither": 955,
+        "vocabulary_only": 986
+      },
+      "direct": {
+        "agreed": 2090,
+        "earlier_tie": 0,
+        "outside": 1458
+      },
+      "folded": {
+        "agreed": 2256,
+        "earlier_tie": 0,
+        "outside": 1292
+      },
+      "rows": 3548
+    },
+    "challenge": {
+      "changes": {
+        "answer_only": 31,
+        "both": 524,
+        "neither": 288,
+        "vocabulary_only": 329
+      },
+      "direct": {
+        "agreed": 668,
+        "earlier_tie": 0,
+        "outside": 504
+      },
+      "folded": {
+        "agreed": 756,
+        "earlier_tie": 0,
+        "outside": 416
+      },
+      "rows": 1172
+    },
+    "easy": {
+      "changes": {
+        "answer_only": 56,
+        "both": 996,
+        "neither": 667,
+        "vocabulary_only": 657
+      },
+      "direct": {
+        "agreed": 1422,
+        "earlier_tie": 0,
+        "outside": 954
+      },
+      "folded": {
+        "agreed": 1500,
+        "earlier_tie": 0,
+        "outside": 876
+      },
+      "rows": 2376
+    },
+    "proof": {
+      "nanoda": "Checked 2080 declarations with no errors",
+      "roots": [
+        "OneDNN.ChoiceScope.tie",
+        "OneDNN.ChoiceScope.disagree_iff",
+        "OneDNN.ChoiceScope.classify",
+        "OneDNN.ChoiceScope.changes"
+      ],
+      "source_sha256": "c4271f7832d1fd47d158c7eb9ffe78500f7ff08632263fc0f2f30cde4f633092"
+    },
+    "tokens_sha256": "c3415aef3921da4c874e58e4c0f2e42cd5f867188ac1d5c16d217a969cb2d3ac"
+  },
+  "corpus": {
+    "arc/ARC-Challenge/test-00000-of-00001.parquet": {
+      "bytes": 203808,
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Challenge/test-00000-of-00001.parquet"
+    },
+    "arc/ARC-Easy/test-00000-of-00001.parquet": {
+      "bytes": 346257,
+      "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Easy/test-00000-of-00001.parquet"
+    }
+  },
+  "direct_control": {
+    "direct_sha256": "ac3921d5db0574e9a3e9a3e8ea76d3980250f135c835488d8256ef278497a2e0",
+    "model_sha256": "c5bb7cbe35b7585885cdb32cffa4fcef88eead911f133ad348c01103cbd259e2",
+    "projections": 196,
+    "transitions": {
+      "all": {
+        "changed": 1607,
+        "gained": 491,
+        "lost": 493,
+        "raw": 1262,
+        "recode": 1264,
+        "rows": 3548,
+        "switched": 623
+      },
+      "challenge": {
+        "changed": 555,
+        "gained": 157,
+        "lost": 159,
+        "raw": 344,
+        "recode": 346,
+        "rows": 1172,
+        "switched": 239
+      },
+      "easy": {
+        "changed": 1052,
+        "gained": 334,
+        "lost": 334,
+        "raw": 918,
+        "recode": 918,
+        "rows": 2376,
+        "switched": 384
+      }
+    },
+    "vs_folded": {
+      "rows": 3548,
+      "words": 539068897
+    }
+  },
+  "explicit_control": {
+    "model_sha256": "fea2c5bd5a3ec48a33666224bf05350761d6a66c56c0eaf1f3c5d49ed097755f",
+    "peak_magnitude": 7669380,
+    "projections": 196,
+    "unsafe": 0,
+    "weights": 440401920
+  },
+  "kernel_header_sha256": "99947fa7a8e59b71f814ec6f7fe9b85c378bd1cb22068239737279764e58ce5f",
+  "lengths": {
+    "distinct": 127,
+    "max": 196,
+    "min": 25,
+    "sha256": "af65b45587be733d3efad5e517b4868641e0af45d05e0e2b14254203b846ce51"
+  },
+  "prompts_sha256": "6634ef076cfd92a34e059d00e2ee4c6690532280df8bda0948b3dcbf554351d5",
+  "protocol": "plain-v1",
+  "requests": 3548,
+  "runs": {
+    "dnnl-direct": {
+      "dispatch": {
+        "by_weight": {
+          "1024x1024": 198688,
+          "1024x2048": 99344,
+          "1024x3072": 198688,
+          "2048x1024": 99344,
+          "3072x1024": 99344
+        },
+        "calls": 695408,
+        "descriptors_sha256": "2ad3b2a5fe1d44f02792e0f5855e4d7c7e76afe139d57e7ea6876c6563da991f",
+        "implementation": "gemm:jit",
+        "isa": "AVX2",
+        "oneDNN": "3.15.0"
+      },
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "5a8292845d64c4ad73afed55be2fff4a4b1ce0953af9bc27c472f307f4051b44",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "95b6975ac3464e6257e0e236d69d4738014e687d2a8acd3587b5939c9ca08678",
+      "model_proto_sha256": "c5bb7cbe35b7585885cdb32cffa4fcef88eead911f133ad348c01103cbd259e2",
+      "optimized": false,
+      "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+      "predicted_sha256": "5150805e1fc6e50c1d2b261f54b9944b264ae4b885827bd690dd230b2daedd7a",
+      "scores_sha256": "7897f2f475e569fba65d34aa1bf608404cf26066d1d5c4cb985b30df26ed5968",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 344,
+          "logits_sha256": "fbb871278941d0ebdc79cfd76eaa76ef387125211585b3bf913798efa11251f7",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9f516d996b41862a4e70f2acf802484c7b02e082cb509eb8653a748b222b8daf",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "86638a83511f7985f81ed5b94c8f7570dfed995dacdf49356178ca9c40d65c8d",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 14188,
+        "changed_winners": 1607
+      }
+    },
+    "dnnl-explicit": {
+      "dispatch": {
+        "by_weight": {
+          "1024x1024": 198688,
+          "1024x2048": 99344,
+          "1024x3072": 198688,
+          "2048x1024": 99344,
+          "3072x1024": 99344
+        },
+        "calls": 695408,
+        "descriptors_sha256": "2ad3b2a5fe1d44f02792e0f5855e4d7c7e76afe139d57e7ea6876c6563da991f",
+        "implementation": "gemm:jit",
+        "isa": "AVX2",
+        "oneDNN": "3.15.0"
+      },
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+      "model_proto_sha256": "fea2c5bd5a3ec48a33666224bf05350761d6a66c56c0eaf1f3c5d49ed097755f",
+      "optimized": false,
+      "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+      "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+      "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 346,
+          "logits_sha256": "be0084ff787c76811dae9cc06c079e56dd72c54fae5036c8e0bfde22419f3453",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9e03d80f47322f2ff8286eddaed17b24c1f7a2242e8c0a79dfe26abc75e913f9",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "9dde2d50f23e80bc8426a49569f2c86fb141fb0c527d8f4c245f6c8ed82b5b24",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 0,
+        "changed_winners": 0
+      }
+    },
+    "dnnl-folded": {
+      "dispatch": {
+        "by_weight": {
+          "1024x1024": 198688,
+          "1024x2048": 99344,
+          "1024x3072": 198688,
+          "2048x1024": 99344,
+          "3072x1024": 99344
+        },
+        "calls": 695408,
+        "descriptors_sha256": "2ad3b2a5fe1d44f02792e0f5855e4d7c7e76afe139d57e7ea6876c6563da991f",
+        "implementation": "gemm:jit",
+        "isa": "AVX2",
+        "oneDNN": "3.15.0"
+      },
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+      "model_proto_sha256": "9af6c61264df36c53b748ecfe6bfe54fd60bd1a928104b721fe8443bee895b1f",
+      "optimized": false,
+      "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+      "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+      "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 346,
+          "logits_sha256": "be0084ff787c76811dae9cc06c079e56dd72c54fae5036c8e0bfde22419f3453",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9e03d80f47322f2ff8286eddaed17b24c1f7a2242e8c0a79dfe26abc75e913f9",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "9dde2d50f23e80bc8426a49569f2c86fb141fb0c527d8f4c245f6c8ed82b5b24",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 0,
+        "changed_winners": 0
+      }
+    },
+    "ort-explicit": {
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+      "model_proto_sha256": "b677357a2e66350caa58a2e40a9255315ca5b9010ef2bdb7d6a91795794938df",
+      "optimized": true,
+      "plugin_sha256": null,
+      "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+      "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 346,
+          "logits_sha256": "be0084ff787c76811dae9cc06c079e56dd72c54fae5036c8e0bfde22419f3453",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9e03d80f47322f2ff8286eddaed17b24c1f7a2242e8c0a79dfe26abc75e913f9",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "9dde2d50f23e80bc8426a49569f2c86fb141fb0c527d8f4c245f6c8ed82b5b24",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 0,
+        "changed_winners": 0
+      }
+    },
+    "ort-folded": {
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+      "model_proto_sha256": "0dc6a94e1bada08dcec3069fa68e3e7497998b1d66a0e8f92d39eb4e9face8bf",
+      "optimized": true,
+      "plugin_sha256": null,
+      "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+      "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 346,
+          "logits_sha256": "be0084ff787c76811dae9cc06c079e56dd72c54fae5036c8e0bfde22419f3453",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9e03d80f47322f2ff8286eddaed17b24c1f7a2242e8c0a79dfe26abc75e913f9",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "9dde2d50f23e80bc8426a49569f2c86fb141fb0c527d8f4c245f6c8ed82b5b24",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 0,
+        "changed_winners": 0
+      }
+    },
+    "ort-stock": {
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+      "model_proto_sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75",
+      "optimized": true,
+      "plugin_sha256": null,
+      "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+      "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 346,
+          "logits_sha256": "be0084ff787c76811dae9cc06c079e56dd72c54fae5036c8e0bfde22419f3453",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9e03d80f47322f2ff8286eddaed17b24c1f7a2242e8c0a79dfe26abc75e913f9",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "9dde2d50f23e80bc8426a49569f2c86fb141fb0c527d8f4c245f6c8ed82b5b24",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 0,
+        "changed_winners": 0
+      }
+    },
+    "plain-stock": {
+      "extraction": {
+        "rows": 3548,
+        "selected": 14188,
+        "units_sha256": "7e7a000a400707e944b2641b168172bb45f26c0adf1b2b77e49ca0250eabf59d",
+        "vocabulary_values": 539068928,
+        "widths_sha256": "72dca55d6e838b1aac0b60792dc91bc9f4cdbe0fd71bbcf46c62399c53440549"
+      },
+      "final_logits_sha256": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8",
+      "model_proto_sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75",
+      "optimized": false,
+      "plugin_sha256": null,
+      "predicted_sha256": "f49b3ef5cd4a66e592d270499c3e3cce05ea71d9032f79c0136875a500be1bc8",
+      "scores_sha256": "26b124a01029f21d5b68f5c11268965f465b28c18f2c41c24b2e5e2d952edca7",
+      "splits": {
+        "ARC-Challenge": {
+          "correct": 346,
+          "logits_sha256": "be0084ff787c76811dae9cc06c079e56dd72c54fae5036c8e0bfde22419f3453",
+          "rows": 1172
+        },
+        "ARC-Easy": {
+          "correct": 918,
+          "logits_sha256": "9e03d80f47322f2ff8286eddaed17b24c1f7a2242e8c0a79dfe26abc75e913f9",
+          "rows": 2376
+        }
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 28,
+        "ids_sha256": "9dde2d50f23e80bc8426a49569f2c86fb141fb0c527d8f4c245f6c8ed82b5b24",
+        "rows": 3548,
+        "vocab": 151936
+      },
+      "vs_recode": {
+        "changed_scores": 0,
+        "changed_winners": 0
+      }
+    }
+  },
+  "same_primitive_sequence": true,
+  "selected_records_sha256": "34979dbc7f8fdd769031cac81ef7138537ee8c50959695754857848e29ee42c2",
+  "split_order": [
+    "ARC-Challenge",
+    "ARC-Easy"
+  ],
+  "stock_between_levels": {
+    "rows": 0,
+    "words": 0
+  },
+  "system": {
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9654 96-Core Processor",
+    "cpu_flags": {
+      "avx2": true,
+      "avx512_vnni": true,
+      "avx512f": true,
+      "avx_vnni": false
+    },
+    "numpy": "2.1.3",
+    "onednn_isa": "AVX2",
+    "onnx": "1.20.1",
+    "onnxruntime": "1.24.4",
+    "python": "3.13.2"
+  },
+  "threads": 4,
+  "tokenizer_sha256": "e7a95fce95bf5b0946d0ddb3f9d7caa030b7e850bbe92b0edb26bcf563e9f3d5",
+  "tokens": 208360,
+  "vocab": 151936,
+  "widths": {
+    "3": 11,
+    "4": 3530,
+    "5": 7
+  },
+  "within_level": {
+    "dnnl-explicit": {
+      "reference": "plain-stock",
+      "rows": 0,
+      "words": 0
+    },
+    "dnnl-folded": {
+      "reference": "plain-stock",
+      "rows": 0,
+      "words": 0
+    },
+    "ort-explicit": {
+      "reference": "ort-stock",
+      "rows": 0,
+      "words": 0
+    },
+    "ort-folded": {
+      "reference": "ort-stock",
+      "rows": 0,
+      "words": 0
+    }
+  }
+}

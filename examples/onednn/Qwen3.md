@@ -84,6 +84,26 @@ The diagnostic recreates the pinned direct AVX2 graph, checks its bytes, then ch
 
 Two checks use the same full row. [Choices.lean](../mlas/Choices.lean) extracts only allowed answers in answer order. [qgreedy](../../Quantization/Greedy.lean) scans the entire vocabulary in ID order. The [tie theorem](ChoiceScope.lean) explains how a legal vocabulary winner can differ from the forced answer. An earlier answer must have exactly the same score and a larger vocabulary ID. The unrestricted next token is a separate diagnostic. ARC accuracy uses only the forced answer.
 
+### Full test results
+
+The [seven-session report](evidence/q3arc.json) covers **3,548 questions** and 208,360 input tokens. Across all prompts the shapes include 127 distinct sequence lengths between 25 and 196. Every oneDNN session recorded the same sequence of **695,408** `gemm:jit` matmul descriptors, totaling 2,086,224 calls. Each session saved 539,068,928 final-position binary32 values. Comparing unmodified, explicitly reordered and producer-folded graphs at each optimization level found **zero differing words**. The two independent reference runs also agreed across optimization levels for this workload.
+
+| Split | Questions | Reference and four repairs correct | Direct correct | Forced answers changed | Unrestricted tokens changed |
+|---|---:|---:|---:|---:|---:|
+| ARC-Challenge | 1,172 | 346 | 344 | 555 | 853 |
+| ARC-Easy | 2,376 | 918 | 918 | 1,052 | 1,653 |
+| Both | 3,548 | 1,264 | 1,262 | 1,607 | 2,506 |
+
+The direct diagnostic differs from folded oneDNN at 539,068,897 words across all 3,548 rows. Moving from the exact path to the direct one loses 493 correct answers, gains 491 and changes 623 wrong answers to other wrong answers. The **net loss of two** conceals 1,607 changed decisions. On ARC-Easy alone all 334 losses cancel against 334 gains. [An offline experiment](Switch.md) isolates individual integer switches on two of these items.
+
+Both the forced answer and the unrestricted token changed on 1,520 prompts. Only the forced answer changed on 87, only the unrestricted token on 986 and neither on 955. The unrestricted winner was outside the legal answer set on 1,292 exact runs and 1,458 direct runs. No reversed tie was observed. [The paired token IDs](evidence/q3tokens.i32) are two little-endian int32 values per question, folded then direct. The following command uses just Python's standard library to recheck both transitions and the recorded control comparisons against the original ARC records. The raw vocabulary files remain local.
+
+```sh
+python3 -S examples/onednn/arc_replay.py
+```
+
+### Reproduce the ARC comparison
+
 Start with the oneDNN-enabled `.work/q3-fold` directory above. The small run uses the first two rows of each split. For the complete run, omit `--first 2` and use a new output directory. Allow 20 GiB beyond the existing graphs for seven vocabulary captures, models, temporary files and verbose logs. `--jobs` controls concurrent processes, defaulting to one.
 
 ```sh

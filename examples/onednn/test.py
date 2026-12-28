@@ -53,6 +53,34 @@ def balanced():
 
 
 class ArcCaptureTests(unittest.TestCase):
+    def test_full_arc_archive(self):
+        result = arc_replay.replay(EVIDENCE)
+        self.assertEqual(result["all"], dict(forced=1607, unrestricted=2506, both=1520,
+                                              answer_only=87, vocabulary_only=986, neither=955))
+        info = json.loads((EVIDENCE / "q3arc.json").read_text())
+        self.assertEqual((info["requests"], info["tokens"], info["lengths"]["distinct"]), (3548, 208360, 127))
+        self.assertEqual(info["direct_control"]["vs_folded"], dict(rows=3548, words=539068897))
+        self.assertEqual(info["widths"], {"3": 11, "4": 3530, "5": 7})
+        self.assertTrue(info["same_primitive_sequence"])
+        hashes = {"direct": "95b6975ac3464e6257e0e236d69d4738014e687d2a8acd3587b5939c9ca08678",
+                  "exact": "658402f26d5bdb506fae52077a08eaa74fe25ba43a1fa69d5bcaf53620ecc5b8"}
+        for key, run in info["runs"].items():
+            self.assertEqual(run["final_logits_sha256"], hashes["direct" if key == "dnnl-direct" else "exact"])
+            self.assertEqual(run["extraction"]["vocabulary_values"], 539068928)
+        data = (EVIDENCE / "q3tokens.i32").read_bytes()
+        self.assertEqual(sha256(data).hexdigest(), "c3415aef3921da4c874e58e4c0f2e42cd5f867188ac1d5c16d217a969cb2d3ac")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            (path / "q3arc.json").write_text(json.dumps(info))
+            (path / "q3tokens.i32").write_bytes(data[:-4])
+            with self.assertRaisesRegex(ValueError, "token pairs"):
+                arc_replay.replay(path)
+            (path / "q3tokens.i32").write_bytes(data)
+            info["runs"]["ort-folded"]["final_logits_sha256"] = hashes["direct"]
+            (path / "q3arc.json").write_text(json.dumps(info))
+            with self.assertRaisesRegex(ValueError, "different repair"):
+                arc_replay.replay(path)
+
     def test_solo_archive(self):
         results = solo_replay.replay(EVIDENCE)
         self.assertEqual([results[k]["avx2"]["baseline"] for k in ("10", "14")], ["B", "B"])
@@ -126,6 +154,7 @@ class ArcCaptureTests(unittest.TestCase):
 
     def test_dot_capture(self):
         info = json.loads((EVIDENCE / "q3dots.json").read_text())
+        self.assertTrue(info["compared_full_rows"])
         self.assertEqual(info["dispatch"]["calls"], 1176)
         for name, rows in info["runs"].items():
             self.assertEqual(sum(r["cells"] for r in rows.values()), 47136768)

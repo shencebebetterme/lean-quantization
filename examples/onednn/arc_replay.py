@@ -80,6 +80,37 @@ def checksums(records, tokens, side):
             sha256(ids).hexdigest(), sha256(exact).hexdigest())
 
 
+def controls(run, records):
+    """Check the report's run identities, dispatch volumes and within-level comparisons."""
+    paths, n = run["runs"], len(records)
+    groups = {"dnnl": "plain-stock", "ort": "ort-stock"}
+    comparable = ("final_logits_sha256", "scores_sha256", "predicted_sha256", "vocabulary",
+                  "extraction", "splits", "vs_recode")
+    repairs = {}
+    for prefix, base in groups.items():
+        for path in (prefix + "-explicit", prefix + "-folded"):
+            require(all(paths[path][k] == paths[base][k] for k in comparable), "different repair summary")
+            repairs[path] = dict(reference=base, rows=0, words=0)
+    require(run["within_level"] == repairs and set(paths) == {*repairs, *groups.values(), "dnnl-direct"},
+            "wrong control paths")
+    same = paths["plain-stock"]["final_logits_sha256"] == paths["ort-stock"]["final_logits_sha256"]
+    require(same == (run["stock_between_levels"]["words"] == 0), "wrong baseline comparison")
+    width = bytes(row[0]+1 for row in records)
+    traces = set()
+    for name, blob in paths.items():
+        v, extract = blob["vocabulary"], blob["extraction"]
+        require(blob["optimized"] == name.startswith("ort-") and v["accepted"] and v["vocab"] == 151936
+                and v["rows"] == extract["rows"] == n and extract["vocabulary_values"] == n*151936
+                and extract["selected"] == sum(width) and extract["widths_sha256"] == sha256(width).hexdigest(),
+                "wrong answer counts or optimization")
+        if name.startswith("dnnl-"):
+            d = blob["dispatch"]
+            require((d["isa"], d["implementation"], d["oneDNN"]) == ("AVX2", "gemm:jit", "3.15.0")
+                    and d["calls"] == n*196 == sum(d["by_weight"].values()), "wrong JIT profile")
+            traces.add(d["descriptors_sha256"])
+    require((len(traces) == 1) == run["same_primitive_sequence"], "wrong dispatch sequence comparison")
+
+
 def replay(folder):
     run = json.loads((folder / "q3arc.json").read_text())
     full = (ARCHIVE / "q3.bin").read_bytes()
@@ -94,6 +125,7 @@ def replay(folder):
             and tuple(run["answer_ids"]) == CODES and run["vocab"] == 151936
             and run["split_order"] == ["ARC-Challenge", "ARC-Easy"], "wrong question or answer order")
     records = [data[i:i+44] for i in range(0, len(data), 44)]
+    controls(run, records)
     raw = (folder / "q3tokens.i32").read_bytes()
     require(len(raw) == n*8 and sha256(raw).hexdigest() == run["choice_scope"]["tokens_sha256"],
             "wrong generated token pairs")
