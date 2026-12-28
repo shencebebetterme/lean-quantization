@@ -12,7 +12,7 @@ import sys
 from time import monotonic
 
 from corpus import CLASSES, SPLITS, TOTAL, archive, check, samples
-from protocol import DEPLOYMENTS, HERE, LAYERS, pack
+from protocol import ALL, DEPLOYMENTS, HERE, LAYERS, ROW_BYTES, pack, unpack
 
 sys.path.insert(0, str(HERE.parent))
 from experiment import compare, equal, original
@@ -65,9 +65,9 @@ class Runner:
         return pack(example.label, photo, rgb, case.results, case.logits, case.scores)
 
 
-def init_worker(cache, output):
+def init_worker(cache, output, runner_class):
     global runner
-    runner = Runner(cache, output)
+    runner = runner_class(cache, output)
 
 
 def measure(example):
@@ -98,10 +98,8 @@ def compile_all(cache, output, examples):
     return programs, {split: case.results for split, case in cases}
 
 
-def capture(cache, output, workers, examples):
-    from protocol import ALL, unpack
-
-    programs, controls = compile_all(cache, output, examples)
+def capture(cache, output, workers, examples, runner_class, compile_programs, modes):
+    programs, controls = compile_programs(cache, output, examples)
     packages = ("ai-edge-litert", "numpy", "pillow", "tosa-tools", "iree-base-compiler",
                 "iree-base-runtime")
     manifest = {
@@ -111,15 +109,15 @@ def capture(cache, output, workers, examples):
         "splits": {},
     }
     with ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"),
-                             initializer=init_worker, initargs=(cache, output)) as pool:
+                             initializer=init_worker, initargs=(cache, output, runner_class)) as pool:
         for split, items in examples.items():
             start = monotonic()
             h = sha256()
             with (output / f"{split}.rows").open("xb") as stream:
                 for i, row in enumerate(pool.map(measure, items, chunksize=2), 1):
                     if i == 1:
-                        data = unpack(row)[3]
-                        for mode in ALL:
+                        data = unpack(row[:ROW_BYTES], modes)[3]
+                        for mode in modes:
                             observed = data[mode]
                             actual = (observed[0].hex(), sha256(observed[1]).hexdigest(),
                                       sha256(observed[2]).hexdigest())
@@ -140,8 +138,8 @@ def capture(cache, output, workers, examples):
                                                    encoding="utf-8")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(runner_class=Runner, compile_programs=compile_all, modes=ALL, description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
     parser.add_argument("--cache", type=Path, default=cache / "lean-quantization" / "coral")
     parser.add_argument("--offline", action="store_true", help="require cached, verified files")
@@ -159,7 +157,8 @@ def main():
         path = archive(args.cache, split, args.offline)
         examples[split] = samples(path, split)[:args.limit]
     args.export.mkdir(parents=True)
-    capture(args.cache, args.export, min(args.workers, args.limit), examples)
+    capture(args.cache, args.export, min(args.workers, args.limit), examples,
+            runner_class, compile_programs, modes)
 
 
 if __name__ == "__main__":

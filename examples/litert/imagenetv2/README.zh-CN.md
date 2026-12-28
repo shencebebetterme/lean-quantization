@@ -36,3 +36,11 @@ python capture.py --split matched --limit 12 --workers 3 --export /tmp/iv2-smoke
 [Recht 等人](https://proceedings.mlr.press/v97/recht19a.html) 按标注者选择频率构建了[三组测试集](https://github.com/modestyachts/ImageNetV2#imagenetv2)。固定[作者发布的归档](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c)到版本 `d626240be2538720e83103a0e1178d24aca8b12c`，文件大小与 SHA-256 见 [corpus.py](corpus.py)。[上游授权说明](https://github.com/modestyachts/ImageNetV2#license)明确指出 Flickr 照片不在代码许可证覆盖范围内。使用时请遵循适用条款和各图像的权利限制。实验只在本地下载、评测，不发布其中的照片。
 
 每组必须恰有 1,000 个数字类别，每类 10 个 JPEG 文件。[与 ImageNet2012 一致的类别编号](https://www.tensorflow.org/datasets/catalog/imagenet_v2)从 0 开始。模型输出 0 表示背景，因此数字目录加 1 即真实类别对应的输出编号。各类内部按文件名排序，先枚举类内序号，再按数值枚举类别。每连续一整组 1,000 行覆盖全部类别一次。冒烟测试的前缀不用于估计准确率。沿用[单图实验](../network.py)的预处理，用 Pillow 13.0.0 将图像转成 RGB，再用 `ImageOps.fit` 居中裁成正方形，双三次重采样到 224 × 224。测量结果对应这个指定流程。三组测试集可能有重叠，须分别报告。
+
+## 优化 CPU 内核
+
+第二项实验的目标是在 x86-64 上匹配 **LiteRT 的优化内置算子**。在当前目录运行 `python cpu.py --split matched --limit 64 --workers 3 --export /tmp/iv2-cpu`，可以沿用相同数据缓存。参考内核、优化内置算子和默认运行时都执行未修改的模型。本机默认路径启用了 XNNPACK。额外的观测版本公开默认路径的中间张量，并要求其最终分数与原版一致。所有路径另行执行对应的后处理子图，同时测量在相同 logits 上切换参考与优化后处理的差异。
+
+对优化 CPU 路径，普通卷积的第二次舍入在中点向正无穷取整。7×7 平均池化先累加原始有符号值，单独计算并舍入偏置。这个公式参考了[专用 int8 平均池化实现](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/lite/kernels/internal/optimized/integer_ops/mean.h)。残差分支保留参考内核的有符号舍入。两种转换分别用扩展和多步 PRO-INT 运算处理其余有符号舍入。脚本要求两种 IREE 实现在所有网络主体观测点、独立编译的 logits 输出及优化后处理之后，都与优化内置算子逐字节相同。
+
+这项测试针对指定软件包和本机实际选择的执行路径。另一种 CPU 可能使用不同内核。[LiteRT 量化规范](https://ai.google.dev/edge/litert/models/quantization_spec)允许不同实现出现微小数值差异。复现实验若发现偏差，需要进一步调查内核和硬件的选择，单凭输出差异不能判定编译器或运行时存在缺陷。
