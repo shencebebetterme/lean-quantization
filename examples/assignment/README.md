@@ -187,6 +187,14 @@ The same weights permit the unrestricted pairs (0,2), (1,7), (3,5), (4,6)
 with cost **zero**. [MiniLM.lean](MiniLM.lean) also proves this counterexample
 to extending the even/odd optimum to arbitrary pairings.
 
+The repository-wide Nanoda replay covers the library. To independently
+check the eight concrete theorem records from the embedded MiniLM and
+odd-cut examples as well, run
+
+```sh
+python3 examples/assignment/replay_examples.py
+```
+
 ### What Lean checks
 
 [Assignment.lean](../../Quantization/Assignment.lean) proves
