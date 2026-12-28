@@ -1,4 +1,4 @@
-import Quantization.Lite
+import Quantization.LiteConv
 
 open Quantization Quantization.Lite
 
@@ -27,3 +27,25 @@ example : Valid32 (-2147483648) 2147483647 62 ∧
 
 example : Valid32 (applyScale32 1073741823 2147483647 31) 1073741824 31 :=
   second_valid (r := 1) (by decide) (by decide) (by decide)
+
+-- The signed path restores the tie that the ReLU specialization can ignore.
+example : portable (-2) 1073741824 0 (-128) 127 1 = -1 ∧
+    signedInput (applyScale32 (-1073741824) 2147483647 31) = -1073741824 := by
+  decide +kernel
+
+-- No spare bit. An i32 proof alone would have allowed this shape.
+example : (Conv.mk 65536 1 0 0 0 0).shape.Safe ∧
+    ¬(Conv.mk 65536 1 0 0 0 0).Safe := by decide +kernel
+
+example : ¬(Scale.mk 1073741824 32).Valid ∧ ¬(Scale.mk (-1) 5).Valid ∧
+    ¬(Conv.mk 27 32 0 128 0 0).Safe := by decide +kernel
+
+private def residual : Residual.Add :=
+  ⟨⟨1073741824, 0⟩, ⟨1610612736, 1⟩, ⟨1073741824, 18⟩, 0, 0, 0⟩
+
+example : residual.Valid ∧ residual.eval 5 (-2) = 4 ∧
+    residual.lower .extension 5 (-2) = 4 ∧ residual.lower .core 5 (-2) = 4 := by
+  decide +kernel
+
+example : Mean.sourceSum [3, -2, 9, 8] (-1) = 22 ∧
+    Mean.targetSum [3, -2, 9, 8] (-1) = 22 := by decide +kernel

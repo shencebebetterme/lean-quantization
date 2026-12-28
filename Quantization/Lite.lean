@@ -166,8 +166,12 @@ theorem second_eq (h : Int) {r : Nat} (hr : 0 < r) :
     applyScale32 h 1073741824 (30 + r) = (h + 2 ^ (r - 1)) / 2 ^ r := by
   rw [applyScale32, shift_as_ediv, show 30 + r - 1 = 30 + (r - 1) by omega,
       Int.pow_add, Int.pow_add, Int.mul_comm h, show (1073741824 : Int) = 2 ^ 30 by decide,
-      ← Int.mul_add,
-      Int.mul_ediv_mul_of_pos _ _ (pow2_pos 30)]
+      ← Int.mul_add, Int.mul_ediv_mul_of_pos _ _ (pow2_pos 30)]
+
+theorem second_min {r : Nat} (hr : 0 < r) : (1073741824 : Int) ≤ 2 ^ (30 + r - 1) := by
+  rcases Nat.eq_or_lt_of_le (by omega : 30 ≤ 30 + r - 1) with e | l
+  · rw [← e]; decide
+  · exact Int.le_of_lt (Int.pow_lt_pow_of_lt (b := 30) (by decide) l)
 
 /-- The second TOSA helper's input bound also holds at r = 1, where
     a non-strict upper bound on the first result would be insufficient. -/
@@ -175,10 +179,7 @@ theorem second_valid {x m : Int} {r : Nat} (h : Valid32 x m 31)
     (hr : 0 < r) (hu : r ≤ 31) :
     Valid32 (applyScale32 x m 31) 1073741824 (30 + r) := by
   have he := result_bounds h
-  have hpow : (1073741824 : Int) ≤ 2 ^ (30 + r - 1) := by
-    rcases Nat.eq_or_lt_of_le (by omega : 30 ≤ 30 + r - 1) with e | l
-    · rw [← e]; decide
-    · exact Int.le_of_lt (Int.pow_lt_pow_of_lt (b := 30) (by decide) l)
+  have hpow := second_min hr
   unfold Valid32 at *
   have hx := Int.mul_le_mul_of_nonneg_right (by omega : x ≤ 1073741823) h.2.2.1
   rw [first_eq, highMul_eq] at he ⊢
