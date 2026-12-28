@@ -1,6 +1,6 @@
 # 跟踪 Qwen2.5 中的一次 AVX2 输出写入
 
-[English](Qwen.md) · [oneDNN 构建方法](README.zh-CN.md) · [寄存器与内存证据](evidence/qwen.json) · [336 条投影记录](evidence/qwen.projections.tsv) · [解码实验](../qwen/)
+[English](Qwen.md) · [oneDNN 构建方法](README.zh-CN.md) · [寄存器与内存证据](evidence/qwen.json) · [336 条投影记录](evidence/qwen.projections.tsv) · [解码实验](../qwen/) · [布局折叠与计时](Deployment.zh-CN.md)
 
 两个输入字节恰好等于零点。它们对中心化点积的贡献为零，但实际 AVX2 内核给结果多加了 **1,134**。硬件写监视点捕捉到这一块计算时，输出从 **6 变为 1,140**。本机默认 VNNI 路径返回 6。
 

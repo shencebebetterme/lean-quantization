@@ -1,6 +1,6 @@
 # Follow an AVX2 output write in Qwen2.5
 
-[中文说明](Qwen.zh-CN.md) · [oneDNN setup](README.md) · [Register and memory evidence](evidence/qwen.json) · [336 projection records](evidence/qwen.projections.tsv) · [Decoder experiment](../qwen/)
+[中文说明](Qwen.zh-CN.md) · [oneDNN setup](README.md) · [Register and memory evidence](evidence/qwen.json) · [336 projection records](evidence/qwen.projections.tsv) · [Decoder experiment](../qwen/) · [Folded layout and timings](Deployment.md)
 
 Two input bytes equal the zero point. They contribute zero to a centered dot, yet the AVX2 kernel adds **1,134** to the result. A hardware watchpoint caught the output changing from **6 to 1,140** during this tile. The default VNNI path returned 6.
 

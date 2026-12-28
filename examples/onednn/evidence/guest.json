@@ -1,0 +1,92 @@
+{
+  "guest": "avx2=1 fma=1 xcr0=0x7 avx512f=0 avx512vnni=0 avxvnni=0 avxvnniint8=0 amxtile=0",
+  "levels": {
+    "all": {
+      "control": "optimized-perm",
+      "greedy": {
+        "accepted": true,
+        "budget": 16,
+        "rows": 8,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ],
+        "vocab": 151936
+      },
+      "kv_sha256": "f302cedf03ba5a32226b3a39bf93a7b334665de881e88e5c74de2de8865c497e",
+      "logits_sha256": "dda43d40ba0eac85727f3d70194e36207233e08ec37300393dcfa14321456700",
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "wiki": {
+        "greedy": {
+          "accepted": true,
+          "blocks": 1,
+          "rows": 128,
+          "vocab": 151936
+        },
+        "kv_sha256": "4151102dd8b8fa40c494f9903a58cda61b3b229a2ba38e1ae71597ed9aea41c7",
+        "logits_sha256": "928dd27feb17538b64f881832c33effd840d557fcb8366cce4302770f425e926",
+        "predictions_sha256": "5513d225a32eca37af1adbf0bb55e0fd168b5c95c176ecae49fafe2ac818a7a7"
+      }
+    },
+    "disabled": {
+      "control": "perm",
+      "greedy": {
+        "accepted": true,
+        "budget": 16,
+        "rows": 8,
+        "tokens": [
+          785,
+          6722,
+          315,
+          9625,
+          374,
+          12095,
+          13,
+          151645
+        ],
+        "vocab": 151936
+      },
+      "kv_sha256": "63c73b4908eebaebded6be0db54014b3b99a0ac8c8c905680340ced264eb85d1",
+      "logits_sha256": "e977dab4e17b864ea237f0e2d45c281de3a3c3a38a71602e1bdbf1fc537376c8",
+      "tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "wiki": {
+        "greedy": {
+          "accepted": true,
+          "blocks": 1,
+          "rows": 128,
+          "vocab": 151936
+        },
+        "kv_sha256": "a7072ef815bcbda768ff5d222870867da03012d7da80749cff31545cbf46be99",
+        "logits_sha256": "f3f78f6fffa98c96314c61d7320238fd93073530dba26b9e50e5ab939195e0b9",
+        "predictions_sha256": "a52bfff4ddc2200956e3a5d1b3a43bd65b65127af5b8185b3eb486be199e6694"
+      }
+    }
+  },
+  "model_sha256": "bfa2e1d2b8f5f634a6ddcac091c608df25db6c7ea1d75536d336923b7adfe2e5",
+  "qemu": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "qemu_sha256": "36d35ffe5363bd49bfa9c2b6a048e9fb2e798fea38285a5a45f52d34f9869089"
+}

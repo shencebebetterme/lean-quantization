@@ -1,0 +1,563 @@
+{
+  "cpu": "AMD EPYC 9654 96-Core Processor",
+  "generation_threads": 4,
+  "generations": {
+    "all": {
+      "eos": 59,
+      "explicit": {
+        "kv_sha256": 0,
+        "logits_sha256": 0,
+        "tokens": 0
+      },
+      "first_tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "folded": {
+        "kv_sha256": 0,
+        "logits_sha256": 0,
+        "tokens": 0
+      },
+      "generated_tokens": 1785,
+      "prompts": 128,
+      "transcript_sha256": "2800f49f6686c9538193fbedc501974178142e2cb7a208c01b31df3e92c1a7c0"
+    },
+    "between_levels": {
+      "kv_sha256": 128,
+      "logits_sha256": 128,
+      "tokens": 117
+    },
+    "disabled": {
+      "eos": 59,
+      "explicit": {
+        "kv_sha256": 0,
+        "logits_sha256": 0,
+        "tokens": 0
+      },
+      "first_tokens": [
+        785,
+        6722,
+        315,
+        9625,
+        374,
+        12095,
+        13,
+        151645
+      ],
+      "folded": {
+        "kv_sha256": 0,
+        "logits_sha256": 0,
+        "tokens": 0
+      },
+      "generated_tokens": 1760,
+      "prompts": 128,
+      "transcript_sha256": "3715b2bc605ea016b64e7b66a3433912e5df04ae81d7e7846d377a0fd962d6e0"
+    }
+  },
+  "graph": {
+    "blocks": 24,
+    "custom_model_sha256": {
+      "explicit": "0a8f02dd5c0262b2c117d399da65f0ba32568f59d7c614b2ea994123caf1440b",
+      "folded": "b2715080a40c992400fad218d4ca8c47886a198d1d23a8f2ba3297db48ee38f2"
+    },
+    "graph_nodes": [
+      3360,
+      3336
+    ],
+    "layout_gathers": [
+      96,
+      72
+    ],
+    "model_sha256": {
+      "explicit": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+      "folded": "bfa2e1d2b8f5f634a6ddcac091c608df25db6c7ea1d75536d336923b7adfe2e5",
+      "stock": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+    },
+    "moved": 19,
+    "order_sha256": "6954a5fe8def78ed1b18e70ada305c51a6fafb253651d22e7fb4a174a11a57a1",
+    "ordered_producers": 48,
+    "peak_magnitude": 9398280,
+    "projections": 168,
+    "removed_index_bytes": 38912,
+    "removed_u8_per_token": 116736,
+    "unsafe": 0,
+    "weights": 357826560
+  },
+  "onnx": "1.20.1",
+  "onnxruntime": "1.24.4",
+  "optimizer": {
+    "explicit": {
+      "down_execs": 48,
+      "down_op": "MatMulIntegerToFloat",
+      "graph_nodes": 2381,
+      "ops": {
+        "DynamicQuantizeLinear": 96,
+        "DynamicQuantizeMatMul": 0,
+        "Gather": 391,
+        "MatMulIntegerToFloat": 166
+      },
+      "projection_execs": 336,
+      "projection_inputs_sha256": "4190d94dd36a239ae3a581f52d735ee682c44d7d5277d18c880edb6af21fd632"
+    },
+    "folded": {
+      "down_execs": 48,
+      "down_op": "DynamicQuantizeMatMul",
+      "graph_nodes": 2333,
+      "ops": {
+        "DynamicQuantizeLinear": 72,
+        "DynamicQuantizeMatMul": 24,
+        "Gather": 367,
+        "MatMulIntegerToFloat": 142
+      },
+      "projection_execs": 336,
+      "projection_inputs_sha256": "8a5db538856a6b7758f3a1af9f424e0fc3a62271e483fcb71c539f667220f01d"
+    },
+    "reference": {
+      "decode": {
+        "logits_sha256": "db4203ffafb0fb34b400a338d814f756e0fa66703fe3b53529ea886f60b50f65",
+        "present_length": 27,
+        "present_sha256": "166e68f3f102ce24fa403cf104e92958601e969f847d57d79e9af48700e8c751",
+        "rows": 1,
+        "token": 6722
+      },
+      "prefill": {
+        "logits_sha256": "8f4c49ce035654ef98a5bbb9d9e64765d9860cf2aa5f6497cff8d1129ede8a69",
+        "present_length": 26,
+        "present_sha256": "7e69e6612a067b481776a30d144d4dd11e366e54b4eb84087ddf7f827e9022a8",
+        "rows": 26,
+        "token": 785
+      }
+    },
+    "stock": {
+      "down_execs": 48,
+      "down_op": "DynamicQuantizeMatMul",
+      "graph_nodes": 2237,
+      "ops": {
+        "DynamicQuantizeLinear": 48,
+        "DynamicQuantizeMatMul": 48,
+        "Gather": 295,
+        "MatMulIntegerToFloat": 118
+      },
+      "projection_execs": 336,
+      "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9"
+    }
+  },
+  "proof": {
+    "columns": {
+      "accepted": true,
+      "bytes": 209190912,
+      "folded_sha256": "00ac3239c155d2e20bbbcc616ac812f2ad63c77c464f07788004a2008c03a2d3",
+      "original_sha256": "61c6be2765377af7c7c4d95de99d09e0ce17ddb9293c191142faf229e6d56115",
+      "rejected_flip_offset": 209186048,
+      "rows": 43008,
+      "table_sha256": "6954a5fe8def78ed1b18e70ada305c51a6fafb253651d22e7fb4a174a11a57a1",
+      "width": 4864
+    },
+    "nanoda": "Checked 3478 declarations with no errors",
+    "roots": [
+      "OneDNN.Fold.columns_spec",
+      "OneDNN.Fold.safe",
+      "OneDNN.Fold.projected",
+      "OneDNN.Fold.pointwise",
+      "OneDNN.Fold.flattened",
+      "OneDNN.Fold.quantized",
+      "OneDNN.Fold.direct",
+      "OneDNN.Fold.fused"
+    ],
+    "rows": {
+      "bytes": 357826560,
+      "groups": 96,
+      "rewritten_sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+      "tables": [
+        {
+          "accepted": true,
+          "candidate_sha256": "dd411ceb15f166227855ecbe5e3dfd290a5590aa9c67af4feae82563b47e489f",
+          "initial": 696,
+          "k": 896,
+          "lower_bound": 335,
+          "moved": 335,
+          "n": 282624,
+          "remaining": 0,
+          "sites": 144,
+          "source_sha256": "f5add472406e53364eba1c9008ac830ed5739bec33e7b1dec65388d1eff0d885",
+          "table_sha256": "37f50666193e7bdbe53ec1f0e644cbd9544fe5d801b3f0d4f915723388f50f4e"
+        },
+        {
+          "accepted": true,
+          "candidate_sha256": "4d9cfe00fcea4a510d811c954e8669e0cd4da1b7bae25af98083d4badaf5d799",
+          "initial": 19,
+          "k": 4864,
+          "lower_bound": 19,
+          "moved": 19,
+          "n": 21504,
+          "remaining": 0,
+          "sites": 24,
+          "source_sha256": "9fa8743943782a681913673c73a86b0dd34e38114a90a4013e95993cf92da1bb",
+          "table_sha256": "6954a5fe8def78ed1b18e70ada305c51a6fafb253651d22e7fb4a174a11a57a1"
+        }
+      ]
+    },
+    "source_sha256": "7b63d93de06f83ef8c9b28e0d61ae8df1a64261254a50cf1074a24c8bbe4fd79"
+  },
+  "timings": {
+    "cpu": 110,
+    "decode": {
+      "faster_pairs": 23,
+      "medians_ms": [
+        187.4602625,
+        186.1383665
+      ],
+      "paired_percentiles": [
+        -8.429202357597966,
+        -0.4514289025066842,
+        8.328181011263856
+      ],
+      "samples_ns": [
+        [
+          188381779,
+          200274582
+        ],
+        [
+          202909991,
+          185840012
+        ],
+        [
+          185562440,
+          181094844
+        ],
+        [
+          202668153,
+          182687967
+        ],
+        [
+          182137340,
+          201610945
+        ],
+        [
+          192396517,
+          200747902
+        ],
+        [
+          201595572,
+          181585730
+        ],
+        [
+          198615818,
+          182914372
+        ],
+        [
+          183612945,
+          178846564
+        ],
+        [
+          185631686,
+          181672072
+        ],
+        [
+          200836467,
+          184025863
+        ],
+        [
+          182441272,
+          181552340
+        ],
+        [
+          185376377,
+          184605925
+        ],
+        [
+          181418756,
+          183631543
+        ],
+        [
+          186929990,
+          182245784
+        ],
+        [
+          187630757,
+          197556718
+        ],
+        [
+          184825098,
+          196553801
+        ],
+        [
+          184406132,
+          180638930
+        ],
+        [
+          187289768,
+          182508535
+        ],
+        [
+          198716341,
+          181668977
+        ],
+        [
+          188931636,
+          200489299
+        ],
+        [
+          199891719,
+          187529102
+        ],
+        [
+          189206564,
+          200207590
+        ],
+        [
+          198032581,
+          187564196
+        ],
+        [
+          185655001,
+          203786565
+        ],
+        [
+          200835436,
+          198279708
+        ],
+        [
+          185449088,
+          197821961
+        ],
+        [
+          184532334,
+          182707447
+        ],
+        [
+          186257868,
+          201351500
+        ],
+        [
+          186897992,
+          186436721
+        ],
+        [
+          204169888,
+          203519809
+        ],
+        [
+          206502226,
+          210288397
+        ],
+        [
+          204785524,
+          189652393
+        ],
+        [
+          202819203,
+          203940439
+        ],
+        [
+          186874436,
+          202241134
+        ],
+        [
+          189790182,
+          207392741
+        ],
+        [
+          198447272,
+          181938427
+        ],
+        [
+          101233659,
+          179739832
+        ],
+        [
+          109053786,
+          96597977
+        ],
+        [
+          92151191,
+          98841289
+        ]
+      ]
+    },
+    "pairs": 40,
+    "prefill": {
+      "faster_pairs": 40,
+      "medians_ms": [
+        629.8987595,
+        589.123016
+      ],
+      "paired_percentiles": [
+        -10.802215685876256,
+        -6.963858815308854,
+        -3.005729234327881
+      ],
+      "samples_ns": [
+        [
+          629873561,
+          610565788
+        ],
+        [
+          653169762,
+          616127128
+        ],
+        [
+          633355588,
+          591974394
+        ],
+        [
+          675016578,
+          580952486
+        ],
+        [
+          668474766,
+          598957217
+        ],
+        [
+          660755452,
+          616584764
+        ],
+        [
+          629354952,
+          596845454
+        ],
+        [
+          657668085,
+          593772059
+        ],
+        [
+          629054014,
+          590406689
+        ],
+        [
+          684823348,
+          594672999
+        ],
+        [
+          625846885,
+          576372769
+        ],
+        [
+          628822622,
+          574558819
+        ],
+        [
+          628020151,
+          619952507
+        ],
+        [
+          620270742,
+          585329164
+        ],
+        [
+          623799119,
+          575725985
+        ],
+        [
+          631820412,
+          595259913
+        ],
+        [
+          609519736,
+          570728352
+        ],
+        [
+          648557335,
+          579414626
+        ],
+        [
+          628917116,
+          571386073
+        ],
+        [
+          607815043,
+          586026836
+        ],
+        [
+          562406051,
+          518596883
+        ],
+        [
+          558480439,
+          519398743
+        ],
+        [
+          531295872,
+          518176994
+        ],
+        [
+          643292496,
+          628308049
+        ],
+        [
+          646513335,
+          592389726
+        ],
+        [
+          670461788,
+          575017477
+        ],
+        [
+          650198311,
+          584691464
+        ],
+        [
+          625834476,
+          597092421
+        ],
+        [
+          628819928,
+          617894557
+        ],
+        [
+          623494956,
+          595486587
+        ],
+        [
+          643767879,
+          597120623
+        ],
+        [
+          625204197,
+          581878455
+        ],
+        [
+          629923958,
+          591769252
+        ],
+        [
+          654136873,
+          587839343
+        ],
+        [
+          630559745,
+          574382821
+        ],
+        [
+          631052064,
+          593450650
+        ],
+        [
+          621756662,
+          577960704
+        ],
+        [
+          644622719,
+          566796510
+        ],
+        [
+          625030663,
+          595156365
+        ],
+        [
+          642616547,
+          576640086
+        ]
+      ]
+    },
+    "rounds": 2,
+    "threads": 1,
+    "warmup_pairs_per_round": 4
+  }
+}

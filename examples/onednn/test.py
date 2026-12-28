@@ -343,6 +343,54 @@ class DeploymentEvidenceTests(unittest.TestCase):
                 self.assertEqual(profile[phase]["tensors"], 7*24)
                 self.assertEqual(profile[phase]["elements"], 24*(n*(4*4864 + 896) + 2))
 
+    def test_standard_optimizer(self):
+        report = json.loads((EVIDENCE / "portable.json").read_text())
+        graph = report["graph"]
+        self.assertEqual(report["proof"], self.data["proof"])
+        self.assertEqual(graph["custom_model_sha256"], self.data["graph"]["model_sha256"])
+        self.assertEqual(graph["model_sha256"]["explicit"], report["proof"]["rows"]["rewritten_sha256"])
+        opt = report["optimizer"]
+        control = json.loads((EVIDENCE.parents[1] / "mlas/qwen.json").read_text())["fusion"]
+        for key, old in (("stock", "stock"), ("explicit", "perm")):
+            self.assertEqual(opt[key]["projection_inputs_sha256"], control[old]["projection_inputs_sha256"])
+        for key in ("stock", "explicit", "folded"):
+            self.assertEqual(opt[key]["projection_execs"], 2*168)
+            self.assertEqual(opt[key]["down_execs"], 2*24)
+        a, b = opt["explicit"], opt["folded"]
+        self.assertEqual(a["down_op"], "MatMulIntegerToFloat")
+        self.assertEqual(b["down_op"], "DynamicQuantizeMatMul")
+        self.assertEqual(a["graph_nodes"] - b["graph_nodes"], 2*24)
+        for key in ("Gather", "DynamicQuantizeLinear", "MatMulIntegerToFloat"):
+            self.assertEqual(a["ops"][key] - b["ops"][key], 24)
+        self.assertEqual(b["ops"]["DynamicQuantizeMatMul"] - a["ops"]["DynamicQuantizeMatMul"], 24)
+        generations = report["generations"]
+        self.assertEqual(generations["disabled"]["transcript_sha256"], self.data["stock"]["transcript_sha256"])
+        for level in ("all", "disabled"):
+            self.assertEqual(generations[level]["prompts"], 128)
+            for name in ("explicit", "folded"):
+                self.assertEqual(generations[level][name], dict(tokens=0, logits_sha256=0, kv_sha256=0))
+        self.assertEqual(generations["between_levels"], dict(tokens=117, logits_sha256=128, kv_sha256=128))
+        self.assertEqual(generations["all"]["generated_tokens"], 1785)
+        self.timing(report["timings"])
+
+    def test_export_on_emulated_avx2(self):
+        guest = json.loads((EVIDENCE / "guest.json").read_text())
+        graph = json.loads((EVIDENCE / "portable.json").read_text())["graph"]
+        self.assertEqual(guest["model_sha256"], graph["model_sha256"]["folded"])
+        self.assertIn("avx512vnni=0", guest["guest"])
+        self.assertIn("avx2=1", guest["guest"])
+        pins = json.loads((EVIDENCE.parents[1] / "mlas/qwen.json").read_text())["outputs"]
+        for name, control in (("all", "optimized-perm"), ("disabled", "perm")):
+            level = guest["levels"][name]
+            self.assertEqual(level["control"], control)
+            self.assertEqual(level["tokens"], pins[control]["tokens"])
+            for key in ("logits_sha256", "kv_sha256"):
+                self.assertEqual(level[key], pins[control][key])
+                self.assertEqual(level["wiki"][key], pins[control]["wiki"][key])
+            self.assertTrue(level["greedy"]["accepted"] and level["wiki"]["greedy"]["accepted"])
+            self.assertEqual(level["greedy"]["rows"], 8)
+            self.assertEqual(level["wiki"]["greedy"]["rows"], 128)
+
 
 @unittest.skipUnless("LF_DNNL_RUNNER" in os.environ, "requires the optional oneDNN build")
 class BackendTests(unittest.TestCase):
