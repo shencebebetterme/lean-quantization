@@ -9,9 +9,10 @@ The direct AVX2 path predicted negative for 866 sentences, including 441
 of the 444 positive examples. A standard U8 export recovered every
 bit of the VNNI logits in the controlled native experiment.
 
-[The stock ORT wheel on a Haswell-v2 guest](DEPLOY.md) makes **452**
-different decisions between the original and recoded standard graphs.
-Both graphs match their respective guest controls bit for bit.
+[The stock ORT wheel on a Haswell-v2 guest](DEPLOY.md) changes **458**
+winners between the original and recoded graphs with default optimization.
+With optimization off, it changes **452**. Each graph then matches its
+respective guest control bit for bit.
 
 ## What ran
 

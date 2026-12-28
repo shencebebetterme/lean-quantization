@@ -1,4 +1,4 @@
-"""Run the complete validation split or the isolated signed tile on the guest."""
+"""Run complete validation batches or the isolated signed tile on the guest."""
 import argparse
 from pathlib import Path
 import sys
@@ -15,7 +15,9 @@ def main():
     parser.add_argument("data", type=Path)
     parser.add_argument("dest", type=Path)
     parser.add_argument("--plugin", type=Path)
-    parser.add_argument("--tile", action="store_true")
+    task = parser.add_mutually_exclusive_group()
+    task.add_argument("--tile", action="store_true")
+    task.add_argument("--sample", action="store_true")
     parser.add_argument("--optimized", action="store_true")
     args = parser.parse_args()
     runtime = session(args.model, args.plugin, threads=4, enable_all=args.optimized)
@@ -33,17 +35,18 @@ def main():
         raise ValueError("expected one logit tensor")
     with np.load(args.data, allow_pickle=False) as file:
         x = dict(file)
+    count = 16 if args.sample else 872
     if sorted(x) != ["attention_mask", "input_ids"] or any(
-            values.shape != (872, 64) or values.dtype != np.int64 for values in x.values()):
-        raise ValueError("expected 872 tokenized samples")
+            values.shape != (count, 64) or values.dtype != np.int64 for values in x.values()):
+        raise ValueError(f"expected {count} tokenized samples")
     with args.dest.open("wb") as stream:
-        for i in range(0, 872, 8):
+        for i in range(0, count, 8):
             y, = runtime.run(None, {k: v[i:i+8] for k, v in x.items()})
             if y.shape != (8, 2) or y.dtype != np.float32 or not np.isfinite(y).all():
                 raise ValueError("invalid classifier output")
             y.tofile(stream)
-            if i % 80 == 0 or i+8 == 872:
-                print(f"{args.model.stem} {i+8}/872", flush=True)
+            if i % 80 == 0 or i+8 == count:
+                print(f"{args.model.stem} {i+8}/{count}", flush=True)
 
 
 if __name__ == "__main__":

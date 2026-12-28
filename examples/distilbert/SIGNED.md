@@ -97,7 +97,9 @@ there are 669,175 potential pair clips, of which 261,250 are outside
 padding. This count holds the reference activations fixed. Earlier errors
 can change later activations when the unguarded graph actually runs.
 The Python scan identifies the set of columns and the counts. The
-kernel checks the supplied layouts and witnesses.
+kernel checks the supplied layouts and witnesses. In the [full guest
+run](DEPLOY.md) the unguarded graph changed 15 decisions.
+The guarded graph recovered every reference score.
 
 ## Reproduce and verify
 

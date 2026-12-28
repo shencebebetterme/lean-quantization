@@ -28,27 +28,39 @@
   },
   "logits": {
     "independent": {
-      "declarations": 2621,
+      "declarations": 2709,
       "root": "SST2.Capture.checked"
     },
     "names": [
+      "guest/compact",
       "guest/full",
+      "guest/optimized-full",
+      "guest/optimized-recode",
       "guest/raw",
       "guest/recode",
       "guest/split",
+      "guest/unguarded",
+      "native/compact",
       "native/full",
+      "native/optimized-full",
+      "native/optimized-recode",
       "native/raw",
       "native/recode",
-      "native/split"
+      "native/split",
+      "native/unguarded"
     ],
-    "proof_sha256": "01b905373b0dfbcf92b2267858d1779807408a7ac35468c20f68adb607540f97",
+    "proof_sha256": "98a842648cf9f9d03da97f6ae17496b2a7e458337b730a8cbc32addf3fcd76c8",
     "root": "SST2.Capture.checked"
   },
   "models": {
+    "compact": "35c193a99387267a03579185ecd0220903c646ffc9dbfe369204acb118a7ff2a",
     "full": "1f91a82daf021020f59fdcf60d9606c555c09289189887eb8219a2f12d6f8d03",
+    "optimized-full": "1f91a82daf021020f59fdcf60d9606c555c09289189887eb8219a2f12d6f8d03",
+    "optimized-recode": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681",
     "raw": "86f1802df937d0d31d992529569af01d2ef0eecba1a0a2f1253aac35511270e3",
     "recode": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681",
-    "split": "7dfe6f759d20849e9011bc611f6d43097c51d0952c5270b788823f70a1cdd636"
+    "split": "7dfe6f759d20849e9011bc611f6d43097c51d0952c5270b788823f70a1cdd636",
+    "unguarded": "df4b5ca1377c37fc2d92c7431d1f069568f07ab83bec8f6bbea628c051d16325"
   },
   "ort_build": "ORT Build Info: git-branch=HEAD, git-commit-id=2d924974ef, build type=Release",
   "ort_extension_sha256": "f5c9512c1826b2b4a9a3a775306c1374a3c86b21b0f7cdc815680e1f7e06c77d",
@@ -57,11 +69,23 @@
   "qemu": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
   "qemu_sha256": "36d35ffe5363bd49bfa9c2b6a048e9fb2e798fea38285a5a45f52d34f9869089",
   "translated_fragments": {
+    "compact": [
+      "U8S8"
+    ],
     "full": [
       "U8S8"
     ],
+    "optimized-full": [
+      "U8S8"
+    ],
+    "optimized-recode": [
+      "U8U8"
+    ],
     "recode": [
       "U8U8"
+    ],
+    "unguarded": [
+      "U8S8"
     ]
   }
 }
