@@ -47,9 +47,13 @@ class Aligned(Lowering):
 
 
 def compiled(directory, layers, name, taps):
-    directory.mkdir()
     extension = name == "aligned_ext"
     program = Aligned("double" if extension else "portable").serialize(layers, taps)
+    return compile_program(directory, program, extension)
+
+
+def compile_program(directory, program, extension=False):
+    directory.mkdir()
     binary, raw = directory / "model.tosa", directory / "raw.mlir"
     mlir, module = directory / "model.mlir", directory / "model.vmfb"
     binary.write_bytes(program)
