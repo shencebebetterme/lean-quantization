@@ -2,8 +2,6 @@
 
 import json
 
-import numpy as np
-
 import orders
 
 
@@ -108,6 +106,8 @@ class Export:
             raise ValueError("incomplete literal list")
 
     def weights(self, expr, k, n):
+        import numpy as np
+
         self.call(expr, MODULE + ".chunks", 0)
         data = self.defs[MODULE + ".chunks"]
         result = bytearray()
@@ -136,6 +136,8 @@ class Export:
         return result
 
     def confirm(self, w, proof, kind):
+        import numpy as np
+
         k, n = w.shape
         typ = self.thms[MODULE + ".checked"]
         width = {"Impossible": 3, "Layout": 5, "Claim": 6, "Strict": 6}[kind]

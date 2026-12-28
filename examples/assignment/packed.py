@@ -11,9 +11,6 @@ import subprocess
 import sys
 import tempfile
 
-import numpy as np
-import onnx
-
 import orders
 from packed_export import Export, MODULE
 
@@ -32,6 +29,8 @@ def literal(items):
 
 
 def encode(row):
+    import numpy as np
+
     chunks = []
     for start in range(0, len(row), 512):
         part = row[start:start + 512]
@@ -193,6 +192,8 @@ def layout(directory, w, moves):
 
 
 def select(model_path, archive):
+    import onnx
+
     group = archive["group"]
     nodes = set(archive["nodes"])
     if (group not in ("activation", "width", "individual", "partition") or

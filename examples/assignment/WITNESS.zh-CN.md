@@ -1,6 +1,6 @@
 # 多个激活组共享重排表时，最少要移动多少项？
 
-[English](WITNESS.md) · [移动量问题与证书](ORDER.zh-CN.md) · [完整矩阵重放](PACKED.zh-CN.md)
+[English](WITNESS.md) · [移动量问题与证书](ORDER.zh-CN.md) · [完整矩阵重放](PACKED.zh-CN.md) · [无权重重放](GRAPH.zh-CN.md)
 
 一个站点包含必须使用同一排列的投影。K 相同的任意多个站点可共享重排表。
 每张表只计一次移动量，使用者数量不影响成本。[witness.py](witness.py)

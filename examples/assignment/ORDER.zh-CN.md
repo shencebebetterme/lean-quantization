@@ -1,6 +1,6 @@
 # 零风险前提下，最少要改动多少个重排表项？
 
-[English](ORDER.md) · [最小化残差数](README.zh-CN.md) · [Qwen 推理](../qwen/README.zh-CN.md)
+[English](ORDER.md) · [最小化残差数](README.zh-CN.md) · [Qwen 推理](../qwen/README.zh-CN.md) · [无权重重放](GRAPH.zh-CN.md)
 
 给定 K 行有符号字节权重矩阵 W，重排表 p 对两个操作数同时取
 `A[p[i]]` 和 `W[p[i], :]`。两个权重行只有在**每一列**都满足

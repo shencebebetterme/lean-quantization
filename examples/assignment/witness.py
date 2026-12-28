@@ -9,9 +9,6 @@ import subprocess
 import sys
 import tempfile
 
-import numpy as np
-import onnx
-
 import ordercover
 import orders
 from packed import CONFIG, ROOT, check_groups, confirm, layout, literal, run
@@ -23,6 +20,8 @@ NS = "Quantization.Order.Cover.Witness."
 
 def witnesses(index, a, b):
     """Every nonzero record holds a direct two-byte counterexample to a safe pair."""
+    import numpy as np
+
     if not 0 <= index < 256 or b.shape[1] >= 2**24:
         raise ValueError("witness site or column does not fit")
     a = np.broadcast_to(a, b.shape)
@@ -38,8 +37,10 @@ def witnesses(index, a, b):
 
 def first(records, group):
     """Select one witness per position from the given sites."""
-    rows = records[group]
-    return rows[np.argmax(rows != 0, axis=0), np.arange(rows.shape[1])].tolist()
+    if not group:
+        raise ValueError("no sites available for edge witnesses")
+    return [next((x for x in column if x), 0)
+            for column in zip(*(records[i] for i in group), strict=True)]
 
 
 def integer(i, n):
@@ -48,28 +49,38 @@ def integer(i, n):
     return i
 
 
-def collect(sites, entry, base, routes=False, plan=None):
+def empty_edges(entry):
     k = entry["k"]
-    m = k // 2
+    size = len(entry["sites"])
     star = entry["star"]
     depth, rules = entry.get("clauses", [0, []])
     integer(depth, 1 << 16)
     centers = {integer(c["row"], k) for c in rules}
     if star:
         center, row = star
-        integer(center, len(sites))
+        integer(center, size)
         centers.add(integer(row, k))
-    needs = np.zeros((len(sites), m), dtype=np.int64)
-    exclusions = {r: np.zeros((len(sites), k), dtype=np.int64) for r in centers}
-    orders_by_table = [orders.expand(k, moves) for moves in entry["tables"]]
+    needs = [[0]*(k//2) for _ in range(size)]
+    exclusions = {r: [[0]*k for _ in range(size)] for r in centers}
+    return needs, exclusions
+
+
+def tables(entry):
+    orders_by_table = [orders.expand(entry["k"], moves) for moves in entry["tables"]]
     prices = [sum(i != j for i, j in enumerate(p)) for p in orders_by_table]
     if set(entry["owners"]) != set(range(len(prices))):
         raise ValueError("missing or unassigned table")
     if any(len({i for i, _ in moves}) != len(moves) for moves in entry["tables"]):
         raise ValueError("ambiguous table slot")
-    cost = sum(prices)
+    return orders_by_table, prices
+
+
+def collect(sites, entry, base, routes=False, plan=None):
+    k = entry["k"]
     if not len(sites) == len(entry["sites"]) == len(entry["owners"]):
         raise ValueError("mismatched site count")
+    needs, exclusions = empty_edges(entry)
+    orders_by_table, prices = tables(entry)
     size = 0
     for i, (site, expected, owner) in enumerate(zip(sites, entry["sites"], entry["owners"])):
         w = orders.concatenate(site, base)
@@ -88,28 +99,42 @@ def collect(sites, entry, base, routes=False, plan=None):
             if json.dumps(actual, sort_keys=True) != json.dumps(plan[i], sort_keys=True):
                 raise ValueError(f"plan differs at {expected['indices']}")
         del rewritten
-        needs[i] = witnesses(i, w[::2], w[1::2])
-        for r in centers:
-            exclusions[r][i] = witnesses(i, w[r], w)
-            exclusions[r][i, r] = 0
+        needs[i] = witnesses(i, w[::2], w[1::2]).tolist()
+        for r in exclusions:
+            exclusions[r][i] = witnesses(i, w[r], w).tolist()
+            exclusions[r][i][r] = 0
+    info, records, extra = assemble(entry, needs, exclusions, prices, routes)
+    info["bytes"] = size
+    return info, records, extra
+
+
+def assemble(entry, needs, exclusions, prices, routes):
+    """Construct the same proof from raw-byte witnesses or graph representatives."""
+    k = entry["k"]
+    m = k // 2
+    sites = entry["sites"]
+    depth, rules = entry.get("clauses", [0, []])
     indices = list(range(len(sites)))
     base_records = first(needs, indices)
-    info = dict(k=k, bytes=size, sites=len(sites), projections=sum(len(s) for s in sites),
-                forced=int(np.count_nonzero(base_records)), moved=cost)
-    if star:
+    info = dict(k=k, sites=len(sites), projections=sum(len(s["indices"]) for s in sites),
+                forced=sum(map(bool, base_records)), moved=sum(prices))
+    if entry["star"]:
+        center, row = entry["star"]
         links = {}
         for i in indices:
-            common = np.flatnonzero((needs[center] != 0) & (needs[i] != 0))
+            common = [j for j in range(m) if needs[center][j] and needs[i][j]]
             if len(common) >= 2:
-                links[i] = [[int(j), int(needs[center, j]), int(needs[i, j])] for j in common[:2]]
+                links[i] = [[j, needs[center][j], needs[i][j]] for j in common[:2]]
+        if not links:
+            raise ValueError("missing star links")
         base_records = first(needs, list(links))
         ties = [links[i] for i in sorted({t >> 40 for t in base_records if t})]
-        sources = np.flatnonzero(needs.any(axis=1)).tolist()
+        sources = [i for i in indices if any(needs[i])]
         block = first(exclusions[row], sources)
         active = []
         for i in sorted({t >> 40 for t in block if t}):
-            j = int(np.flatnonzero(needs[i])[0])
-            active.append([j, int(needs[i, j])])
+            j = next(j for j in range(m) if needs[i][j])
+            active.append([j, needs[i][j]])
         extra = dict(center=center, row=row, ties=ties, active=active, blocked=block)
         kind = "star"
     elif rules:
@@ -122,8 +147,11 @@ def collect(sites, entry, base, routes=False, plan=None):
                 raise ValueError("invalid clause flag")
             links = []
             for i, site in enumerate(ids[:-1]):
-                links.append(next([j, int(needs[site, j]), int(needs[t, j])]
-                                  for t in ids[i+1:] for j in labels if needs[site, j] and needs[t, j]))
+                edge = next(([j, needs[site][j], needs[t][j]]
+                             for t in ids[i+1:] for j in labels if needs[site][j] and needs[t][j]), None)
+                if edge is None:
+                    raise ValueError("missing family link")
+                links.append(edge)
             block = first(exclusions[r], ids)
             if c["restricted"]:
                 for j in range(k):
@@ -134,7 +162,7 @@ def collect(sites, entry, base, routes=False, plan=None):
     else:
         kind = "base"
         extra = None
-    if info["forced"] != np.count_nonzero(base_records):
+    if info["forced"] != sum(map(bool, base_records)):
         raise ValueError("star does not attain the union bound")
     active_tables = sum(cost > 0 for cost in prices)
     minimum = active_tables if active_tables <= 1 else None
@@ -146,7 +174,7 @@ def collect(sites, entry, base, routes=False, plan=None):
     if routes:
         trace = []
         for flags, owner in zip(needs, entry["owners"]):
-            i = int(np.argmax(flags != 0))
+            i = next((i for i, x in enumerate(flags) if x), 0)
             if bool(flags[i]) != bool(prices[owner]):
                 raise ValueError("a clean site still pays for a nonidentity table")
             trace.append((i, int(flags[i])))
@@ -164,11 +192,12 @@ def link(e):
     return f"⟨{e[0]}, {e[1]}, {e[2]}⟩"
 
 
-def source(info, records, extra):
+def source(info, records, extra, project=False):
     m = info["k"]//2
     kind = info["kind"]
     price = info["moved"]
-    header = f"""import Quantization.Pair.OrderWitnessRoutes
+    module = "OrderGraph" if project else "OrderWitnessRoutes"
+    header = f"""import Quantization.Pair.{module}
 
 namespace {MODULE}
 open Quantization.Order.Cover.Witness
@@ -242,6 +271,14 @@ noncomputable def owners : List Nat := {literal(info['owners'])}
 theorem routes : Route.Least {m} {info['minimum_changed_sites']} visits plans owners :=
   Route.least (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
+    if project:
+        if count is None or "trace" not in info:
+            raise ValueError("projected proof requires table and site minima")
+        fewest += f"""
+theorem graph : Quantization.Order.Cover.Graph.Decision {m} {price} {count}
+    {info['minimum_changed_sites']} {binding} visits plans owners :=
+  Quantization.Order.Cover.Graph.transfer (by decide +kernel) checked fewest routes (by decide +kernel)
+"""
     return header + body + f"""
 noncomputable def plans : List Plan := {tables}
 theorem certified : Certified {m} {price} {binding} plans :=
@@ -300,7 +337,7 @@ class Reader(Export):
                                blocked=self.records(block, k)))
         return result
 
-    def recover(self, info, extra):
+    def recover(self, info, extra, project=False):
         k = info["k"]
         typ = self.thms[MODULE + ".checked"]
         m, target, binding = self.call(typ, NS + "Bound", 3)
@@ -327,6 +364,13 @@ class Reader(Export):
             if ([tuple(self.nat(x) for x in self.pair(e)) for e in pairs] != info["trace"]
                     or [self.nat(x) for x in indices] != info["owners"]):
                 raise ValueError("wrong site witnesses or owners")
+        if project:
+            graph = self.thms[MODULE + ".graph"]
+            args = self.call(graph, "Quantization.Order.Cover.Graph.Decision", 8)
+            if (args[:2] != [m, target] or self.nat(args[2]) != info["minimum_nonidentity"]
+                    or self.nat(args[3]) != info["minimum_changed_sites"]
+                    or args[4:] != [binding, visits, plans, owners]):
+                raise ValueError("wrong projected graph obligations")
         self.call(plans, MODULE + ".plans", 0)
         values = self.defs[MODULE + ".plans"]
         for i, p in enumerate(self.entries(values, len(info["tables"]))):
@@ -418,8 +462,14 @@ def check_bindings(sites, entry, base, info, demands, extra):
 
 def prove(directory, sites, entry, base, routes=False, plan=None):
     info, demands, extra = collect(sites, entry, base, routes, plan)
+    return replay_roots(directory, info, demands, extra,
+                        lambda records, detail: check_bindings(sites, entry, base, info, records, detail))
+
+
+def replay_roots(directory, info, demands, extra, bind, project=False):
+    routes = "trace" in info
     src = directory / f"{MODULE}.lean"
-    src.write_text(source(info, demands, extra), encoding="utf-8")
+    src.write_text(source(info, demands, extra, project), encoding="utf-8")
     run(directory, "lean", "-s65536", "-DwarningAsError=true", f"--root={directory}",
         "-o", src.with_suffix(".olean"), src)
     run(directory, "leanchecker", MODULE)
@@ -430,30 +480,31 @@ def prove(directory, sites, entry, base, routes=False, plan=None):
         roots.append(MODULE + ".fewest")
     if routes:
         roots.append(MODULE + ".routes")
+    if project:
+        roots.append(MODULE + ".graph")
     with (directory / "export.jsonl").open("w+b") as stream_out:
         run(directory, "leanexport", MODULE, "--", *roots, stdout=stream_out)
         stream_out.seek(0)
         confirm(stream_out, roots)
         stream_out.seek(0)
-        bound = Reader(stream_out).recover(info, extra)
+        bound = Reader(stream_out).recover(info, extra, project)
         if bound != (demands, extra):
             raise ValueError("exported theorem refers to different witnesses")
-        bindings = check_bindings(sites, entry, base, info, *bound)
+        bindings = bind(*bound)
         stream_out.seek(0)
         log = run(directory, "nanoda_bin", config, stdin=stream_out).decode()
     match = re.search(r"Checked ([0-9]+) declarations with no errors", log)
     if not match or int(match[1]) < len(roots):
         raise ValueError(f"incomplete Nanoda replay\n{log[-1000:]}")
-    del info["tables"]
-    if routes:
-        del info["trace"]
-        del info["owners"]
-    return dict(**info, **bindings, leanchecker=True, source_bytes=src.stat().st_size,
+    summary = {k: v for k, v in info.items() if k not in ("tables", "trace", "owners")}
+    return dict(**summary, **bindings, leanchecker=True, source_bytes=src.stat().st_size,
                 nanoda_declarations=int(match[1]))
 
 
 def site_layout(w, entry, index, directory=None):
     """Replay all columns using exactly the shared order of this site."""
+    import numpy as np
+
     expected = entry["sites"][index]
     k, n = w.shape
     if k != entry["k"] or orders.digest(w) != expected["weights_sha256"]:
@@ -514,6 +565,8 @@ def plan_groups(path, archive):
 
 
 def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=False, jobs=1, plan=None):
+    import onnx
+
     if archive["schema"] != ordercover.SCHEMA or archive["model_sha256"] != orders.file_hash(model_path):
         raise ValueError("unsupported or mismatched cover archive")
     unit = archive["unit"]

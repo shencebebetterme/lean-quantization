@@ -7,9 +7,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-import numpy as np
-import onnx
-
 import orders
 
 SCHEMA = "order-cover-v1"
@@ -22,6 +19,8 @@ def choose(sites, base, depth=3):
     such pair. A single bad pair needs a donor. Search isolated rows for
     a partition into two tables if all sites together are infeasible.
     """
+    import numpy as np
+
     import cover_search
     import zero_cost as z
 
@@ -208,6 +207,8 @@ def verify_width(sites, certificate, base, checker, tmp):
 
 
 def main():
+    import onnx
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("plan", type=Path)

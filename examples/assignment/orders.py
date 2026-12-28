@@ -9,9 +9,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-import numpy as np
-import onnx
-
 
 HERE = Path(__file__).resolve().parent
 CHECKER = HERE.parents[1] / ".lake/build/bin/qorderdual"
@@ -33,6 +30,8 @@ def digest(w):
 def tensor_array(tensor, base):
     # Loading external tensor data changes the TensorProto. Read a copy
     # to keep memory proportional to the current set of weight blocks.
+    import onnx
+
     if onnx.external_data_helper.uses_external_data(tensor):
         tensor = deepcopy(tensor)
     return onnx.numpy_helper.to_array(tensor, base_dir=str(base))
@@ -40,6 +39,9 @@ def tensor_array(tensor, base):
 
 def jobs(model, group, nodes, base="."):
     """Only top-level constant symmetric signed matrices qualify for a plan."""
+    import numpy as np
+    import onnx
+
     inputs = {t.name for t in model.graph.input}
     tensors = {t.name: t for t in model.graph.initializer if t.name not in inputs}
     groups, skipped = {}, []
@@ -78,6 +80,8 @@ def jobs(model, group, nodes, base="."):
 
 def concatenate(group, base="."):
     """Group columns in graph order, verifying every slice against the ONNX initializer."""
+    import numpy as np
+
     k = group[0][1].dims[0]
     w = np.empty((k, sum(t.dims[1] for _, t in group)), dtype=np.int8)
     start = 0
@@ -110,6 +114,8 @@ def partition(groups, records):
 
 
 def costs(w):
+    import numpy as np
+
     initial = 0
     bad = np.zeros(len(w) // 2, dtype=bool)
     for start in range(0, w.shape[1], 2048):
@@ -132,6 +138,8 @@ def expand(k, moves):
 
 
 def verify(w, proof, directory, checker=CHECKER):
+    import numpy as np
+
     if [proof["k"], proof["n"]] != list(w.shape):
         raise ValueError("certificate shape differs from the selected matrix")
     src, dst, cert = (directory / name for name in ("original.s8", "rewritten.s8", "proof.json"))
@@ -219,6 +227,8 @@ def save(path, data):
 
 
 def main():
+    import onnx
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("plan", type=Path)
