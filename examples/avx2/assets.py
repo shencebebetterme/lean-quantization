@@ -28,7 +28,7 @@ def write_json(path, record):
                                ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def fetch(cache, groups, *, offline=False):
+def fetch(cache, groups, *, offline=False, extra=()):
     def acquire(name):
         info = PINS[name]
         dest = cache / name
@@ -53,7 +53,9 @@ def fetch(cache, groups, *, offline=False):
                 if attempt == 2:
                     raise
                 time.sleep(attempt + 1)
-    names = [name for name, spec in PINS.items() if spec["group"] in groups]
+    if not set(extra) <= PINS.keys():
+        raise ValueError("requested asset missing from pin file")
+    names = [name for name, spec in PINS.items() if spec["group"] in groups or name in extra]
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(acquire, names))
     return {name: PINS[name]["sha256"] for name in names}

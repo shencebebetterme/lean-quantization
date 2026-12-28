@@ -66,7 +66,7 @@ def residual(b):
     return base.astype(np.int8), d.astype(np.int8)
 
 
-def rewrite(model, transform="none", engine="ort", orders=None, *, independent=False):
+def rewrite(model, transform="none", engine="ort", orders=None, *, independent=False, share_orders=False):
     """Return a checked copy. orders maps the first node index of each group to its K indices."""
     validate(engine == "ort" or engine in CUSTOM, f"unknown engine {engine}")
     validate(transform in {"none", "recode", "halves", "residual"}, f"unknown pass {transform}")
@@ -82,6 +82,7 @@ def rewrite(model, transform="none", engine="ort", orders=None, *, independent=F
         out.opset_import.append(helper.make_opsetid(DOMAIN, 1))
     before, changes = defaultdict(list), {}
     replaced = set()
+    tables = {}
 
     def constant(suffix, val):
         key = PREFIX + suffix
@@ -108,7 +109,11 @@ def rewrite(model, transform="none", engine="ort", orders=None, *, independent=F
             order = np.asarray(orders[first])
             validate(order.dtype.kind in "iu" and np.array_equal(np.sort(order), np.arange(k)),
                      "invalid K permutation")
-            indices = constant(label + "order", order.astype(np.int64))
+            table = order.astype(np.int64)
+            table_key = table.tobytes() if share_orders else first
+            if table_key not in tables:
+                tables[table_key] = constant(label + "order", table)
+            indices = tables[table_key]
             x = PREFIX + label + "x"
             before[first].append(helper.make_node("Gather", [activation, indices], [x], axis=-1))
         if transform == "halves":

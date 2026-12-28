@@ -1,0 +1,6 @@
+# CPython 3.13 on x86-64 Linux. The guard alone needs only requirements-model.txt.
+-r ../../requirements-model.txt
+onnxruntime==1.24.4
+tokenizers==0.22.2
+pyarrow==27.0.0
+scipy==1.18.1
