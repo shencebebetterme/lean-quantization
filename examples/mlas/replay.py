@@ -8,17 +8,21 @@ import numpy as np
 import onnxruntime as ort
 
 
-def replay(model, data, output, library=None, taps=None):
+def session(model, library=None, threads=3):
     if ort.__version__ != "1.24.4" or "2d924974ef" not in ort.get_build_info():
         raise RuntimeError(f"expected ORT 1.24.4 (2d924974ef), found {ort.__version__} {ort.get_build_info()}")
     cfg = ort.SessionOptions()
-    cfg.intra_op_num_threads = 3
+    cfg.intra_op_num_threads = threads
     cfg.inter_op_num_threads = 1
     cfg.add_session_config_entry("session.intra_op.allow_spinning", "0")
     cfg.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     if library is not None:
         cfg.register_custom_ops_library(str(library.resolve()))
-    sess = ort.InferenceSession(str(model), sess_options=cfg, providers=["CPUExecutionProvider"])
+    return ort.InferenceSession(str(model), sess_options=cfg, providers=["CPUExecutionProvider"])
+
+
+def replay(model, data, output, library=None, taps=None):
+    sess = session(model, library)
     names = [meta.name for meta in sess.get_outputs()]
     if names[0] != "last_hidden_state" or (len(names) > 1) != (taps is not None):
         raise ValueError(f"unexpected graph outputs for {model}")

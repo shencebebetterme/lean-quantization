@@ -1,4 +1,5 @@
 import Quantization.Linear.Bounds
+import Quantization.Pair.Head
 import Quantization.Rounding
 
 /-!
@@ -15,7 +16,8 @@ def host : BitVec 32 := 0x3d378cbc
 def scale : BitVec 32 := 0x3b7f5fa1
 
 /-- Units of 2^(-32) for a positive normal binary32 with biased exponent
-    in [118,254]. The exponent of the explicit significand is e - 127 - 23. -/
+    in [118,254]. The theorem below checks this against the classifier's
+    binary32 decoder in units of 2^(-149). -/
 def units (x : BitVec 32) : Int :=
   let e := x.toNat / 2^23
   let m := x.toNat % 2^23 + 2^23
@@ -28,6 +30,10 @@ def code (x : BitVec 32) := clip 0 255 (nearestEven (quotient x) (2^20))
 
 theorem threshold :
     guest.toNat + 1 = host.toNat ∧
+    Head.finite32 guest.toNat ∧ Head.finite32 host.toNat ∧ Head.finite32 scale.toNat ∧
+    Head.decode32 guest.toNat = units guest * 2^117 ∧
+    Head.decode32 host.toNat = units host * 2^117 ∧
+    Head.decode32 scale.toNat = units scale * 2^117 ∧
     units scale = 16736161 ∧ units guest = 192465840 ∧ units host = 192465856 ∧
     8 * units scale ≤ units guest ∧ units host < 16 * units scale ∧
     2 * units guest - 23 * units scale = -23 ∧
@@ -36,6 +42,7 @@ theorem threshold :
     code guest = 11 ∧ code host = 12 ∧
     nearestEven (units guest) (units scale) = code guest ∧
     nearestEven (units host) (units scale) = code host := by
+  simp only [Head.decode32, Nat.shiftLeft_eq]
   decide +kernel
 
 /-- The other 63 codes are shared. The final 42 keys are masked. -/
@@ -49,7 +56,7 @@ def column : List Int :=
    108,109,111,106,103,108,115,113,109,106,109,107,106,108,114,112,
    104,109,116,108,110,118,109,110,115,110,106,110,109,109,121,121]
 
-def p : Params := ⟨.u8, .u8, 0, 132, 0⟩
+def p : Linear.Params := ⟨.u8, .u8, 0, 132, 0⟩
 def shape : Shape := ⟨.u8, .u8, 64, 32, ⟨0,0⟩, ⟨132,132⟩, ⟨0,0⟩⟩
 def lanes (x : BitVec 32) := (activation x).zip column
 

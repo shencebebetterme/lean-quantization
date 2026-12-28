@@ -3,6 +3,7 @@
 import argparse
 import filecmp
 import hashlib
+import json
 import os
 import shlex
 from pathlib import Path
@@ -24,6 +25,11 @@ GRAPHS = {
     "halves": "fa70c5d5dbe6e8506a293bf7736fb74b41daacd1dc32d72f97a798570815e43e",
     "residual": "aef700edc359013e6730578fd9e177caf18e90c4ce9709f725c24b4e194ff58e",
 }
+CONTROLS = {
+    "raw": "fa75955e54a6c15902b54b006fe2152ed4a5dd7688de0ca0651fedbb40dd0738",
+    "split": "81c7a42d357eec0238a95fb7d596e3910dc9a28f5f2bd4b26c3253ac8820b394",
+    "sparse": "bc3f6ab9ddee1a0e212f917fbcff8bdc9820cece3a221bd66717f8aa29c56d8e",
+}
 INPUTS = {
     16: "8f912c700af5d6a9f4a73b00bce39ac74da6877d2fe249fa8245b9459b9f61fd",
     3080: "05d6251d34ed386cc51b8ead262eaab79fdf6d31870e5afd3ce478afde72317a",
@@ -44,16 +50,20 @@ def sha256(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def validate_arrays(data, rows):
+    check(sorted(data) == ["attention_mask", "input_ids", "token_type_ids"], "input names")
+    digest = hashlib.sha256()
+    for name in sorted(data):
+        value = data[name]
+        check(value.shape == (rows, 64) and value.dtype == np.int64, "input shape or type")
+        digest.update(value.tobytes())
+    check(digest.hexdigest() == INPUTS[rows], f"unexpected input bytes for {rows} rows")
+    return data["attention_mask"][:16].astype(bool)
+
+
 def validate_inputs(path, rows):
     with np.load(path, allow_pickle=False) as data:
-        check(sorted(data) == ["attention_mask", "input_ids", "token_type_ids"], "input names")
-        digest = hashlib.sha256()
-        for name in sorted(data):
-            value = data[name]
-            check(value.shape == (rows, 64) and value.dtype == np.int64, "input shape or type")
-            digest.update(value.tobytes())
-        check(digest.hexdigest() == INPUTS[rows], f"unexpected input bytes in {path}")
-        return data["attention_mask"][:16].astype(bool)
+        return validate_arrays(data, rows)
 
 
 def check_cpu(work, guest, guest_only):
@@ -72,17 +82,13 @@ def check_cpu(work, guest, guest_only):
                   "native comparison needs AVX-512 VNNI without AMX, or use --guest-only")
 
 
-def run(prefix, model, data, out, *, trace=None, taps=None, library=None, dynamic=False):
+def launch(prefix, args, *, trace=None, dynamic=False):
     cmd = list(prefix)
     if dynamic:
         cmd.extend(["-d", "in_asm,exec"])
     elif trace:
         cmd.extend(["-d", "in_asm", "-D", trace])
-    cmd.extend([sys.executable, HERE / "replay.py", model, data, out])
-    if taps:
-        cmd.extend(["--taps", taps])
-    if library:
-        cmd.extend(["--library", library])
+    cmd.extend([sys.executable, *args])
     print(shlex.join(map(str, cmd)), flush=True)
     env = {**os.environ, "OPENBLAS_NUM_THREADS": "1"}
     if not dynamic:
@@ -98,6 +104,15 @@ def run(prefix, model, data, out, *, trace=None, taps=None, library=None, dynami
         check(proc.wait() == 0 and grep.returncode == 0, "failed to capture QEMU block entries")
 
 
+def run(prefix, model, data, out, *, trace=None, taps=None, library=None, dynamic=False):
+    args = [HERE / "replay.py", model, data, out]
+    if taps:
+        args.extend(["--taps", taps])
+    if library:
+        args.extend(["--library", library])
+    launch(prefix, args, trace=trace, dynamic=dynamic)
+
+
 def fixtures(args, work):
     guest = [args.qemu, "-cpu", "Haswell-v2"]
     print(ort.get_build_info(), flush=True)
@@ -107,6 +122,13 @@ def fixtures(args, work):
     paths["original"] = args.cache / MODEL
     for key, path in paths.items():
         check(sha256(path) == GRAPHS[key], f"unexpected graph bytes in {path}")
+    if args.custom:
+        for key, digest in CONTROLS.items():
+            check(sha256(args.output / f"{key}.onnx") == digest, f"unexpected {key} graph")
+        build = json.loads((args.output / "build.json").read_text(encoding="utf-8"))
+        check(sha256(args.output / "kernel.so") == build["plugin_sha256"] and
+              sha256(HERE.parent / "avx2/kernel.cc") == build["source_sha256"],
+              "run avx2 prepare again after changes to the control library or its source")
 
     return guest, paths
 
@@ -135,7 +157,8 @@ def verify(args, work):
                 raise ValueError(f"{label} differs from {reference.name}")
 
         if trace:
-            check_trace(trace, signed=key != "recode", dynamic=dynamic)
+            expected = {"U8U8", "U8S8"} if key != "recode" else {"U8U8"}
+            check_trace(trace, expected, dynamic=dynamic)
             trace.unlink()
         if args.audit:
             model = original if key == "original" else onnx.load(paths[key])
@@ -149,7 +172,7 @@ def verify(args, work):
             taps.unlink()
 
     if args.custom:
-        for variant in ["raw", "split", "sparse"]:
+        for variant in CONTROLS:
             for prefix in ([guest] if args.guest_only else [guest, []]):
                 out = work / "control.bin"
                 run(prefix, args.output / f"{variant}.onnx", ids, out, library=args.output / "kernel.so")
@@ -159,8 +182,8 @@ def verify(args, work):
 
 def options(description):
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--cache", type=Path, required=True, help="avx2 model cache")
-    parser.add_argument("--output", type=Path, required=True, help="avx2 prepare directory")
+    parser.add_argument("--cache", type=Path, required=True, help="model cache")
+    parser.add_argument("--output", type=Path, required=True, help="prepare directory")
     parser.add_argument("--qemu", default="qemu-x86_64", help="QEMU Linux user emulator")
     parser.add_argument("--guest-only", action="store_true", help="skip native VNNI comparison")
     parser.add_argument("--custom", action="store_true", help="load the local avx2 control library")

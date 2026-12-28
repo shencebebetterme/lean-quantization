@@ -159,14 +159,13 @@ def trace_fragments(lines, *, dynamic):
     return found, entered
 
 
-def check_trace(path, signed, *, dynamic=False):
+def check_trace(path, expected, *, dynamic=False):
     import onnxruntime.capi.onnxruntime_pybind11_state as runtime
 
     code = Path(runtime.__file__).read_bytes()
     check(all(sig in code for sig in FRAGMENTS.values()), "unexpected ORT extension")
     with path.open("rb") as lines:
         found, entered = trace_fragments(lines, dynamic=dynamic)
-    expected = {"U8U8", "U8S8"} if signed else {"U8U8"}
     check(found == expected, f"unexpected translated GEMM fragments {sorted(found)}")
     if dynamic:
         check(entered == expected, f"missing execution trace for {sorted(expected - entered)}")
