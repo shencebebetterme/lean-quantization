@@ -23,3 +23,16 @@ example : lower (cancellation.map Block.weights) = -128 ∧
 example (z : Int) (ts : List Block) (v : Valid ts) :
     corrected z 0 sparse.value ts = ideal z 0 ts :=
   sparse_legal.ideal_eq v z 0
+
+-- Two zeros in a Qwen down projection. Compensation comes too late.
+example : zeroContribution 253 (-7) (-127) = 1134 := by decide +kernel
+example : zeroContribution 244 (-7) (-127) = 0 ∧
+    zeroContribution 245 (-7) (-127) = 62 := by decide +kernel
+
+-- A reduced fixture with the observed nonzero contribution and pair.
+example : Packed.Claim 2 0xfdfdfdfe 0x81f90006 253 6 1140 ∧
+    exposed (Packed.blocks 2 0xfdfdfdfe 0x81f90006) = [⟨253,253,-7,-127⟩] := by
+  apply Packed.verify_single <;> decide +kernel
+
+example : corrected 1 0 rawPair
+    ((Packed.blocks 2 0xfdfdfdfe 0x81f90006).map (shiftBlock 252)) = 6 := by decide +kernel

@@ -11,6 +11,9 @@ lake env lean -DwarningAsError=true examples/litert/Proof.lean
 lake env lean -DwarningAsError=true examples/litert/Sensitivity.lean
 lake env lean -DwarningAsError=true examples/onednn/Replay.lean
 lake env lean -DwarningAsError=true examples/onednn/Blocking.lean
+lake env lean -DwarningAsError=true examples/onednn/Accumulator.lean
+python3 examples/litert/refresh.py
+python3 examples/litert/replay_proofs.py
 python3 examples/scores/check.py
 python3 examples/assignment/check.py
 lake env lean -DwarningAsError=true examples/tosa/Half.lean

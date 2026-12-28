@@ -11,5 +11,5 @@ import Quantization.MaskPolicy
 import Quantization.Linear
 import Quantization.Pair
 import Quantization.LiteGraph
-import Quantization.ScoreCohort
+import Quantization.ScoreStability
 import Quantization.Greedy
