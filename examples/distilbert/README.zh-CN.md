@@ -1,6 +1,6 @@
 # 从微调好的 DistilBERT 导出可核验的 ONNX 分类器
 
-[English](README.md) · [全部 logits](evidence/logits.csv) · [逐组对照](evidence/decisions.json) · [模型和证书摘要](evidence/capture.json)
+[English](README.md) · [全部 logits](evidence/logits.csv) · [逐组对照](evidence/decisions.json) · [模型和证书摘要](evidence/capture.json) · [逐层对照](LAYERS.zh-CN.md)
 
 在同一台机器上，**只改变整数点积实现，872 条情感分类中有 451 条改变了结论**。其中 405 条从正确变为错误，46 条从错误变为正确。直接使用 AVX2 饱和指令的路径把 866 条判为负面，444 条真实正面中错判了 441 条。将权重和零点同时平移 128 后，标准 ONNX 导出的 1,744 个分数与 VNNI 全部逐字节一致。
 
@@ -34,6 +34,7 @@ python3.13 -m venv .work/sst-env
 source .work/sst-env/bin/activate
 python -m pip install --only-binary=:all: -r examples/distilbert/requirements.txt
 python examples/distilbert/test.py
+python examples/distilbert/test_interventions.py
 python examples/distilbert/test_kernel.py
 python examples/distilbert/run.py replay
 ```

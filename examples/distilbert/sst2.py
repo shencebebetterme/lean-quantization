@@ -11,7 +11,8 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(HERE.parent / "avx2"))
+# Prefer the local run.py. The shared AVX2 directory also has a run.py.
+sys.path.insert(1, str(HERE.parent / "avx2"))
 from assets import digest, fetch, write_json
 from lower import validate
 

@@ -1,6 +1,6 @@
 # DistilBERT on SST-2, from an FP32 model to a checked ONNX export
 
-[中文说明](README.zh-CN.md) · [All logits](evidence/logits.csv) · [Paired comparisons](evidence/decisions.json) · [Graph and proof fingerprints](evidence/capture.json)
+[中文说明](README.zh-CN.md) · [All logits](evidence/logits.csv) · [Paired comparisons](evidence/decisions.json) · [Graph and proof fingerprints](evidence/capture.json) · [Projection-by-projection study](LAYERS.md)
 
 **One change to the integer dot kernel changed 451 of 872 sentiment decisions.**
 Of those, 405 became wrong and 46 became right. The same signed weights,
@@ -60,6 +60,7 @@ python3.13 -m venv .work/sst-env
 source .work/sst-env/bin/activate
 python -m pip install --only-binary=:all: -r examples/distilbert/requirements.txt
 python examples/distilbert/test.py
+python examples/distilbert/test_interventions.py
 python examples/distilbert/test_kernel.py
 python examples/distilbert/run.py replay
 ```
