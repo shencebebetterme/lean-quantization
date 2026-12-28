@@ -4,10 +4,11 @@ import Lean.Data.Json
 open Quantization Lean
 
 private def usage : String :=
-  "qaudit [demo | (scan | check | check-rvv | rows | argmax) M SHIFT INPUT_ZP OUTPUT_ZP]\n" ++
+  "qaudit [demo | (scan | check | check-rvv | probes | rows | argmax) M SHIFT INPUT_ZP OUTPUT_ZP]\n" ++
   "  signed int8 DQ -> Q vs. TOSA scale32 SINGLE_ROUND, exact ratio M / 2^SHIFT\n" ++
   "  scan prints JSON, check also exits 1 on any mismatch, rows prints CSV\n" ++
   "  check-rvv compares RNE and RNU bytes and sticky vxsat, exit 1 on a difference\n" ++
+  "  probes checks a pure right shift at up to two signed inputs, same exit policy as check-rvv\n" ++
   "  argmax reads one nonempty JSON array of signed bytes per line, exit 1 on a changed winner\n" ++
   "  1 <= M <= 2147483647, 2 <= SHIFT <= 62, signed-byte zero points\n" ++
   "  all centered inputs must fit the TOSA shift-dependent domain"
@@ -75,6 +76,23 @@ private def flagReport (p : Params) : Json :=
       ("rne", toJson (sticky .rne)), ("rnu", toJson (sticky .rnu)),
       ("repaired", toJson (sticky .repaired))])]
 
+private def probes (p : Params) : IO UInt32 := do
+  let some h := Probes.step? p | do
+    IO.eprintln "qaudit: probes requires an exact ratio 1/2^k with k ≥ 1, use check-rvv for other ratios"
+    return 2
+  let values := Probes.witness p h false
+  let flags := Probes.witness p h true
+  let inputs := [p.iz + h, p.iz - 3 * h].filter fun x => decide (Int8Value x)
+  let result := Json.mkObj [
+    ("multiplier", toJson p.m), ("shift", toJson p.s),
+    ("input_zero_point", toJson p.iz), ("output_zero_point", toJson p.oz),
+    ("denominator", toJson (2 * h)), ("probe_inputs", toJson inputs),
+    ("byte_equivalent", toJson values.isNone), ("equivalent", toJson flags.isNone),
+    ("byte_witness", toJson (values.map (witnessJson p))),
+    ("rvv_witness", toJson (flags.map (flagWitness p)))]
+  IO.println result.compress
+  return if flags.isNone then 0 else 1
+
 private def decision (p : Params) (row : Nat) (line : String) : Except String (Json × Bool) := do
   -- Only integer tokens are accepted. Avoid exponent expansion on untrusted input.
   unless line.toList.all (fun c => c.isDigit || c.isWhitespace || "[],-".contains c) do
@@ -133,13 +151,14 @@ def main (args : List String) : IO UInt32 := do
   | [] | ["demo"] => demo; return 0
   | ["-h"] | ["--help"] => IO.println usage; return 0
   | [cmd, m, s, iz, oz] =>
-    unless ["scan", "check", "check-rvv", "rows", "argmax"].contains cmd do
+    unless ["scan", "check", "check-rvv", "probes", "rows", "argmax"].contains cmd do
       IO.eprintln usage
       return 2
     match parse m s iz oz with
     | .error err => IO.eprintln s!"qaudit: {err}"; return 2
     | .ok p =>
       if cmd == "argmax" then return ← decisions p
+      if cmd == "probes" then return ← probes p
       if cmd == "check-rvv" then
         IO.println (flagReport p).compress
         return if RvvPipeline.accept p then 0 else 1

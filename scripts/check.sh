@@ -9,5 +9,6 @@ lake env lean -DwarningAsError=true tests/Axioms.lean
 lake env lean -DwarningAsError=true examples/argmax/Rows.lean
 lake env leanchecker Quantization Main FitMain
 python3 tests/reference.py
+python3 tests/probes.py
 python3 tests/decisions.py
 python3 tests/fit.py

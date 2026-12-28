@@ -3,6 +3,11 @@ import Quantization
 
 open Lean
 #print axioms Quantization.half_count_shifted
+#print axioms Quantization.Probes.witness_sound
+#print axioms Quantization.Probes.byte_accept
+#print axioms Quantization.Probes.flag_accept
+#print axioms Quantization.Probes.half_bytes
+#print axioms Quantization.Probes.half_flags
 #print axioms Quantization.ArgMax.robust_iff
 #print axioms Quantization.ArgMax.audit_spec
 #print axioms Quantization.ArgMax.robust_same

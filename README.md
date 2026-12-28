@@ -57,10 +57,19 @@ Arguments are `M SHIFT INPUT_ZP OUTPUT_ZP`. Use the exact ratio of the input and
 | `scan` | JSON report | 0 on a legal profile |
 | `check` | Same JSON | 0 on equivalence, 1 on a value mismatch |
 | `check-rvv` | JSON with signed-byte and saturation-event witnesses | 0 on equivalence, 1 on a byte or flag mismatch |
+| [`probes`](examples/rvv/README.md#two-inputs-suffice-for-an-exact-right-shift) | For a scale ratio 2⁻ᵏ, k ≥ 1, return witnesses from at most two inputs | Same verdict as `check-rvv`, 2 outside this family |
 | [`argmax`](examples/argmax/README.md#check-your-own-rows) | Read score rows as JSON Lines, emit winners and robustness | 0 for matching winners on this stream, 1 on any changed winner |
 | `rows` | CSV with 256 signed-byte rows | 0 on a legal profile |
 
 All commands return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
+
+### Use two inputs for exact right shifts
+
+```sh
+.lake/build/bin/qaudit probes 1073741824 31 127 -127
+```
+
+This profile preserves **all 256 values**. A full sweep also ends with `vxsat=1` on both paths. Start with a clear flag and run just **124**. Both outputs are −128, but only RNE saturates. The command returns 1 and reports that input. [Lean proves](Quantization/Probes.lean) that for an exact ratio `1/(2h)` with positive integer `h` only `iz+h` and `iz−3h` need consideration, ignoring inputs outside int8. This shortcut applies to direct substitution with the given parameters. Use `check-rvv` for other ratios or for the full list of differences.
 
 ### Search for a single operation
 

@@ -1,14 +1,17 @@
 # Assemble in a temporary directory containing a case.bin built by check.py.
 # Standalone RV64 Linux probe. No libc or target sysroot required.
-# Each pass emits the sticky saturation flag followed by 256 signed bytes.
+# Each pass emits the sticky saturation flag followed by COUNT signed bytes.
+    .ifndef COUNT
+    .equ COUNT, 256
+    .endif
 
     .section .rodata
     .balign 8
 case:
-    .incbin "case.bin"           # m, shift, input_zp, output_zp (4 x i64), input (256 x i8)
+    .incbin "case.bin"           # m, shift, input_zp, output_zp (4 x i64), input (COUNT x i8)
     .section .bss
 result:
-    .space 257
+    .space COUNT + 1
 
     .section .text
     .global _start
@@ -34,7 +37,7 @@ pass:
     addi    t1, t1, 32
     la      t2, result
     addi    t2, t2, 1
-    li      t3, 256
+    li      t3, COUNT
 chunk:
     # Cap AVL at 29 to exercise a partial tail even at larger VLEN.
     li      t4, 29
@@ -74,10 +77,10 @@ chunk:
     la      a1, result
     csrr    t0, vxsat
     sb      t0, 0(a1)
-    li      a2, 257
-    li      a7, 64              # write(1, result, 257)
+    li      a2, COUNT + 1
+    li      a7, 64              # write(1, result, COUNT + 1)
     ecall
-    li      t0, 257
+    li      t0, COUNT + 1
     bne     a0, t0, failed
     addi    s6, s6, 1
     li      t0, 3

@@ -75,9 +75,10 @@ def lean_table(params):
     return rows, flags
 
 
-def assemble(tmp, params, source=HERE / "rescale.s"):
-    (tmp / "case.bin").write_bytes(struct.pack("<4q256b", *params, *INPUTS))
-    run(["riscv64-linux-gnu-as", "-march=rv64gcv", "-mabi=lp64d",
+def assemble(tmp, params, source=HERE / "rescale.s", inputs=INPUTS):
+    (tmp / "case.bin").write_bytes(struct.pack(f"<4q{len(inputs)}b", *params, *inputs))
+    count = [] if len(inputs) == 256 else ["--defsym", f"COUNT={len(inputs)}"]
+    run(["riscv64-linux-gnu-as", "-march=rv64gcv", "-mabi=lp64d", *count,
          source, "-o", "test.o"], cwd=tmp)
     run(["riscv64-linux-gnu-ld", "-static", "test.o", "-o", "probe"], cwd=tmp)
 
@@ -93,6 +94,36 @@ def compare(raw, rows, flags, case):
                 raise ValueError(f"{case} {name} x={row[0]}: QEMU {got}, Lean {want}")
         if flag != flags[j]:
             raise ValueError(f"{case} {name}: vxsat={flag}, expected {int(flags[j])}")
+
+
+def half_offsets(tmp, qemu):
+    """The complete sweep sets vxsat on all paths. Isolate the flag witness."""
+    cpu = f"rv64,v=true,vlen=128,elen=64,vext_spec=v1.0{FILL_ONES}"
+    # input zero, output zero, singleton x, expected flags (RNE, RNU, repair)
+    profiles = [(127, -128, 124, (1, 1, 1)), (127, -127, 124, (1, 0, 1)),
+                *[(iz, 127, iz+1, (0, 1, 0)) for iz in (-128, -127, -126)]]
+    for iz, oz, x, events in profiles:
+        params = (1 << 30, 31, iz, oz)
+        rows, flags = lean_table(params)
+        if not all(flags) or any(row[1] != row[2] for row in rows):
+            raise ValueError(f"Expected identical bytes and set sticky flags at {iz}, {oz}")
+        assemble(tmp, params)
+        compare(run([qemu, "-cpu", cpu, "./probe"], cwd=tmp), rows, flags, params)
+        probe = subprocess.run([QAUDIT, "probes", *map(str, params)], timeout=30, capture_output=True)
+        result = json.loads(probe.stdout)
+        changed = events[0] != events[1]
+        actual = result["rvv_witness"]
+        if (probe.returncode != int(changed) or not result["byte_equivalent"] or
+                result["equivalent"] != (not changed) or (actual is not None) != changed or
+                (changed and (actual["x"], actual["rne_saturated"], actual["rnu_saturated"])
+                 != (x, *events[:2]))):
+            raise ValueError(f"Unexpected probe verdict at {iz}, {oz}")
+        assemble(tmp, params, inputs=[x])
+        one = run([qemu, "-cpu", cpu, "./probe"], cwd=tmp)
+        if one != b"".join(struct.pack("<Bb", bit, rows[x+128][1]) for bit in events):
+            raise ValueError(f"Singleton vxsat or byte mismatch at {iz}, {oz}")
+        print(f"Half offsets {iz:4},{oz:4}  sweep 1/1/1  input {x:4}  flags "
+              + "/".join(map(str, events)))
 
 
 def negative_control(tmp, qemu):
@@ -140,9 +171,11 @@ def main():
             sticky = "/".join(str(int(flag)) for flag in flags)
             print(f"{params}  RNE vs RNU: {delta}/256, residual after correction: 0,"
                   f" vxsat (RNE/RNU/repaired): {sticky}")
+        half_offsets(tmp, qemu)
         negative_control(tmp, qemu)
     runs = len(CASES) * len(VLENS) * len(OUTPUTS) * len(CONFIGS)
-    print(f"PASS  {runs * len(INPUTS):,} lane results, {runs} sticky vxsat flags")
+    print(f"PASS  {runs * len(INPUTS):,} lane results, {runs} sticky vxsat flags"
+          " plus 5 half-scale sweeps and 5 isolated inputs")
 
 
 if __name__ == "__main__":
