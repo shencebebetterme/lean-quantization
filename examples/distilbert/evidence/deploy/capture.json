@@ -1,0 +1,67 @@
+{
+  "cpu": {
+    "guest": {
+      "amxtile": "0",
+      "avx2": "1",
+      "avx512f": "0",
+      "avx512vnni": "0",
+      "avxvnni": "0",
+      "avxvnniint8": "0",
+      "fma": "1",
+      "xcr0": "0x7"
+    },
+    "native": {
+      "amxtile": "0",
+      "avx2": "1",
+      "avx512f": "1",
+      "avx512vnni": "1",
+      "avxvnni": "0",
+      "avxvnniint8": "0",
+      "fma": "1",
+      "xcr0": "0x2e7"
+    }
+  },
+  "guest_model": "Haswell-v2",
+  "inputs": {
+    "attention_mask": "1eea6d3c16dfaa86ed86733cc33fc4b465931a9f5b446421f1fb4d96b545f4db",
+    "input_ids": "85b5476d6054409c4b941f5d6f8f5a03b25991a7d3b71a703ba3d26089221225"
+  },
+  "logits": {
+    "independent": {
+      "declarations": 2621,
+      "root": "SST2.Capture.checked"
+    },
+    "names": [
+      "guest/full",
+      "guest/raw",
+      "guest/recode",
+      "guest/split",
+      "native/full",
+      "native/raw",
+      "native/recode",
+      "native/split"
+    ],
+    "proof_sha256": "01b905373b0dfbcf92b2267858d1779807408a7ac35468c20f68adb607540f97",
+    "root": "SST2.Capture.checked"
+  },
+  "models": {
+    "full": "1f91a82daf021020f59fdcf60d9606c555c09289189887eb8219a2f12d6f8d03",
+    "raw": "86f1802df937d0d31d992529569af01d2ef0eecba1a0a2f1253aac35511270e3",
+    "recode": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681",
+    "split": "7dfe6f759d20849e9011bc611f6d43097c51d0952c5270b788823f70a1cdd636"
+  },
+  "ort_build": "ORT Build Info: git-branch=HEAD, git-commit-id=2d924974ef, build type=Release",
+  "ort_extension_sha256": "f5c9512c1826b2b4a9a3a775306c1374a3c86b21b0f7cdc815680e1f7e06c77d",
+  "ort_version": "1.24.4",
+  "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+  "qemu": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "qemu_sha256": "36d35ffe5363bd49bfa9c2b6a048e9fb2e798fea38285a5a45f52d34f9869089",
+  "translated_fragments": {
+    "full": [
+      "U8S8"
+    ],
+    "recode": [
+      "U8U8"
+    ]
+  }
+}

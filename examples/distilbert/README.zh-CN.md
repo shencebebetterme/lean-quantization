@@ -4,6 +4,8 @@
 
 在同一台机器上，**只改变整数点积实现，872 条情感分类中有 451 条改变了结论**。其中 405 条从正确变为错误，46 条从错误变为正确。直接使用 AVX2 饱和指令的路径把 866 条判为负面，444 条真实正面中错判了 441 条。将权重和零点同时平移 128 后，标准 ONNX 导出的 1,744 个分数与 VNNI 全部逐字节一致。
 
+在 [Haswell-v2 客户机上用原版 ORT](DEPLOY.zh-CN.md) 运行两张标准图，原始有符号模型和重编码模型的分类相差 **452** 条。两张图与客户机上各自的对照内核分数逐位相同。
+
 ## 实测设置和结果
 
 使用[经过 SST-2 微调的英文 DistilBERT](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/tree/714eb0fa89d2f80546fda750413ed43d93601a13/onnx)和[完整 GLUE SST-2 验证集](https://huggingface.co/datasets/nyu-mll/glue/tree/bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c/sst2)。[输入清单](assets.json)固定了模型、词表、类别顺序和验证集。沿用模型自己学到的分类头，无需训练或校准。按 ID 顺序每批 8 条，共 109 批。右侧补齐至 64 个 token，最长样本含特殊符号共 55 个 token，无截断。

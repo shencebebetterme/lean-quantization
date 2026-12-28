@@ -7,6 +7,7 @@ import numpy as np
 from sst2 import HERE, N
 from results import read
 import context
+import deploy
 import localize
 import pair
 
@@ -97,6 +98,23 @@ class Interventions(unittest.TestCase):
         report["swap"]["frozen_trial"][7][0] ^= 1
         with self.assertRaisesRegex(ValueError, "peer outputs"):
             context.check(values, report)
+
+    def test_stock_ort_matches_each_guest_control(self):
+        recorded = capture("deploy")
+        deploy.check_capture(recorded)
+        values = scores("deploy", deploy.COLUMNS)
+        for key in deploy.MODELS:
+            self.assertEqual(values["native/" + key].tobytes(), self.main["ordered/" + key].tobytes())
+        for key, control in (("full", "raw"), ("recode", "split")):
+            self.assertEqual(values["guest/" + key].tobytes(), values["guest/" + control].tobytes())
+        full = values["guest/full"].argmax(1)
+        reference = values["guest/recode"].argmax(1)
+        self.assertEqual(int((full != reference).sum()), 452)
+        self.assertEqual(int(full.sum()), 5)
+        self.assertEqual(np.flatnonzero(full != values["native/raw"].argmax(1)).tolist(), [216])
+        recorded["cpu"]["guest"]["avx512vnni"] = "1"
+        with self.assertRaisesRegex(ValueError, "CPU"):
+            deploy.check_capture(recorded)
 
 
 if __name__ == "__main__":
