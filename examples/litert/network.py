@@ -48,8 +48,13 @@ def sha(data):
 
 
 def asset(directory: Path, name: str, offline: bool) -> bytes:
-    """Verify before decoding, including cache hits. Never replace a bad cache entry."""
     size, expected = ASSETS[name]
+    return verified(directory, BASE + name, size, expected, offline)
+
+
+def verified(directory: Path, url: str, size: int, expected: str, offline: bool) -> bytes:
+    """Verify before decoding, including cache hits. Never replace a bad cache entry."""
+    name = url.rsplit("/", 1)[1]
     path = directory / name
     if path.exists():
         with path.open("rb") as stream:
@@ -60,7 +65,7 @@ def asset(directory: Path, name: str, offline: bool) -> bytes:
     directory.mkdir(parents=True, exist_ok=True)
     for attempt in range(3):
         try:
-            with urlopen(BASE + name, timeout=60) as stream:
+            with urlopen(url, timeout=120) as stream:
                 data = stream.read(size + 1)
             break
         except OSError:
@@ -74,7 +79,7 @@ def asset(directory: Path, name: str, offline: bool) -> bytes:
         try:
             path.hardlink_to(tmp.name)
         except FileExistsError:
-            return asset(directory, name, True)
+            return verified(directory, url, size, expected, True)
     return data
 
 

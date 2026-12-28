@@ -13,14 +13,16 @@ from network import check, invoke, suffix
 from probe import first_layer, intervene
 
 
-def graphs(cache, offline, output):
-    report, layers, cases = experiment(cache, offline, output)
+def graphs(cache, offline, output, guest):
+    report, layers, cases = experiment(cache, offline, output, guest)
     result = output / "results.json"
     result.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     check(result.read_bytes() == (HERE / "results.json").read_bytes(),
           "result drift, compare exported results.json with the checked-in file")
     replay("Proof.lean", model_data(layers, report["crop_witness"], cases["crop"].scores), output)
-    print("10 compiled graphs × 2 inputs passed, including the single-output builds.", flush=True)
+    if guest is not None:
+        guest.finish(output)
+    print("10 host graphs × 2 inputs passed, including the single-output builds.", flush=True)
 
 
 def sweep(cache, offline, output):
@@ -47,13 +49,21 @@ def main():
     parser.add_argument("--offline", action="store_true", help="refuse network access on cache misses")
     parser.add_argument("--export", type=Path, help="keep artifacts in a new directory")
     parser.add_argument("--part", choices=["all", "graphs", "sweep"], default="all")
+    parser.add_argument("--aarch64", action="store_true",
+                        help="also cross-compile every graph and run under QEMU Cortex-A76")
     args = parser.parse_args()
+    if args.aarch64 and args.part == "sweep":
+        parser.error("--aarch64 needs --part graphs or --part all")
     with TemporaryDirectory() as tmp:
         output = args.export or Path(tmp)
         if args.export:
             output.mkdir(parents=True)
         if args.part != "sweep":
-            graphs(args.cache, args.offline, output)
+            guest = None
+            if args.aarch64:
+                from arm64 import Guest
+                guest = Guest(Path(tmp) / "tools", args.cache / "aarch64", args.offline)
+            graphs(args.cache, args.offline, output, guest)
         if args.part != "graphs":
             sweep(args.cache, args.offline, output)
 

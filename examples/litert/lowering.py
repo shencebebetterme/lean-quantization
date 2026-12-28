@@ -126,7 +126,11 @@ class Lowering:
         return self.graph.serialize()
 
 
-def compile_graph(directory: Path, layers, mode, taps):
+def host(_module, args):
+    subprocess.run(["iree-run-module", *args], check=True)
+
+
+def compile_graph(directory: Path, layers, mode, taps, guest=None):
     """Pass the same serialized graph through Arm's validator and IREE."""
     directory.mkdir()
     graph = Lowering(mode).serialize(layers, taps)
@@ -141,26 +145,34 @@ def compile_graph(directory: Path, layers, mode, taps):
                     "--tosa-validate=strict-op-spec-alignment validate-function-signature",
                     raw, "-o", mlir], check=True)
     raw.unlink()
-    subprocess.run(["iree-compile", "--mlir-disable-threading", "--iree-input-type=tosa",
-                    "--iree-hal-target-backends=llvm-cpu", "--iree-llvmcpu-target-cpu=generic",
-                    mlir, "-o", module], check=True)
-    return graph, module
+    compiler = ["iree-compile", "--mlir-disable-threading", "--iree-input-type=tosa",
+                "--iree-hal-target-backends=llvm-cpu"]
+    subprocess.run([*compiler, "--iree-llvmcpu-target-cpu=generic", mlir, "-o", module], check=True)
+    runners = [(module, host)]
+    if guest is not None:
+        from arm64 import CPU, TRIPLE
+        guest_module = directory / "aarch64.vmfb"
+        subprocess.run([*compiler, f"--iree-llvmcpu-target-triple={TRIPLE}",
+                        f"--iree-llvmcpu-target-cpu={CPU}", mlir, "-o", guest_module], check=True)
+        runners.append((guest_module, guest.invoke))
+    return graph, runners
 
 
-def run_graph(graph, module, x, count):
-    """Read one NPY per return value and require both backends to agree bit for bit."""
+def run_graph(graph, runners, x, count):
+    """Require byte equality to Arm TOSA, then pass the last runtime's outputs on to LiteRT."""
     reference, status = arm.run(graph, [x])
     check(status == arm.GraphStatus.TOSA_VALID and len(reference) == count,
-          f"Arm rejected {module}: {status}, {len(reference)} outputs")
-    with TemporaryDirectory() as tmp:
-        feed = Path(tmp) / "input.npy"
-        np.save(feed, x, allow_pickle=False)
-        files = [Path(tmp) / f"output_{i}.npy" for i in range(count)]
-        subprocess.run(["iree-run-module", "--device=local-sync", f"--module={module}",
-                        "--function=main", f"--input=@{feed}", *[f"--output=@{p}" for p in files]],
-                       check=True)
-        values = [np.load(p, allow_pickle=False) for p in files]
-    for j, (observed, expected) in enumerate(zip(values, reference, strict=True)):
-        np.testing.assert_array_equal(observed, expected, strict=True,
-                                      err_msg=f"{module}: IREE vs Arm, return #{j}")
+          f"Arm rejected graph: {status}, {len(reference)} outputs")
+    check(runners, "no compiled runtime")
+    for module, launch in runners:
+        with TemporaryDirectory() as tmp:
+            feed = Path(tmp) / "input.npy"
+            np.save(feed, x, allow_pickle=False)
+            files = [Path(tmp) / f"output_{i}.npy" for i in range(count)]
+            launch(module, ["--device=local-sync", f"--module={module}", "--function=main",
+                            f"--input=@{feed}", *[f"--output=@{p}" for p in files]])
+            values = [np.load(p, allow_pickle=False) for p in files]
+        for j, (observed, expected) in enumerate(zip(values, reference, strict=True)):
+            np.testing.assert_array_equal(observed, expected, strict=True,
+                                          err_msg=f"{module}: IREE vs Arm, return #{j}")
     return values

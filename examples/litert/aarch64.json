@@ -1,0 +1,161 @@
+{
+  "target": "aarch64-unknown-linux-gnu",
+  "cpu": "cortex-a76",
+  "emulator": "QEMU 7.2.22",
+  "input_order": [
+    "crop",
+    "full"
+  ],
+  "modules": {
+    "probe-taps": {
+      "executable_sha256": "731201115ec83c9e7d1386dd71537843b5cb08f29082869fe36aa8e7190c161e",
+      "traces": [
+        {
+          "translated_sites": 36306,
+          "smlal": 3219,
+          "smlal2": 681
+        },
+        {
+          "translated_sites": 36306,
+          "smlal": 3219,
+          "smlal2": 681
+        }
+      ]
+    },
+    "probe": {
+      "executable_sha256": "cc4b7bc0fdc47f3f781bb3a495c4c5f3f3f6973c715dc8e8078351a504ffb949",
+      "traces": [
+        {
+          "translated_sites": 60674,
+          "smlal": 3187,
+          "smlal2": 1595
+        },
+        {
+          "translated_sites": 60674,
+          "smlal": 3187,
+          "smlal2": 1595
+        }
+      ]
+    },
+    "first-taps": {
+      "executable_sha256": "d3349a5665873f7438ada4bf97e750842fcf59017d397fbf8a103d6cba626fdf",
+      "traces": [
+        {
+          "translated_sites": 35968,
+          "smlal": 3219,
+          "smlal2": 681
+        },
+        {
+          "translated_sites": 35968,
+          "smlal": 3219,
+          "smlal2": 681
+        }
+      ]
+    },
+    "first": {
+      "executable_sha256": "3f11473d6bd3da0e2c2fb950b5c26ad602df6854c3a932cd09b463cdd58abef0",
+      "traces": [
+        {
+          "translated_sites": 60327,
+          "smlal": 3187,
+          "smlal2": 1595
+        },
+        {
+          "translated_sites": 60327,
+          "smlal": 3187,
+          "smlal2": 1595
+        }
+      ]
+    },
+    "single-taps": {
+      "executable_sha256": "a140787168dbeab70f45f42408a17baab5b35df4f64a07cd9c5780bb2073de63",
+      "traces": [
+        {
+          "translated_sites": 24356,
+          "smlal": 3217,
+          "smlal2": 681
+        },
+        {
+          "translated_sites": 24356,
+          "smlal": 3217,
+          "smlal2": 681
+        }
+      ]
+    },
+    "single": {
+      "executable_sha256": "2b823c9e851bce4c24fe7e3e0c15de05766995a801278f09e618b421c5315cca",
+      "traces": [
+        {
+          "translated_sites": 35402,
+          "smlal": 3187,
+          "smlal2": 1595
+        },
+        {
+          "translated_sites": 35402,
+          "smlal": 3187,
+          "smlal2": 1595
+        }
+      ]
+    },
+    "double-taps": {
+      "executable_sha256": "3441ef35ef76d9ae3dd36587673494d7b5a48abdebe6c5e45515cbf60d14be1c",
+      "traces": [
+        {
+          "translated_sites": 36127,
+          "smlal": 3219,
+          "smlal2": 681
+        },
+        {
+          "translated_sites": 36127,
+          "smlal": 3219,
+          "smlal2": 681
+        }
+      ]
+    },
+    "double": {
+      "executable_sha256": "39848c6488469a7356f44d617e3829b8f81dfc0de85f7f70f0ec2b140fac528d",
+      "traces": [
+        {
+          "translated_sites": 60480,
+          "smlal": 3187,
+          "smlal2": 1595
+        },
+        {
+          "translated_sites": 60480,
+          "smlal": 3187,
+          "smlal2": 1595
+        }
+      ]
+    },
+    "portable-taps": {
+      "executable_sha256": "963eadab839c55dd535605458cf65c3c51a4db358a176d7596c209004bb76de9",
+      "traces": [
+        {
+          "translated_sites": 29923,
+          "smlal": 2554,
+          "smlal2": 26
+        },
+        {
+          "translated_sites": 29923,
+          "smlal": 2554,
+          "smlal2": 26
+        }
+      ]
+    },
+    "portable": {
+      "executable_sha256": "3e89b954b883cdb6501893ee46bfa5ce886839a5a1209fcaf50105138a53bf17",
+      "traces": [
+        {
+          "translated_sites": 46986,
+          "smlal": 1910,
+          "smlal2": 342
+        },
+        {
+          "translated_sites": 46986,
+          "smlal": 1910,
+          "smlal2": 342
+        }
+      ]
+    }
+  }
+}

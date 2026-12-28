@@ -1,6 +1,7 @@
 """Model-free regression tests for the MobileNet adapter and evidence checks."""
 
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ from unittest.mock import patch
 import numpy as np
 from tosa_tools import tosa_reference_model as arm
 
+from arm64 import executable, sites
 from certificates import HERE, ROOT
 from lowering import Lowering
 from network import INPUT, MODEL, RGB, Scale, asset, convolution, scale, schema
@@ -82,6 +84,33 @@ class Guards(unittest.TestCase):
                 result = (wide + 2) // 4 if mode == "single" else two
                 expected = np.clip(result + z, -128, 127).astype(np.int8)
                 np.testing.assert_array_equal(outputs[0], expected, strict=True)
+
+
+class Emulation(unittest.TestCase):
+    def test_require_arm_shared_object(self):
+        data = bytearray(64 + 56 + 8)
+        struct.pack_into("<16sHHIQQQIHHHHHH", data, 0, b"\x7fELF\x02\x01\x01",
+                         3, 183, 1, 0, 64, 0, 0, 64, 56, 1, 0, 0, 0)
+        struct.pack_into("<IIQQQQQQ", data, 64, 1, 5, 120, 0x2078, 0, 8, 8, 0x1000)
+        self.assertEqual(executable(data), (0x2078, bytes(8)))
+        with self.assertRaisesRegex(ValueError, "truncated executable"):
+            executable(data[:-1])
+        struct.pack_into("<H", data, 18, 62)  # EM_X86_64
+        with self.assertRaisesRegex(ValueError, "AArch64"):
+            executable(data)
+
+    def test_match_vmfb_and_exclude_runtime(self):
+        # The loader has its own disjoint address. A duplicate translation
+        # of the same instruction contributes only one distinct site.
+        code = struct.pack("<9I", *range(9))
+        lines = [f"0x{0x7100 + 4*j:x}:  {j:08x}  smlal" for j in range(9)]
+        trace = "\n".join(["0x1100:  00000000  smlal", lines[0], *lines])
+        self.assertEqual(sites(trace, (0x100, code)),
+                         {"smlal": 9, "smlal2": 0, "translated_sites": 9})
+        with self.assertRaisesRegex(ValueError, "differs from VMFB"):
+            sites(trace.replace("00000008", "00000108"), (0x100, code))
+        with self.assertRaisesRegex(ValueError, "no unique"):
+            sites(trace, (0x100, code * 2))
 
 
 class Evidence(unittest.TestCase):

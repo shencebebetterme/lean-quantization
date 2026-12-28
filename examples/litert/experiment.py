@@ -127,7 +127,7 @@ def load(cache, offline):
     return model, lite, layers, labels, images(asset(cache, PHOTO, offline))
 
 
-def experiment(cache, offline, output: Path):
+def experiment(cache, offline, output: Path, guest=None):
     model, lite, layers, labels, inputs = load(cache, offline)
     after_first, tail = suffix(model, 1), suffix(model, 64)
     cases = {name: original(lite, tail, model, layers, labels, image)
@@ -141,18 +141,18 @@ def experiment(cache, offline, output: Path):
     (output / "crop.rgb").write_bytes(inputs["crop"].tobytes())
     for mode in MODES:
         print(f"Compiling {mode} with 64 returns and with logits only", flush=True)
-        graph, module = compile_graph(output / f"{mode}-taps", layers, mode, True)
+        graph, runners = compile_graph(output / f"{mode}-taps", layers, mode, True, guest)
         for name, case in cases.items():
-            values = run_graph(graph, module, case.feed, len(OUTPUTS))
+            values = run_graph(graph, runners, case.feed, len(OUTPUTS))
             compare(mode, values, case, after_first, tail, labels)
             result = case.results[mode]
             print(f"  {name:4}  {result['changed_activations']:7} changed activations  "
                   f"{result['changed_scores']} changed output bytes  "
                   f"winner {result['winner']} {result['label']}", flush=True)
         # Removing observation points can change compiler fusion decisions.
-        graph, module = compile_graph(output / mode, layers, mode, False)
+        graph, runners = compile_graph(output / mode, layers, mode, False, guest)
         for name, case in cases.items():
-            logits, = run_graph(graph, module, case.feed, 1)
+            logits, = run_graph(graph, runners, case.feed, 1)
             equal(logits, case.logits[mode], f"{mode}/{name}: single-output graph")
             equal(invoke(tail, LOGITS, logits), case.scores[mode], f"{mode}/{name}: output")
     packages = ("ai-edge-litert", "numpy", "pillow", "tosa-tools", "iree-base-compiler",
