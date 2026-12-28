@@ -8,15 +8,17 @@ An activation group uses one gather for every projection reading the
 same activation, zero point and K. The theorem quantifies over every
 permutation of K, every U8 activation row and every U8 zero point.
 
-The first applications cover every activation group where the elementary
-movement bound is strict in two Qwen exports, plus every activation group
-of a MiniLM export with no feasible order.
+All 256 activation groups from these four exports were independently
+replayed. The statement reader recovered **819,462,144 signed bytes**
+from 436 projections, including every output column. Of the 232
+feasible groups, 13 require more moves than the elementary bound.
 
-| Model and selected groups | Projections | Signed bytes | Elementary bound | Proved result |
-|---|---:|---:|---:|---:|
-| Qwen2.5-0.5B-Instruct, 7 strict | 8 | 20,643,840 | 20 | 27 moves |
-| Qwen3-0.6B, 6 strict | 7 | 18,874,368 | 20 | 29 moves |
-| all-MiniLM-L6-v2 VNNI, all 24 | 36 | 10,616,832 | — | all infeasible |
+| Model | Groups | Projections | Signed bytes | Elementary bound | Proved result |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-0.5B-Instruct | 96 | 168 | 357,826,560 | 658 | 665 moves |
+| Qwen3-0.6B | 112 | 196 | 440,401,920 | 1,900 | 1,909 moves |
+| all-MiniLM-L6-v2 VNNI | 24 | 36 | 10,616,832 | — | all infeasible |
+| Xenova MiniLM | 24 | 36 | 10,616,832 | 0 | all identity |
 
 Each total adds independent group minima. Free assignment to shared
 orders is a separate [optimization problem](ORDER.md#free-assignment-of-orders).
@@ -51,6 +53,10 @@ python3 "$A/packed.py" "$Q" "$A/orders/qwen-activation.json" --anchors 1260
 python3 "$A/packed.py" "$Q" "$A/orders/qwen-activation.json"
 python3 "$A/packed.py" "$Q3" "$A/orders/qwen3-activation.json"
 python3 "$A/packed.py" "$M" "$A/orders/mini-activation.json"
+R=/path/to/minilm/onnx/model_int8.onnx
+python3 "$A/packed.py" "$R" "$A/orders/reduced-activation.json" --all
+python3 "$A/packed.py" "$Q" "$A/orders/qwen-activation.json" --all
+python3 "$A/packed.py" "$Q3" "$A/orders/qwen3-activation.json" --all
 ```
 
 The default selection replays strict optima and refutations. Use

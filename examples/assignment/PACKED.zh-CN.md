@@ -6,13 +6,16 @@
 证明最少移动量或证明无解。同一激活组内，所有共享激活、零点与 K 的投影使用同一排列。
 证明覆盖 K 上的任意排列、任意 U8 激活行和任意 U8 激活零点。
 
-首批独立重放覆盖两版 Qwen 导出中所有基础下界不紧的激活组，以及 MiniLM 导出的全部激活组。
+四个模型导出的 256 个激活组已全部独立重放。读取器从定理中恢复了 436 个投影的
+**819,462,144 个有符号字节**，覆盖全部输出列。可行的 232 个组中有 13 个必须
+比基础下界多移动若干项。
 
-| 模型与范围 | 投影数 | 权重字节数 | 基础下界 | 证明结论 |
-|---|---:|---:|---:|---:|
-| Qwen2.5-0.5B-Instruct，7 个严格样例 | 8 | 20,643,840 | 20 | 最少移动 27 项 |
-| Qwen3-0.6B，6 个严格样例 | 7 | 18,874,368 | 20 | 最少移动 29 项 |
-| all-MiniLM-L6-v2 VNNI，全部 24 组 | 36 | 10,616,832 | — | 各组均无解 |
+| 模型 | 组数 | 投影数 | 权重字节数 | 基础下界 | 证明结论 |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-0.5B-Instruct | 96 | 168 | 357,826,560 | 658 | 最少移动 665 项 |
+| Qwen3-0.6B | 112 | 196 | 440,401,920 | 1,900 | 最少移动 1,909 项 |
+| all-MiniLM-L6-v2 VNNI | 24 | 36 | 10,616,832 | — | 各组均无解 |
+| Xenova MiniLM | 24 | 36 | 10,616,832 | 0 | 全部可用恒等表 |
 
 合计值是各组独立最少移动量之和。允许不同组自由共享重排表时，
 须另解[全局分配问题](ORDER.zh-CN.md)。
@@ -45,6 +48,10 @@ python3 "$A/packed.py" "$Q" "$A/orders/qwen-activation.json" --anchors 1260
 python3 "$A/packed.py" "$Q" "$A/orders/qwen-activation.json"
 python3 "$A/packed.py" "$Q3" "$A/orders/qwen3-activation.json"
 python3 "$A/packed.py" "$M" "$A/orders/mini-activation.json"
+R=/path/to/minilm/onnx/model_int8.onnx
+python3 "$A/packed.py" "$R" "$A/orders/reduced-activation.json" --all
+python3 "$A/packed.py" "$Q" "$A/orders/qwen-activation.json" --all
+python3 "$A/packed.py" "$Q3" "$A/orders/qwen3-activation.json" --all
 ```
 
 默认仅重放严格最优样例和无解证书。`--anchors` 以激活组首个节点的零基索引选组。

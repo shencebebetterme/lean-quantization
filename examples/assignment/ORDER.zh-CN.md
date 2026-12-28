@@ -216,5 +216,5 @@ ORDER_MODELS=/path/to/cache ORDER_BIG_MODELS=/path/to/cache \
 [CoverProof.lean](CoverProof.lean) 验证两张 Qwen3 切片的并集下界为二、分表最少为四。
 [ClauseProof.lean](ClauseProof.lean) 验证从 Helium 真实列拼出的两张小矩阵，需要额外借行，
 因而最少移动五项。以上小例由 Lean 内核与 Nanoda 重放。表中数字来自编译后的 Lean 检查器。
-[完整矩阵的双内核重放](PACKED.zh-CN.md)另覆盖全部 13 个 Qwen 严格激活组、
-24 个 VNNI MiniLM 无解组及这些组中每张投影的全部列。
+[完整矩阵的双内核重放](PACKED.zh-CN.md)另覆盖两个 Qwen 导出和两个 MiniLM 导出中
+全部 256 个激活组的每个投影，包括 13 个严格最优样例与 24 个无解组。

@@ -281,5 +281,6 @@ shared-table minimum is four. [ClauseProof.lean](ClauseProof.lean)
 checks two small matrices made of real Helium columns where a donor
 forces a fifth move. Lean's kernel and Nanoda replay these small instances.
 The tables use the compiled Lean checker. [Full-matrix kernel replay](PACKED.md)
-additionally covers all 13 strict Qwen activation groups and all 24
-infeasible VNNI MiniLM groups, including every column of each projection.
+additionally covers every projection in all 256 activation groups from
+the two Qwen exports and two MiniLM exports, including 13 strict optima
+and 24 infeasible groups.
