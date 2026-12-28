@@ -1,0 +1,134 @@
+{
+  "Qwen3-0.6B-ONNX/README.md": {
+    "bytes": 1587,
+    "group": "qwen3",
+    "sha256": "a9e2762ffa15292e200999ed346716e220cb23a9c28a9d7474b16a2fc3982196",
+    "url": "https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/README.md"
+  },
+  "Qwen3-0.6B-ONNX/config.json": {
+    "bytes": 912,
+    "group": "qwen3",
+    "sha256": "8a04114ba59cc42b47d804d35d1d5c61d746ae4634f41f796768c6e302d39b9e",
+    "url": "https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/config.json"
+  },
+  "Qwen3-0.6B-ONNX/generation_config.json": {
+    "bytes": 219,
+    "group": "qwen3",
+    "sha256": "9e9e031ae8bca36eefcdcdd0b35d83c61baa01e31d68d5f5a961c9ca1a4b95bf",
+    "url": "https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/generation_config.json"
+  },
+  "Qwen3-0.6B-ONNX/onnx/model_int8.onnx": {
+    "bytes": 617687478,
+    "group": "qwen3",
+    "sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75",
+    "url": "https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx"
+  },
+  "Qwen3-0.6B-ONNX/tokenizer.json": {
+    "bytes": 9117040,
+    "group": "qwen3",
+    "sha256": "e7a95fce95bf5b0946d0ddb3f9d7caa030b7e850bbe92b0edb26bcf563e9f3d5",
+    "url": "https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/tokenizer.json"
+  },
+  "Qwen3-0.6B-ONNX/tokenizer_config.json": {
+    "bytes": 10369,
+    "group": "qwen3",
+    "sha256": "7c5194eecfd95a4dcbd6b4b502af785d2541fd65a388d1cae7ad43693c67b802",
+    "url": "https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/tokenizer_config.json"
+  },
+  "granite-3.0-2b-instruct/README.md": {
+    "bytes": 1591,
+    "group": "granite",
+    "sha256": "2ead1ef658ade68aa45fd9f57dfae36775c228fc8ac18ab9cb0bf5a0cb0e626f",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/README.md"
+  },
+  "granite-3.0-2b-instruct/config.json": {
+    "bytes": 1043,
+    "group": "granite",
+    "sha256": "f72e2aa0deb503cf2bc82aec7ab77052b44d134dab86b96412f535d110fb94a9",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/config.json"
+  },
+  "granite-3.0-2b-instruct/generation_config.json": {
+    "bytes": 137,
+    "group": "granite",
+    "sha256": "cb482de67fcafdef681b085a24ce8004d906f8990c849be2c75b3c4a5a4f7804",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/generation_config.json"
+  },
+  "granite-3.0-2b-instruct/onnx/model_int8.onnx": {
+    "bytes": 6331402,
+    "group": "granite",
+    "sha256": "43d343fc00f0ec01ae7cfffa7b7eb0aa6f3e4914f6d98f4db3cd689865cd3efa",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/onnx/model_int8.onnx"
+  },
+  "granite-3.0-2b-instruct/onnx/model_int8.onnx_data": {
+    "bytes": 2534029312,
+    "group": "granite",
+    "sha256": "1bda69b8319cbd986ea21ebbc054bd7ef43c53931773539f03149eb384e8ea9d",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/onnx/model_int8.onnx_data"
+  },
+  "granite-3.0-2b-instruct/quantize_config.json": {
+    "bytes": 283,
+    "group": "granite",
+    "sha256": "e88beb3a98997ba54ba68adb41f91f3572fb0457a4d7c5cb943d3b9e78644fff",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/quantize_config.json"
+  },
+  "granite-3.0-2b-instruct/tokenizer.json": {
+    "bytes": 3475806,
+    "group": "granite",
+    "sha256": "ed944c0b3d71e2d651a5ba0f8e7b350faff30031c8e3353de70b12b9c1bf5654",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/tokenizer.json"
+  },
+  "granite-3.0-2b-instruct/tokenizer_config.json": {
+    "bytes": 6265,
+    "group": "granite",
+    "sha256": "4ce7709e6a73663aa0d9782967d2c53eaaae809f4b66d7cf7e578aea7218d355",
+    "url": "https://huggingface.co/onnx-community/granite-3.0-2b-instruct/resolve/866e8f6898560676ec315f05143765391c2e50b7/tokenizer_config.json"
+  },
+  "helium-1-preview-2b-ONNX/README.md": {
+    "bytes": 1390,
+    "group": "helium",
+    "sha256": "d868eea65fb1e86dc0eee187e9c4f2a3256ec47a95c4dafbcf48e84a8ee92999",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/README.md"
+  },
+  "helium-1-preview-2b-ONNX/config.json": {
+    "bytes": 1018,
+    "group": "helium",
+    "sha256": "fb8d868d967a78d862f7c20bcb576ae5c0856c19ddceafffc8c9ae8ae2394d97",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/config.json"
+  },
+  "helium-1-preview-2b-ONNX/generation_config.json": {
+    "bytes": 137,
+    "group": "helium",
+    "sha256": "aa5a462660b855813efd382cc9bed9e3ad454b55d0a7ee5681505500c3f0b1cc",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/generation_config.json"
+  },
+  "helium-1-preview-2b-ONNX/onnx/model_int8.onnx": {
+    "bytes": 767607,
+    "group": "helium",
+    "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/onnx/model_int8.onnx"
+  },
+  "helium-1-preview-2b-ONNX/onnx/model_int8.onnx_data": {
+    "bytes": 2173022208,
+    "group": "helium",
+    "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/onnx/model_int8.onnx_data"
+  },
+  "helium-1-preview-2b-ONNX/quantize_config.json": {
+    "bytes": 312,
+    "group": "helium",
+    "sha256": "70f61db8708568fa3ee6e66ecbcfdb8a89b9069feadff679dea00b097e521c98",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/quantize_config.json"
+  },
+  "helium-1-preview-2b-ONNX/tokenizer.json": {
+    "bytes": 3160284,
+    "group": "helium",
+    "sha256": "9d6c0338a1750609650418d486c12be68b716c5764031050b1d2891b5944bb88",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/tokenizer.json"
+  },
+  "helium-1-preview-2b-ONNX/tokenizer_config.json": {
+    "bytes": 18916,
+    "group": "helium",
+    "sha256": "7b9b57b257685f5e3f9343f4245504639b3de2f965e0274eba84df2937c66dc6",
+    "url": "https://huggingface.co/onnx-community/helium-1-preview-2b-ONNX/resolve/5b88bc7be2c5c27399bf340fd52a0cf9f4cb2d0e/tokenizer_config.json"
+  }
+}

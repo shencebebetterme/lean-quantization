@@ -20,7 +20,10 @@ PINS = json.loads((HERE / "assets.json").read_text(encoding="utf-8"))
 
 def digest(path):
     with path.open("rb") as f:
-        return sha256(f.read()).hexdigest()
+        h = sha256()
+        while chunk := f.read(4194304):
+            h.update(chunk)
+        return h.hexdigest()
 
 
 def write_json(path, record):
@@ -28,9 +31,11 @@ def write_json(path, record):
                                ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def fetch(cache, groups, *, offline=False, extra=()):
+def fetch(cache, groups, *, offline=False, extra=(), pins=None):
+    pins = PINS if pins is None else pins
+
     def acquire(name):
-        info = PINS[name]
+        info = pins[name]
         dest = cache / name
         if dest.exists():
             if dest.stat().st_size != info["bytes"] or digest(dest) != info["sha256"]:
@@ -41,24 +46,31 @@ def fetch(cache, groups, *, offline=False, extra=()):
         dest.parent.mkdir(parents=True, exist_ok=True)
         for attempt in range(3):
             try:
-                with urlopen(info["url"], timeout=90) as stream:
-                    data = stream.read(info["bytes"] + 1)
-                if len(data) != info["bytes"] or sha256(data).hexdigest() != info["sha256"]:
-                    raise ValueError(f"unexpected bytes for {name}")
-                with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as tmp:
-                    tmp.write(data)
-                os.replace(tmp.name, dest)
+                with tempfile.TemporaryDirectory(dir=dest.parent) as directory:
+                    path = Path(directory)/"input"
+                    remaining = info["bytes"]
+                    actual = sha256()
+                    with urlopen(info["url"], timeout=120) as stream, path.open("wb") as f:
+                        while chunk := stream.read(min(remaining + 1, 4194304)):
+                            actual.update(chunk)
+                            f.write(chunk)
+                            remaining -= len(chunk)
+                            if remaining < 0:
+                                break
+                    if remaining != 0 or actual.hexdigest() != info["sha256"]:
+                        raise ValueError(f"unexpected bytes for {name}")
+                    os.replace(path, dest)
                 return
             except OSError:
                 if attempt == 2:
                     raise
                 time.sleep(attempt + 1)
-    if not set(extra) <= PINS.keys():
+    if not set(extra) <= pins.keys():
         raise ValueError("requested asset missing from pin file")
-    names = [name for name, spec in PINS.items() if spec["group"] in groups or name in extra]
+    names = [name for name, spec in pins.items() if spec["group"] in groups or name in extra]
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(acquire, names))
-    return {name: PINS[name]["sha256"] for name in names}
+    return {name: pins[name]["sha256"] for name in names}
 
 
 def build(cache, out, onednn_prefix=None, compiler="g++"):

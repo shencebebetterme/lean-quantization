@@ -1,0 +1,97 @@
+{
+  "activation_groups": 96,
+  "candidate": {
+    "model.onnx": {
+      "bytes": 512096557,
+      "sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d"
+    }
+  },
+  "checked": 168,
+  "dynamic_excluded": [],
+  "onnx": "1.20.1",
+  "profile": "onnx",
+  "proof": {
+    "recode": {
+      "accepted": true,
+      "bytes": 255180942,
+      "candidate": "c30754fb68a84a7bdfb107b6290f023f04c37e569dadd8c2a44a08c418877e27",
+      "matrices": 142,
+      "source": "683c9f142b3162c7bc405140666da1cb7928c2e4582e77b952ae970dbf1340ad",
+      "weights": 255180800,
+      "zero_points": 142
+    },
+    "tables": [
+      {
+        "accepted": true,
+        "candidate": "607566a1336575d2cf1ee088a39b40b28d32556f43ed87eb03a770d9cdb1b681",
+        "initial": 0,
+        "k": 896,
+        "lower_bound": 0,
+        "moved": 0,
+        "n": 61056,
+        "remaining": 0,
+        "sites": [
+          212,
+          998,
+          1404,
+          1408,
+          1535,
+          1539,
+          1784,
+          1797,
+          1801,
+          2190,
+          2194,
+          2714,
+          2718,
+          3238,
+          3242
+        ],
+        "source": "607566a1336575d2cf1ee088a39b40b28d32556f43ed87eb03a770d9cdb1b681",
+        "table": "596a025095b7f2c52462e7969012acc0cc10f32a7f3b94072a789af1621f5430"
+      },
+      {
+        "accepted": true,
+        "candidate": "7beeccff623c9d2dc770562b97b200513dd45e941adfb12b74db5fcef355f0fb",
+        "initial": 0,
+        "k": 4864,
+        "lower_bound": 0,
+        "moved": 0,
+        "n": 9856,
+        "remaining": 0,
+        "sites": [
+          499,
+          892,
+          1154,
+          1678,
+          1940,
+          2071,
+          2202,
+          2333,
+          2595,
+          2988,
+          3119
+        ],
+        "source": "7beeccff623c9d2dc770562b97b200513dd45e941adfb12b74db5fcef355f0fb",
+        "table": "b6de1e290fad0727e6ec7401a85aed6013112b121e3d7073004f135095608670"
+      }
+    ]
+  },
+  "source": {
+    "model_int8.onnx": {
+      "bytes": 512096557,
+      "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+    }
+  },
+  "transform": {
+    "gathers": 0,
+    "method": "auto",
+    "plan_sha256": null,
+    "plugin": false,
+    "sites": {
+      "ordered": 26,
+      "recoded": 142
+    },
+    "tables": 0
+  }
+}

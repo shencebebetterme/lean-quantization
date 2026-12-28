@@ -7,6 +7,7 @@ lake --wfail build
 python3 tests/models.py
 python3 tests/linear_models.py
 python3 examples/avx2/test.py
+python3 examples/deploy/test.py
 python3 examples/onednn/test.py
 python3 tests/lowering.py
 python3 tests/measured.py
