@@ -16,3 +16,26 @@ example : raw [(2,3),(4,5)] ≠ raw [(4,3),(2,5)] := by decide +kernel
 
 #print axioms kernel_mod
 #print axioms kernel_exact
+
+def miniQuery : Shape := ⟨.u8, .s8, 384, 384, ⟨0,255⟩, ⟨0,0⟩, ⟨0,0⟩⟩
+example : miniQuery.limit = 12533760 := by decide +kernel
+example : miniQuery.Verified := Shape.Safe.verified (by decide +kernel)
+
+def dynamicAttention (k : Nat) : Shape := ⟨.u8, .u8, k, 1, ⟨0,255⟩, ⟨0,255⟩, ⟨0,0⟩⟩
+example : (dynamicAttention 33025).Family := Shape.Safe.family (by decide +kernel)
+example : ¬(dynamicAttention 33026).Safe := by decide +kernel
+
+-- A per-column bias is paid once. For s8×s8 with zero points zero
+-- and K=131071, the headroom above the product bound is 16383.
+def edge (b : Int) : Shape := ⟨.s8, .s8, 131071, 2, ⟨0,0⟩, ⟨0,0⟩, ⟨-7,b⟩⟩
+example : (edge 16383).Verified := Shape.Safe.verified (by decide +kernel)
+example : ¬(edge 16384).Safe := by decide +kernel
+
+def rowA : Matrix 1 3 := rowMajor 1 3 ⟨#[11,7,3]⟩ (by decide +kernel)
+def weightsB : Matrix 3 2 := rowMajor 3 2 ⟨#[1,4,2,5,3,6]⟩ (by decide +kernel)
+abbrev testShape : Shape := ⟨.u8,.u8,3,2,⟨12,12⟩,⟨0,0⟩,⟨0,0⟩⟩
+example : (testShape.deploy rowA weightsB (fun _ => 12) (fun _ => 0) (fun _ => 0)
+    [[2,0],[1]] 0 1).toInt = -83 := by decide +kernel
+
+#print axioms Shape.Safe.family
+#print axioms AllPartials.products
