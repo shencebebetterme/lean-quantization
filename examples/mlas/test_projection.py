@@ -1,4 +1,4 @@
-"""Exercise the captured-column checker on tiny signed examples without ORT."""
+"""Exercise captured-column and whole-matrix checkers without ORT."""
 
 import json
 from pathlib import Path
@@ -61,6 +61,42 @@ class TestProjection(unittest.TestCase):
         self.verify(**{"order.u32": pack("<4I", 0, 1, 2, 3),
                        "ap.u8": self.capture["a.u8"], "bp.s8": self.capture["b.s8"],
                        "clean.i32": self.capture["raw.i32"]})
+
+
+class TestOnePair(unittest.TestCase):
+    def verify(self, values, *, ids=(0, 2, 1, 3), pair=0, column=0,
+               mismatch=False, expected=None, invalid=False):
+        def pack_rows(rows):
+            return b"".join(pack("<bb", *row) for row in rows)
+
+        with tempfile.TemporaryDirectory(prefix="one-pair-") as tmp:
+            before, after, plan = [Path(tmp) / name for name in ("w.s8", "v.s8", "order.txt")]
+            before.write_bytes(pack_rows(values))
+            moved = [values[i] for i in ids]
+            if mismatch:
+                moved[-1] = (1, 1)
+            after.write_bytes(pack_rows(moved))
+            plan.write_text("4 2\n" + " ".join(map(str, ids)) + "\n", encoding="ascii")
+            result = subprocess.run(
+                ["lake", "env", "lean", "-DwarningAsError=true", "--run", HERE / "OnePair.lean",
+                 before, after, plan, str(pair), str(column)], cwd=HERE.parents[1], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2 if invalid else int(expected is None), result.stderr)
+        if expected is None:
+            self.assertEqual(result.stdout, "")
+        else:
+            self.assertEqual(json.loads(result.stdout), expected)
+
+    def test_unique_unsafe_entry(self):
+        w = [(127, 0), (127, 1), (0, 2), (0, 3)]
+        self.verify(w, expected=[127, 127])
+        self.verify([(0, 0), (1, 0), (2, -128), (3, -127)],
+                    pair=1, column=1, expected=[-128, -127])
+        for kwargs in (dict(pair=1), dict(column=1), dict(column=2), dict(mismatch=True),
+                       dict(ids=(0, 2, 1, 2)), dict(ids=(0, 2, 1), invalid=True)):
+            with self.subTest(kwargs=kwargs):
+                self.verify(w, **kwargs)
+        # A single swap resolves both columns, so the minimum test alone would pass.
+        self.verify([(127, -128), (127, -127), (0, 0), (0, 0)])
 
 
 if __name__ == "__main__":

@@ -52,6 +52,14 @@ def certify_matrix(stock, perm, work, *, minimum=False):
             [HERE.parents[1] / ".lake/build/bin/qorder", *flags, before, after, plan], text=True))
         check(verdict["accepted"] and (verdict["k"], verdict["n"]) == (k, n) and
               verdict["remaining"] == 0, "unexpected order certificate")
+        if minimum:
+            w = stock.b.astype(np.int16)
+            (r, c), = np.argwhere(abs(w[::2] + w[1::2]) > 128).tolist()
+            signed = json.loads(subprocess.check_output(
+                ["lake", "env", "lean", "-DwarningAsError=true", "--run", HERE / "OnePair.lean",
+                 before, after, plan, str(r), str(c)], text=True, cwd=HERE.parents[1]))
+            check(signed == w[2*r:2*r+2, c].tolist(), "unexpected single-pair witness")
+            verdict["sole_pair"] = dict(channel=2*r, column=c, weights=signed)
         return dict(**verdict, before_sha256=sha256(before), after_sha256=sha256(after),
                     order_sha256=sha256(plan))
 
