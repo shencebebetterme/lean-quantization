@@ -19,7 +19,7 @@
 
 ```sh
 python -m pip install -r requirements-model.txt
-lake --wfail build qorder
+lake --wfail build qorder qserve
 export MODEL=/path/to/decoder.onnx
 export OUT="$PWD/.work/repaired"
 python examples/deploy/check.py inspect "$MODEL" --require-all
@@ -46,6 +46,20 @@ python examples/deploy/check.py verify "$MODEL" --candidate "$OUT" --require-all
 [计划文件](plans/)给出节点索引和排列。工具还可读取求解器输出。所有保留行、零点、实际激活索引和目标矩阵都参与检查。
 
 无需计划的 `auto` 模式分别保留了 [Qwen2.5 的 26/168](evidence/qwen-auto.json)、Qwen3 的 20/196 和 Helium 的 35/169 个 S8 投影。由于整个激活组采用同一种处理方式，个别单独安全的投影也会随同组其他投影一起转为 U8。
+
+## 不依赖计划文件，直接核对两份模型
+
+```sh
+python examples/deploy/chain.py "$MODEL" "$OUT/model.onnx" --output plan-check.json
+```
+
+Qwen3 另需安装 `onnxruntime==1.24.4` 并加 `--ort-extensions`。请预留能容纳两份投影权重的私有临时目录。这里要求所有 MatMulInteger 都使用支持的静态权重。
+
+* [Python](chain.py) 检查接口、其他常量和外置文件的剩余字节。允许改名的内联常量只能有一个消费者。工具将私有末轴 Gather 内联到对应投影。
+* [qserve](../../ServingMain.lean) 按顺序比较归一化后的每个节点及其连线，要求每个投影恰好有一项记录，再检查实际操作数。[12 份通过的方案](evidence/chains.json)包括 Helium 的两个排列。按每款原模型计一次，共 12,104 个节点、813 个投影、5,280,563,200 个权重和 942,613 个零点字节。
+* [Site.correct](../../Quantization/Deployment.lean) 同时处理有符号配对和 U8 分块执行。[generate_eq](../../Quantization/Serving.lean) 允许每步动态改变批量大小、激活与零点。**其余计算和采样起始状态相同**时，任意生成长度下的输出、提前停止和最终缓存都一致。[双投影反例](../../tests/Serving.lean)演示放行危险顺序后分支如何改变。
+
+通用定理由内核复核。大型实例使用编译后的 Lean 检查。文件解析、图归一化、输入输出与实际后端另行验证。浮点表达式因优化而变化时可能超出定理条件，请参照[编译优化实验](../onednn/README.zh-CN.md)做部署前对照。
 
 ## 哪些情况无法共用一张重排表
 

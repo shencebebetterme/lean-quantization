@@ -1,0 +1,505 @@
+{
+  "granite": {
+    "recode": {
+      "activation_groups": 160,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 6331402,
+          "sha256": "b6569ceab0f2df0b6d76082bf90a5f6019564b2cc8aac698797adfdc31e92040"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2534029312,
+          "sha256": "d2a21107573659439f641d5b0b1e82d068372c7b9b2654b63cdbf0077d200f1c"
+        }
+      },
+      "catalog_sha256": "5ace9af893a5e6584961e6c233e30dfac9b765a00d42ca777327f67bb593305f",
+      "checked": 280,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 4892,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 4892,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "22a243b20b77bd1d3da6e4bd30535a3a64b5c7e252665ba20090997f2c77f28f",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 4892,
+        "signed": 0,
+        "unsigned": 280,
+        "weights": 2432696320,
+        "zero_points": 942080
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 6331402,
+          "sha256": "43d343fc00f0ec01ae7cfffa7b7eb0aa6f3e4914f6d98f4db3cd689865cd3efa"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2534029312,
+          "sha256": "1bda69b8319cbd986ea21ebbc054bd7ef43c53931773539f03149eb384e8ea9d"
+        }
+      },
+      "trace_sha256": "73a2115affbb532266f2cdcc98d036b45cdb5bf3a0d8c483b0c36da3d520e972"
+    },
+    "stock": {
+      "activation_groups": 160,
+      "candidate": {
+        "model_int8.onnx": {
+          "bytes": 6331402,
+          "sha256": "43d343fc00f0ec01ae7cfffa7b7eb0aa6f3e4914f6d98f4db3cd689865cd3efa"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2534029312,
+          "sha256": "1bda69b8319cbd986ea21ebbc054bd7ef43c53931773539f03149eb384e8ea9d"
+        }
+      },
+      "catalog_sha256": "2b2a5ef181de9479885876b22cbba9063367b0e89701bb1a7fc013bbccc57497",
+      "checked": 280,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 4892,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 4892,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "49fd2ad20f0d10d1427ad975ac2ca4850d6e3f3af417fda9f93bd14705201d69",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 4892,
+        "signed": 280,
+        "unsigned": 0,
+        "weights": 2432696320,
+        "zero_points": 942080
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 6331402,
+          "sha256": "43d343fc00f0ec01ae7cfffa7b7eb0aa6f3e4914f6d98f4db3cd689865cd3efa"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2534029312,
+          "sha256": "1bda69b8319cbd986ea21ebbc054bd7ef43c53931773539f03149eb384e8ea9d"
+        }
+      },
+      "trace_sha256": "73a2115affbb532266f2cdcc98d036b45cdb5bf3a0d8c483b0c36da3d520e972"
+    }
+  },
+  "helium": {
+    "auto": {
+      "activation_groups": 97,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 767607,
+          "sha256": "1b785d99dd33a09af3f0e77d2c9dc28da36fa9a8c58d905da330a3a3cee2b75d"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "f10fe0ac0758cc39d63dbcb9c552e62e661b876b0e45dfddea79efcc818858a0"
+        }
+      },
+      "catalog_sha256": "0bf73bcffa2794db74e898cfb9ea394a88af13f3eece9beb8070bbefb9ec7e30",
+      "checked": 169,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 2636,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 2636,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "877bcfbdedabab2ee1598a72700acdbf193002035d902879b98cd89ae15f1778",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 2636,
+        "signed": 35,
+        "unsigned": 134,
+        "weights": 2049638400,
+        "zero_points": 169
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 767607,
+          "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17"
+        }
+      },
+      "trace_sha256": "a928d7a6f94f863a44c4059a5b1e11a46423781defd04a8823c1a963a995aef1"
+    },
+    "baseline": {
+      "activation_groups": 97,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 873517,
+          "sha256": "65df7ec3c168b52d21df7fb798dc01d014fd89282eb84cb022742472bea9d613"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "1dc6ec22d32e4e0230501b8fdcc3c31e7cae5e0d48dbfe8f4c01337ffbdda2be"
+        }
+      },
+      "catalog_sha256": "d9b738ee82d456bd80c7bb6d1ff4f385a371ff52212ae1c8d3dea476dc4e9a85",
+      "checked": 169,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 2733,
+        "gathers": 97,
+        "renamed_operands": 0,
+        "source_nodes": 2636,
+        "tables": 3
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "f8448d7f4587c4b242d3fba0d50fd21583d89c2d834212eed8a94da1925d2ee8",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 2636,
+        "signed": 169,
+        "unsigned": 0,
+        "weights": 2049638400,
+        "zero_points": 169
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 767607,
+          "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17"
+        }
+      },
+      "trace_sha256": "a928d7a6f94f863a44c4059a5b1e11a46423781defd04a8823c1a963a995aef1"
+    },
+    "perm": {
+      "activation_groups": 97,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 873513,
+          "sha256": "deddd18789db1213b5eb7fccd495fc34585583c128f7cf813342ec8098dcff93"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "25a5bd85d71abe8bfb26ac4f653d326b72bbfcaab4dc29e01e23d718d4aa283f"
+        }
+      },
+      "catalog_sha256": "d9b738ee82d456bd80c7bb6d1ff4f385a371ff52212ae1c8d3dea476dc4e9a85",
+      "checked": 169,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 2733,
+        "gathers": 97,
+        "renamed_operands": 0,
+        "source_nodes": 2636,
+        "tables": 3
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "b6f0e64af2d21ea2dda0d2b16dc91c03121b205756558595ae692f95a73edf27",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 2636,
+        "signed": 169,
+        "unsigned": 0,
+        "weights": 2049638400,
+        "zero_points": 169
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 767607,
+          "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17"
+        }
+      },
+      "trace_sha256": "a928d7a6f94f863a44c4059a5b1e11a46423781defd04a8823c1a963a995aef1"
+    },
+    "recode": {
+      "activation_groups": 97,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 767607,
+          "sha256": "652c0118c899afeb66b4b7e9fc0f6a8e9ece4e30c06446e4b6c8a4394eb5cd7f"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "db9e7e3631dc531682e57278d458ce9e8fb70365f886a0d55c7108d1bc9f4bd3"
+        }
+      },
+      "catalog_sha256": "58e7cdfd5d13c8321e681ca8a5611cd0881557e0736d711ff67451f63901a523",
+      "checked": 169,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 2636,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 2636,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "4a86dbe7bfca9b1db5c683bcceb389a46e2a68f526e3971b423eabfc2b416aa4",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 2636,
+        "signed": 0,
+        "unsigned": 169,
+        "weights": 2049638400,
+        "zero_points": 169
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 767607,
+          "sha256": "7980f9a9e72a10c21fb1d7dc545360dd7439dbb6c81b7fabf52b6d278f071a01"
+        },
+        "model_int8.onnx_data": {
+          "bytes": 2173022208,
+          "sha256": "e50268f974befbaf58a7c83c020fd27b4d77acc4a82d6fb1dfbe997f24f51a17"
+        }
+      },
+      "trace_sha256": "a928d7a6f94f863a44c4059a5b1e11a46423781defd04a8823c1a963a995aef1"
+    }
+  },
+  "qwen25": {
+    "auto": {
+      "activation_groups": 96,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 512096557,
+          "sha256": "c55e5ba6d6019d2a6b8333f71b2b50e0b5ee7bb30a5acc83d6b866c74895ab0d"
+        }
+      },
+      "catalog_sha256": "925ccfe5e04a2ee42f4859565cd2d42b44830dda849340e00fd2fecfe30414b0",
+      "checked": 168,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 3264,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 3264,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "9f49330e19877cf381deef64c29be5e5bdd97dc1142a418ac3903f816a59790f",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 3264,
+        "signed": 26,
+        "unsigned": 142,
+        "weights": 357826560,
+        "zero_points": 168
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "trace_sha256": "a1b35751595c54c2a8b546b581f8edf300ae193d2251e39bf012ae76d1f61f89"
+    },
+    "perm": {
+      "activation_groups": 96,
+      "candidate": {
+        "perm.onnx": {
+          "bytes": 512149846,
+          "sha256": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6"
+        }
+      },
+      "catalog_sha256": "864ad638055cd0808ce0b20666d120a8dc73de7396e642b14cd8d4c004a5294c",
+      "checked": 168,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 3360,
+        "gathers": 96,
+        "renamed_operands": 168,
+        "source_nodes": 3264,
+        "tables": 2
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "c960a4899983765006dead51fa1683f1f7034a29ef5174bfc4f98d81575db7cd",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 3264,
+        "signed": 168,
+        "unsigned": 0,
+        "weights": 357826560,
+        "zero_points": 168
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "trace_sha256": "a1b35751595c54c2a8b546b581f8edf300ae193d2251e39bf012ae76d1f61f89"
+    },
+    "recode": {
+      "activation_groups": 96,
+      "candidate": {
+        "recode.onnx": {
+          "bytes": 512090649,
+          "sha256": "4d62ad3e0fd295d008a673724cbe444f60e72cbce4c183266dfc361b527c60e3"
+        }
+      },
+      "catalog_sha256": "27929908b4e7c0f9976b8b41a3aad92b1cfe985121eaf2d46797c43e30ab5628",
+      "checked": 168,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 3264,
+        "gathers": 0,
+        "renamed_operands": 336,
+        "source_nodes": 3264,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "plan_sha256": "7063b90cfb5636e9afd3ae68139c1a2d776d230cd1e9d01ff7f00a9f49f3123d",
+      "profile": "onnx",
+      "proof": {
+        "accepted": true,
+        "nodes": 3264,
+        "signed": 0,
+        "unsigned": 168,
+        "weights": 357826560,
+        "zero_points": 168
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 512096557,
+          "sha256": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+        }
+      },
+      "trace_sha256": "a1b35751595c54c2a8b546b581f8edf300ae193d2251e39bf012ae76d1f61f89"
+    }
+  },
+  "qwen3": {
+    "auto": {
+      "activation_groups": 112,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 617687478,
+          "sha256": "483cb8e1f6ecbf01b9b0529d40b4d58d7833612c8614c1cbc8ca4fd7b2acd3e0"
+        }
+      },
+      "catalog_sha256": "ac03c4bc15be58bdd9f276bf0f6c338c3de82123e619941cc2dae322039cd72d",
+      "checked": 196,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 1312,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 1312,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "plan_sha256": "7b9f5dd95e1f0d2a3d0eac0a18400cdf5f203af4b510782afecce6f0019091f3",
+      "profile": "ort",
+      "proof": {
+        "accepted": true,
+        "nodes": 1312,
+        "signed": 20,
+        "unsigned": 176,
+        "weights": 440401920,
+        "zero_points": 196
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 617687478,
+          "sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75"
+        }
+      },
+      "trace_sha256": "dc7fe49e877417e455adf5f40e3d579124a6570b420ac57a4c099ef228e7a477"
+    },
+    "perm": {
+      "activation_groups": 112,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 617755096,
+          "sha256": "b677357a2e66350caa58a2e40a9255315ca5b9010ef2bdb7d6a91795794938df"
+        }
+      },
+      "catalog_sha256": "79961d6204d340e187d352321df5c1da040f1c4e0ca691a6c4e999671cdd523e",
+      "checked": 196,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 1424,
+        "gathers": 112,
+        "renamed_operands": 0,
+        "source_nodes": 1312,
+        "tables": 4
+      },
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "plan_sha256": "c66458dc8773c2bcd8107d570dbb366430f629a6c6e877796045d1a539dc848c",
+      "profile": "ort",
+      "proof": {
+        "accepted": true,
+        "nodes": 1312,
+        "signed": 196,
+        "unsigned": 0,
+        "weights": 440401920,
+        "zero_points": 196
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 617687478,
+          "sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75"
+        }
+      },
+      "trace_sha256": "dc7fe49e877417e455adf5f40e3d579124a6570b420ac57a4c099ef228e7a477"
+    },
+    "recode": {
+      "activation_groups": 112,
+      "candidate": {
+        "model.onnx": {
+          "bytes": 617687478,
+          "sha256": "d45788c56d79124902904d02ed644ac1153da44efb3e0c9292bc9c46eedc7ec6"
+        }
+      },
+      "catalog_sha256": "25ee6bde02c79720273cf4ec1416661a0bb8f4bf3fdbc9d935fddf52747c101a",
+      "checked": 196,
+      "dynamic_excluded": [],
+      "graph": {
+        "deployed_nodes": 1312,
+        "gathers": 0,
+        "renamed_operands": 0,
+        "source_nodes": 1312,
+        "tables": 0
+      },
+      "onnx": "1.20.1",
+      "onnxruntime": "1.24.4",
+      "plan_sha256": "ef1b602f22c2ac5245012bc2bc22ed288627552e5c884d44cc5690e4b95ef6d8",
+      "profile": "ort",
+      "proof": {
+        "accepted": true,
+        "nodes": 1312,
+        "signed": 0,
+        "unsigned": 196,
+        "weights": 440401920,
+        "zero_points": 196
+      },
+      "source": {
+        "model_int8.onnx": {
+          "bytes": 617687478,
+          "sha256": "d93222c672992a398eeea3a4a1ca025738efd9a18ba5f1691419ff8ae23a8e75"
+        }
+      },
+      "trace_sha256": "dc7fe49e877417e455adf5f40e3d579124a6570b420ac57a4c099ef228e7a477"
+    }
+  }
+}

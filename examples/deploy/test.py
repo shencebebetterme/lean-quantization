@@ -9,6 +9,7 @@ from onnx import TensorProto as T, helper as h, numpy_helper as nh
 import onnxruntime as ort
 
 from check import Decoder
+from chain import check as check_chain
 from certify import obstruction, verify_target
 from tensors import inspect, profile
 from assets import fetch, digest, write_json
@@ -85,6 +86,11 @@ class Tests(unittest.TestCase):
                         if name in {"order", "hybrid"} else None
                     record = decoder.repair(dest, name, plan)
                     self.assertEqual(record, decoder.verify(dest, name, plan))
+                    checked = check_chain(path, dest/"model.onnx")
+                    self.assertEqual(checked["proof"]["weights"], 192)
+                    self.assertEqual(checked["proof"]["zero_points"], 18)
+                    self.assertEqual(checked["proof"]["signed"],
+                                     dict(auto=1, order=3, hybrid=2, recode=0)[name])
                     self.execute(dest, weights)
 
                     moved = [r["moved"] for r in record["proof"]["tables"]]
@@ -120,6 +126,8 @@ class Tests(unittest.TestCase):
             w.write_bytes(after)
             with self.assertRaisesRegex(ValueError, "differs"):
                 guard.verify(dest)
+            with self.assertRaisesRegex(ValueError, "qserve rejected"):
+                check_chain(path, dest/"model.onnx")
             with self.assertRaises(ValueError):
                 verify_target(guard.model, guard.weights, guard.groups, dest/"model.onnx")
         w.write_bytes(before)
@@ -146,6 +154,29 @@ class Tests(unittest.TestCase):
         data.symlink_to(self.d/"moved")
         with self.assertRaisesRegex(ValueError, "regular"):
             Decoder(path)
+
+    def test_changed_context(self):
+        path, _ = graph(self.d, external=False)
+        dest = self.d/"order"
+        Decoder(path).repair(dest, "order", order(path, (2, 3, 4)))
+        candidate = dest/"model.onnx"
+        for mode in ["activation", "operation", "gather", "other_tensor", "signature"]:
+            model = onnx.load(candidate)
+            private = next(n for n in model.graph.node if n.op_type == "Gather")
+            if mode == "activation":
+                private.input[0] = "q1"
+            elif mode == "operation":
+                model.graph.node[0].input[0] = "x1"
+            elif mode == "gather":
+                private.attribute[0].i = 0
+            elif mode == "other_tensor":
+                model.graph.initializer.append(nh.from_array(np.arange(4), "unexpected"))
+            else:
+                model.graph.output[0].type.tensor_type.shape.dim[0].dim_value = 3
+            changed = dest/"changed.onnx"
+            changed.write_bytes(model.SerializeToString())
+            with self.subTest(mode=mode), self.assertRaises(ValueError):
+                check_chain(path, changed)
 
     def test_wrong_inputs(self):
         path, _ = graph(self.d, external=False)

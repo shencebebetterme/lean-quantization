@@ -29,7 +29,7 @@ root in a Python 3.13 environment with the pinned Lean toolchain.
 
 ```sh
 python -m pip install -r requirements-model.txt
-lake --wfail build qorder
+lake --wfail build qorder qserve
 export MODEL=/path/to/decoder.onnx
 export OUT="$PWD/.work/repaired"
 python examples/deploy/check.py inspect "$MODEL" --require-all
@@ -68,6 +68,39 @@ Without a plan, `auto` keeps 26 of 168 [Qwen2.5 projections](evidence/qwen-auto.
 20 of 196 on Qwen3 and 35 of 169 on Helium signed. Some individually
 safe projections follow a sibling into the unsigned route because
 the policy keeps the whole activation group together.
+
+## Verify the graph pair without a plan
+
+```sh
+python examples/deploy/chain.py "$MODEL" "$OUT/model.onnx" --output plan-check.json
+```
+
+For Qwen3, install `onnxruntime==1.24.4` and pass `--ort-extensions`.
+Use private local scratch with space for both sets of projection operands.
+The checker needs every MatMulInteger to have a supported static weight.
+It reads both graphs without a stored report or solver file.
+
+* [Python](chain.py) compares graph signatures, unrelated constants and
+  external data including padding. It permits private single-use names
+  for inline operands and inlines added private last-axis Gather nodes.
+* [qserve](../../ServingMain.lean) compares normalized node payloads
+  and wires in order, requires exactly one descriptor per projection
+  and checks its physical operands. The [12 accepted plans](evidence/chains.json)
+  include both Helium orders. Counting each source once gives 12,104 nodes,
+  813 projections, 5,280,563,200 weights and 942,613 zero-point bytes.
+* [Site.correct](../../Quantization/Deployment.lean) covers signed
+  paired execution and recoded U8 tiles. [generate_eq](../../Quantization/Serving.lean)
+  lifts this to any token budget, including early stop and final cache
+  contents, **if the remaining computation and sampling state are the
+  same**. Batch size, activations and zero points can vary every step.
+  A [two-projection example](../../tests/Serving.lean) changes the branch
+  when the original unsafe order is allowed through.
+
+The general proofs replay in the kernel. The large plans run through
+compiled Lean. Parsing, normalization, file I/O and actual backend behavior
+remain trusted or tested separately. A compiler changing floating-point
+expressions can violate the common-context premise. Measure this on the
+[optimized runtime](../onednn/README.md) before deploying.
 
 ## Why a single table can be impossible
 
