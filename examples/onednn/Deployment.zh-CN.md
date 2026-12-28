@@ -1,6 +1,6 @@
 # 让 Qwen 前馈层直接按目标顺序输出通道
 
-[English](Deployment.md) · [布局定理](Fold.lean) · [oneDNN 实测](evidence/deployment.json) · [标准 ONNX 实测](evidence/portable.json) · [为什么需要修正](Qwen.zh-CN.md)
+[English](Deployment.md) · [布局定理](Fold.lean) · [oneDNN 实测](evidence/deployment.json) · [标准 ONNX 实测](evidence/portable.json) · [为什么需要修正](Qwen.zh-CN.md) · [Qwen3](Qwen3.zh-CN.md)
 
 [Qwen2.5-0.5B-Instruct INT8 的通道重排](../qwen/README.zh-CN.md)使 168 个整数投影免于相邻乘积对饱和，同时引入了 96 个激活 Gather。只需调整上游 48 个投影的权重列顺序，就能消除其中最宽的 24 个 Gather。在本次 EPYC 9654 配对测试中，26 词元的整图预填耗时在 **oneDNN 上下降约 4–5%**，在**开启全部优化的 ONNX Runtime 上下降约 7%**。单词元解码没有稳定提速。
 

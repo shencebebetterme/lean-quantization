@@ -289,8 +289,8 @@ class DeploymentEvidenceTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((EVIDENCE / "deployment.json").read_text())
 
-    def timing(self, run):
-        self.assertEqual((run["threads"], run["rounds"], run["pairs"]), (1, 2, 40))
+    def timing(self, run, *, pairs=40):
+        self.assertEqual((run["threads"], run["rounds"], run["pairs"]), (1, 2, pairs))
         for phase in ("prefill", "decode"):
             t = run[phase]
             times = np.asarray(t["samples_ns"])
@@ -373,6 +373,58 @@ class DeploymentEvidenceTests(unittest.TestCase):
         self.assertEqual(generations["between_levels"], dict(tokens=117, logits_sha256=128, kv_sha256=128))
         self.assertEqual(generations["all"]["generated_tokens"], 1785)
         self.timing(report["timings"])
+
+    def test_qwen3_proof(self):
+        report = json.loads((EVIDENCE / "q3fold.json").read_text())
+        graph, proof = report["graph"], report["proof"]
+        prior = json.loads((EVIDENCE.parents[1] / "deploy/evidence/qwen3.json").read_text())["models"]["perm"]
+        self.assertEqual(graph["checkpoint_sha256"], prior["source"]["model_int8.onnx"]["sha256"])
+        self.assertEqual(graph["explicit_sha256"], prior["candidate"]["model.onnx"]["sha256"])
+        self.assertEqual(graph["plan_sha256"], prior["transform"]["plan_sha256"])
+        self.assertEqual((graph["layout_gathers"], graph["graph_nodes"]), ([112, 84], [1424, 1396]))
+        for key in ("roots", "source_sha256"):
+            self.assertEqual(proof[key], self.data["proof"][key])
+        self.assertEqual(proof["rows"], [dict(t, sites=len(t["sites"])) for t in prior["proof"]["tables"]])
+        self.assertEqual(sum(t["sites"] for t in proof["rows"]), 196)
+        self.assertEqual(sum(t["k"] * t["n"] for t in proof["rows"]), 440401920)
+        down, = (t for t in proof["rows"] if t["k"] == 3072)
+        cols = proof["columns"]
+        self.assertTrue(cols["accepted"])
+        self.assertEqual((cols["width"], cols["rows"], cols["bytes"]), (3072, 56*1024, 56*1024*3072))
+        self.assertEqual(cols["rejected_flip_offset"], cols["bytes"] - cols["width"])
+        self.assertEqual(cols["table_sha256"], graph["order_sha256"])
+        self.assertEqual(cols["table_sha256"], down["table"])
+        self.assertEqual(graph["removed_u8_per_token"], 28*3072)
+
+    def test_qwen3_execution(self):
+        report = json.loads((EVIDENCE / "q3fold.json").read_text())
+        pins = json.loads((EVIDENCE.parents[1] / "mlas/qwen3.json").read_text())
+        opt = report["optimizer"]
+        for name, label in (("stock", "stock"), ("explicit", "perm")):
+            self.assertEqual(opt[name]["projection_inputs_sha256"], pins["fusion"][label]["projection_inputs_sha256"])
+        for name in ("stock", "explicit", "folded"):
+            self.assertEqual((opt[name]["projection_execs"], opt[name]["down_execs"]), (392, 56))
+        self.assertEqual([opt[k]["ops"]["DynamicQuantizeMatMul"] for k in ("explicit", "folded")], [0, 28])
+        self.assertEqual([opt[k]["graph_nodes"] for k in ("explicit", "folded")], [806, 750])
+        self.assertIn("avx512vnni=0", report["guest"]["flags"])
+        for name in ("native", "native-optimized", "guest", "guest-optimized", "dnnl-avx2", "dnnl-native"):
+            result = report["backends"][name]
+            ref = pins["outputs"]["perm" if name.startswith("guest") else "native-stock"]
+            self.assertEqual(result["tokens"], ref["tokens"])
+            for key in ("logits_sha256", "kv_sha256"):
+                self.assertEqual(result[key], ref[key])
+                self.assertEqual(result["wiki"][key], ref["wiki"][key])
+            self.assertTrue(result["greedy"]["accepted"] and result["wiki"]["greedy"]["accepted"])
+            self.assertEqual((result["greedy"]["rows"], result["wiki"]["greedy"]["rows"]), (8, 128))
+            if name.startswith("dnnl-"):
+                calls = result["dispatch"]
+                impl = "gemm:jit" if name.endswith("avx2") else "brg_matmul:avx512_core_vnni"
+                self.assertEqual(calls["implementations"], {impl: 9*196})
+                self.assertEqual(sum(calls["shapes"].values()), 9*196)
+        self.assertEqual(report["plugin"]["weights"], 440401920)
+        self.assertEqual(report["plugin"]["unsafe"], 0)
+        self.assertLessEqual(report["plugin"]["peak_magnitude"], 2**24)
+        self.timing(report["timings"], pairs=80)
 
     def test_export_on_emulated_avx2(self):
         guest = json.loads((EVIDENCE / "guest.json").read_text())

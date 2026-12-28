@@ -1,6 +1,6 @@
 # Let Qwen's feed-forward layers emit channels in the required order
 
-[简体中文](Deployment.zh-CN.md) · [Layout theorem](Fold.lean) · [oneDNN measurements](evidence/deployment.json) · [Standard ONNX measurements](evidence/portable.json) · [Why this model needs a repair](Qwen.md)
+[简体中文](Deployment.zh-CN.md) · [Layout theorem](Fold.lean) · [oneDNN measurements](evidence/deployment.json) · [Standard ONNX measurements](evidence/portable.json) · [Why this model needs a repair](Qwen.md) · [Qwen3](Qwen3.md)
 
 The [Qwen2.5-0.5B-Instruct INT8 repair](../qwen/) makes 168 integer projections safe for adjacent-pair saturation. It also introduces 96 activation gathers. We removed the 24 widest gathers by changing only the output column order of 48 producers. On the measured EPYC 9654, this reduced full 26-token prefill latency by **4–5% with oneDNN** and **7% with optimized ONNX Runtime** in paired runs. Single-token decoding showed no consistent improvement.
 
