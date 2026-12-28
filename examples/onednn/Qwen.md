@@ -74,3 +74,12 @@ The [manifest](../avx2/assets.json) pins about 520 MB of downloads. Use `--offli
 - Omit `--lean` to run numerical and disassembly checks. Use `--trace` for the three instruction traces and watchpoint without a proof. Tracing requires Linux x86-64, GDB with Python and ctypes, permission to debug the child, and matching kernel layouts. The EPYC host uses CPUID-derived XSAVE offsets to read high ZMM lanes correctly.
 - With `--lean`, [the generator](qwen_proof.py) checks complete 896-, 4,864- and 896-byte dots, the recorded instruction bytes, the live register transitions and the watched writes. Nine theorem roots are exported and rechecked by Nanoda. The first two dots are prefill attention output and the down projection. The third is the first decode query projection, where 37,200 clips to 32,767. Together these include the first affected projection in each phase.
 - The proof begins with the captured literals. Host code establishes buffer identity, instruction decoding, the connection to the model and physical execution. The [synthetic edge tests](evidence/layout.json) check all thirty combinations of M ∈ {1, 26, 29, 64, 128}, K ∈ {896, 4864} and N ∈ {128, 896, 4864} separately.
+
+## Run the whole decoder with reordered producers
+
+The [deployment driver](deploy.py) folds the 24 widest activation gathers into the gate and up weights of the preceding SwiGLU blocks. Both the explicit and folded repairs matched the stock model on 128 prompts and all 1,760 greedy decisions with both oneDNN dispatch settings. [The report](evidence/deployment.json) includes the row and column checks, internal tensor hashes, execution counts and paired timings.
+
+```sh
+python examples/onednn/deploy.py --cache .work/qwen-cache --output .work/dnnl-quick \
+  --lean --isa avx2 native --prompts 1 --pairs 4
+```

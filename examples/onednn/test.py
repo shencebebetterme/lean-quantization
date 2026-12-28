@@ -284,6 +284,66 @@ class EvidenceTests(unittest.TestCase):
         run.assert_not_called()
 
 
+class DeploymentEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((EVIDENCE / "deployment.json").read_text())
+
+    def timing(self, run):
+        self.assertEqual((run["threads"], run["rounds"], run["pairs"]), (1, 2, 40))
+        for phase in ("prefill", "decode"):
+            t = run[phase]
+            times = np.asarray(t["samples_ns"])
+            self.assertEqual(times.shape, (run["pairs"], 2))
+            self.assertTrue(np.all(times > 0))
+            paired = 100 * (times[:, 1] / times[:, 0] - 1)
+            self.assertEqual(t["faster_pairs"], np.count_nonzero(paired < 0))
+            np.testing.assert_allclose(t["medians_ms"], np.median(times, axis=0) / 1e6)
+            np.testing.assert_allclose(t["paired_percentiles"], np.percentile(paired, [10, 50, 90]))
+
+    def test_certified_layouts(self):
+        graph, proof = self.data["graph"], self.data["proof"]
+        self.assertEqual(proof["source_sha256"], sha256((EVIDENCE.parent / "Fold.lean").read_bytes()).hexdigest())
+        self.assertIn("OneDNN.Fold.fused", proof["roots"])
+        self.assertEqual((graph["layout_gathers"], graph["graph_nodes"]), ([96, 72], [3360, 3336]))
+        tables = proof["rows"]["tables"]
+        self.assertEqual(sum(t["sites"] for t in tables), graph["projections"])
+        self.assertEqual(sum(t["k"]*t["n"] for t in tables), graph["weights"])
+        for t in tables:
+            plan = EVIDENCE.parents[1] / "qwen" / f"order-{t['k']}.txt"
+            ids = np.fromstring(plan.read_text(), dtype="<i8", sep=" ")
+            np.testing.assert_array_equal(np.sort(ids), np.arange(t["k"]))
+            self.assertEqual(np.count_nonzero(ids != np.arange(t["k"])), t["moved"])
+            self.assertEqual(sha256(ids).hexdigest(), t["table_sha256"])
+            self.assertTrue(t["accepted"] and t["moved"] == t["lower_bound"] and not t["remaining"])
+        cols = proof["columns"]
+        self.assertTrue(cols["accepted"])
+        self.assertEqual(cols["bytes"], graph["ordered_producers"] * 896 * 4864)
+        self.assertEqual(cols["rejected_flip_offset"], cols["bytes"] - cols["width"])
+        self.assertEqual(cols["table_sha256"], graph["order_sha256"])
+        self.assertEqual(cols["table_sha256"], tables[1]["table_sha256"])
+
+    def test_cpu_graphs(self):
+        stock, graph = self.data["stock"], self.data["graph"]
+        self.assertEqual((stock["requests"], stock["decisions"]), (128, 1760))
+        for mode in ("avx2", "native"):
+            backend = self.data["backends"][mode]
+            self.timing(backend["timings"])
+            calls = backend["dispatch"]
+            self.assertEqual(sum(calls["implementations"].values()), 2*2*168)
+            self.assertEqual(sum(calls["shapes"].values()), 2*2*168)
+            generated, profile = backend["generations"], backend["profile"]
+            self.assertEqual(generated["transcript_sha256"], stock["transcript_sha256"])
+            self.assertEqual(generated["unequal_prompts"], 0)
+            self.assertEqual(generated["generated_tokens"], stock["decisions"])
+            self.assertEqual(profile, self.data["backends"]["avx2"]["profile"])
+            for n, phase in ((1, "decode"), (26, "prefill")):
+                a, b = (profile[name][str(n)] for name in ("explicit", "folded"))
+                self.assertEqual(a["bytes"] - b["bytes"], graph["removed_u8_per_token"] * n)
+                self.assertEqual((a["width_4864"], b["width_4864"]), (24, 0))
+                self.assertEqual(profile[phase]["tensors"], 7*24)
+                self.assertEqual(profile[phase]["elements"], 24*(n*(4*4864 + 896) + 2))
+
+
 @unittest.skipUnless("LF_DNNL_RUNNER" in os.environ, "requires the optional oneDNN build")
 class BackendTests(unittest.TestCase):
     def setUp(self):

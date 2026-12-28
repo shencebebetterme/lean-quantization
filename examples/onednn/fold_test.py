@@ -1,8 +1,11 @@
 """A small complete SwiGLU graph for CI. No checkpoint, network or oneDNN needed."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
+import onnx
 from onnx import helper as h, numpy_helper as nh, TensorProto as T
 import onnxruntime as ort
 
@@ -38,9 +41,9 @@ def fixture():
     op("Mul", ["gatev", "sigmoid"], ["silu"])
     op("Mul", ["silu", "upv"], ["product"])
     op("DynamicQuantizeLinear", ["product"], ["q", "qs", "qz"])
-    project("down", "q", 32, 16, None)
+    project("down", "q", 32, 16, 0.011)
     graph = h.make_graph(nodes, "gated", [h.make_tensor_value_info("input", T.FLOAT, [1, "m", 16])],
-                         [h.make_tensor_value_info("down", T.INT32, [1, "m", 16])], values)
+                         [h.make_tensor_value_info("downv", T.FLOAT, [1, "m", 16])], values)
     source = h.make_model(graph, opset_imports=[h.make_opsetid("", 14)], ir_version=9)
     _, groups = projections(source)
     orders = {idx[0]: np.roll(np.arange(k), 3) for (_, _, k), idx in groups.items()}
@@ -66,12 +69,34 @@ class FoldTests(unittest.TestCase):
         self.assertEqual(report["layout_gathers"], [2, 1])
         restore_standard_ops(explicit)
         restore_standard_ops(folded)
+        self.assertEqual(fold(explicit), folded)
+        self.assertEqual(verify(explicit, folded), report)
         rng = np.random.default_rng(727)
         tests = [rng.standard_normal((1, m, 16), dtype=np.float32) for m in (1, 3, 26)]
         tests += [np.zeros((1, 1, 16), np.float32), np.full((1, 2, 16), -1, np.float32)]
         oracle = run(source, tests)
         self.assertEqual(oracle, run(explicit, tests))
         self.assertEqual(oracle, run(folded, tests))
+
+    def test_runtime_recovers_fused_down_projection(self):
+        _, explicit = fixture()
+        folded = fold(explicit)
+        x = np.random.default_rng(421).standard_normal((1, 26, 16), dtype=np.float32)
+        outputs = []
+        with TemporaryDirectory() as tmp:
+            for model, op in ((explicit, "MatMulIntegerToFloat"), (folded, "DynamicQuantizeMatMul")):
+                restore_standard_ops(model)
+                opts = ort.SessionOptions()
+                opts.intra_op_num_threads = opts.inter_op_num_threads = 1
+                opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+                opts.optimized_model_filepath = str(Path(tmp) / (op + ".onnx"))
+                opts.log_severity_level = 3
+                rt = ort.InferenceSession(model.SerializeToString(), opts, providers=["CPUExecutionProvider"])
+                outputs.append(rt.run(None, {"input": x})[0].tobytes())
+                graph = onnx.load(opts.optimized_model_filepath).graph
+                down, = (n for n in graph.node if n.name.endswith("/down_proj/MatMul_quant"))
+                self.assertEqual((down.domain, down.op_type), ("com.microsoft", op))
+        self.assertEqual(*outputs)
 
     def test_reject_taps_and_shared_weights(self):
         for name in ("gate", "upv", "product", "q"):

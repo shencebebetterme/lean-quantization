@@ -1,4 +1,4 @@
-"""Fold Qwen SwiGLU's output Gather into both producing oneDNN weight matrices."""
+"""Fold Qwen SwiGLU's output Gather into the two producing weight matrices."""
 
 from collections import Counter
 from dataclasses import dataclass
@@ -29,6 +29,9 @@ class Block:
 
 def plan(graph):
     """Recognize the exact data flow, rejecting side exits and vector scales."""
+    kernels = {n.op_type for n in graph.node if n.op_type in ("PairDnnl", "MatMulInteger")}
+    validate(len(kernels) == 1, "expected one consistent matrix operation")
+    kernel, = kernels
     constants = {t.name: t for t in graph.initializer}
     sources = {arg: node for node in graph.node for arg in node.output}
     uses = Counter(arg for node in graph.node for arg in node.input)
@@ -57,7 +60,7 @@ def plan(graph):
         return value
 
     def projection(name, shape, *, count=1):
-        node = producer(name, "PairDnnl", 4, count=count)
+        node = producer(name, kernel, 4, count=count)
         _, w, _, zero = node.input
         static(w, np.int8, shape)
         validate(uses[w] == 1 and static(zero, np.int8, ()) == 0, "shared weight or nonzero B offset")
@@ -78,7 +81,7 @@ def plan(graph):
 
     blocks = []
     for n in graph.node:
-        if n.op_type != "PairDnnl" or not n.name.endswith("/mlp/down_proj/MatMul_quant"):
+        if n.op_type != kernel or not n.name.endswith("/mlp/down_proj/MatMul_quant"):
             continue
         width, hidden = constants[n.input[1]].dims
         down = projection(n.output[0], (width, hidden), count=None)
@@ -159,8 +162,8 @@ def verify(source, target):
         return {key.name: val for key, val in message.ListFields() if key.name not in exclude}
 
     validate(metadata(source, {"graph"}) == metadata(target, {"graph"}), "changed model metadata")
-    unchanged = {"node", "initializer"}
-    validate(metadata(source.graph, unchanged) == metadata(target.graph, unchanged), "changed interface")
+    edited = {"node", "initializer"}
+    validate(metadata(source.graph, edited) == metadata(target.graph, edited), "changed interface")
     counts = []
     for model in (source, target):
         counts.append(sum(n.op_type == "Gather" and n.input[1].startswith(PREFIX)

@@ -74,3 +74,12 @@ lake env lean -DwarningAsError=true examples/onednn/Accumulator.lean
 - 省略 `--lean` 时执行数值和反汇编检查。若只需三组指令轨迹和写监视点，可传 `--trace`。轨迹检查需要 Linux x86-64、支持 Python 与 ctypes 的 GDB、调试子进程的权限和匹配的内核布局。本机按 CPUID 返回的 XSAVE 偏移读取 ZMM 高位。
 - 使用 `--lean` 时，[生成器](qwen_proof.py)核验完整的 896、4,864、896 字节点积，记录的指令字节、寄存器变化和监视到的写入。九个定理导出后由 Nanoda 复核。前两处为预填的注意力输出和降维投影，第三处为第一次解码的查询投影，37,200 在这里被截为 32,767。两个阶段最早出现变化的投影都在其中。
 - 证明从捕获的字面值开始。缓冲区身份、指令解码、模型来源和物理执行由主机程序实测。[合成边探针](evidence/layout.json)另外覆盖 M ∈ {1, 26, 29, 64, 128}、K ∈ {896, 4864} 和 N ∈ {128, 896, 4864} 的全部 30 种组合。
+
+## 用重排后的上游投影运行完整解码器
+
+[部署脚本](deploy.py)把最宽的 24 个激活 Gather 折入前面 SwiGLU 分支的门控和升维权重。两种 oneDNN 调度下，显式排列与折入权重这两种修正都在 128 条提示和全部 1,760 次贪心选择上匹配原模型。[报告](evidence/deployment.json)包含行列检查、中间张量哈希、执行计数和配对计时。
+
+```sh
+python examples/onednn/deploy.py --cache .work/qwen-cache --output .work/dnnl-quick \
+  --lean --isa avx2 native --prompts 1 --pairs 4
+```
