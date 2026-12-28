@@ -1,0 +1,130 @@
+{
+  "batch_size": 8,
+  "batch_starts": [
+    248,
+    520
+  ],
+  "graphs": {
+    "clip": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 19291193,
+          "max_abs_error": 20701
+        },
+        {
+          "cells": 21239824,
+          "differing": 19333540,
+          "max_abs_error": 21006
+        }
+      ],
+      "boundary_sha256": "2a436fd95bed05852a5cd4cba63f188696c5743ee8784622fd67c5c4dbbb8643"
+    },
+    "compact": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        },
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        }
+      ],
+      "boundary_sha256": "c5521339ba3cb949740a10817394c179d3bbb252eb21d2dcb0af87cb1f8af97c"
+    },
+    "dense": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        },
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        }
+      ],
+      "boundary_sha256": "c5521339ba3cb949740a10817394c179d3bbb252eb21d2dcb0af87cb1f8af97c"
+    },
+    "ff1": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 10382005,
+          "max_abs_error": 20792
+        },
+        {
+          "cells": 21239824,
+          "differing": 10392182,
+          "max_abs_error": 21022
+        }
+      ],
+      "boundary_sha256": "c8c8abd79f5744b8b78b7c986f0d3570d5d683ca2126e567e10aed5280b27c65"
+    },
+    "large32": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 18812580,
+          "max_abs_error": 7354
+        },
+        {
+          "cells": 21239824,
+          "differing": 18834588,
+          "max_abs_error": 7350
+        }
+      ],
+      "boundary_sha256": "e10e6a4e65fcba23752eacc0ea6a89fae3da6dfa6abaab15cd6fe9b87265d17b"
+    },
+    "large64": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 19262117,
+          "max_abs_error": 13720
+        },
+        {
+          "cells": 21239824,
+          "differing": 19279282,
+          "max_abs_error": 13755
+        }
+      ],
+      "boundary_sha256": "36578cc3d29f3dfbc29bdf32cfd03c3689927be3936541a3d801f189586994ed"
+    },
+    "reference": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        },
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        }
+      ],
+      "boundary_sha256": "c5521339ba3cb949740a10817394c179d3bbb252eb21d2dcb0af87cb1f8af97c"
+    },
+    "wide": {
+      "batches": [
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        },
+        {
+          "cells": 21239824,
+          "differing": 0,
+          "max_abs_error": 0
+        }
+      ],
+      "boundary_sha256": "c5521339ba3cb949740a10817394c179d3bbb252eb21d2dcb0af87cb1f8af97c"
+    }
+  },
+  "layers": 38
+}

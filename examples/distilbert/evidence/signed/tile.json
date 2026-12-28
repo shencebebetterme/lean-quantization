@@ -1,0 +1,65 @@
+{
+  "activation_sha256": [
+    "561da823f77b55ce6c0780b3bcb76492f45459586ad700c51d2f12f47b69ace8",
+    "3c8468ffc5bd0aa903fae5b3028049d5df2b939288b7375d48f58ed06e4c4c20"
+  ],
+  "base_zero": 240,
+  "column": 3050,
+  "compact_sha256": "35c193a99387267a03579185ecd0220903c646ffc9dbfe369204acb118a7ff2a",
+  "exact": [
+    2603,
+    -4092
+  ],
+  "guarded_avx2": [
+    2603,
+    -4092
+  ],
+  "guest": {
+    "cpu": {
+      "guest": {
+        "amxtile": "0",
+        "avx2": "1",
+        "avx512f": "0",
+        "avx512vnni": "0",
+        "avxvnni": "0",
+        "avxvnniint8": "0",
+        "fma": "1",
+        "xcr0": "0x7"
+      },
+      "native": {
+        "amxtile": "0",
+        "avx2": "1",
+        "avx512f": "1",
+        "avx512vnni": "1",
+        "avxvnni": "0",
+        "avxvnniint8": "0",
+        "fma": "1",
+        "xcr0": "0x2e7"
+      }
+    },
+    "entry_checked": true,
+    "output_sha256": "119b2a8dea4a1b34b19e07422e339196e59fb33db627bc53211f771d8032a192",
+    "qemu_sha256": "36d35ffe5363bd49bfa9c2b6a048e9fb2e798fea38285a5a45f52d34f9869089",
+    "translated": [
+      "U8S8"
+    ],
+    "version": "qemu-x86_64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+  },
+  "naive_avx2": [
+    -538,
+    -6965
+  ],
+  "native_sha256": "bf977f85a7842cde0d0f21d03938b4ee3a64db2c8f063609709bb51ae44da164",
+  "ort_extension_sha256": "f5c9512c1826b2b4a9a3a775306c1374a3c86b21b0f7cdc815680e1f7e06c77d",
+  "ort_version": "1.24.4",
+  "projection": 236,
+  "proof": {
+    "independent": {
+      "declarations": 2438,
+      "root": "SST2.Compact.Capture.checked"
+    },
+    "proof_sha256": "c15c5b7250a45517a93ad77f5d3a71738fa2387a59bcadf5225feb38b93b4595",
+    "root": "SST2.Compact.Capture.checked"
+  },
+  "tile_sha256": "a492f777267065b9c0dbea29a1a4ef28c2c7df07f4492dca67d08550eee5ebda"
+}

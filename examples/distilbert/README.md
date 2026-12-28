@@ -53,6 +53,11 @@ points both increase by 128. It preserves the original quantization scales.
 The backend must implement U8×U8 without pair saturation. Keep `full-raw.onnx`
 and other custom-domain files as diagnostic controls.
 
+[Signed-weight exports](SIGNED.md) cover targets that need U8×S8. All
+three complete repairs preserve every logit. A smaller signed graph can
+be slower on CPU. The measurements include storage, extra multiply-adds
+and paired latency samples.
+
 ## Reproduce from the repository root
 
 The fast replay fetches only the 72,819-byte Parquet validation split.
@@ -63,10 +68,10 @@ AVX2, oneDNN or model weights. Use Python 3.13 and the pinned Lean toolchain.
 python3.13 -m venv .work/sst-env
 source .work/sst-env/bin/activate
 python -m pip install --only-binary=:all: -r examples/distilbert/requirements.txt
-python examples/distilbert/test.py
-python examples/distilbert/test_interventions.py
-python examples/distilbert/test_kernel.py
+# Main experiment only
 python examples/distilbert/run.py replay
+# All local tests and all six score tables
+examples/distilbert/check.sh
 ```
 
 For a fresh export, use x86-64 Linux with AVX2, a C++17 compiler and

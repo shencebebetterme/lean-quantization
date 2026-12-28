@@ -35,10 +35,10 @@
 python3.13 -m venv .work/sst-env
 source .work/sst-env/bin/activate
 python -m pip install --only-binary=:all: -r examples/distilbert/requirements.txt
-python examples/distilbert/test.py
-python examples/distilbert/test_interventions.py
-python examples/distilbert/test_kernel.py
+# 仅核验主案例
 python examples/distilbert/run.py replay
+# 运行全部离线测试并核验六张分数表
+examples/distilbert/check.sh
 ```
 
 重新导出并实测需要支持 AVX2 的 Linux x86-64 主机、C++17 编译器、objdump，并在 `.work/distilbert` 下预留几 GB 空间。生成的 ONNX 文件和权重证书包含模型数据，请留在本地。
@@ -55,6 +55,8 @@ python examples/distilbert/run.py all --onednn-prefix .work/onednn-3.15/install
 ```
 
 可以分开运行 `fetch`、`prepare`、`recode`、`measure`。`prepare` 接受 `--onednn-prefix`。通过 `--cache DIR`、`--offline` 和 `--out DIR` 复用输入或隔离实验。再次运行 `recode` 会用两张图重新核对已有证书。使用 `replay --evidence DIR/evidence` 复核自己生成的输出，默认输出目录为 `.work/distilbert/run`。如 Lake 路径中有 `leanexport` 与 `nanoda_bin`，加上 `--nanoda` 可运行 leanchecker 并通过独立内核复核。
+
+[有符号权重导出](SIGNED.zh-CN.md)适用于需要 U8×S8 的部署环境。三种完整修复都保留全部分数。更小的图在 CPU 上也可能更慢。实测包含存储、额外乘加与配对延迟。
 
 ## 误差来自哪里
 
