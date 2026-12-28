@@ -1,0 +1,28 @@
+{
+  "cropped": {
+    "distinct": 20683,
+    "intersection": {
+      "matched": 10000,
+      "matched+threshold": 3186,
+      "matched+threshold+top": 1935,
+      "matched+top": 3070,
+      "threshold": 10000,
+      "threshold+top": 4996,
+      "top": 10000
+    },
+    "with_multiple_labels": 0
+  },
+  "encoded": {
+    "distinct": 20683,
+    "intersection": {
+      "matched": 10000,
+      "matched+threshold": 3186,
+      "matched+threshold+top": 1935,
+      "matched+top": 3070,
+      "threshold": 10000,
+      "threshold+top": 4996,
+      "top": 10000
+    },
+    "with_multiple_labels": 0
+  }
+}
