@@ -15,6 +15,7 @@ from unittest.mock import patch
 import numpy as np
 
 from certificate import prove, reconstruct, source
+from threshold_test import ThresholdTests as ThresholdTests
 from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layout, compare,
                    execute, inspect_dispatch)
 from reference import (MODEL_SHA, Projection, demo, domain_counts, oracle, pair_starts,

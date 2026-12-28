@@ -1,6 +1,6 @@
 # Follow a MiniLM dot product through the oneDNN JIT
 
-[中文说明](README.zh-CN.md) · [MiniLM evidence](evidence/minilm.json) · [Exhaustive byte test](evidence/domain.json) · [Tile boundaries](evidence/layout.json) · [Qwen write watchpoint](Qwen.md) · [Deploy Qwen](Deployment.md) · [Whole-model experiment](../avx2/)
+[中文说明](README.zh-CN.md) · [MiniLM evidence](evidence/minilm.json) · [Exhaustive byte test](evidence/domain.json) · [Tile boundaries](evidence/layout.json) · [Qwen write watchpoint](Qwen.md) · [Deploy Qwen](Deployment.md) · [Qwen attention](Optimizer.md) · [Whole-model experiment](../avx2/)
 
 The first query projection of MiniLM produces **−16,966** for the first CLS token at column 17. Under an AVX2 cap, oneDNN produces **−13,813**. A debugger caught the entire difference of 3,153 in one signed 16-bit intermediate. Both repairs recover the exact output.
 

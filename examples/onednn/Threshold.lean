@@ -61,9 +61,16 @@ def weights (n : Nat) (xs : List Int) : List Int :=
     let (a,b) := series (x-m) 0 n
     rounded (a*unit) b
 
+/-- Adjacent binary32 additions for the six nonzero weights. -/
+def sum6 : List Int → Int
+  | [a,b,c,d,e,f] =>
+    let add := fun x y => rounded (x+y) 1
+    add (add (add a b) (add c d)) (add e f)
+  | _ => 0
+
 def softmax (n : Nat) (xs : List Int) : List Int :=
   let ws := weights n xs
-  let inv := rounded (unit*unit) (rounded ws.sum 1)
+  let inv := rounded (unit*unit) (sum6 ws)
   ws.map (mul inv)
 
 def baseline := [0x43bf4c64, 0x43bfe0df, 0x43c09744, 0x43bf91a1, 0x43c1876f, 0x43c1a2c8]
@@ -118,6 +125,27 @@ theorem chain (n : Nat) (h : n = 29 ∨ n = 30) :
   change (observed.map (fun ps => inner (ps.map decode32) (values.map decode32))).map code = _
   rw [context]
   exact crossing.2.2.2.1
+
+/-- All choices for the five distinct score pairs. The causal diagonal agrees. -/
+def choose (mask : Nat) : List Nat :=
+  ((baseline.zip separate).zipIdx).map fun ((a,b), i) => if mask.testBit i then b else a
+
+def grid := (List.range 32).map fun mask => (choose mask).map decode32
+
+def recorded := [
+  0x3c4a3199, 0x3c4a319f, 0x3c4a3191, 0x3c4a3197,
+  0x3c4a31de, 0x3c4a31e4, 0x3c4a31d6, 0x3c4a31db,
+  0x3c4a3190, 0x3c4a3196, 0x3c4a3188, 0x3c4a318e,
+  0x3c4a31d5, 0x3c4a31db, 0x3c4a31cc, 0x3c4a31d2,
+  0x3c4a3145, 0x3c4a314b, 0x3c4a313d, 0x3c4a3144,
+  0x3c4a318b, 0x3c4a3191, 0x3c4a3182, 0x3c4a3187,
+  0x3c4a313c, 0x3c4a3142, 0x3c4a3134, 0x3c4a313a,
+  0x3c4a3181, 0x3c4a3188, 0x3c4a3178, 0x3c4a317e]
+
+theorem combinations :
+    grid.map (fun xs => inner (softmax 30 xs) (values.map decode32)) = recorded.map decode32 ∧
+    (recorded.map decode32).countP (fun x => code x == 100) = 20 ∧
+    (recorded.map decode32).countP (fun x => code x == 101) = 12 := by decide +kernel
 
 /-- The integer output change is independent of all the other lanes and
     of the activation zero point. -/

@@ -1,0 +1,3897 @@
+{
+  "combinations": [
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 0,
+        "prob": 0,
+        "projection": 0,
+        "score": 0,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a3199",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 0,
+      "probability_words": [
+        "0x3b99d87c",
+        "0x3c75612b",
+        "0x3d7f0d6d",
+        "0x3c041f43",
+        "0x3ed02ab6",
+        "0x3f00e01c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 60,
+        "prob": 6,
+        "projection": 0,
+        "score": 1,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a319f",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 1,
+      "probability_words": [
+        "0x3b99d749",
+        "0x3c75612d",
+        "0x3d7f0d6f",
+        "0x3c041f44",
+        "0x3ed02ab8",
+        "0x3f00e01d"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3191",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 2,
+      "probability_words": [
+        "0x3b99d877",
+        "0x3c75630e",
+        "0x3d7f0d65",
+        "0x3c041f3f",
+        "0x3ed02ab0",
+        "0x3f00e018"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 61,
+        "prob": 6,
+        "projection": 0,
+        "score": 2,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a3197",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 3,
+      "probability_words": [
+        "0x3b99d744",
+        "0x3c756310",
+        "0x3d7f0d67",
+        "0x3c041f40",
+        "0x3ed02ab2",
+        "0x3f00e019"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 1,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31de",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 4,
+      "probability_words": [
+        "0x3b99d88f",
+        "0x3c756149",
+        "0x3d7f0b8e",
+        "0x3c041f54",
+        "0x3ed02ad0",
+        "0x3f00e02c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 63,
+        "prob": 6,
+        "projection": 0,
+        "score": 2,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31e4",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 5,
+      "probability_words": [
+        "0x3b99d75c",
+        "0x3c75614b",
+        "0x3d7f0b90",
+        "0x3c041f55",
+        "0x3ed02ad2",
+        "0x3f00e02d"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 63,
+        "prob": 6,
+        "projection": 0,
+        "score": 2,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31d6",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 6,
+      "probability_words": [
+        "0x3b99d88a",
+        "0x3c75632d",
+        "0x3d7f0b86",
+        "0x3c041f50",
+        "0x3ed02aca",
+        "0x3f00e028"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 3,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31db",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 7,
+      "probability_words": [
+        "0x3b99d758",
+        "0x3c75632f",
+        "0x3d7f0b88",
+        "0x3c041f51",
+        "0x3ed02acb",
+        "0x3f00e029"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 61,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3190",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 8,
+      "probability_words": [
+        "0x3b99d87a",
+        "0x3c756127",
+        "0x3d7f0d69",
+        "0x3c042049",
+        "0x3ed02ab3",
+        "0x3f00e01a"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 63,
+        "prob": 6,
+        "projection": 0,
+        "score": 2,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a3196",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 9,
+      "probability_words": [
+        "0x3b99d747",
+        "0x3c756129",
+        "0x3d7f0d6b",
+        "0x3c04204a",
+        "0x3ed02ab5",
+        "0x3f00e01b"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 2,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3188",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 10,
+      "probability_words": [
+        "0x3b99d875",
+        "0x3c75630b",
+        "0x3d7f0d61",
+        "0x3c042045",
+        "0x3ed02aad",
+        "0x3f00e016"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 62,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a318e",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 11,
+      "probability_words": [
+        "0x3b99d742",
+        "0x3c75630c",
+        "0x3d7f0d63",
+        "0x3c042046",
+        "0x3ed02aae",
+        "0x3f00e017"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 2,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31d5",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 12,
+      "probability_words": [
+        "0x3b99d88d",
+        "0x3c756145",
+        "0x3d7f0b8a",
+        "0x3c042059",
+        "0x3ed02acd",
+        "0x3f00e02a"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 3,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31db",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 13,
+      "probability_words": [
+        "0x3b99d75a",
+        "0x3c756147",
+        "0x3d7f0b8c",
+        "0x3c04205b",
+        "0x3ed02acf",
+        "0x3f00e02b"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 3,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31cc",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 14,
+      "probability_words": [
+        "0x3b99d888",
+        "0x3c756329",
+        "0x3d7f0b82",
+        "0x3c042055",
+        "0x3ed02ac7",
+        "0x3f00e026"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 4,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31d2",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "mask": 15,
+      "probability_words": [
+        "0x3b99d755",
+        "0x3c75632b",
+        "0x3d7f0b84",
+        "0x3c042056",
+        "0x3ed02ac8",
+        "0x3f00e027"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3145",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 16,
+      "probability_words": [
+        "0x3b99d7ff",
+        "0x3c756063",
+        "0x3d7f0c9d",
+        "0x3c041ed8",
+        "0x3ed02bad",
+        "0x3f00dfb3"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 2,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a314b",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 17,
+      "probability_words": [
+        "0x3b99d6cc",
+        "0x3c756065",
+        "0x3d7f0c9f",
+        "0x3c041ed9",
+        "0x3ed02bae",
+        "0x3f00dfb4"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 2,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a313d",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 18,
+      "probability_words": [
+        "0x3b99d7fa",
+        "0x3c756246",
+        "0x3d7f0c95",
+        "0x3c041ed4",
+        "0x3ed02ba6",
+        "0x3f00dfaf"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3144",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 19,
+      "probability_words": [
+        "0x3b99d6c8",
+        "0x3c75624a",
+        "0x3d7f0c99",
+        "0x3c041ed6",
+        "0x3ed02ba9",
+        "0x3f00dfb1"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 2,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a318b",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 20,
+      "probability_words": [
+        "0x3b99d813",
+        "0x3c756083",
+        "0x3d7f0ac0",
+        "0x3c041ee9",
+        "0x3ed02bc8",
+        "0x3f00dfc4"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3191",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 21,
+      "probability_words": [
+        "0x3b99d6e0",
+        "0x3c756085",
+        "0x3d7f0ac2",
+        "0x3c041eea",
+        "0x3ed02bca",
+        "0x3f00dfc5"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3182",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 22,
+      "probability_words": [
+        "0x3b99d80d",
+        "0x3c756265",
+        "0x3d7f0ab6",
+        "0x3c041ee4",
+        "0x3ed02bc0",
+        "0x3f00dfbf"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 4,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3187",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 23,
+      "probability_words": [
+        "0x3b99d6da",
+        "0x3c756267",
+        "0x3d7f0ab8",
+        "0x3c041ee5",
+        "0x3ed02bc2",
+        "0x3f00dfc0"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 2,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a313c",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 24,
+      "probability_words": [
+        "0x3b99d7fc",
+        "0x3c75605f",
+        "0x3d7f0c99",
+        "0x3c041fdd",
+        "0x3ed02ba9",
+        "0x3f00dfb1"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3142",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 25,
+      "probability_words": [
+        "0x3b99d6c9",
+        "0x3c756061",
+        "0x3d7f0c9b",
+        "0x3c041fde",
+        "0x3ed02bab",
+        "0x3f00dfb2"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3134",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 26,
+      "probability_words": [
+        "0x3b99d7f8",
+        "0x3c756243",
+        "0x3d7f0c91",
+        "0x3c041fd9",
+        "0x3ed02ba3",
+        "0x3f00dfad"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 4,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a313a",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 27,
+      "probability_words": [
+        "0x3b99d6c5",
+        "0x3c756245",
+        "0x3d7f0c93",
+        "0x3c041fda",
+        "0x3ed02ba5",
+        "0x3f00dfae"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 3,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3181",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 28,
+      "probability_words": [
+        "0x3b99d80f",
+        "0x3c75607d",
+        "0x3d7f0aba",
+        "0x3c041fee",
+        "0x3ed02bc3",
+        "0x3f00dfc1"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 4,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3188",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 29,
+      "probability_words": [
+        "0x3b99d6de",
+        "0x3c756081",
+        "0x3d7f0abe",
+        "0x3c041ff0",
+        "0x3ed02bc7",
+        "0x3f00dfc3"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 4,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3178",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 30,
+      "probability_words": [
+        "0x3b99d80b",
+        "0x3c756261",
+        "0x3d7f0ab2",
+        "0x3c041fea",
+        "0x3ed02bbd",
+        "0x3f00dfbd"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 5,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a317e",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "mask": 31,
+      "probability_words": [
+        "0x3b99d6d8",
+        "0x3c756263",
+        "0x3d7f0ab4",
+        "0x3c041feb",
+        "0x3ed02bbe",
+        "0x3f00dfbe"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    }
+  ],
+  "controls": {
+    "all": {
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    "disabled": {
+      "kv_sha256": "6226541ddccd9dd94f7b58ae6931d2910f2537b08eef79a7f5cf0e8775f02370",
+      "logits": [
+        21.42225456237793,
+        19.679601669311523,
+        19.504161834716797,
+        19.487661361694336,
+        19.084280014038086
+      ],
+      "logits_sha256": "d3c879c775bd6aef02863499612ea45b04fef774791fa16e959416e4e4f19368",
+      "token": 9454,
+      "top5": [
+        9454,
+        9707,
+        95456,
+        2124,
+        39814
+      ]
+    },
+    "neither": {
+      "kv_sha256": "3c87096e9137cffa3741f07d115afacbeafb4a2e2104c0d2a63b459d3f0cc3fb",
+      "logits": [
+        22.840042114257812,
+        21.329498291015625,
+        20.799766540527344,
+        20.498966217041016,
+        20.432252883911133
+      ],
+      "logits_sha256": "29f698f1f16f5db6bc52bd3532478bd07137f3e82dfbdf1334277d2af57ca1e0",
+      "token": 9454,
+      "top5": [
+        9454,
+        95456,
+        39814,
+        77045,
+        2124
+      ]
+    },
+    "no_DynamicQuantizeMatMulFusion": {
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    "no_MatMulIntegerToFloatFusion": {
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    "no_QuickGeluFusion": {
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    "no_norm": {
+      "kv_sha256": "42a8ad06cc6073c208fac59a25773586db9007a13e5e2d538086ce4f6ff0056c",
+      "logits": [
+        19.441999435424805,
+        18.875707626342773,
+        18.795061111450195,
+        18.20931625366211,
+        17.236522674560547
+      ],
+      "logits_sha256": "6782b97d46b645f8be9b6fab03ef8320c14ef96523cbdd8e4db6f0594a45e5fb",
+      "token": 9454,
+      "top5": [
+        9454,
+        31242,
+        39814,
+        95456,
+        40
+      ]
+    },
+    "no_scale": {
+      "kv_sha256": "758f61151e2a7fb6779cb806dec049cafb701df17a0202f1d7f9cc7756406c04",
+      "logits": [
+        21.191606521606445,
+        20.843948364257812,
+        20.68826675415039,
+        20.309995651245117,
+        19.827678680419922
+      ],
+      "logits_sha256": "798e9125adfdee915876fab7d5a061dd771333df8c1a7ece9a018cf1a57302c9",
+      "token": 2124,
+      "top5": [
+        2124,
+        95456,
+        39814,
+        40,
+        9454
+      ]
+    }
+  },
+  "greedy": {
+    "accepted": true,
+    "blocks": 2,
+    "logits_sha256": "15e3f5c92fa2cb93bb79219e7d64218bcf1aa1a44bd2d82d77214a7627bde201",
+    "rows": 129,
+    "tokens_sha256": "36fc6b2bc3eba39bdaf629bf14bc56ffca27e501a7fca9dadc802a2bfca4a81e",
+    "vocab": 151936
+  },
+  "input_sha256": {
+    "bank/data/test-00000-of-00001.parquet": "1f40f777c33f0edfa6c530ff84fe2878db6490838c12d22d036f626948905341",
+    "qwen05/config.json": "777e01f0fbb3346eb229cb6fb278ed6533c1e4dcb9ebf4bed0f6e94ef17fa1b5",
+    "qwen05/generation_config.json": "f7e7ce458658b2d40d9eb213b91b77a8bf698845ab89360976722d7ac46928a3",
+    "qwen05/onnx/model_int8.onnx": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100",
+    "qwen05/quantize_config.json": "8da6e4e50ef7c210ba66a98a4256e6d60e38cef8a9a9c74d327251aaf4e78767",
+    "qwen05/tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "qwen05/tokenizer_config.json": "6a14243f0ae04884e597b3f032c05e15de9f417318fdcac24ab4e2680e691430"
+  },
+  "interventions": {
+    "baseline": {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 0,
+        "prob": 0,
+        "projection": 0,
+        "score": 0,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a3199",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d87c",
+        "0x3c75612b",
+        "0x3d7f0d6d",
+        "0x3c041f43",
+        "0x3ed02ab6",
+        "0x3f00e01c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "force_100": {
+      "changes": {
+        "accum": 764,
+        "codes": 0,
+        "context": 0,
+        "prob": 0,
+        "projection": 764,
+        "score": 0,
+        "used": 1
+      },
+      "code": 101,
+      "context_word": "0x3c4a3199",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "probability_words": [
+        "0x3b99d87c",
+        "0x3c75612b",
+        "0x3d7f0d6d",
+        "0x3c041f43",
+        "0x3ed02ab6",
+        "0x3f00e01c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    "key_0": {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 60,
+        "prob": 6,
+        "projection": 0,
+        "score": 1,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a319f",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d749",
+        "0x3c75612d",
+        "0x3d7f0d6f",
+        "0x3c041f44",
+        "0x3ed02ab8",
+        "0x3f00e01d"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "key_1": {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3191",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "probability_words": [
+        "0x3b99d877",
+        "0x3c75630e",
+        "0x3d7f0d65",
+        "0x3c041f3f",
+        "0x3ed02ab0",
+        "0x3f00e018"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    "key_2": {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 64,
+        "prob": 6,
+        "projection": 0,
+        "score": 1,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a31de",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d88f",
+        "0x3c756149",
+        "0x3d7f0b8e",
+        "0x3c041f54",
+        "0x3ed02ad0",
+        "0x3f00e02c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09743",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "key_3": {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 61,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3190",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "probability_words": [
+        "0x3b99d87a",
+        "0x3c756127",
+        "0x3d7f0d69",
+        "0x3c042049",
+        "0x3ed02ab3",
+        "0x3f00e01a"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a2",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    "key_4": {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 64,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3145",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "probability_words": [
+        "0x3b99d7ff",
+        "0x3c756063",
+        "0x3d7f0c9d",
+        "0x3c041ed8",
+        "0x3ed02bad",
+        "0x3f00dfb3"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    "key_5": {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 0,
+        "prob": 0,
+        "projection": 0,
+        "score": 0,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a3199",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d87c",
+        "0x3c75612b",
+        "0x3d7f0d6d",
+        "0x3c041f43",
+        "0x3ed02ab6",
+        "0x3f00e01c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "materialized": {
+      "changes": {
+        "accum": 0,
+        "codes": 0,
+        "context": 0,
+        "prob": 0,
+        "projection": 0,
+        "score": 0,
+        "used": 0
+      },
+      "code": 101,
+      "context_word": "0x3c4a3199",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d87c",
+        "0x3c75612b",
+        "0x3d7f0d6d",
+        "0x3c041f43",
+        "0x3ed02ab6",
+        "0x3f00e01c"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0df",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "materialized_key_1": {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 764,
+        "score": 1,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a3191",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "probability_words": [
+        "0x3b99d877",
+        "0x3c75630e",
+        "0x3d7f0d65",
+        "0x3c041f3f",
+        "0x3ed02ab0",
+        "0x3f00e018"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    },
+    "restore_101": {
+      "changes": {
+        "accum": 0,
+        "codes": 1,
+        "context": 63,
+        "prob": 6,
+        "projection": 0,
+        "score": 1,
+        "used": 0
+      },
+      "code": 100,
+      "context_word": "0x3c4a3191",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d877",
+        "0x3c75630e",
+        "0x3d7f0d65",
+        "0x3c041f3f",
+        "0x3ed02ab0",
+        "0x3f00e018"
+      ],
+      "score_words": [
+        "0x43bf4c64",
+        "0x43bfe0e0",
+        "0x43c09744",
+        "0x43bf91a1",
+        "0x43c1876f",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "restore_whole": {
+      "changes": {
+        "accum": 0,
+        "codes": 1,
+        "context": 26868,
+        "prob": 8445,
+        "projection": 0,
+        "score": 12038,
+        "used": 0
+      },
+      "code": 100,
+      "context_word": "0x3c4a317e",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "probability_words": [
+        "0x3b99d6d8",
+        "0x3c756263",
+        "0x3d7f0ab4",
+        "0x3c041feb",
+        "0x3ed02bbe",
+        "0x3f00dfbe"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ],
+      "used": 101
+    },
+    "whole": {
+      "changes": {
+        "accum": 764,
+        "codes": 1,
+        "context": 26868,
+        "prob": 8445,
+        "projection": 764,
+        "score": 12038,
+        "used": 1
+      },
+      "code": 100,
+      "context_word": "0x3c4a317e",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "probability_words": [
+        "0x3b99d6d8",
+        "0x3c756263",
+        "0x3d7f0ab4",
+        "0x3c041feb",
+        "0x3ed02bbe",
+        "0x3f00dfbe"
+      ],
+      "score_words": [
+        "0x43bf4c63",
+        "0x43bfe0e0",
+        "0x43c09743",
+        "0x43bf91a2",
+        "0x43c18770",
+        "0x43c1a2c8"
+      ],
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ],
+      "used": 100
+    }
+  },
+  "onnx": "1.20.1",
+  "onnxruntime": "1.24.4",
+  "position": {
+    "context": [
+      0,
+      5,
+      151
+    ],
+    "score": [
+      0,
+      2,
+      5,
+      1
+    ]
+  },
+  "projection_inputs_sha256": "028b27f2bec76be2afb99db278f36759e50371ea93fb51fd9e76d976fac729d9",
+  "prompt": {
+    "banking77_test_row": 2840,
+    "ids_sha256": "ce2099d13e913b04f046297a19e4b89b5af2620d587e39d106df8322ff01946b",
+    "index": 1,
+    "tokens": 36
+  },
+  "proof": {
+    "nanoda": "Checked 2292 declarations with no errors",
+    "roots": [
+      "OneDNN.Threshold.rounded_bound",
+      "OneDNN.Threshold.scale_product",
+      "OneDNN.Threshold.one_step",
+      "OneDNN.Threshold.probabilities",
+      "OneDNN.Threshold.context",
+      "OneDNN.Threshold.crossing",
+      "OneDNN.Threshold.chain",
+      "OneDNN.Threshold.combinations",
+      "OneDNN.Threshold.projection",
+      "OneDNN.Threshold.operands",
+      "OneDNN.Threshold.attention",
+      "OneDNN.Threshold.captured",
+      "OneDNN.Threshold.sweep",
+      "OneDNN.Threshold.propagated"
+    ],
+    "source_sha256": "4bc4d8f6715e72e2a97274f4438f89bc3a3567a8f4a61b3c9c04383b7aa62ad3"
+  },
+  "scale_word": "0x3af8da8f",
+  "site_histogram": {
+    "9454": 1,
+    "31242": 3,
+    "39814": 3,
+    "95456": 65
+  },
+  "sites": [
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "3f31bfa99313b76a51d901fcc4eb70a21484e1d7a2dd7031a1d9bf1eaa7eed96",
+      "logits": [
+        20.276790618896484,
+        19.74469566345215,
+        19.74136734008789,
+        19.52155303955078,
+        19.350492477416992
+      ],
+      "logits_sha256": "49f283951aa8d25edfa9e0611e9cc89f8375b691aa88d9762d787540a9058447",
+      "output": "/model/layers.0/self_attn/MatMul_output_0",
+      "token": 9454,
+      "top5": [
+        9454,
+        40,
+        39814,
+        95456,
+        2124
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "358a395003416b28f1d5e1646033c2c225dfd195deb33b3631f182d66336bac3",
+      "logits": [
+        19.252548217773438,
+        19.015600204467773,
+        18.71512222290039,
+        18.3053035736084,
+        18.190780639648438
+      ],
+      "logits_sha256": "380278cb002044188a4b646f07a1ae6c791db1ce9a1de5ef99487a38c2231fca",
+      "output": "/model/layers.0/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        9454,
+        31242,
+        40
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.1/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "0fbeec86a0e1224d50412393adb8ad2f48f8a641da3a770cf1370a87c4b2ccb0",
+      "output": "/model/layers.1/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "8971cd56c43ebf07f07eb09e54f49cbe86c7d5bc035f542819aaa74543cd67fd",
+      "logits": [
+        18.938352584838867,
+        18.90331268310547,
+        18.80071258544922,
+        18.324356079101562,
+        17.518144607543945
+      ],
+      "logits_sha256": "ef0ce5e7207f4c6fc47b4f1713db4a7186b733876ab646902bce2737020ee2eb",
+      "output": "/model/layers.1/post_attention_layernorm/Mul_1_output_0",
+      "token": 31242,
+      "top5": [
+        31242,
+        95456,
+        9454,
+        39814,
+        40
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.2/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.2/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "63f1dfcee5151c7a5f76f5ae09588f0f5c7ef4e8aaeb062ae4a3170581fd6927",
+      "logits": [
+        20.24383544921875,
+        19.955860137939453,
+        18.941322326660156,
+        18.415237426757812,
+        18.282127380371094
+      ],
+      "logits_sha256": "7c83bec906a8e78d87867fb170e487ffaaaf170bb53390464004a6abc86c4d10",
+      "output": "/model/layers.2/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "72240948952215df8d924f289993daa3d135601d620d101700e10bc43625b822",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "a2a8daa957460b0dca94f460bc97373d85d34640c5c218794e4d58b0ded7faa4",
+      "output": "/model/layers.3/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "219bf5d73f1baa1be345f9d2710a5fb355e2dcd504764ea5efebb8b95754072e",
+      "logits": [
+        19.25255012512207,
+        19.015602111816406,
+        18.715124130249023,
+        18.3053035736084,
+        18.19078254699707
+      ],
+      "logits_sha256": "db806a377651fa96dc6c2e2e13fb599054de4c2782c0f2129861cdca0df0a27c",
+      "output": "/model/layers.3/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        9454,
+        31242,
+        40
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "bb9502accdd16c75f065934fdbaf2138d3febf107099d75d92247cbaf9f92d54",
+      "logits": [
+        18.426563262939453,
+        18.317392349243164,
+        17.97596549987793,
+        17.45390510559082,
+        16.68800163269043
+      ],
+      "logits_sha256": "84dfe73fdcf827bfb7dd81ea9975cb94ff2f41d3fa5ee3bcf9ab8c1e75b8ecfb",
+      "output": "/model/layers.3/post_attention_layernorm/Mul_1_output_0",
+      "token": 31242,
+      "top5": [
+        31242,
+        1249,
+        40,
+        9454,
+        95456
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "036ea001186d2e6a8853e5a70a1c3b62f13eb39c5b8e0ca48c33ba613a32b409",
+      "logits": [
+        20.235546112060547,
+        19.431241989135742,
+        18.47173500061035,
+        18.319738388061523,
+        18.21961784362793
+      ],
+      "logits_sha256": "e45047b813f3e3588ac4d9ffefdc3417b24f514c0d537e02ec67d090ef0cf035",
+      "output": "/model/layers.4/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        31242,
+        1249
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.4/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "050128102e02987555c3759ba0e6c4f83aef56bf9719efff275fcc361b5bfc1b",
+      "logits": [
+        20.443737030029297,
+        19.349613189697266,
+        19.17660903930664,
+        18.91771125793457,
+        18.6638240814209
+      ],
+      "logits_sha256": "1f3d40b294e53f95ded6b8406bf482c569024e617e17fde443d5ad53fd023030",
+      "output": "/model/layers.4/post_attention_layernorm/Mul_1_output_0",
+      "token": 31242,
+      "top5": [
+        31242,
+        39814,
+        95456,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "7623d1d1af9b8f3b085b7090c933279233c9881eb417dc6323a6420918990c16",
+      "logits": [
+        20.582744598388672,
+        20.042057037353516,
+        18.952669143676758,
+        18.209863662719727,
+        18.00042152404785
+      ],
+      "logits_sha256": "7db3ac411ea1f065daeb8da81036bb373824aa093afe781d01df7f216579057d",
+      "output": "/model/layers.5/input_layernorm/Mul_1_output_0",
+      "token": 39814,
+      "top5": [
+        39814,
+        95456,
+        40,
+        9454,
+        1249
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "26cd840cfdc4287e6a210d646d3df93216a1c0ca887bde96e93de876b434cb0c",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "99d1bf0836a30005b061355f10c6de91309c60961b4d3d979a6c769c523b58f6",
+      "output": "/model/layers.5/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "1dfa1906050cb0e0990d0b725bbe96d69a3cb25abbeb7bd9582aa612e987e15f",
+      "logits": [
+        19.715801239013672,
+        19.70944595336914,
+        18.373619079589844,
+        18.170536041259766,
+        18.081867218017578
+      ],
+      "logits_sha256": "3064e215ccd27f3160f3143c60a4b6515c4e765ab99aaec472773c0970974a77",
+      "output": "/model/layers.5/post_attention_layernorm/Mul_1_output_0",
+      "token": 39814,
+      "top5": [
+        39814,
+        95456,
+        9454,
+        40,
+        1249
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "655cea6987f1b74d61b5611137392d855ba5f85f999ec33139ee6ec728cf6724",
+      "logits": [
+        20.235546112060547,
+        19.431241989135742,
+        18.471736907958984,
+        18.319738388061523,
+        18.219621658325195
+      ],
+      "logits_sha256": "638d6b794810102e874e7a4f215b510c01c1f9f2ca32aae6fbe41457284c7253",
+      "output": "/model/layers.6/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        31242,
+        1249
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.6/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "6525a768dc8e2e2068e3266d31f7c11ac8119b3e60f44063895ebf9d9902d650",
+      "logits": [
+        19.612024307250977,
+        19.231916427612305,
+        18.89459228515625,
+        18.03156852722168,
+        17.792194366455078
+      ],
+      "logits_sha256": "8451d50a0ebfb592306ba80f8818af2a609a568961d2c50d0d6abd7e3147ed58",
+      "output": "/model/layers.6/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        9454,
+        40,
+        1249
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "ea6e90b99fd4873bf9d2d263e55471a5d6489c8a94b372222c93e80d43b554b8",
+      "logits": [
+        20.235549926757812,
+        19.431241989135742,
+        18.47173500061035,
+        18.319740295410156,
+        18.219621658325195
+      ],
+      "logits_sha256": "bc24544bec49b582681e30e1cca562c2d1e1193dae91501007e1b6748fc9c548",
+      "output": "/model/layers.7/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        31242,
+        1249
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "020dc3045683bb659bd48cd45da46900c8413df821531e382a23f13989e1a0a0",
+      "logits": [
+        20.235549926757812,
+        19.431243896484375,
+        18.471736907958984,
+        18.319738388061523,
+        18.219621658325195
+      ],
+      "logits_sha256": "9793b04700d8c56016cbaf5f0e003b74fe77df2e27c56d235d655f5af7a10725",
+      "output": "/model/layers.7/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        31242,
+        1249
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "1762cdff596cef8834a4b5fa27007c4795ccc20bf0dce17e66496118c572438c",
+      "logits": [
+        19.850351333618164,
+        18.651180267333984,
+        18.559162139892578,
+        18.465364456176758,
+        18.004308700561523
+      ],
+      "logits_sha256": "45018ac4cac9a782adcf6b473959d595fef007ca29bdfd0ba74099637bcbda02",
+      "output": "/model/layers.7/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        40,
+        39814,
+        1249,
+        31242
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "2e7a1f1c56eb6442454a16a0961915cd3a1bff04220a72a826c542f09092eba5",
+      "logits": [
+        20.243839263916016,
+        19.955867767333984,
+        18.941322326660156,
+        18.41524314880371,
+        18.282129287719727
+      ],
+      "logits_sha256": "64194245209a1ea93eaf69ef441bd79efbcc13e5e64134a3182da8a6d704774c",
+      "output": "/model/layers.8/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.8/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "6ad96e50ea774d7613cef266539dc292112f295bdfac7448d29e2f552517f9d6",
+      "logits": [
+        19.39841651916504,
+        19.177019119262695,
+        18.73287582397461,
+        18.52895164489746,
+        18.192760467529297
+      ],
+      "logits_sha256": "0a67a26d672aa9f8dfe4635cd6b12167364a56f31933e8fb3fc5ce1975d8fcef",
+      "output": "/model/layers.8/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        1249,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "19db10e3eeada85f7c9d3b38f072e75b01bedb7fecab279ce0702541fccec639",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.9/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415245056152344,
+        18.282129287719727
+      ],
+      "logits_sha256": "bb276c5a2012bc41c88367343e61ba9c41198948938b4560b9f9df628af6ec05",
+      "output": "/model/layers.9/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "4343b679f47bbafda9c669411fa94bdcf22cb4d1f1152ed72718fa8ca8579029",
+      "logits": [
+        19.26361846923828,
+        19.172691345214844,
+        18.666446685791016,
+        18.660785675048828,
+        18.58849334716797
+      ],
+      "logits_sha256": "a102fb6a1c2e04429ed2b51680e503d224f5127c824d7d3775f3da7ee804a611",
+      "output": "/model/layers.9/post_attention_layernorm/Mul_1_output_0",
+      "token": 39814,
+      "top5": [
+        39814,
+        95456,
+        40,
+        1249,
+        31242
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "2ecf387ec6f3c019dcee651a1a2c2d8d3659bbdaf206af9d20014c30d56b277a",
+      "logits": [
+        20.90971565246582,
+        20.431386947631836,
+        19.17586326599121,
+        18.625438690185547,
+        18.303762435913086
+      ],
+      "logits_sha256": "d69616162899386a775d3041bc34807129741846499f7635d2633410e25f4891",
+      "output": "/model/layers.10/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        2124
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.10/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "d2d88b63bade0e06984b6d9be341ac5764e3229fc923fa251e9a5e0f0398da3d",
+      "logits": [
+        20.235551834106445,
+        19.431243896484375,
+        18.471736907958984,
+        18.319740295410156,
+        18.219619750976562
+      ],
+      "logits_sha256": "04cc236301bd351d0e5d90b026f0d3a1f6666839e06fdc7b854767b338397450",
+      "output": "/model/layers.10/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        31242,
+        1249
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "286ef67868cffd0d96979c7ce834d5c7d2c6b70382681a8be991e399319b455a",
+      "logits": [
+        19.52522850036621,
+        19.266008377075195,
+        18.11548614501953,
+        17.988473892211914,
+        17.40985107421875
+      ],
+      "logits_sha256": "c7defae566727bdb989dca8bced976c079e7205609f8e13881373ea5054cf29c",
+      "output": "/model/layers.11/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        1249,
+        31242
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.11/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "667ffa518e387b05fbec309faa8b43da370df2c3fed8f06cf48ac99223373b6a",
+      "logits": [
+        19.789213180541992,
+        19.654207229614258,
+        18.2685604095459,
+        18.033620834350586,
+        17.960538864135742
+      ],
+      "logits_sha256": "468be4d59496749df5b82ce97d6f57e80f43060a0fe9964c2ce708a86ca96c8b",
+      "output": "/model/layers.11/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        9454,
+        40,
+        1249
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "58f7c002a05a3b5511c056b83df1b986f74282f66b2a7320c6069dc343fbc28c",
+      "logits": [
+        21.224361419677734,
+        19.907148361206055,
+        19.12942886352539,
+        18.59617042541504,
+        18.32663917541504
+      ],
+      "logits_sha256": "efaed54decaa059f79c23ca8675f1241d2ce021337d79a1a7d9ee4625efea82a",
+      "output": "/model/layers.12/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        1249,
+        2124
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "3a3ec148b46222bd91bc51407c59c9cc7f14a8fe7b3dfbea090d23f87d2dbce2",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "d500e1c0bdc986415bd5976a4375274f1aa30e0925d10c021b7e9bb5260ef917",
+      "output": "/model/layers.12/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "cf1827ff6b44e75e48bc1e88b84e24a42884a50f1ab697b207c7913483230ec5",
+      "logits": [
+        19.923370361328125,
+        19.286691665649414,
+        19.11800765991211,
+        19.06412696838379,
+        18.083293914794922
+      ],
+      "logits_sha256": "3469a1f4fa0c963acd4ff0ce06931cfb0fce25aedf2aae40f675d6d53c66def6",
+      "output": "/model/layers.12/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        9454,
+        31242
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "4bddceb75c23dcc22d8003fc46097b52c2cfec6ac163eba5999754db170f8536",
+      "logits": [
+        20.90971565246582,
+        20.43138885498047,
+        19.175867080688477,
+        18.62544059753418,
+        18.30376625061035
+      ],
+      "logits_sha256": "89a3453c1d1db5f57ba4efe86badf4c4f5120bb21fae7f7ab434c2c997543628",
+      "output": "/model/layers.13/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        2124
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "19500907eccb5bb2b1d6695076bd884fa7d58bf0d3e56b70783e43d10f607f9e",
+      "logits": [
+        20.12504768371582,
+        20.07918357849121,
+        19.082416534423828,
+        18.14482879638672,
+        17.839380264282227
+      ],
+      "logits_sha256": "a9777f26c01496819d2a6991f46425d2780415a864dcbc522e9eb60190c32c12",
+      "output": "/model/layers.13/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        1249,
+        2124
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "5c78bd245c8e9f8cd596b911bf14f34854c63d16c1f7f8ae2b993dfdaaff653e",
+      "logits": [
+        19.60816192626953,
+        19.330352783203125,
+        19.17026138305664,
+        18.29772186279297,
+        18.13524055480957
+      ],
+      "logits_sha256": "3967a5060beab8101c510ecc2b70e288891fe3e617c4f4b7634215db4cb7229f",
+      "output": "/model/layers.13/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        2124,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "99a13a079bdf6614d1595fd7e267c67c30f6d035ee7845fb58a3b5d2c5446221",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282127380371094
+      ],
+      "logits_sha256": "7ec14552027329f31e103d97793d5eebc197a9a8b5770fe63ea1cc8dc6e44605",
+      "output": "/model/layers.14/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.14/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "bc484ac459a233f37740e72259d9bfc275efb2424b66bb696147a98a556c33f7",
+      "logits": [
+        19.76441764831543,
+        19.3832950592041,
+        18.683666229248047,
+        18.454748153686523,
+        18.09554100036621
+      ],
+      "logits_sha256": "4057f43822f74d7ed1837fce31b385899c299b91d67d4ddf9518484ff12d497d",
+      "output": "/model/layers.14/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        40,
+        1249,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "02886fb24c029658fb3144b21da25f604409ce59b34eb6aa9df7d5c8faa4155a",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.94132423400879,
+        18.415241241455078,
+        18.282127380371094
+      ],
+      "logits_sha256": "c1d24cc7990c87428112bff20967efde9aef1806ef043e5c7fb21a4d6b5d385a",
+      "output": "/model/layers.15/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "439a4bd6eee3c30ee62ae863d830f629b64483666ee2f0d1efe708a65e76a3eb",
+      "output": "/model/layers.15/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "056cf093be808c5c9b9ae7e482d2edc1ea1146d829e023a7d9473e2df1120376",
+      "logits": [
+        20.534482955932617,
+        20.03059196472168,
+        19.53708267211914,
+        19.461833953857422,
+        18.425811767578125
+      ],
+      "logits_sha256": "dc4beaea8453b27b7dfef968178f17236cc2b92f880d86cb6e9c50a65f554eaa",
+      "output": "/model/layers.15/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "5c6b80cbce92981a81100b41c68c1fd2922c7735e0f6b0910431c65a2ae7bc76",
+      "logits": [
+        20.243839263916016,
+        19.955869674682617,
+        18.94132423400879,
+        18.41524314880371,
+        18.28213119506836
+      ],
+      "logits_sha256": "6863061ac3a0b9e7bd1661152a6149ac26eae60504406489ef37eeb8a95a94b8",
+      "output": "/model/layers.16/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "b9367f51939386bc6aa9f336925450b3da65cff7d162a17693f1a32f4cd4a804",
+      "output": "/model/layers.16/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "3435e73fd3951cf53e099fcebf949bb262af7d4369cc8042d491721922c72be1",
+      "logits": [
+        20.909713745117188,
+        20.43138885498047,
+        19.175865173339844,
+        18.62544059753418,
+        18.30376625061035
+      ],
+      "logits_sha256": "ca6f3805c0fa1a7d0403cb76b3a18146bb9fe9d079e8638fca2666a3d23fe5a5",
+      "output": "/model/layers.16/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        2124
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "95d6d47bd26a26394aea9783f391c1ae432a1430ba6ce35454ab335eb49e3ebe",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.17/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "611d20342a7cbcd607c3deb3a6ea6ee5bea514c0aba847ae3821ed6079a685e7",
+      "output": "/model/layers.17/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.94132423400879,
+        18.41524314880371,
+        18.282133102416992
+      ],
+      "logits_sha256": "308968f4dd58cf4f9e4e7a17a242d122e913134323ec16ba59fad4f3f4b76b65",
+      "output": "/model/layers.17/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "72c6b7e5f22835889e1f54b58a0418b993637f86ebd6b43fe9eb6145677473f4",
+      "logits": [
+        20.243839263916016,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282127380371094
+      ],
+      "logits_sha256": "1f363cd1eb7f1ada575c67b220d45ef7173cdf104d8daf8ac0b616f35dbac603",
+      "output": "/model/layers.18/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "33155ab0176cefbac8f03f8993a9baeaec988c35fbfa111a9403d245ab46d80f",
+      "output": "/model/layers.18/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "1914c2c3a912f519066cebdb354a0c162642576bd4a849e71b110c5868436f66",
+      "logits": [
+        20.24384117126465,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.28213119506836
+      ],
+      "logits_sha256": "a24a59a202f6a50e5918e5b07553f824f7b410def526f0860dc1efd8623da149",
+      "output": "/model/layers.18/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "7a3b6296010e8617a50a83234530621f22291786bf645d9547460f80b03723e0",
+      "logits": [
+        20.243837356567383,
+        19.95586395263672,
+        18.941320419311523,
+        18.415241241455078,
+        18.282127380371094
+      ],
+      "logits_sha256": "e7cc6e42827d1886e094aa152a81e806f1525269866eabeb1cfc70c4dfe3ae95",
+      "output": "/model/layers.19/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.19/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.95586585998535,
+        18.941322326660156,
+        18.415239334106445,
+        18.282129287719727
+      ],
+      "logits_sha256": "2e7b5528d7c719406eec2d569c8fa86a7989e629b639c5a20b4c8cb9ec63950c",
+      "output": "/model/layers.19/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.20/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "132c2e01c9f8ee7a9f2ef062fd9a5152504b22a8a3cd44260e90872c56be5f4b",
+      "output": "/model/layers.20/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "5991b124cee265cc85ff64e36fdaa21fe65827a71b3e8315941d5d09d3e9a0b5",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941326141357422,
+        18.41524314880371,
+        18.28213119506836
+      ],
+      "logits_sha256": "61f8db89eee5638dc514fb81996d4505b476014d5155dbddb46a8837e95d8ad4",
+      "output": "/model/layers.20/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.21/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.21/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "f6199bb0e3b514dd3dc6a762420d35eb3a0d12e31d87db58fc63f06e6c7df346",
+      "logits": [
+        20.483509063720703,
+        20.053205490112305,
+        18.890520095825195,
+        18.44318389892578,
+        18.323806762695312
+      ],
+      "logits_sha256": "773465935e58a18733e5ab490e396dc107ad2d844cc074f066db528b68cf86c5",
+      "output": "/model/layers.21/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "4f5ce6767217fb27b1d200322dfb244ab04d2f50b085c2a8d37eb17a9d6a5c6c",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.41524314880371,
+        18.282127380371094
+      ],
+      "logits_sha256": "01e3600978d8011e329eba25c9572e413f280796f73228f6dd4464e38cfd0f52",
+      "output": "/model/layers.22/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "3a418c7d233e18138e1ad6bd587353cbc26e722f09f95df337a87e8cbdf0416d",
+      "output": "/model/layers.22/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.28213119506836
+      ],
+      "logits_sha256": "99a523b534da2403dc7f69462f9e513f8ec4aef254777ffdcaad4f7d8eee9c30",
+      "output": "/model/layers.22/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "55d47c1d0e043a3cad4f24969fbc1e15c36c8a9528c5a039e310bfdde5ba922b",
+      "logits": [
+        20.243837356567383,
+        19.95586395263672,
+        18.941322326660156,
+        18.415241241455078,
+        18.282127380371094
+      ],
+      "logits_sha256": "af20e2d5ba7bc1773201704e60f02c060fc25366725ae251d0c6745566ab36a9",
+      "output": "/model/layers.23/input_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "MatMulScaleFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243837356567383,
+        19.955867767333984,
+        18.941322326660156,
+        18.415241241455078,
+        18.282129287719727
+      ],
+      "logits_sha256": "759c0ca3972e3d0ac6d004e8f65311202f3f23eb91b917613b4a54dab6b7da81",
+      "output": "/model/layers.23/self_attn/MatMul_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243839263916016,
+        19.955867767333984,
+        18.941322326660156,
+        18.415239334106445,
+        18.282127380371094
+      ],
+      "logits_sha256": "fbcc6c1dabd28fd2da8b4efd3073110737dfae6c0553ffc6088590930ab8a942",
+      "output": "/model/layers.23/post_attention_layernorm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    },
+    {
+      "fusion": "SimplifiedLayerNormFusion",
+      "kv_sha256": "e063ab8d9e535f676eb0f6e466035e065b1748fe1ce4ffaa2f7ac92c22265f50",
+      "logits": [
+        20.243839263916016,
+        19.955869674682617,
+        18.94132423400879,
+        18.415245056152344,
+        18.282133102416992
+      ],
+      "logits_sha256": "98f6fe0cfdcb66ef2af7d602d4f7ad93d933322dfa59eaebdb1ecfcfe1783084",
+      "output": "/model/norm/Mul_1_output_0",
+      "token": 95456,
+      "top5": [
+        95456,
+        39814,
+        1249,
+        40,
+        9454
+      ]
+    }
+  ],
+  "threads": 4,
+  "value_words": [
+    "0xbcea175f",
+    "0xbb89f167",
+    "0xbcae325a",
+    "0xbcbc4c12",
+    "0x3bc665f0",
+    "0x3cbc88c9"
+  ],
+  "zero_point": 94
+}
