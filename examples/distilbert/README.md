@@ -136,6 +136,11 @@ in each correctness direction, with unchanged accuracy. Optimized signed
 and recoded logits matched each other on this host. These are measurements
 at fixed settings. They do not identify the first responsible float operation.
 
+[A controlled batch swap](BATCH.md) changes only ID 527's prediction.
+The same sentence also flips when a diagnostic graph saturates one pair
+in ID 522. The study traces shared scales and checks both observed dots
+and recorded decisions.
+
 ## What the kernel checks
 
 1. [LinearRecode.checked](../../docs/Linear.md#audit-an-s8-to-u8-graph-rewrite)

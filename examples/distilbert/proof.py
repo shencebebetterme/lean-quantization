@@ -9,7 +9,7 @@ import numpy as np
 
 from sst2 import HERE, N, ROOT, validate
 
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(1, str(ROOT / "scripts"))
 
 
 def packed(values):
@@ -64,16 +64,13 @@ def source(labels, scores, pairs):
     return "\n".join(lines)
 
 
-def prove(destination, labels, scores, pairs, *, nanoda=False):
+def check_module(destination, module, root, payload, *, nanoda=False):
     from linear_replay import replay_module
 
     destination.mkdir(parents=True, exist_ok=True)
-    module = "DistilCapture"
-    root = "SST2.Capture.checked"
     proof = destination / f"{module}.lean"
-    payload = source(labels, scores, pairs).encode()
     proof.write_bytes(payload)
-    report = dict(root=root, proof_sha256=sha256(payload).hexdigest(), names=sorted(scores))
+    report = dict(root=root, proof_sha256=sha256(payload).hexdigest())
     with tempfile.TemporaryDirectory() as tmp:
         cmd = ["lake", "env", "lean", "-DwarningAsError=true", "-R", destination,
                "-o", Path(tmp) / f"{module}.olean", proof]
@@ -84,3 +81,9 @@ def prove(destination, labels, scores, pairs, *, nanoda=False):
         if nanoda:
             report["independent"] = replay_module(module, root, Path(tmp))
     return report
+
+
+def prove(destination, labels, scores, pairs, *, nanoda=False):
+    payload = source(labels, scores, pairs).encode()
+    checked = check_module(destination, "DistilCapture", "SST2.Capture.checked", payload, nanoda=nanoda)
+    return dict(**checked, names=sorted(scores))

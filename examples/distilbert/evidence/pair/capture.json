@@ -1,0 +1,93 @@
+{
+  "column": 3050,
+  "counts": {
+    "all": 55808,
+    "neighbor": 1,
+    "padding": 33865,
+    "single": 1,
+    "tokens": 21943
+  },
+  "diagnostic_graph_sha256": "043e6049ab663e672258e67bc66795e264f1bb612731b96f27f8a99519421360",
+  "eligible_pairs": 231611,
+  "index": 236,
+  "k": 702,
+  "logits": {
+    "independent": {
+      "declarations": 2619,
+      "root": "SST2.Capture.checked"
+    },
+    "names": [
+      "all",
+      "direct",
+      "identity",
+      "neighbor",
+      "padding",
+      "reference",
+      "single",
+      "tokens"
+    ],
+    "proof_sha256": "27e40f5d5c6d6b48111485ce4be459d2c3503d5ad38a5f0e8b24e45c0432a563",
+    "root": "SST2.Capture.checked"
+  },
+  "models": {
+    "full": "1f91a82daf021020f59fdcf60d9606c555c09289189887eb8219a2f12d6f8d03",
+    "full-raw": "86f1802df937d0d31d992529569af01d2ef0eecba1a0a2f1253aac35511270e3",
+    "recode": "22b28d36489df277cf8cfa21d351141f42eedb3d6ab15bdae6fbdccd57ba6681"
+  },
+  "witnesses": {
+    "neighbor": {
+      "activation_sha256": "3c8468ffc5bd0aa903fae5b3028049d5df2b939288b7375d48f58ed06e4c4c20",
+      "activation_zero": 240,
+      "after": -31093,
+      "before": -4092,
+      "changed_neg": 3202004385,
+      "changed_pos": 1056093962,
+      "clipped": 32767,
+      "column_sha256": "607bb8f29264a4849d58f03820c6dd3b55627ac476529de78d9bd82f8bdcbab6",
+      "direct_column": -36056,
+      "label": 0,
+      "pair_sum": 59768,
+      "proof": {
+        "independent": {
+          "declarations": 2428,
+          "root": "SST2.Single.checked"
+        },
+        "proof_sha256": "43c43188a6e1391591574c18c746055ea1e627cae2f0db9ff4859f607ca33cc6",
+        "root": "SST2.Single.checked"
+      },
+      "ref_neg": 1037360815,
+      "ref_pos": 3170452377,
+      "saturating_pairs": 2,
+      "source": 522,
+      "target": 527,
+      "token": 3
+    },
+    "single": {
+      "activation_sha256": "561da823f77b55ce6c0780b3bcb76492f45459586ad700c51d2f12f47b69ace8",
+      "activation_zero": 240,
+      "after": -24773,
+      "before": 2603,
+      "changed_neg": 1047264049,
+      "changed_pos": 3187749884,
+      "clipped": 32767,
+      "column_sha256": "607bb8f29264a4849d58f03820c6dd3b55627ac476529de78d9bd82f8bdcbab6",
+      "direct_column": -29776,
+      "label": 1,
+      "pair_sum": 60143,
+      "proof": {
+        "independent": {
+          "declarations": 2428,
+          "root": "SST2.Single.checked"
+        },
+        "proof_sha256": "981133f0ed69f752739fe5e7ef79ed4aeb40498d04b4bd2a551593313bad7009",
+        "root": "SST2.Single.checked"
+      },
+      "ref_neg": 3189180931,
+      "ref_pos": 1046418644,
+      "saturating_pairs": 2,
+      "source": 249,
+      "target": 249,
+      "token": 4
+    }
+  }
+}

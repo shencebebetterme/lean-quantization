@@ -7,6 +7,7 @@ from run import build_lean
 from sst2 import N
 from proof import prove
 from results import compare
+from pair import EVENTS, K, witness
 
 import numpy as np
 
@@ -42,6 +43,19 @@ class Packed(unittest.TestCase):
         scores["a"][-1, 1] = np.nan
         with self.assertRaisesRegex(ValueError, "error"):
             prove(self.dest, self.labels, scores, [])
+
+    def test_single_pair_proof_rejects_off_by_one_after(self):
+        a = np.full(768, 255, "i4")
+        w = np.zeros(768, "i4")
+        w[:2] = w[K:K+2] = 127
+        ref = np.array([0, 1], "<f4")
+        before = (255-240) * 127 * 4
+        after = before + 32767 - 2*255*127
+        args = (self.dest, EVENTS["single"], 1, a, w, 240, before)
+        proof = witness(*args, after, ref, ref[::-1], False)
+        self.assertEqual(proof["saturating_pairs"], 2)
+        with self.assertRaisesRegex(ValueError, "error"):
+            witness(*args, after + 1, ref, ref[::-1], False)
 
 
 if __name__ == "__main__":
