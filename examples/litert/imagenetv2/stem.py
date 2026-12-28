@@ -8,6 +8,7 @@ import flatbuffers
 import numpy as np
 from tosa_tools import tosa_serializer as ser
 
+import artifact
 import capture
 from cpu import compare_activations, compile_program, cpu, tapped
 from experiment import equal, observe
@@ -188,6 +189,7 @@ def compile_all(cache, output, examples):
         print(f"Compiling the {name} partition", flush=True)
         graph = Partition(name, rt.q, rt.table).serialize([rt.layer], taps=True)
         oracle[name] = compile_program(output / name, graph, floating=(name == "mixed"))
+        artifact.verify(name, output / name, graph)
         programs[name] = sha256(graph).hexdigest()
     (output / "channels.json").write_text(json.dumps(rt.channels, indent=2) + "\n", encoding="utf-8")
     return programs, {name: rt.run(items[0], oracle) for name, items in examples.items()}

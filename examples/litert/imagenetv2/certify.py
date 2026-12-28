@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+import artifact
 from audit import directory, load, score_rows
 from corpus import CLASSES, SPLITS, TOTAL, check
 from metrics import Measurement, order
@@ -30,7 +31,11 @@ CPU_THEOREMS = (
     "upward_eq", "tie_delta", "clipped_delta", "legal_pair", "mean_eq", "legal_mean",
     "optimized_code", "reference_code", "mean_bound", "changed_iff", "changed_count",
 )
-STEM_PROOFS = ("Threshold", "Tables", "Binary32", "Cases")
+STEM_PROOFS = ("Threshold", "Tables", "Binary32", "Cases", "Lookup")
+LOOKUP_THEOREMS = (
+    "fetch", "decimal_eq", "valid", "checked", "weight_eq", "bounds", "scale_bound",
+    "unit_eq", "unit_valid", "table_size", "refine_rescales", "pointwise",
+)
 CASE_THEOREMS = ("Cases.unique_winner", "Cases.totals_append", "Cases.join",
                  "Cases.Certified.one", "Cases.Certified.binary")
 FLOAT_THEOREMS = (
@@ -326,12 +331,17 @@ def setup(path, cpu=False, stem=False):
     modules = ["Quantization.ArgMax"]
     if cpu or stem:
         modules.append("Quantization.LitePortable")
+    if stem:
+        modules.append("Quantization.LiteGrid")
     subprocess.run(["lake", "--wfail", "build", *modules], cwd=ROOT, check=True)
     if stem:
         parameters()
     for name in (*PROOFS, *(["CPU"] if cpu else []), *(STEM_PROOFS if stem else [])):
         shutil.copyfile(HERE / f"{name}.lean", path / f"{name}.lean")
         replay_module(path, name)
+    if stem:
+        artifact.generate(path / "Compiled.lean")
+        replay_module(path, "Compiled")
 
 
 def certify(path, split, limit, modes, jobs):
@@ -370,7 +380,7 @@ def certify(path, split, limit, modes, jobs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--laws", action="store_true",
-                        help="only replay the rank, pairing, CPU arithmetic and threshold theorems")
+                        help="only replay laws and the proof about the two first-layer MLIR inputs")
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--cpu", action="store_true", help="use the optimized CPU profile")
     profile.add_argument("--stem", action="store_true", help="use the XNNPACK partition profile")
@@ -393,8 +403,10 @@ def main():
         if args.stem or args.laws:
             nanoda(path, "Cases", [*("Threshold." + x for x in STEM_THEOREMS),
                                     *("Binary32." + x for x in FLOAT_THEOREMS), *CASE_THEOREMS])
+            nanoda(path, "Compiled", [*("Lookup." + x for x in LOOKUP_THEOREMS),
+                                       "Compiled.parameters", "Compiled.table", "Compiled.deployed"])
             if args.export:
-                for module in STEM_PROOFS:
+                for module in (*STEM_PROOFS, "Compiled"):
                     shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")
         if args.cpu or args.laws:
             nanoda(path, "CPU", ["CPU." + x for x in CPU_THEOREMS])

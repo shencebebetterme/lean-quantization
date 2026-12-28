@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
+import artifact
 import capture
 from arm64 import CPU, TRIPLE, Guest
 from audit import EVIDENCE, directory, load, write
@@ -74,6 +75,7 @@ def evaluate(name, args, panel, original):
         # One private tool directory per guest so translation logs cannot clash.
         guest = Guest(Path(tmp) / "tools", args.cache / "aarch64", True)
         _, runners = compile_program(root, program, floating=(name == "mixed"))
+        artifact.verify(name, root, program)
         runners.append(compile_guest(root, guest))
         rows = zip(inputs(args.batch, panel), original, expected, cuts, strict=True)
         for raw, baseline, target, cut in rows:

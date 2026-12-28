@@ -163,6 +163,19 @@ python -S certify.py --split matched --jobs 4 --stem
 
 [Cases](Cases.lean) 将每行首层实测差异数与同一行的输出配对。若差异数为一，必须提供经过检查的累加器和两个有符号输出值。证明核会检查单字节样本数、首选类别变化数、得失数，并在两边赢家均唯一的条件下再核验变化和得失。首层差异数本身来自运行时的张量比较。每行 `.lanes.xz` 数据含三个无符号 32 位差异计数和可选的[标量证据](protocol.py)，采用小端字节序。
 
+### 从两份 MLIR 输入到逐点证明
+
+首层[混合精度](evidence/stem/mixed.mlir)与[纯整数](evidence/stem/integer.mlir)编译输入含有相同的 864 个有符号权重和 32 个有符号偏置，按 [Apache 2.0](../LICENSE-CORAL.txt) 从 [Coral 模型](../NOTICE.md)提取并翻译为 TOSA。仓库文件省去 Arm 打印器末尾的额外空行。[artifact.py](artifact.py) 哈希之前先还原这个字节。每次重新运行首层或 AArch64 实验都会逐字节对照两份 MLIR，核验序列化 TOSA 的摘要，并在相应 flatbuffer 中定位权重、偏置、缩放参数、偏移量和阈值的原始字节。
+
+```sh
+python -S artifact.py
+python -S certify.py --laws --export /tmp/iv2-proofs
+# 可选，使用 stem.py 或 aarch64.py 新导出的目录
+python -S artifact.py --run /tmp/iv2-stem-run
+```
+
+生成的 `Compiled.lean` 含有 32 个十进制字面量的精确有理数、整数乘数与移位量、滤波器、偏置、偏移量和 8,224 个查表值。[Lookup](Lookup.lean) 证明十进制数舍入后得到预期的 binary32 编码，两次 GATHER 的平坦地址均在界内且读出指定阈值。`Compiled.deployed` 覆盖任意有符号输入张量和全部 112 × 112 × 32 个输出坐标，包括最后一行与最后一列。证明检查累加与重缩放范围、零点填充、跳过越界乘法、配对分块以及两个模型输出值的相等性。`--laws` 与 `--stem` 都会调用 Lean 和 Nanoda 重放。固定文本和专用提取器把字面量数组接到手写算子模型。MLIR 解析、图结构匹配和编译器正确性仍在证明范围之外。
+
 ## 完整复现
 
 按上面的方式完成安装后，在本目录运行。前两条命令只需标准库。其余命令会调用模型、编译器或 Lean 工具链。首次下载遵守前述数据使用条件。

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import artifact
 import audit
 import corpus
 import report
@@ -27,6 +28,42 @@ def vector(*pairs):
 
 def predictions(base, variant):
     return {mode: variant if mode in ("first", "single") else base for mode in ALL}
+
+
+class CompilerInputs(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.integer = artifact.canonical("integer").decode("ascii")
+        cls.mixed = artifact.canonical("mixed").decode("ascii")
+        cls.channels = artifact.read(artifact.ROOT / "channels.json")
+
+    def test_constants(self):
+        params, rows, payloads = artifact.inputs()
+        self.assertEqual(len(params), 32)
+        self.assertEqual(sum(map(len, rows)), 8224)
+        self.assertEqual(sum(map(len, payloads["common"])), 992)
+        self.assertEqual(rows[4][134], 114082)
+        self.assertEqual(params[4][-1], 1028)
+
+    def test_changed_filter_or_table(self):
+        for original, other in (("0xE0C5", "0xDFC5"), ("0x000000C09D", "0x000000C09E"),
+                                ("0, 257, 514", "0, 258, 514")):
+            with self.subTest(original), self.assertRaises(ValueError):
+                artifact.extract(self.mixed, self.integer.replace(original, other), self.channels)
+
+    def test_wrong_decimal(self):
+        with self.assertRaisesRegex(ValueError, "binary32"):
+            artifact.extract(self.mixed.replace("0.00318777096", "0.00318777"),
+                             self.integer, self.channels)
+
+    def test_changed_graph_edge(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            changed = self.integer.replace("gather %16, %25", "gather %16, %19")
+            self.assertNotEqual(self.integer, changed)
+            (root / "integer.mlir").write_text(changed[:-1], encoding="ascii")
+            with patch.object(artifact, "ROOT", root), self.assertRaisesRegex(ValueError, "input changed"):
+                artifact.canonical("integer")
 
 
 class Corpus(unittest.TestCase):

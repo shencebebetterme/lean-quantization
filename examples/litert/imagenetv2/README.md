@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Single-image interventions and model proof](../README.md)
 
-Reproduce the same labeled examples on the unmodified [Coral integer MobileNetV2](../NOTICE.md) and four alternative lowerings of its 64-operator learned body. Every execution uses the original LiteRT input conversion and the original reshape, softmax and unsigned output conversion. ImageNetV2 photos, trained weights and compiled programs stay out of the repository.
+Reproduce the same labeled examples on the unmodified [Coral integer MobileNetV2](../NOTICE.md) and four alternative lowerings of its 64-operator learned body. Every execution uses the original LiteRT input conversion and the original reshape, softmax and unsigned output conversion. ImageNetV2 photos, the full model and compiled executables stay out of the repository.
 
 ## Identical top-1 accuracy, 293 different winners
 
@@ -162,6 +162,19 @@ Omit `--limit` to verify each full split. A prefix still checks the digest of th
 The kernel checks arithmetic on the supplied literals. Dataset labels, preprocessing, model execution, compiler output, extraction, byte packing and agreement with physical FP32 multiplication remain outside the Lean proof. The ordinary Python audit also reports top-5 set movement, tie sensitivity, class coverage, intermediate tensors and error magnitudes.
 
 [Cases](Cases.lean) pairs each measured first-layer distance with the final predictions at that row. A distance of one requires a checked accumulator and two signed output codes. The kernel checks the number of one-byte cases, winner changes, losses and gains and repeats the latter counts while requiring both winners to be unique. The distance itself comes from runtime tensor comparison. Each published `.lanes.xz` record contains three unsigned 32-bit difference counts and the optional [scalar witness](protocol.py), all little-endian.
+
+### From two MLIR inputs to a pointwise proof
+
+The exact first-layer [mixed](evidence/stem/mixed.mlir) and [integer](evidence/stem/integer.mlir) compiler inputs contain the same 864 signed weights and 32 signed biases, extracted from the [Coral model](../NOTICE.md) and transformed into TOSA under [Apache 2.0](../LICENSE-CORAL.txt). Each checked-in file omits the Arm printer's extra blank line at EOF. [artifact.py](artifact.py) restores that byte before hashing. Every fresh stem or AArch64 capture compares both modules with these files, verifies the serialized TOSA digests and finds the weight, bias, scale, offset and threshold bytes in the respective flatbuffers.
+
+```sh
+python -S artifact.py
+python -S certify.py --laws --export /tmp/iv2-proofs
+# Optional, with a fresh export from stem.py or aarch64.py
+python -S artifact.py --run /tmp/iv2-stem-run
+```
+
+The generated `Compiled.lean` contains exact rational forms of the 32 printed decimals, integer multipliers and shifts, filters, biases, offsets and 8,224 table entries. [Lookup](Lookup.lean) proves every decimal rounds to the expected binary32 encoding. Both flat GATHER addresses are in bounds and retrieve the specified thresholds. `Compiled.deployed` covers every signed input tensor and all 112 × 112 × 32 output coordinates, including the last row and column. It checks accumulator and rescale bounds, zero-point padding, skipped taps, paired tiling and equality of the two modeled output codes. Lean and Nanoda replay this with `--laws` and `--stem`. The pinned text and a specialized reader connect literal arrays to a hand-written operator model. Parsing MLIR, matching graph structure and compiler correctness remain outside the proof.
 
 ## Full reproduction
 
