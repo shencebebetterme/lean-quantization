@@ -19,14 +19,15 @@ lake env lean "$demo/target/Proof.lean"
 
 The output is a new directory with a `manifest.json`, `Proof.lean`, and one `edge_N.tosa` plus validated `edge_N.mlir` per eligible top-level edge. The FlatBuffers are isolated operators with their original positive static tensor shapes. Use the manifest's input and output tensor names to reconnect each subgraph in your compiler. The converter leaves the input model untouched and does not reconstruct unrelated nodes.
 
-For each supported edge the converter picks one of two paths.
+The converter preserves the exact parameter ratio by default. Pass [`--fit`](../../docs/Fit.md) to allow per-channel retuning before using extra operations.
 
 | Lowering | Selection | Non-constant operations |
 |---|---|---:|
 | `direct_rescale` | All 256 signed codes match on every channel | 1 |
-| `input_mask_repair` | At least one channel would change a code | 9 |
+| `retuned_rescale` | With `--fit`, each failing channel admits an equivalent positive multiplier and shift | 1 |
+| `input_mask_repair` | A code differs and retuning is disabled or infeasible | 9 |
 
-The manifest's `status` describes the **uncorrected** substitution. A `mismatch` triggers the repair. The command returns 0 only after replaying the Lean file and checking every graph with `tosa-translate` and `tosa-opt` targeting the TOSA 1.0 PRO-INT profile. It returns 2 on failed validation or unsupported input. See [the extraction rules](../../docs/ONNX.md#coverage-and-rejection-rules) for scope.
+The manifest's `status` describes the **uncorrected** substitution. A `mismatch` triggers retuning or the repair. The command returns 0 only after replaying the Lean file and checking every graph with `tosa-translate` and `tosa-opt` targeting the TOSA 1.0 PRO-INT profile. It returns 2 on failed validation or unsupported input. See [the extraction rules](../../docs/ONNX.md#coverage-and-rejection-rules) for scope.
 
 ## Why the repair is practical
 

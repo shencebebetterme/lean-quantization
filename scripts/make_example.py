@@ -36,13 +36,14 @@ def make_model(input_scale=1.0, output_scale=2.0, iz=0, oz=0, *, axis=-1):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--kind", choices=["half", "identity", "channels", "third"], default="half")
+    parser.add_argument("--kind", choices=["half", "identity", "channels", "third", "retune"], default="half")
     args = parser.parse_args()
     case = {
         "half": (1.0, 2.0),
         "identity": (1.0, 1.0),
         "channels": ([1.0, 2.0, 3.0, 0.5, 1.5, 0.0078125], [2.0] * 6, 13, -4),
         "third": (1.0, 3.0),
+        "retune": (3.0, 256.0),
     }[args.kind]
     model = make_model(*case)
     with args.output.open("xb") as out:

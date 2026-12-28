@@ -1,8 +1,8 @@
 # lean-quantization
 
-[中文说明](README.zh-CN.md) · [Check an ONNX file](docs/ONNX.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
+[中文说明](README.zh-CN.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
 
-**Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A corrected [TOSA graph](examples/tosa/half.mlir) restores all 256 outputs using a two-bit test on the original input. Both claims are checked by the Lean kernel.
+**Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A corrected [TOSA graph](examples/tosa/half.mlir) restores all 256 outputs using a two-bit test on the original input. Lean proves the count and the arithmetic of the repair. The Arm reference model checks the serialized graph.
 
 | Input | ONNX nearest even | TOSA single round | With correction |
 |---:|---:|---:|---:|
@@ -11,6 +11,8 @@
 | 1 | 0 | 1 | 0 |
 | 3 | 2 | 2 | 2 |
 | 5 | 2 | 3 | 2 |
+
+**Can a different multiplier avoid the extra operations?** For 1/2, [three inputs rule out every single-round RESCALE](Quantization/Obstruction.lean), even allowing different zero points. For 3/256, [increasing the multiplier by one](docs/Fit.md) fixes the only differing input while keeping a single operation.
 
 The two standards make different choices at a tie. The 25% figure counts distinct input codes in this example. Quantifying a model's accuracy impact requires that model's activation distribution and evaluation data.
 
@@ -45,10 +47,20 @@ Arguments are `M SHIFT INPUT_ZP OUTPUT_ZP`. Use the exact ratio of the input and
 
 All four return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
 
+### Search for a single operation
+
+```sh
+# Arguments are exact numerator, denominator, input zero point, output zero point.
+.lake/build/bin/qfit ratio 3 256 0 0    # m=1610612737, shift=37
+.lake/build/bin/qfit ratio 1 2 0 0      # exits 1, no solution
+```
+
+[`qfit`](docs/Fit.md) returns all matching positive multiplier intervals across legal shifts. It can also take an observed 256-value table. The criterion is signed-byte equality at the given zero points. The represented ratio may change.
+
 ### From a graph to machine instructions
 
 - **[Check a real ONNX model](docs/ONNX.md).** Extract direct opset 23 DQ→Q edges with exact binary32 intermediates and scalar or last-axis scales. Emit per-channel Lean proofs and replay them locally. In the six-channel example the direct lowering changes 171 of 1,536 values.
-- **[Emit a corrected TOSA graph](examples/tosa/README.md).** The converter selects a direct rescale where safe. Otherwise it emits a nine-operation integer graph with a per-channel input mask, a validated FlatBuffer, MLIR, and a [Lean proof for the arithmetic](examples/tosa/Half.lean).
+- **[Emit a corrected TOSA graph](examples/tosa/README.md).** The converter selects a direct rescale where safe. With `--fit` it can also retune individual channels. Otherwise it emits a nine-operation integer graph with a per-channel input mask, a validated FlatBuffer, MLIR, and a [Lean proof for the arithmetic](examples/tosa/Half.lean).
 - **[Try the RVV probe](examples/rvv/README.md).** Run `.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127`. Every output byte agrees, yet this command returns 1. Only RNU sets the sticky saturation flag at input 127. The optional QEMU test checks 20,736 signed results and 81 sticky flags across three vector lengths.
 
 ## What the proofs buy
@@ -87,6 +99,7 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 | [`evenTie_mask`, `roundoff_eq`](Quantization/Rvv.lean) | Derive the mask and relate RVV guard, sticky and retained bits to RNU and RNE |
 | [`Params.repaired_eq`, `Params.rvv_rne`, `Params.rvv_rnu`](Quantization/Rescale.lean) | Restore the ONNX result or choose the RVV mode for the intended semantics |
 | [`Params.accept_iff`, `Params.first_witness`, `Params.map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
+| [`Fit.solve_iff`, `Fit.candidate_none_iff`](Quantization/Fit.lean) | Find every feasible positive multiplier and shift, or prove that no such pair works |
 | [`MaskPlan.detects_tie`, `MaskPlan.lower_eq`](Quantization/MaskPlan.lean) | Use at most nine input bits to repair a TOSA graph without exposing the 64-bit product |
 | [`RvvPipeline.lane_eq`, `repair_preserves_flag`, `accept_iff`](Quantization/RvvPipeline.lean) | Check staged narrowing, sticky saturation and replacement on any finite active input list |
 

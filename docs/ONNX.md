@@ -40,7 +40,7 @@ The uncorrected replacement changes 171 of 1,536 output values. For channel 2 th
 
 ## Generate isolated target graphs
 
-With the backend dependencies installed, `python scripts/lower_onnx.py "$demo/channels.onnx" "$demo/target"` preserves the original positive static tensor shape. It emits a direct graph when equivalent and a corrected graph otherwise. The [TOSA example](../examples/tosa/README.md) explains the graph, output manifest, validation steps and proof boundary.
+With the backend dependencies installed, `python scripts/lower_onnx.py "$demo/channels.onnx" "$demo/target"` preserves the original positive static tensor shape. It emits a direct graph when equivalent and a corrected graph otherwise. [Use `--fit`](Fit.md) to try alternative parameters before adding operations. The [TOSA example](../examples/tosa/README.md) explains the graph, output manifest, validation steps and proof boundary.
 
 ## Run three independent implementations
 

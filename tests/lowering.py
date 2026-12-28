@@ -27,11 +27,30 @@ class Lowering(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             model, bundle = Path(tmp) / "half.onnx", Path(tmp) / "target"
             model.write_bytes(make_model().SerializeToString())
-            emit(model, bundle)
+            emit(model, bundle, try_fit=True)
             for generated, sample in [("edge_0.mlir", "half.mlir"), ("Proof.lean", "Half.lean")]:
                 actual = (bundle / generated).read_text(encoding="utf-8").strip()
                 expected = (ROOT / "examples/tosa" / sample).read_text(encoding="utf-8").strip()
                 self.assertEqual(actual, expected)
+
+    def test_one_operation_after_retuning(self):
+        model = make_model([3, 256, 1], [256, 256, 256])
+        x = np.repeat(np.arange(-128, 128, dtype=np.int8)[:, None], 3, axis=1)
+        expected = ReferenceEvaluator(model).run(None, {"x": x})[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = Path(tmp) / "retune.onnx", Path(tmp) / "out"
+            source.write_bytes(model.SerializeToString())
+            report = emit(source, output, try_fit=True)
+            edge = report["edges"][0]
+            self.assertEqual(edge["lowering"], "retuned_rescale")
+            self.assertEqual(edge["channels"][0]["retuned"], {"multiplier": 1610612737, "shift": 37})
+            self.assertEqual(edge["channels"][0]["mismatch_inputs"], [-128])
+            self.assertNotIn("retuned", edge["channels"][1])
+            self.assertNotIn("tosa.bitwise_and", (output / "edge_0.mlir").read_text(encoding="utf-8"))
+            self.assertIn("Fit.Solution", (output / "Proof.lean").read_text(encoding="utf-8"))
+            result, status = reference_model.run((output / "edge_0.tosa").read_bytes(), [x])
+            self.assertEqual(status, reference_model.GraphStatus.TOSA_VALID)
+            np.testing.assert_array_equal(result[0], expected, strict=True)
 
     def test_shape_and_fanout(self):
         # Two Q consumers of a shared DQ, one repaired, one exact identity.
