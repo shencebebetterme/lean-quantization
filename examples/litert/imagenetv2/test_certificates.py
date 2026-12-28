@@ -6,8 +6,10 @@ import subprocess
 import tempfile
 import unittest
 
-from certify import ROOT, connect, fields, generate, nanoda, pack_score, replay_module, setup
-from protocol import ALL, CPU, WIDTH
+from certify import (ROOT, annotation, connect, fields, generate, nanoda, pack_score, parameters,
+                     replay_module, setup)
+from protocol import ALL, CPU, STEM, WIDTH, WITNESS
+from witnesses import COUNTS, Cases
 
 
 def sample(modes):
@@ -22,12 +24,21 @@ class Certificates(unittest.TestCase):
         cls.workspace = tempfile.TemporaryDirectory()
         cls.path = Path(cls.workspace.name)
         cls.env = os.environ.get("LEAN_PATH")
-        setup(cls.path)
+        setup(cls.path, stem=True)
         source = cls.path / "Observed.lean"
         generate([sample(ALL)] * 101, source)
         cls.good = source.read_text(encoding="utf-8")
         replay_module(cls.path, "Observed")
         nanoda(cls.path, "Observed", ["Observed.checked", "Observed.each", "Observed.counts"])
+        # One measured scalar discrepancy with a synthetic tied pair of score vectors.
+        raw = COUNTS.pack(1, 2, 3) + WITNESS.pack(5, 114082, 6, 5, 1286660403, 40,
+                                                 983130563, 1124433920)
+        row = sample(STEM)
+        tag = annotation(raw, row, 0, Cases(parameters()))
+        generate([row], source, STEM, tags=[tag])
+        cls.paired = source.read_text(encoding="utf-8")
+        replay_module(cls.path, "Observed")
+        nanoda(cls.path, "Observed", ["Observed.joint", "Observed.transitions"])
 
     @classmethod
     def tearDownClass(cls):
@@ -37,10 +48,11 @@ class Certificates(unittest.TestCase):
             os.environ["LEAN_PATH"] = cls.env
         cls.workspace.cleanup()
 
-    def reject(self, original, mutation, expected="decide"):
-        self.assertIn(original, self.good)
+    def reject(self, original, mutation, expected="decide", *, paired=False):
+        good = self.paired if paired else self.good
+        self.assertIn(original, good)
         source = self.path / "Tampered.lean"
-        source.write_text(self.good.replace(original, mutation, 1), encoding="utf-8")
+        source.write_text(good.replace(original, mutation, 1), encoding="utf-8")
         result = subprocess.run(["lake", "env", "lean", "-j1", "-R", str(self.path), str(source)],
                                 cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
@@ -63,6 +75,15 @@ class Certificates(unittest.TestCase):
 
     def test_forged_total(self):
         self.reject("def totals : Summary := ⟨101,", "def totals : Summary := ⟨102,", "type mismatch")
+
+    def test_wrong_observed_code(self):
+        self.reject("114082, 6, 5⟩", "114082, 7, 5⟩", paired=True)
+
+    def test_missing_lane(self):
+        self.reject("⟨1, some ⟨4, 114082, 6, 5⟩⟩", "⟨1, none⟩", paired=True)
+
+    def test_untied_claim_under_tie(self):
+        self.reject("⟨1, ⟨1, 1, 0⟩, ⟨0, 0, 0⟩⟩", "⟨1, ⟨1, 1, 0⟩, ⟨1, 1, 0⟩⟩", paired=True)
 
     def test_guard_bits_only(self):
         row = bytes(i % 256 for i in range(WIDTH))

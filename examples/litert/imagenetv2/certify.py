@@ -12,8 +12,8 @@ import sys
 import tempfile
 
 from audit import directory, load, score_rows
-from corpus import SPLITS, TOTAL, check
-from metrics import Measurement
+from corpus import CLASSES, SPLITS, TOTAL, check
+from metrics import Measurement, order
 from protocol import ALL, CPU, STEM, HERE, WIDTH, WITNESS
 from witnesses import COUNTS, Cases, lane_rows
 
@@ -30,7 +30,8 @@ CPU_THEOREMS = (
     "upward_eq", "tie_delta", "clipped_delta", "legal_pair", "mean_eq", "legal_mean",
     "optimized_code", "reference_code", "mean_bound", "changed_iff", "changed_count",
 )
-STEM_PROOFS = ("Threshold", "Tables")
+STEM_PROOFS = ("Threshold", "Tables", "Cases")
+CASE_THEOREMS = ("Cases.unique_winner", "Cases.totals_append", "Cases.join", "Cases.Certified.one")
 STEM_THEOREMS = (
     "one_step", "repair_eq", "gather_indices", "earlier_le", "search_prefix", "search_level",
     "ceil_iff", "fixed_iff", "candidate_level", "target_iff", "calibration", "legal",
@@ -102,8 +103,24 @@ def literal(values):
     def variant(i):
         return group(group(*values[i:i+3]), group(*values[i+3:i+6]), *values[i+6:i+8])
 
-    check(len(values) == 19, "expected 19 totals")
+    check(len(values) in (19, 26), "expected 19 or 26 totals")
     return group(*values[:3], variant(3), variant(11))
+
+
+def tagged(counts, tags):
+    if not tags:
+        return counts
+    return counts + [sum(fields) for fields in zip(*(v for _, v in tags), strict=True)]
+
+
+def case_literal(counts):
+    n, moved, lost, gained, unique, lost_u, gained_u = counts[19:]
+    return f"⟨{n}, ⟨{moved}, {lost}, {gained}⟩, ⟨{unique}, {lost_u}, {gained_u}⟩⟩"
+
+
+def certify_tags(line, name, counts, proof):
+    line(f"private theorem cut{name} : Cases.Certified block{name} tags{name} "
+         f"{case_literal(counts)} := {proof}")
 
 
 def merge(line, blocks):
@@ -121,18 +138,23 @@ def merge(line, blocks):
             line(f"def block{tag} := block{a} ++ block{b}")
             line(f"private theorem check{tag} : Checked {start} block{tag} {literal(counts)} := "
                  f"join check{a} check{b}")
+            if len(counts) > 19:
+                line(f"def tags{tag} := tags{a} ++ tags{b}")
+                certify_tags(line, tag, counts, f"Cases.join cut{a} cut{b}")
             pairs.append((tag, start, counts))
         blocks = pairs
     return blocks[0][0]
 
 
-def generate(records, target, modes=ALL, start=0):
+def generate(records, target, modes=ALL, start=0, tags=()):
     """Check per-block claims in the kernel. The join theorem preserves labels and counts."""
     with target.open("w", encoding="utf-8") as out:
         def line(s):
             print(s, file=out)
 
-        line(f"""import Paired
+        check(len(tags) == (len(records) if modes == STEM else 0), "wrong tag count")
+        dependency = "Cases" if tags else "Paired"
+        line(f"""import {dependency}
 
 namespace {NAMESPACE}.{target.stem}
 
@@ -151,14 +173,20 @@ set_option maxHeartbeats 8000000
                 orders = overall.observe(sample)
                 chunk.observe(sample)
                 entries.append(render_row(sample, orders, modes, index))
-            counts = fields(chunk.report())
+            marks = tags[offset:offset + CHUNK]
+            counts = tagged(fields(chunk.report()), marks)
             blocks.append((str(i), i, counts))
             line(f"def {name} : List Row := [")
             line(",\n".join(entries))
             line("]")
             line(f"private theorem check{i} : Checked {i} {name} {literal(counts)} := by decide +kernel\n")
+            if marks:
+                line(f"def tags{i} : List Cases.Tag := [")
+                line(",\n".join(f"  {expr}" for expr, _ in marks))
+                line("]")
+                certify_tags(line, i, counts, "by decide +kernel")
         check(blocks, "empty certificate")
-        finish(line, target.stem, blocks, fields(overall.report()))
+        finish(line, target.stem, blocks, tagged(fields(overall.report()), tags))
         return overall.report()
 
 
@@ -168,8 +196,18 @@ def finish(line, scope, blocks, totals):
     line(f"def rows := block{last}")
     line(f"def totals : Summary := {literal(totals)}")
     line(f"theorem checked : Checked {first} rows totals := check{last}\n")
+    if len(totals) > 19:
+        line(f"def tags := tags{last}")
+        line(f"def outcomes : Cases.Totals := {case_literal(totals)}")
+        line(f"theorem paired : Cases.Certified rows tags outcomes := cut{last}")
     if scope == "Observed":
         check(first == 0, "incomplete start of split")
+        if len(totals) > 19:
+            line("""theorem transitions : Cases.totals rows tags = outcomes := paired.2.2
+
+theorem joint : Checked 0 rows totals ∧ Cases.Certified rows tags outcomes :=
+  ⟨checked, paired⟩
+""")
         line("""theorem each (j : Nat) (hj : j < rows.length) : rows[j].Correct j := by
   simpa using checked.row j hj
 
@@ -178,7 +216,7 @@ theorem counts : summary rows = totals := checked.2
     line(f"end {NAMESPACE}.{scope}")
 
 
-def connect(parts, records, modes, path):
+def connect(parts, records, modes, path, tags=()):
     """Join independently elaborated parts into one theorem about the entire split."""
     overall = Measurement(modes=modes)
     for row in records:
@@ -195,8 +233,11 @@ def connect(parts, records, modes, path):
             line(f"def block{i} := {name}.rows")
             line(f"private theorem check{i} : Checked {i} block{i} {literal(counts)} := "
                  f"{name}.checked")
+            if tags:
+                line(f"def tags{i} := {name}.tags")
+                certify_tags(line, i, counts, f"{name}.paired")
             blocks.append((str(i), i, counts))
-        finish(line, "Observed", blocks, fields(overall.report()))
+        finish(line, "Observed", blocks, tagged(fields(overall.report()), tags))
     return overall.report()
 
 
@@ -234,40 +275,32 @@ def parameters():
     return channels
 
 
-def lanes(path, split, report, limit):
-    """Replay every observed one-byte arithmetic change, in image row order."""
+def annotation(raw, rows, index, cases):
+    """Produce a tag and provisional counts. Lean recalculates from this row's predictions."""
+    n, _, _ = COUNTS.unpack_from(raw)
+    label = index % CLASSES + 1
+    orders = {name: order(rows[name], label) for name in ("default", "single")}
+    cases.observe(index, raw, rows, orders)
+    if n != 1:
+        return f"⟨{n}, none⟩", [0] * 7
+    lane, x, old, new, *_ = WITNESS.unpack_from(raw, COUNTS.size)
+    expr = f"⟨1, some ⟨{(lane - 1) % 32}, {x}, {old}, {new}⟩⟩"
+    before, after = orders["default"], orders["single"]
+    a, b = before.leaders[0], after.leaders[0]
+    moved, lost, gained = a != b, a == label != b, a != label == b
+    strict = not before.ties[0] and not after.ties[0]
+    return expr, [1, moved, lost, gained, strict and moved, strict and lost, strict and gained]
+
+
+def annotations(split, report, rows):
     cases = Cases(parameters())
-    samples = []
-    for i, raw in enumerate(lane_rows(directory(STEM) / f"{split}.lanes.xz",
-                                      report["cases"]["lane_sha256"])):
-        n, _, _ = COUNTS.unpack_from(raw)
-        if n != 1 or i >= limit:
-            continue
-        data = raw[COUNTS.size:]
-        cases.verify(data)
-        lane, x, old, new, *_ = WITNESS.unpack(data)
-        samples.append(f"  ⟨{(lane - 1) % 32}, {x}, {old}, {new}⟩")
-    if limit == TOTAL:
-        check(len(samples) == report["cases"]["rows_by_changed_stem_bytes"]["1"],
-              "inconsistent single-lane count")
-    with (path / "Lanes.lean").open("w", encoding="utf-8") as out:
-        print("""import Tables
-
-namespace MobileNet.ImageNetV2.Threshold
-
-set_option maxRecDepth 8192
-set_option maxHeartbeats 8000000
-
-def measured : List Observation := [""", file=out)
-        print(",\n".join(samples), file=out)
-        print("  ]", file=out)
-        print(f"theorem measured_size : measured.length = {len(samples)} := by decide +kernel",
-              file=out)
-        print("""theorem verified : measured.all agrees = true := by decide +kernel
-
-end MobileNet.ImageNetV2.Threshold""", file=out)
-    replay_module(path, "Lanes")
-    nanoda(path, "Lanes", ["Threshold." + x for x in ("measured_size", "verified", "observed_all")])
+    stream = lane_rows(directory(STEM) / f"{split}.lanes.xz", report["cases"]["lane_sha256"])
+    tags = [annotation(raw, rows[i], i, cases) for i, raw in enumerate(stream) if i < len(rows)]
+    if len(rows) == TOTAL:
+        summary = cases.report(report["body"]["modes"]["single"],
+                               report["logits"]["modes"]["single"]["errors"])
+        check(summary == report["cases"], "inconsistent single-lane outcomes")
+    return tags
 
 
 def setup(path, cpu=False, stem=False):
@@ -288,18 +321,18 @@ def certify(path, split, limit, modes, jobs):
     rows = score_rows(directory(modes) / f"{split}.scores.xz", report["scores_sha256"], modes)
     # Exhaust the iterator even for a prefix so length and digest are verified.
     records = [row for i, row in enumerate(rows) if i < limit]
-    if modes == STEM:
-        lanes(path, split, report, limit)
+    tags = annotations(split, report, records) if modes == STEM else []
     print(f"{split}/{modes[0]}: encoding {len(records)} labeled rows", flush=True)
     parts = []
     if len(records) <= PART:
-        stats = generate(records, path / "Observed.lean", modes)
+        stats = generate(records, path / "Observed.lean", modes, tags=tags)
     else:
         for start in range(0, len(records), PART):
             name = f"Part{start}"
-            stats = generate(records[start:start + PART], path / f"{name}.lean", modes, start)
-            parts.append((name, start, fields(stats)))
-        stats = connect(parts, records, modes, path)
+            marks = tags[start:start + PART]
+            stats = generate(records[start:start + PART], path / f"{name}.lean", modes, start, marks)
+            parts.append((name, start, tagged(fields(stats), marks)))
+        stats = connect(parts, records, modes, path, tags)
     if limit == TOTAL:
         check(stats == report["scores"], "mismatch with published score counts")
     print(f"{split}/{modes[0]}: Lean kernel checking {limit * len(ALL) * WIDTH:,} scores", flush=True)
@@ -309,7 +342,10 @@ def certify(path, split, limit, modes, jobs):
             task.result()
             print(f"{split}/{modes[0]}: checked part {i + 1} of {len(parts)}", flush=True)
     replay_module(path, "Observed")
-    nanoda(path, "Observed", [*THEOREMS, "Observed.checked", "Observed.each", "Observed.counts"])
+    roots = [*THEOREMS, "Observed.checked", "Observed.each", "Observed.counts"]
+    if tags:
+        roots.extend([*CASE_THEOREMS, "Observed.paired", "Observed.transitions", "Observed.joint"])
+    nanoda(path, "Observed", roots)
 
 
 def main():
@@ -336,7 +372,7 @@ def main():
         path = Path(tmp)
         setup(path, args.cpu or args.laws, args.stem or args.laws)
         if args.stem or args.laws:
-            nanoda(path, "Tables", ["Threshold." + x for x in STEM_THEOREMS])
+            nanoda(path, "Cases", [*("Threshold." + x for x in STEM_THEOREMS), *CASE_THEOREMS])
             if args.export:
                 for module in STEM_PROOFS:
                     shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")
@@ -356,7 +392,7 @@ def main():
                 dest = args.export / name
                 dest.mkdir()
                 if args.stem:
-                    for module in (*STEM_PROOFS, "Lanes"):
+                    for module in STEM_PROOFS:
                         shutil.copyfile(path / f"{module}.lean", dest / f"{module}.lean")
                 for part in path.glob("Part*.lean"):
                     shutil.copyfile(part, dest / part.name)
