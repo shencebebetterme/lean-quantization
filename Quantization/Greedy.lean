@@ -365,4 +365,120 @@ theorem check_iff : check a pred (n+1) rows = true ↔
   rw [row_argmax _ _ _ _ bound h.2.2.2.2.2]
   simp only [Nat.add_mul, Nat.mul_comm 4]
 
+/-- One block supplied by the external file reader. -/
+structure Block where
+  logits : ByteArray
+  ids : ByteArray
+  rows : Nat
+
+def join (x y : Block) : Block := ⟨x.logits ++ y.logits, x.ids ++ y.ids, x.rows+y.rows⟩
+
+/-- Used only in the specification. The executable never concatenates the files. -/
+def flatten : List Block → Block
+  | [] => ⟨ByteArray.empty, ByteArray.empty, 0⟩
+  | x :: xs => join x (flatten xs)
+
+def cells (x : Block) (n i : Nat) (j : Fin (n+1)) : Nat :=
+  Head.le32 x.logits ((i*(n+1)+j.val)*4)
+
+def Decision {n : Nat} (f : Fin (n+1) → Nat) (id : Nat) : Prop :=
+  (∀ j, Head.finite32 (f j)) ∧ (ArgMax.first fun j => Head.decode32 (f j)).val = id
+
+/-- No machine-word bound is imposed on the logical concatenation. -/
+structure Correct (n : Nat) (x : Block) : Prop where
+  logits : x.logits.size = x.rows*(n+1)*4
+  ids : x.ids.size = x.rows*4
+  decisions : ∀ i < x.rows, Decision (cells x n i) (Head.le32 x.ids (i*4))
+
+private theorem left {a b : ByteArray} {i : Nat} (h : i+3 < a.size) :
+    Head.le32 (a ++ b) i = Head.le32 a i := by
+  have byte (k : Nat) (hk : k < a.size) : Head.byte (a ++ b) k = Head.byte a k := by
+    have hl : k < (a ++ b).size := by rw [ByteArray.size_append]; omega
+    simp only [Head.byte, getElem?_pos (a ++ b) k hl, getElem?_pos a k hk, ByteArray.getElem_append_left hk]
+  rw [Head.le32, Head.le32, byte i (by omega), byte (i+1) (by omega),
+    byte (i+2) (by omega), byte (i+3) h]
+
+private theorem right {a b : ByteArray} {i : Nat} (h : i+3 < b.size) :
+    Head.le32 (a ++ b) (a.size+i) = Head.le32 b i := by
+  have byte (k : Nat) (hk : k < b.size) : Head.byte (a ++ b) (a.size+k) = Head.byte b k := by
+    have hr : a.size + k < (a ++ b).size := by rw [ByteArray.size_append]; omega
+    simp only [Head.byte, getElem?_pos (a ++ b) (a.size+k) hr, getElem?_pos b k hk,
+      ByteArray.getElem_append_right (Nat.le_add_right a.size k)]
+    simp
+  simp only [Head.le32, Nat.add_assoc, byte i (by omega), byte (i+1) (by omega),
+    byte (i+2) (by omega), byte (i+3) h]
+
+private theorem Correct.bounds {x : Block} {n i : Nat} (h : Correct n x) (hi : i < x.rows) :
+    i*4+3 < x.ids.size ∧ ∀ j < n+1, (i*(n+1)+j)*4+3 < x.logits.size := by
+  rw [h.ids, h.logits]
+  refine ⟨by omega, fun j hj => ?_⟩
+  have := Head.matrix_lt hi hj
+  omega
+
+theorem Correct.join {x y : Block} {n : Nat} (hx : Correct n x) (hy : Correct n y) :
+    Correct n (Rows.join x y) := by
+  constructor
+  · simp only [Rows.join, ByteArray.size_append, hx.logits, hy.logits, Nat.add_mul]
+  · simp only [Rows.join, ByteArray.size_append, hx.ids, hy.ids, Nat.add_mul]
+  intro i hi
+  change i < x.rows + y.rows at hi
+  by_cases small : i < x.rows
+  · obtain ⟨hp, ha⟩ := hx.bounds small
+    have eq : cells (Rows.join x y) n i = cells x n i := by
+      funext j
+      exact left (ha _ j.isLt)
+    rw [eq]
+    change Decision _ (Head.le32 (x.ids ++ y.ids) _)
+    rw [left hp]
+    exact hx.decisions i small
+  · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_lt small)
+    have hr : r < y.rows := by omega
+    obtain ⟨hp, ha⟩ := hy.bounds hr
+    have eq : cells (Rows.join x y) n (x.rows+r) = cells y n r := by
+      funext j
+      simp only [cells, Rows.join, Nat.add_mul, Nat.add_assoc]
+      rw [← hx.logits]
+      simpa only [Nat.add_mul] using right (a := x.logits) (ha _ j.isLt)
+    rw [eq]
+    change Decision _ (Head.le32 (x.ids ++ y.ids) _)
+    rw [Nat.add_mul, ← hx.ids, right hp]
+    exact hy.decisions r hr
+
+/-- Checking successive blocks establishes exact first-index decisions over
+    the two ordered concatenations, including rows at each block boundary. -/
+theorem stream {n : Nat} {xs : List Block}
+    (h : ∀ x ∈ xs, check x.logits x.ids (n+1) x.rows = true) :
+    Correct n (flatten xs) := by
+  induction xs with
+  | nil =>
+    exact ⟨by simp [flatten], by simp [flatten], fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
+  | cons x xs ih =>
+    obtain ⟨fit, valid⟩ := check_iff.mp (h x (List.mem_cons_self ..))
+    apply Correct.join _ (ih fun y hy => h y (List.mem_cons_of_mem _ hy))
+    exact ⟨fit.2.2.2.1, fit.2.2.2.2.1, fun i hi =>
+      ⟨fun j => (valid i hi).1 j.val j.isLt, (valid i hi).2⟩⟩
+
+/-- Changing block boundaries cannot change the number of predictions
+    or any accepted token when the full sequence of logit bytes is fixed. -/
+theorem stream_unique {n : Nat} {xs ys : List Block}
+    (hx : ∀ x ∈ xs, check x.logits x.ids (n+1) x.rows = true)
+    (hy : ∀ y ∈ ys, check y.logits y.ids (n+1) y.rows = true)
+    (he : (flatten xs).logits = (flatten ys).logits) :
+    (flatten xs).rows = (flatten ys).rows ∧ ∀ i < (flatten xs).rows,
+      Head.le32 (flatten xs).ids (i*4) = Head.le32 (flatten ys).ids (i*4) := by
+  have p := stream hx
+  have q := stream hy
+  have eq : (flatten xs).rows = (flatten ys).rows := by
+    apply Nat.eq_of_mul_eq_mul_right (Nat.succ_pos n)
+    apply Nat.eq_of_mul_eq_mul_right (by decide : 0 < 4)
+    rw [← p.logits, ← q.logits, he]
+  refine ⟨eq, fun i hi => ?_⟩
+  have w := (p.decisions i hi).2
+  have v := (q.decisions i (eq ▸ hi)).2
+  have rows : cells (flatten xs) n i = cells (flatten ys) n i := by
+    funext j
+    simp only [cells, he]
+  rw [rows] at w
+  exact w.symm.trans v
+
 end Quantization.Greedy.Rows

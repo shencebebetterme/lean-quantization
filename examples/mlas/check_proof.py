@@ -21,7 +21,8 @@ def main():
             ("Adjacent", "Mlas.Adjacent", ("difference", "at_zero")),
             ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes")),
             ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),
-            ("Quantization.Greedy", "Greedy.Rows", ("rank_le", "read_eq", "offset_lt", "check_iff")),
+            ("Quantization.Greedy", "Greedy.Rows", ("rank_le", "read_eq", "offset_lt", "check_iff",
+                                                       "stream", "stream_unique")),
         ):
             for name in names:
                 print(replay_module(module, f"Quantization.{namespace}.{name}", path), flush=True)
