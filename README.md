@@ -1,6 +1,6 @@
 # lean-quantization
 
-[中文说明](README.zh-CN.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
+[中文说明](README.zh-CN.md) · [Check an ONNX file](docs/ONNX.md) · [RVV probe](examples/rvv/README.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
 
 **Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A correction on the wide product restores all 256 outputs. Both claims are checked by the Lean kernel.
 
@@ -40,9 +40,15 @@ Arguments are `M SHIFT INPUT_ZP OUTPUT_ZP`. Use the exact ratio of the input and
 |---|---|---|
 | `scan` | JSON report | 0 on a legal profile |
 | `check` | Same JSON | 0 on equivalence, 1 on a value mismatch |
+| `check-rvv` | JSON with signed-byte and saturation-event witnesses | 0 on equivalence, 1 on a byte or flag mismatch |
 | `rows` | CSV with 256 signed-byte rows | 0 on a legal profile |
 
-All three return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
+All four return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
+
+### Two ways to reproduce a decision
+
+- **[Check a real ONNX model](docs/ONNX.md).** Extract direct opset 23 DQ→Q edges with exact binary32 intermediates and scalar or last-axis scales. Emit per-channel Lean proofs and replay them locally. In the six-channel example the direct lowering changes 171 of 1,536 values.
+- **[Try the RVV probe](examples/rvv/README.md).** Run `.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127`. Every output byte agrees, yet this command returns 1. Only RNU sets the sticky saturation flag at input 127. The optional QEMU test checks 20,736 signed results and 81 sticky flags across three vector lengths.
 
 ## What the proofs buy
 
@@ -79,7 +85,8 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 | [`wordScale32_exact`, `result_bounds`](Quantization/Tosa.lean) | Justify the fixed-width signed multiply, bias and arithmetic shift, and bound the rounded result |
 | [`evenTie_mask`, `roundoff_eq`](Quantization/Rvv.lean) | Derive the mask and relate RVV guard, sticky and retained bits to RNU and RNE |
 | [`Params.repaired_eq`, `Params.rvv_rne`, `Params.rvv_rnu`](Quantization/Rescale.lean) | Restore the ONNX result or choose the RVV mode for the intended semantics |
-| [`Params.accept_iff`, `first_witness`, `map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
+| [`Params.accept_iff`, `Params.first_witness`, `Params.map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
+| [`RvvPipeline.lane_eq`, `repair_preserves_flag`, `accept_iff`](Quantization/RvvPipeline.lean) | Check staged narrowing, sticky saturation and replacement on any finite active input list |
 
 ## Check the evidence
 
@@ -88,6 +95,8 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 ```
 
 The script builds with warnings treated as failures, checks regression examples and audits imported project declarations for axioms outside `propext`, `Classical.choice` and `Quot.sound`. Python 3.10+ independently compares the executable with `Fraction` and signed shift arithmetic for 66 profiles × 256 inputs, including both zero-point extremes and the maximum shift. Tests exercise the compiled program. The theorems cover definitions and proof terms, including the actual `Params.accept` gate.
+
+The [optional backend suite](docs/ONNX.md#run-three-independent-implementations) builds 13 pairs of real graphs. ONNX ReferenceEvaluator, ONNX Runtime CPU with optimizations on and off, and Arm’s TOSA reference model agreed with their respective Lean outputs across 5,376 signed inputs. There were 572 cross-standard differences in these deliberately selected cases. All disappeared in the corrected Lean output.
 
 ## Standards and scope
 

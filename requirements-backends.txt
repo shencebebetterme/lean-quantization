@@ -1,0 +1,3 @@
+-r requirements-model.txt
+onnxruntime==1.24.4
+tosa-tools==2026.11.1

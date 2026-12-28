@@ -28,6 +28,14 @@ lake build
 
 [低位判据](Quantization/Rvv.lean)只需检查乘积的最低 `s+1` 位是否等于 `2^(s-1)`。成立时先在宽寄存器内减 1，再加输出零点，最后饱和到 int8。先饱和再减 1 会在边界产生新错误。也可以直接选择 RVV 的 RNE 实现最近偶数舍入，RNU 则匹配此处的 TOSA 语义。
 
+### 用真实图和指令复核
+
+[ONNX 图检查教程](docs/ONNX.md)给出直接检查 .onnx、逐通道生成 Lean 证明并复核的命令。只接受能用整数乘法和右移精确表示的尺度比，所有输入的 binary32 中间结果也必须精确。检查失败或超出支持范围时返回 2。六通道示例的 1,536 个值里有 171 个不同，能直接定位到通道和输入编码。
+
+可选的 `./scripts/check-backends.sh` 会生成 13 对实际图，逐项与 ONNX ReferenceEvaluator、ONNX Runtime CPU（优化开关各一次）及 TOSA 参考模型核对。5,376 个值均与对应 Lean 模型一致。刻意选择的用例中两个标准之间有 572 个差异，Lean 修正后为零。
+
+[RVV 探针](examples/rvv/README.md)展示仅对比字节会漏掉的情况。`.lake/build/bin/qaudit check-rvv 1073741824 38 -1 127` 返回 1，虽然 256 个输出字节全部相同，但输入 127 时只有 RNU 会置位 `vxsat`。QEMU 实测覆盖三种向量长度、20,736 个有符号结果和 81 个饱和标志。
+
 ### 证据边界
 
 [ONNX 算子版本 23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23)采用精确中间值假设。[TOSA 1.0.2](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)只处理 `scale32=true`、`SINGLE_ROUND`、有符号字节输入输出。Lean 证明了 64 位乘加移位、饱和判据、修正和判定器的正确性。脚本还用 Python 3.10+ 的有理数和算术右移独立核对 66 组参数的每个输入。浮点误差、图解析、编译器整体正确性和真实硬件仍须单独验证。
