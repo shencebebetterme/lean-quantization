@@ -48,7 +48,7 @@ def integer(i, n):
     return i
 
 
-def collect(sites, entry, base, routes=False):
+def collect(sites, entry, base, routes=False, plan=None):
     k = entry["k"]
     m = k // 2
     star = entry["star"]
@@ -77,8 +77,17 @@ def collect(sites, entry, base, routes=False):
             raise ValueError("site indices or source bytes differ from the archive")
         size += w.nbytes
         order = orders_by_table[integer(owner, len(orders_by_table))]
-        if orders.costs(w[order]) != (0, 0):
+        rewritten = w[order]
+        if orders.costs(rewritten) != (0, 0):
             raise ValueError("candidate includes a forbidden edge")
+        if plan is not None:
+            initial, bad = orders.costs(w)
+            actual = dict(**expected, k=k, n=w.shape[1], table=owner, order=order,
+                          rewritten_sha256=orders.digest(rewritten), initial=initial, bad_pairs=bad)
+            # Canonical JSON distinguishes integers from booleans and floats.
+            if json.dumps(actual, sort_keys=True) != json.dumps(plan[i], sort_keys=True):
+                raise ValueError(f"plan differs at {expected['indices']}")
+        del rewritten
         needs[i] = witnesses(i, w[::2], w[1::2])
         for r in centers:
             exclusions[r][i] = witnesses(i, w[r], w)
@@ -407,8 +416,8 @@ def check_bindings(sites, entry, base, info, demands, extra):
     return result
 
 
-def prove(directory, sites, entry, base, routes=False):
-    info, demands, extra = collect(sites, entry, base, routes)
+def prove(directory, sites, entry, base, routes=False, plan=None):
+    info, demands, extra = collect(sites, entry, base, routes, plan)
     src = directory / f"{MODULE}.lean"
     src.write_text(source(info, demands, extra), encoding="utf-8")
     run(directory, "lean", "-s65536", "-DwarningAsError=true", f"--root={directory}",
@@ -488,7 +497,23 @@ def check_layouts(sites, entry, base, target, directory=None, jobs=1):
     return records
 
 
-def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=False, jobs=1):
+def plan_groups(path, archive):
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    if any(plan[key] != archive[key] for key in ("schema", "model_sha256", "unit")):
+        raise ValueError("plan and cover archive headers differ")
+    groups = {entry["k"]: [] for entry in archive["groups"]}
+    for group in plan["groups"]:
+        k = integer(group["k"], 16385)
+        if k not in groups:
+            raise ValueError("unknown width in plan")
+        groups[k].append(group)
+    for entry in archive["groups"]:
+        if len(groups[entry["k"]]) != len(entry["sites"]):
+            raise ValueError("plan has missing or extra sites")
+    return groups
+
+
+def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=False, jobs=1, plan=None):
     if archive["schema"] != ordercover.SCHEMA or archive["model_sha256"] != orders.file_hash(model_path):
         raise ValueError("unsupported or mismatched cover archive")
     unit = archive["unit"]
@@ -503,6 +528,9 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=Fal
         raise ValueError("wrong cover widths")
     if widths and (len(set(widths)) != len(widths) or not set(widths) <= groups.keys()):
         raise ValueError("missing or duplicate K")
+    if plan:
+        plan_hash = orders.file_hash(plan)
+        plans = plan_groups(plan, archive)
     results = []
     for entry in archive["groups"]:
         k = integer(entry["k"], 16385)
@@ -511,13 +539,14 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=Fal
         print(f"Checking K={k} for {len(groups[k])} sites", file=sys.stderr, flush=True)
         if elide:
             entry = ordercover.elide(groups[k], entry, model_path.parent)
+        selected = plans[k] if plan else None
         if keep:
             folder = keep / str(k)
             folder.mkdir(parents=True, exist_ok=False)
-            result = prove(folder, groups[k], entry, model_path.parent, elide)
+            result = prove(folder, groups[k], entry, model_path.parent, elide, selected)
         else:
             with tempfile.TemporaryDirectory() as tmp:
-                result = prove(Path(tmp), groups[k], entry, model_path.parent, elide)
+                result = prove(Path(tmp), groups[k], entry, model_path.parent, elide, selected)
         if layouts:
             result["layouts"] = check_layouts(groups[k], entry, model_path.parent,
                                                result["moved"], folder if keep else None, jobs)
@@ -526,6 +555,10 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=Fal
     totals = {}
     if elide:
         totals["minimum_changed_sites"] = sum(result["minimum_changed_sites"] for result in results)
+    if plan:
+        if orders.file_hash(plan) != plan_hash:
+            raise ValueError("plan changed during replay")
+        totals["plan_sha256"] = plan_hash
     return dict(model_sha256=archive["model_sha256"], unit=unit, groups=results, **totals,
                 lower_bound=sum(result["moved"] for result in results),
                 minimum_nonidentity=sum(counts) if None not in counts else None)
@@ -541,6 +574,7 @@ def main():
                         help="also replay the full weight bytes for all assigned orders")
     parser.add_argument("--elide", action="store_true",
                         help="prove pointwise optimal use of identity on clean sites")
+    parser.add_argument("--plan", type=Path, help="also match each selected site in an ordercover.py plan")
     parser.add_argument("--jobs", type=int, default=1,
                         help="independent site workers for --layouts (default 1)")
     args = parser.parse_args()
@@ -553,7 +587,7 @@ def main():
     subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessRoutes"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
     print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts, args.elide,
-                            args.jobs), indent=2))
+                            args.jobs, args.plan), indent=2))
 
 
 if __name__ == "__main__":

@@ -172,8 +172,18 @@ class Tests(unittest.TestCase):
         self.assertEqual(chosen["owners"], [0, 1])
         self.assertEqual(chosen["tables"][1], [])
         self.assertEqual(witness.ordercover.elide(sites, chosen, self.folder), chosen)
+        plan = self.folder / "plan.json"
+        rows = []
+        for site, expected, owner in zip(sites, chosen["sites"], chosen["owners"], strict=True):
+            w = orders.concatenate(site)
+            order = orders.expand(len(w), chosen["tables"][owner])
+            initial, bad = orders.costs(w)
+            rows.append(dict(**expected, k=len(w), n=w.shape[1], table=owner, order=order,
+                             rewritten_sha256=orders.digest(w[order]), initial=initial, bad_pairs=bad))
+        orders.save(plan, dict(archive, groups=rows))
         keep = self.folder / "proofs"
-        result = witness.replay(path, archive, keep=keep, elide=True)
+        result = witness.replay(path, archive, keep=keep, elide=True, plan=plan)
+        self.assertEqual(result["plan_sha256"], orders.file_hash(plan))
         self.assertEqual((result["lower_bound"], result["minimum_nonidentity"],
                           result["minimum_changed_sites"]), (2, 1, 1))
         info, demands, extra = witness.collect(sites, chosen, self.folder, routes=True)
@@ -183,6 +193,14 @@ class Tests(unittest.TestCase):
             export.recover(dict(info, owners=[1, 0]), extra)
         with self.assertRaisesRegex(ValueError, "changed-site"):
             export.recover(dict(info, minimum_changed_sites=2), extra)
+        for key, bad in (("table", False), ("order", list(range(4))), ("rewritten_sha256", "bad")):
+            altered = deepcopy(rows)
+            altered[0][key] = bad
+            with self.assertRaisesRegex(ValueError, "plan differs"):
+                witness.collect(sites, chosen, self.folder, routes=True, plan=altered)
+        orders.save(plan, dict(archive, groups=rows[:1]))
+        with self.assertRaisesRegex(ValueError, "missing or extra"):
+            witness.plan_groups(plan, archive)
         self.reject(dict(info, owners=[0, 0]), demands, extra)
         self.reject(dict(info, trace=info["trace"][::-1]), demands, extra)
 

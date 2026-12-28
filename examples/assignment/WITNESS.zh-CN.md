@@ -84,7 +84,19 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
 python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
 python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
-python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" --elide
+```
+
+添加 `--plan 文件` 可绑定实际部署计划。读取器会检查每个选中站点的节点编号、表编号、
+完整顺序、原始和改写后的矩阵摘要、尺寸和初始风险计数，并返回计划文件摘要。
+两个命令应使用相同的 `--elide` 设置。
+
+```sh
+lake --wfail build qorderdual
+mkdir -p .work
+python3 "$A/ordercover.py" "$Q3" .work/q3.json --elide \
+  --certificates "$A/orders/cover-qwen3-activation.json"
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" \
+  --elide --plan .work/q3.json
 ```
 
 对 Qwen3 添加 `--widths 1024` 可只重放最难的 K。添加 `--layouts` 会使用所分配的共享表，

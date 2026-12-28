@@ -102,7 +102,20 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
 python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
 python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
-python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" --elide
+```
+
+To bind the deployment plan, add `--plan FILE`. The reader checks every
+selected site's indices, owner, complete order, original and rewritten
+matrix digests, dimensions and initial risks. It returns the digest of
+the supplied plan. Use the same `--elide` setting in both commands.
+
+```sh
+lake --wfail build qorderdual
+mkdir -p .work
+python3 "$A/ordercover.py" "$Q3" .work/q3.json --elide \
+  --certificates "$A/orders/cover-qwen3-activation.json"
+python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" \
+  --elide --plan .work/q3.json
 ```
 
 Use `--widths 1024` on Qwen3 to select just the difficult width.
