@@ -5,6 +5,7 @@ from hashlib import sha256
 from importlib.util import find_spec
 import json
 import os
+import struct
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -16,6 +17,8 @@ import numpy as np
 
 import arc_capture
 import arc_replay
+import switch_records
+import switch_site
 from certificate import prove, reconstruct, source
 from threshold_test import ThresholdTests as ThresholdTests
 from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layout, compare,
@@ -49,6 +52,52 @@ def balanced():
 
 
 class ArcCaptureTests(unittest.TestCase):
+    def test_switch_archive(self):
+        records = switch_records.replay(EVIDENCE)
+        info = json.loads((EVIDENCE / "q3switch.json").read_text())
+        self.assertEqual(info["records_sha256"], "8c6d554ea73f351a3dd24f46e5afb4a534ec6532f42524166f17da72b5d2fef2")
+        self.assertEqual((EVIDENCE / "q3switch.bin").stat().st_size, 970 * 36)
+        for key, expected in zip(("3102-0", "3102-1", "3103-0", "3103-1"),
+                                 ((331, 249, 211), (226, 105, 91), (222, 32, 32), (191, 76, 68)), strict=True):
+            self.assertEqual(tuple(records[key][k] for k in ("cells", "changed", "changed_one_pair")), expected)
+            run = info["sweeps"][key]
+            self.assertTrue(run["vocabulary"]["accepted"])
+            self.assertEqual(run["vocabulary"]["rows"], expected[0]+1)
+            self.assertEqual(run["repeat"]["rows"], expected[0]+3)
+            self.assertEqual(run["repeat"]["dispatch"]["calls"], (expected[0]+3)*196)
+            self.assertEqual(run["repeat"]["untapped_sha256"], info["graph"]["untapped_sha256"])
+        self.assertIn("declarations with no errors", info["proof"]["nanoda"])
+        page = switch_site.PAGE.read_text()
+        self.assertEqual(switch_site.rendered(page, EVIDENCE), page)
+
+    def test_switch_rejections(self):
+        good = [0, 0, 0, 1, 0, 1, struct.pack("<4f", -1, 2, 2, 1), 425]
+        pack = switch_records.RECORD.pack
+
+        def check(chunk):
+            return switch_records.analyze(chunk, 0, 362, 1)
+
+        row = pack(*good)
+        self.assertEqual(check(row)["answers"], [0, 1, 0, 0])
+        self.assertEqual(switch_records.radius(good[6]), 0)
+        for bad in (b"", row[:-1], row + row):
+            with self.assertRaises(ValueError):
+                check(bad)
+        for i, value in enumerate((196, 1, 2048, 0, -32512, 0, bytes.fromhex("0000807f")+bytes(12), 151936)):
+            bad = good.copy()
+            bad[i] = value
+            with self.assertRaises(ValueError):
+                check(pack(*bad))
+
+    def test_dot_capture(self):
+        info = json.loads((EVIDENCE / "q3dots.json").read_text())
+        self.assertEqual(info["dispatch"]["calls"], 1176)
+        for name, rows in info["runs"].items():
+            self.assertEqual(sum(r["cells"] for r in rows.values()), 47136768)
+            direct = name == "dnnl-direct"
+            for scope, count in (("potential", 4566), ("clipped", 492), ("changed", 417)):
+                self.assertEqual(sum(r[scope] for r in rows.values()), count if direct else 0)
+
     def test_projection_diagnostic(self):
         cancel = Projection.read(arrays([[255, 255, 255, 128]], [[127], [2], [-128], [-2]]))
         for case in (cancel, corners()):

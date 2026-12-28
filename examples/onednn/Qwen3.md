@@ -1,6 +1,6 @@
 # Folding 28 Qwen3 activation gathers into the producing weights
 
-[简体中文](Qwen3.zh-CN.md) · [Deployment verifier](q3proof.py) · [Reproduction script](q3fold.py) · [Measurements](evidence/q3fold.json) · [Qwen2.5](Deployment.md) · [Layout theorem](Fold.lean)
+[简体中文](Qwen3.zh-CN.md) · [Deployment verifier](q3proof.py) · [Reproduction script](q3fold.py) · [Measurements](evidence/q3fold.json) · [Qwen2.5](Deployment.md) · [Layout theorem](Fold.lean) · [One-cell experiments](Switch.md) · [Offline explorer](index.html)
 
 The [signed deployment plan](../deploy/plans/qwen3.json) for the [published Qwen3-0.6B INT8 export](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/blob/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx) uses four row permutations to keep adjacent U8×S8 products within the signed 16-bit range when added. The 3,072-channel table is private to the down projections in all 28 layers. Moving its permutation into the columns of 56 gate and up producers eliminates 28 activation gathers. ONNX Runtime then fuses dynamic quantization with all 28 down projections.
 

@@ -1,6 +1,6 @@
 # 从 MiniLM 点积追到 oneDNN 的 JIT 指令
 
-[English](README.md) · [MiniLM 实测](evidence/minilm.json) · [字节穷举结果](evidence/domain.json) · [分块边界](evidence/layout.json) · [Qwen 写监视点](Qwen.zh-CN.md) · [部署 Qwen](Deployment.zh-CN.md) · [Qwen 注意力](Optimizer.zh-CN.md) · [完整模型实验](../avx2/) · [Qwen3](Qwen3.zh-CN.md)
+[English](README.md) · [MiniLM 实测](evidence/minilm.json) · [字节穷举结果](evidence/domain.json) · [分块边界](evidence/layout.json) · [Qwen 写监视点](Qwen.zh-CN.md) · [部署 Qwen](Deployment.zh-CN.md) · [Qwen 注意力](Optimizer.zh-CN.md) · [完整模型实验](../avx2/) · [Qwen3](Qwen3.zh-CN.md) · [单点切换](Switch.zh-CN.md) · [离线实验](index.html)
 
 MiniLM 第一层查询投影中，首个 CLS 位置第 17 列的精确值是 **−16,966**。将 oneDNN 的指令集上限设为 AVX2 后，结果变成 **−13,813**。在调试器中单步执行可以看到，全部 3,153 的差值都来自一次有符号 16 位中间饱和。两种修正都恢复了原值。
 

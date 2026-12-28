@@ -1,6 +1,6 @@
 # 将 Qwen3 的 28 次激活重排折叠进上游权重
 
-[English](Qwen3.md) · [部署检查器](q3proof.py) · [复现脚本](q3fold.py) · [实测记录](evidence/q3fold.json) · [Qwen2.5](Deployment.zh-CN.md) · [布局定理](Fold.lean)
+[English](Qwen3.md) · [部署检查器](q3proof.py) · [复现脚本](q3fold.py) · [实测记录](evidence/q3fold.json) · [Qwen2.5](Deployment.zh-CN.md) · [布局定理](Fold.lean) · [单点切换](Switch.zh-CN.md) · [离线实验](index.html)
 
 针对[已发布的 Qwen3-0.6B INT8 模型](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/blob/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx)，这份[有符号权重部署方案](../deploy/plans/qwen3.json)使用四张行置换表，保证相邻 U8×S8 点积不会饱和。其中 3,072 通道的表由 28 层下投影专用。把同一置换移到上游 56 个门投影和上投影的权重列，就能删除 28 次激活 Gather。随后，ONNX Runtime 将动态量化与全部 28 个下投影融合。
 

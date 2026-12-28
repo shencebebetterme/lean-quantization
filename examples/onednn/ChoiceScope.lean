@@ -139,3 +139,78 @@ theorem requires_clip (i : ι) (z bias : Int) (ts : List Block)
   rcases branch with h|h <;> omega
 
 end OneDNN.Intervention
+
+/-!
+## Repeated centered-zero rows
+
+The Qwen2.5 down projection has one exceptional pair in one column. For
+any number of otherwise safe pairs the error on a zero row is determined
+by the activation zero point alone. Equal errors at two positions need
+not have equal effects after the projection.
+-/
+namespace OneDNN.Intervention
+open Quantization.Pair Quantization.Linear
+
+def zeroBlocks (z : Int) (ws : List Weights) : List Block :=
+  ws.map fun w => ⟨z, z, w.1, w.2⟩
+
+theorem centered_zero (z : Int) (ws : List Weights) :
+    ideal z 0 (zeroBlocks z ws) = 0 := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    simpa [ideal, reference, dot, params, zeroBlocks, Block.lanes] using ih
+
+private theorem stable (z : Int) (hz : U8 z) (ws : List Weights)
+    (safe : ∀ w ∈ ws, S8 w.1 ∧ S8 w.2 ∧ Safe w.1 w.2) :
+    ((zeroBlocks z ws).map errorAt).sum = 0 := by
+  induction ws with
+  | nil => rfl
+  | cons w ws ih =>
+    obtain ⟨hb, hc, h⟩ := safe w (by simp)
+    specialize ih (fun v hv => safe v (by simp [hv]))
+    simpa [zeroBlocks, errorAt, defect, safe_madd hz hz hb hc h] using ih
+
+theorem exceptional (z : Int) (hz : U8 z) (before after : List Weights)
+    (safe : ∀ w ∈ before ++ after, S8 w.1 ∧ S8 w.2 ∧ Safe w.1 w.2) :
+    let ts := zeroBlocks z (before ++ (-7, -127) :: after)
+    ideal z 0 ts = 0 ∧
+    corrected z 0 rawPair ts = max 0 (134*z - 32768) ∧
+    (corrected z 0 rawPair ts ≠ 0 ↔ 245 ≤ z) := by
+  have l := stable z hz before fun w hw => safe w (by simp [hw])
+  have r := stable z hz after fun w hw => safe w (by simp [hw])
+  have eq := error_sum z 0 (zeroBlocks z (before ++ (-7, -127) :: after))
+  rw [centered_zero, Int.sub_zero] at eq
+  simp only [zeroBlocks, List.map_append, List.map_cons, List.sum_append,
+    List.sum_cons] at l r eq
+  rw [l, r, Int.zero_add, Int.add_zero] at eq
+  refine ⟨centered_zero _ _, ?_⟩
+  simp only [zeroBlocks, List.map_append, List.map_cons, eq, errorAt, defect, madd, saturate]
+  unfold U8 at hz
+  omega
+
+variable {ι α : Type} [DecidableEq ι]
+
+/-- If two equal-valued corrections have different downstream answers,
+exchanging those positions is not a symmetry of this continuation. -/
+theorem position_sensitive (base other : ι → Int) (observe : (ι → Int) → α)
+    (i j : ι) (same : base i = base j) (same' : other i = other j)
+    (diff : observe (toggle base other i) ≠ observe (toggle base other j)) :
+    ¬ ∀ f : ι → Int, observe f = observe
+      (fun k => if k = i then f j else if k = j then f i else f k) := by
+  intro invariant
+  apply diff
+  refine (invariant _).trans (congrArg observe ?_)
+  funext k
+  by_cases e : i = j
+  · subst j
+    by_cases h : k = i <;> simp [toggle, h]
+  by_cases h : k = i
+  · subst k
+    simp [toggle, e, Ne.symm e, same]
+  by_cases t : k = j
+  · subst k
+    simp [toggle, h, same']
+  simp [toggle, h, t]
+
+end OneDNN.Intervention

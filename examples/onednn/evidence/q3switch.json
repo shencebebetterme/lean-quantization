@@ -1,0 +1,551 @@
+{
+  "arc_records_sha256": "34979dbc7f8fdd769031cac81ef7138537ee8c50959695754857848e29ee42c2",
+  "dispatch": {
+    "3102": {
+      "by_weight": {
+        "1024x1024": 31304,
+        "1024x2048": 15652,
+        "1024x3072": 31304,
+        "2048x1024": 15652,
+        "3072x1024": 15652
+      },
+      "calls": 109564,
+      "descriptors_sha256": "c6dc488f3eec0aeef645801a7b62aeed9e73a4e1e1a178cafbbebead7e1ecd41",
+      "implementation": "gemm:jit",
+      "isa": "AVX2",
+      "oneDNN": "3.15.0"
+    },
+    "3103": {
+      "by_weight": {
+        "1024x1024": 23240,
+        "1024x2048": 11620,
+        "1024x3072": 23240,
+        "2048x1024": 11620,
+        "3072x1024": 11620
+      },
+      "calls": 81340,
+      "descriptors_sha256": "a9dece47f1d1da2cff7556494873c39cbf9f41e431dba5d9daefdd93f7633975",
+      "implementation": "gemm:jit",
+      "isa": "AVX2",
+      "oneDNN": "3.15.0"
+    }
+  },
+  "graph": {
+    "direct_sha256": "ac3921d5db0574e9a3e9a3e8ea76d3980250f135c835488d8256ef278497a2e0",
+    "hybrid_sha256": "83a8fd6fa9ec3172682a2c1d9f8652215e63aea343ee20daa381be5ae6afa474",
+    "model_sha256": "c5bb7cbe35b7585885cdb32cffa4fcef88eead911f133ad348c01103cbd259e2",
+    "plugin_sha256": "9263b7cc2e5968a559c684df026c8f320b3c46d2305ca42546b384f040315458",
+    "projections": 196,
+    "untapped_sha256": "208468a8a0563a689dec802cd18bf971e90943d0004bd4143a1b70dfcb510f9c"
+  },
+  "proof": {
+    "nanoda": "Checked 2443 declarations with no errors",
+    "roots": [
+      "OneDNN.Arc.observed31020",
+      "OneDNN.Arc.observed31021",
+      "OneDNN.Arc.observed31030",
+      "OneDNN.Arc.observed31031",
+      "OneDNN.Arc.isolated31020",
+      "OneDNN.Arc.changed31020",
+      "OneDNN.Arc.isolated31021",
+      "OneDNN.Arc.changed31021",
+      "OneDNN.Arc.isolated31030",
+      "OneDNN.Arc.changed31030",
+      "OneDNN.Arc.isolated31031",
+      "OneDNN.Arc.changed31031",
+      "Quantization.Choice.check_iff",
+      "Quantization.Choice.Valid.breaks",
+      "OneDNN.Intervention.toggle_eq",
+      "OneDNN.Intervention.prune",
+      "OneDNN.Intervention.requires_clip"
+    ],
+    "source_sha256": "01983d5988bc11febc8ea6a9f3c003d98d1aa4fde3dfd357cdeaecc594010821"
+  },
+  "questions": [
+    3102,
+    3103
+  ],
+  "records_sha256": "8c6d554ea73f351a3dd24f46e5afb4a534ec6532f42524166f17da72b5d2fef2",
+  "sweeps": {
+    "3102-0": {
+      "answer": 1,
+      "baseline": "694ff64c9393ac26825b83051424b9def277d58813949437fd5f037f8c70f6c4",
+      "extraction": {
+        "rows": 332,
+        "selected": 1328,
+        "units_sha256": "b089bd9c8eacddf46603bb820fec097471aa3f745659794f63b1b5e82d0555eb",
+        "vocabulary_values": 50442752,
+        "widths_sha256": "341c7c1032e0736c9530380d288d5f39bcfcc366ef246d3fd171932cfb94af15"
+      },
+      "final_logits_sha256": "ff9b010bf9b2bacbc119696ca46ab0f9190376f45dc63bcbd028e56ed8a2d697",
+      "length": 77,
+      "records_sha256": "48f20c02bcb9b2ff834fd1b0d53579284d454a76e7900a07d787a56ff34e6186",
+      "repeat": {
+        "control": [
+          0,
+          0,
+          0
+        ],
+        "dispatch": {
+          "by_weight": {
+            "1024x1024": 18704,
+            "1024x2048": 9352,
+            "1024x3072": 18704,
+            "2048x1024": 9352,
+            "3072x1024": 9352
+          },
+          "calls": 65464,
+          "descriptors_sha256": "9c56a5433986afe09fbd606a5976e9cd50d9df84e8c539c12b7074e55dc1593b",
+          "implementation": "gemm:jit",
+          "isa": "AVX2",
+          "oneDNN": "3.15.0"
+        },
+        "reverse_sha256": "7f8e99f59dd64ac63d843d3e5cff782cbf43d4762f262142e50ed7de70ceb327",
+        "rows": 334,
+        "untapped_sha256": "208468a8a0563a689dec802cd18bf971e90943d0004bd4143a1b70dfcb510f9c"
+      },
+      "stats": {
+        "answers": [
+          249,
+          82,
+          0,
+          0
+        ],
+        "by_site": {
+          "0": {
+            "cells": 6,
+            "changed": 4
+          },
+          "101": {
+            "cells": 77,
+            "changed": 70
+          },
+          "15": {
+            "cells": 116,
+            "changed": 60
+          },
+          "189": {
+            "cells": 9,
+            "changed": 0
+          },
+          "76": {
+            "cells": 77,
+            "changed": 73
+          },
+          "80": {
+            "cells": 17,
+            "changed": 15
+          },
+          "83": {
+            "cells": 29,
+            "changed": 27
+          }
+        },
+        "cells": 331,
+        "changed": 249,
+        "changed_both": 159,
+        "changed_one_pair": 211,
+        "changed_token": 217,
+        "first": 1,
+        "one_pair": 289
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 3,
+        "ids_sha256": "4008eecbbf763e3abf1a9bf52f27fdb7498959deeeec67f02587fc722d643018",
+        "rows": 332,
+        "vocab": 151936
+      },
+      "witness": {
+        "a": [
+          175,
+          255
+        ],
+        "activation_sha256": "904458a06409cc85f54933be45869031a36007ec994ecee3859ea1bbe8da5b38",
+        "answer": 0,
+        "b": [
+          39,
+          112
+        ],
+        "clipped": 32767,
+        "clips": 1,
+        "column": 856,
+        "exact": 33277,
+        "index": 1,
+        "k": 1024,
+        "logits_sha256": "eb531a9850c3be5c637396263ce4fd219457786958efc27bb8576682aaba69d1",
+        "m": 77,
+        "n": 2048,
+        "node": "/model/layers.0/attn/q_proj/MatMul_quant",
+        "observed": 30659,
+        "radius_units": "630875341494613808737973401187919901602349055",
+        "raw": 35385,
+        "row": 7,
+        "scores": "fa0f964140946741a3836b4190a26d41",
+        "site": 0,
+        "start": 6,
+        "weight_sha256": "e8de1ed11208f2e357f18aaedce628f84765ab34089c422f1187cd11a57a90af",
+        "z": 138
+      }
+    },
+    "3102-1": {
+      "answer": 0,
+      "baseline": "675532de4c81371a308beaebef3c4192724f2a7ed48c22f90f1e4b8c311a5b25",
+      "extraction": {
+        "rows": 227,
+        "selected": 908,
+        "units_sha256": "916750d0a37452832577d3873edc5e90f340a113140334d44087bf98a8fa6c9b",
+        "vocabulary_values": 34489472,
+        "widths_sha256": "a562721190ffa76e1efead96a452289b157c5d50e13b13b1b6f6c9d8efead3df"
+      },
+      "final_logits_sha256": "7a4d7177227f351f41fd7bd6b25bce05ed852fecb5e54a255f900bb5bc92e275",
+      "length": 77,
+      "records_sha256": "4a6bf73599f059fd525717a79d6f20532091cdd0089280587864fdbc3e6622a4",
+      "repeat": {
+        "control": [
+          0,
+          0,
+          0
+        ],
+        "dispatch": {
+          "by_weight": {
+            "1024x1024": 12824,
+            "1024x2048": 6412,
+            "1024x3072": 12824,
+            "2048x1024": 6412,
+            "3072x1024": 6412
+          },
+          "calls": 44884,
+          "descriptors_sha256": "5a8e4e6df72f5e3acf9ab7deb57aecf3cd03d5600e744be0782120d21d8b86db",
+          "implementation": "gemm:jit",
+          "isa": "AVX2",
+          "oneDNN": "3.15.0"
+        },
+        "reverse_sha256": "1c6ba6a5ff99f6d1ff479840933dc25bed81bcb3e549deb7ac5f450bf9a37bd4",
+        "rows": 229,
+        "untapped_sha256": "208468a8a0563a689dec802cd18bf971e90943d0004bd4143a1b70dfcb510f9c"
+      },
+      "stats": {
+        "answers": [
+          121,
+          103,
+          1,
+          1
+        ],
+        "by_site": {
+          "0": {
+            "cells": 6,
+            "changed": 1
+          },
+          "101": {
+            "cells": 77,
+            "changed": 49
+          },
+          "15": {
+            "cells": 93,
+            "changed": 32
+          },
+          "189": {
+            "cells": 8,
+            "changed": 0
+          },
+          "80": {
+            "cells": 28,
+            "changed": 12
+          },
+          "83": {
+            "cells": 14,
+            "changed": 11
+          }
+        },
+        "cells": 226,
+        "changed": 105,
+        "changed_both": 105,
+        "changed_one_pair": 91,
+        "changed_token": 117,
+        "first": 5,
+        "one_pair": 205
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 2,
+        "ids_sha256": "73bb113f33f6aca09e2e01b85eb1aa9d000d91f777fe136236e4c5a5f943034b",
+        "rows": 227,
+        "vocab": 151936
+      },
+      "witness": {
+        "a": [
+          175,
+          255
+        ],
+        "activation_sha256": "904458a06409cc85f54933be45869031a36007ec994ecee3859ea1bbe8da5b38",
+        "answer": 2,
+        "b": [
+          39,
+          106
+        ],
+        "clipped": 32767,
+        "clips": 1,
+        "column": 864,
+        "exact": 31437,
+        "index": 5,
+        "k": 1024,
+        "logits_sha256": "b38812dff5af7eaf9edd57d80bc12dac284abd764e28dde3494b4301a89b28fb",
+        "m": 77,
+        "n": 2048,
+        "node": "/model/layers.0/attn/q_proj/MatMul_quant",
+        "observed": 30349,
+        "radius_units": "342615342828548417568879503740320414313742336",
+        "raw": 33855,
+        "row": 21,
+        "scores": "b8c78d41dd088241a9239a4158d98741",
+        "site": 0,
+        "start": 6,
+        "weight_sha256": "d6e5e09610259de313a78e154654bd8fb1c8972a5a278a4f83d37606dd9f6576",
+        "z": 138
+      }
+    },
+    "3103-0": {
+      "answer": 0,
+      "baseline": "b357c74d8e642ce31a9a1f265a04eadf41505970be328bf7caed740796e9f138",
+      "extraction": {
+        "rows": 223,
+        "selected": 892,
+        "units_sha256": "6e4d95bc4160037cec9f622630838449a0b316b0f494115ec3e62cef892f5c24",
+        "vocabulary_values": 33881728,
+        "widths_sha256": "a8eaba647ad4ae8f75858c694b6adc2e88b41d9b11b703a701ad271f16e9d30e"
+      },
+      "final_logits_sha256": "36e649f900917c863ebbc4b09d2c73f55516adc8d44cacc3720147509add5ef7",
+      "length": 60,
+      "records_sha256": "69103148941fc71d863ecf0951a8e4a2271da03a5cd8ed70def331e6286a62bd",
+      "repeat": {
+        "control": [
+          0,
+          0,
+          0
+        ],
+        "dispatch": {
+          "by_weight": {
+            "1024x1024": 12600,
+            "1024x2048": 6300,
+            "1024x3072": 12600,
+            "2048x1024": 6300,
+            "3072x1024": 6300
+          },
+          "calls": 44100,
+          "descriptors_sha256": "dc875052e081fab9c3fcfcb795f971fee34e379393d345a4f1d05d18eb864f68",
+          "implementation": "gemm:jit",
+          "isa": "AVX2",
+          "oneDNN": "3.15.0"
+        },
+        "reverse_sha256": "a8bbd317ba9b035ef964be1bbe4da23e05e7d68920bc2e18dd03244779b2f9bb",
+        "rows": 225,
+        "untapped_sha256": "208468a8a0563a689dec802cd18bf971e90943d0004bd4143a1b70dfcb510f9c"
+      },
+      "stats": {
+        "answers": [
+          190,
+          13,
+          2,
+          17
+        ],
+        "by_site": {
+          "0": {
+            "cells": 1,
+            "changed": 1
+          },
+          "101": {
+            "cells": 60,
+            "changed": 0
+          },
+          "15": {
+            "cells": 60,
+            "changed": 28
+          },
+          "189": {
+            "cells": 10,
+            "changed": 0
+          },
+          "76": {
+            "cells": 62,
+            "changed": 2
+          },
+          "80": {
+            "cells": 10,
+            "changed": 0
+          },
+          "83": {
+            "cells": 19,
+            "changed": 1
+          }
+        },
+        "cells": 222,
+        "changed": 32,
+        "changed_both": 32,
+        "changed_one_pair": 32,
+        "changed_token": 108,
+        "first": 0,
+        "one_pair": 170
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 2,
+        "ids_sha256": "b48cdcb43052fd25d26e1e49ba740d7c38cc0bd0770677cde88dfafd03f5f48e",
+        "rows": 223,
+        "vocab": 151936
+      },
+      "witness": {
+        "a": [
+          173,
+          236
+        ],
+        "activation_sha256": "2247f4a7f785a6fada97349f9effa2ff05d4fa2099a5d2476998d89013d54adf",
+        "answer": 3,
+        "b": [
+          39,
+          112
+        ],
+        "clipped": 32767,
+        "clips": 1,
+        "column": 856,
+        "exact": 32844,
+        "index": 0,
+        "k": 1024,
+        "logits_sha256": "f8842e87c7371b3058895b93998b573a818656336f897321d50a5e5c7035e36b",
+        "m": 60,
+        "n": 2048,
+        "node": "/model/layers.0/attn/q_proj/MatMul_quant",
+        "observed": 32432,
+        "radius_units": "350104277159744431272781452100678769111465983",
+        "raw": 33179,
+        "row": 58,
+        "scores": "c10442412da03d4178883841c1b75141",
+        "site": 0,
+        "start": 6,
+        "weight_sha256": "e8de1ed11208f2e357f18aaedce628f84765ab34089c422f1187cd11a57a90af",
+        "z": 150
+      }
+    },
+    "3103-1": {
+      "answer": 1,
+      "baseline": "ae6a6741746d8cc4c456825b6849ab55caabf080192bbfa966ba8452037e80c3",
+      "extraction": {
+        "rows": 192,
+        "selected": 768,
+        "units_sha256": "c313f75441dd8d68e329c65a0d7a62057a9fa9a7704939e3212344a36c28fed5",
+        "vocabulary_values": 29171712,
+        "widths_sha256": "6d4edfdd0b8b7cea2434d303bca309afed5993ea21258dea3a78c3af3a07edff"
+      },
+      "final_logits_sha256": "e4d6e7f58e2fd5860d627d98953e8aba48fb49b98c5c8961b34a29f036c6c1e7",
+      "length": 60,
+      "records_sha256": "865a764024d5c69a342d15b86e30c6c5574f5d7a5a6695cea3fcdad219c684c9",
+      "repeat": {
+        "control": [
+          0,
+          0,
+          0
+        ],
+        "dispatch": {
+          "by_weight": {
+            "1024x1024": 10864,
+            "1024x2048": 5432,
+            "1024x3072": 10864,
+            "2048x1024": 5432,
+            "3072x1024": 5432
+          },
+          "calls": 38024,
+          "descriptors_sha256": "b8923d9e16dafd99f4e82d1015d923c0c3ba16ddbaf28c2ab346b9662e9f2347",
+          "implementation": "gemm:jit",
+          "isa": "AVX2",
+          "oneDNN": "3.15.0"
+        },
+        "reverse_sha256": "accde7406b45d1615609fa0db8f86009105384ef97dfc966ea95aca9437ecf48",
+        "rows": 194,
+        "untapped_sha256": "208468a8a0563a689dec802cd18bf971e90943d0004bd4143a1b70dfcb510f9c"
+      },
+      "stats": {
+        "answers": [
+          38,
+          115,
+          11,
+          27
+        ],
+        "by_site": {
+          "0": {
+            "cells": 1,
+            "changed": 1
+          },
+          "101": {
+            "cells": 60,
+            "changed": 9
+          },
+          "15": {
+            "cells": 60,
+            "changed": 51
+          },
+          "189": {
+            "cells": 17,
+            "changed": 0
+          },
+          "76": {
+            "cells": 10,
+            "changed": 5
+          },
+          "80": {
+            "cells": 8,
+            "changed": 1
+          },
+          "83": {
+            "cells": 35,
+            "changed": 9
+          }
+        },
+        "cells": 191,
+        "changed": 76,
+        "changed_both": 76,
+        "changed_one_pair": 68,
+        "changed_token": 100,
+        "first": 0,
+        "one_pair": 138
+      },
+      "vocabulary": {
+        "accepted": true,
+        "blocks": 2,
+        "ids_sha256": "1823f0761c68feb13f768c3d882197aee061379be378195c2a910636945c8234",
+        "rows": 192,
+        "vocab": 151936
+      },
+      "witness": {
+        "a": [
+          173,
+          236
+        ],
+        "activation_sha256": "2247f4a7f785a6fada97349f9effa2ff05d4fa2099a5d2476998d89013d54adf",
+        "answer": 0,
+        "b": [
+          39,
+          112
+        ],
+        "clipped": 32767,
+        "clips": 1,
+        "column": 856,
+        "exact": 32844,
+        "index": 0,
+        "k": 1024,
+        "logits_sha256": "db55f1005f38f817eda11aebb5a7242a293d7f6852f96e060636580752f72aa4",
+        "m": 60,
+        "n": 2048,
+        "node": "/model/layers.0/attn/q_proj/MatMul_quant",
+        "observed": 32432,
+        "radius_units": "222665808488917609198039954620622119775502336",
+        "raw": 33179,
+        "row": 58,
+        "scores": "8ec18f4184c38a41cc3a594105687141",
+        "site": 0,
+        "start": 6,
+        "weight_sha256": "e8de1ed11208f2e357f18aaedce628f84765ab34089c422f1187cd11a57a90af",
+        "z": 150
+      }
+    }
+  }
+}
