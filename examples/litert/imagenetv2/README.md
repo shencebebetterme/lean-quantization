@@ -1,0 +1,38 @@
+# ImageNetV2 · MobileNetV2 on LiteRT and IREE
+
+[简体中文](README.zh-CN.md) · [Single-image interventions and model proof](../README.md)
+
+Reproduce the same labeled examples on the unmodified [Coral integer MobileNetV2](../NOTICE.md) and four alternative lowerings of its 64-operator learned body. Every execution uses the original LiteRT input conversion and the original reshape, softmax and unsigned output conversion. ImageNetV2 photos, trained weights and compiled programs stay out of the repository.
+
+## Capture
+
+Use Linux x86-64 and CPython 3.13. From the repository root, the commands below run a 12-image smoke test. The pinned dependencies are shared with the [single-image audit](../requirements.txt). The archive is verified in full even for a smoke test.
+
+```sh
+python3.13 -m venv /tmp/litert-venv
+. /tmp/litert-venv/bin/activate
+cd examples/litert/imagenetv2
+python -m pip install --only-binary=:all: --require-hashes -r ../requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python capture.py --split matched --limit 12 --workers 3 --export /tmp/iv2-smoke
+```
+
+Omit `--limit` for all 10,000 examples per split. Select `matched`, `threshold`, `top` or `all`. The default is `matched`. Supply a fresh directory to `--export`. A full run with `--split all` needs about 3.76 GB of downloads. The default cache is `$XDG_CACHE_HOME/lean-quantization/coral` or `~/.cache/lean-quantization/coral`. Use `--cache DIR` to change it and `--offline` to require a populated cache. The export contains trained weights in TOSA, MLIR and VMFB files. Keep it local.
+
+### Deployment variants
+
+| Name | Body |
+|---|---|
+| `source` | Unmodified 68-operator flatbuffer in LiteRT 2.5.0, BUILTIN_REF |
+| `first` | Deliberate single rounding in the first convolution, corrected downstream |
+| `single` | Deliberate single rounding throughout |
+| `double` | TOSA DOUBLE_ROUND where a second rounding is required |
+| `portable` | Equivalent staged PRO-INT operations without the double-round extension |
+
+The [adapter](../lowering.py) emits TOSA 1.0.2. Arm tools validate each program before IREE 3.15.0 compiles it to generic x86-64 LLVM CPU code. For each variant, a 64-output build exposes all activations. An independently compiled logits-only build runs on the same input. The two builds must agree on logits and final scores. For the first example of every split the Arm TOSA reference, IREE command line and IREE Python runtime must also agree. All other rows use the local-sync runtime. The corrected variants must reproduce all 64 LiteRT tensors. The first-layer intervention must reproduce the untouched LiteRT suffix after that layer. The two single-round substitutions are controlled experiments in this adapter.
+
+### ImageNetV2 protocol and rights
+
+[Recht et al.](https://proceedings.mlr.press/v97/recht19a.html) collected [three test sets](https://github.com/modestyachts/ImageNetV2#imagenetv2) by different annotation-frequency rules. [The authors' archives](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c) are pinned at revision `d626240be2538720e83103a0e1178d24aca8b12c`. See [corpus.py](corpus.py) for file sizes and SHA-256 digests. [The upstream license note](https://github.com/modestyachts/ImageNetV2#license) excludes Flickr photographs from the code license. Use the data subject to the applicable terms and individual image rights. This experiment downloads the archives for local evaluation and publishes no images from them.
+
+Each split must have exactly ten JPEG members in each of 1,000 numeric class directories. The [ImageNet2012-compatible labels](https://www.tensorflow.org/datasets/catalog/imagenet_v2) are zero-based. Add one to the numeric directory to account for output 0, background. Sort the filenames inside each class, then iterate by within-class ordinal followed by numeric class. Each successive block of 1,000 rows visits every label once. The smoke-test prefix has no accuracy interpretation. Convert each image to RGB in Pillow 13.0.0 and use `ImageOps.fit` with a centered square crop and bicubic resizing to 224 × 224, as in the [single-image experiment](../network.py). This is one specified preprocessing protocol. The three sets can overlap and must be reported separately.

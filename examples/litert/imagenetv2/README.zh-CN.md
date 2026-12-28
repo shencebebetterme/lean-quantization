@@ -1,0 +1,38 @@
+# ImageNetV2 上的 MobileNetV2 · LiteRT 与 IREE
+
+[English](README.md) · [单图干预与模型证明](../README.zh-CN.md)
+
+把同一批带标签图像送入原版 [Coral 全整型 MobileNetV2](../NOTICE.md)，并与四种编译实现逐一对照。替换范围是含 64 个算子的网络主体。输入转换及末尾的形状调整、Softmax、无符号输出转换均由原版 LiteRT 执行。仓库不包含 ImageNetV2 照片、完整模型权重或编译产物。
+
+## 采集
+
+在 Linux x86-64 和 CPython 3.13 环境中，从仓库根目录运行以下命令进行 12 张图的冒烟测试。使用[单图审计的固定依赖](../requirements.txt)。即使只测试少量样本，也会校验完整数据包。
+
+```sh
+python3.13 -m venv /tmp/litert-venv
+. /tmp/litert-venv/bin/activate
+cd examples/litert/imagenetv2
+python -m pip install --only-binary=:all: --require-hashes -r ../requirements.txt
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python capture.py --split matched --limit 12 --workers 3 --export /tmp/iv2-smoke
+```
+
+省略 `--limit` 即运行每组全部 10,000 张图。可选 `matched`、`threshold`、`top` 或 `all`，默认 `matched`。用 `--export` 指定新目录。`--split all` 需下载约 3.76 GB。默认缓存为 `$XDG_CACHE_HOME/lean-quantization/coral` 或 `~/.cache/lean-quantization/coral`。可用 `--cache DIR` 更改位置，`--offline` 要求所有缓存已就绪。导出的 TOSA、MLIR 和 VMFB 文件含完整权重，请留在本地。
+
+### 部署方案
+
+| 名称 | 网络主体 |
+|---|---|
+| `source` | LiteRT 2.5.0 的 BUILTIN_REF 执行未改动的 68 算子模型 |
+| `first` | 仅在第一层卷积故意采用单次舍入，之后使用修正策略 |
+| `single` | 在整个网络主体故意采用单次舍入 |
+| `double` | 需要二次舍入时使用 TOSA DOUBLE_ROUND |
+| `portable` | 用等价的多步 PRO-INT 运算完成二次舍入，无需扩展 |
+
+[转换器](../lowering.py) 生成 TOSA 1.0.2，Arm 工具严格校验每张图后，由 IREE 3.15.0 通过 LLVM 后端生成通用 x86-64 CPU 代码。每个方案分别编译返回全部 64 层张量和只返回 logits 的两个版本。两者的 logits 和最终分数必须一致。每组首张图还要求 Arm TOSA 参考实现、IREE 命令行和 IREE Python 运行时相符。其余样本用 local-sync 运行。修正策略必须逐字节复现 LiteRT 的全部 64 个张量。仅更改第一层时，另用原版 LiteRT 重跑第一层后的子图，核对下游每个张量。两种单次舍入方案都是在本实验的转换器中主动引入的对照。
+
+### 数据协议与授权
+
+[Recht 等人](https://proceedings.mlr.press/v97/recht19a.html) 按标注者选择频率构建了[三组测试集](https://github.com/modestyachts/ImageNetV2#imagenetv2)。固定[作者发布的归档](https://huggingface.co/datasets/vaishaal/ImageNetV2/tree/d626240be2538720e83103a0e1178d24aca8b12c)到版本 `d626240be2538720e83103a0e1178d24aca8b12c`，文件大小与 SHA-256 见 [corpus.py](corpus.py)。[上游授权说明](https://github.com/modestyachts/ImageNetV2#license)明确指出 Flickr 照片不在代码许可证覆盖范围内。使用时请遵循适用条款和各图像的权利限制。实验只在本地下载、评测，不发布其中的照片。
+
+每组必须恰有 1,000 个数字类别，每类 10 个 JPEG 文件。[与 ImageNet2012 一致的类别编号](https://www.tensorflow.org/datasets/catalog/imagenet_v2)从 0 开始。模型输出 0 表示背景，因此数字目录加 1 即真实类别对应的输出编号。各类内部按文件名排序，先枚举类内序号，再按数值枚举类别。每连续一整组 1,000 行覆盖全部类别一次。冒烟测试的前缀不用于估计准确率。沿用[单图实验](../network.py)的预处理，用 Pillow 13.0.0 将图像转成 RGB，再用 `ImageOps.fit` 居中裁成正方形，双三次重采样到 224 × 224。测量结果对应这个指定流程。三组测试集可能有重叠，须分别报告。
