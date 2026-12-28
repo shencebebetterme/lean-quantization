@@ -1,4 +1,4 @@
-import Quantization.Pair.OrderDual
+import Quantization.Pair.OrderCover
 import Lean.Data.Json
 
 open Lean Quantization.Order Quantization.Assignment.Matching
@@ -6,6 +6,7 @@ open Lean Quantization.Order Quantization.Assignment.Matching
 private def usage : String :=
   "qorderdual ORIGINAL.s8 REWRITTEN.s8 PROOF.json\n" ++
   "qorderdual --refute ORIGINAL.s8 PROOF.json\n" ++
+  "qorderdual --cover SITES.s8 PROOF.json\n" ++
   "Matrices are row-major signed int8. See examples/assignment/ORDER.md."
 
 private structure JsonCut where
@@ -75,10 +76,49 @@ private def check (original : String) (candidate : Option String) (proof : Strin
     IO.println (Json.mkObj (common ++ verdict)).compress
     return 0
 
+private structure Collection where
+  k : Nat
+  sites : List (Nat × Nat)
+  tables : List (List (Nat × Nat))
+  star : Option (Nat × Nat)
+  deriving FromJson
+
+private def parseCollection (data : ByteArray) (text : String) :
+    Except String (Nat × List Cover.Site × List (Array Nat) × Option Cover.Star) := do
+  let s : Collection ← fromJson? (← Json.parse text)
+  if s.k = 0 || s.k > 16384 || s.k % 2 != 0 then
+    throw "expected an even K between 2 and 16384"
+  let mut offset := 0
+  let mut sites := []
+  for (n, owner) in s.sites do
+    let stop := offset + s.k*n
+    if n = 0 || data.size < stop then throw "missing weight bytes or empty site"
+    sites := (⟨data.extract offset stop, n, owner⟩ : Cover.Site) :: sites
+    offset := stop
+  if offset != data.size then throw "trailing weights"
+  let orders ← s.tables.mapM (updates (Array.range s.k))
+  let star := s.star.map fun (center, row) => (⟨center, row⟩ : Cover.Star)
+  return (s.k / 2, sites.reverse, orders, star)
+
+private def checkCollection (src proof : String) : IO UInt32 := do
+  match parseCollection (← IO.FS.readBinFile src) (← IO.FS.readFile proof) with
+  | .error e => IO.eprintln s!"qorderdual: {e}"; return 2
+  | .ok (m, sites, orders, star) =>
+    let tables : List Cover.Table := orders.map fun t i => t.getD i 0
+    if !Cover.accept m sites tables star then
+      IO.eprintln "qorderdual: invalid assignment, order, obstruction or optimality claim"
+      return 1
+    let report := [("status", toJson "optimal"), ("k", toJson (2*m)),
+      ("sites", toJson sites.length), ("orders", toJson orders),
+      ("moved", toJson (Cover.cost m tables)), ("star", toJson star.isSome)]
+    IO.println (Json.mkObj report).compress
+    return 0
+
 def main (args : List String) : IO UInt32 := do
   try
     match args with
     | ["--help"] | ["-h"] => IO.println usage; return 0
+    | ["--cover", original, proof] => checkCollection original proof
     | ["--refute", original, proof] => check original none proof
     | [original, candidate, proof] => check original (some candidate) proof
     | _ => IO.eprintln usage; return 2
