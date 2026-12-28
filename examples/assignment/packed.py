@@ -79,6 +79,8 @@ def parameters(w, proof):
     if scale:
         order = orders.expand(k, moves)
         opt = sum(i != j for i, j in enumerate(order))
+        if opt < bound:
+            raise ValueError("claimed movement is below the elementary bound")
         summary.update(kind="Strict" if opt > bound else "Claim", moved=opt)
     elif moves:
         raise ValueError("unexpected permutation for an infeasibility proof")
@@ -137,7 +139,15 @@ def run(directory, *args, stdin=None, stdout=subprocess.PIPE):
     return result.stdout
 
 
-def prove(directory, w, proof, args):
+def compare_buffers(folder, original, candidate):
+    for key, array in (("original", original), ("rewritten", candidate)):
+        if array is not None:
+            path = folder / f"{key}.s8"
+            if path.stat().st_size != array.nbytes or path.read_bytes() != array.tobytes():
+                raise ValueError(f"checked bytes differ from {path}")
+
+
+def prove(directory, w, proof, args, compare=None):
     summary, moves, cert = args
     src = directory / f"{MODULE}.lean"
     text, roots = source(w, summary, moves, cert)
@@ -160,6 +170,9 @@ def prove(directory, w, proof, args):
         raise ValueError(f"incomplete Nanoda replay\n{log[-1000:]}")
     result = dict(**summary, roots=roots, leanchecker=True, export_bytes_equal=True,
                   nanoda_declarations=int(match[1]))
+    if compare is not None:
+        compare_buffers(compare, w, candidate)
+        result["artifacts_equal"] = True
     if candidate is not None:
         result["rewritten_sha256"] = orders.digest(candidate)
     return result
@@ -168,7 +181,8 @@ def prove(directory, w, proof, args):
 def select(model_path, archive):
     group = archive["group"]
     nodes = set(archive["nodes"])
-    if group not in ("activation", "width", "individual", "partition") or archive["nodes"] != sorted(nodes):
+    if (group not in ("activation", "width", "individual", "partition") or
+            any(type(i) is not int for i in nodes) or archive["nodes"] != sorted(nodes)):
         raise ValueError("invalid archive selection")
     if archive["schema"] != orders.SCHEMA or orders.file_hash(model_path) != archive["model_sha256"]:
         raise ValueError("archive does not match this model")
@@ -176,6 +190,8 @@ def select(model_path, archive):
     policy = "individual" if group == "partition" else group
     groups, _ = orders.jobs(model, policy, nodes, model_path.parent)
     records = archive["groups"]
+    if any(type(i) is not int for r in records for i in r["indices"]):
+        raise ValueError("non-integer node index")
     if group == "partition":
         groups = orders.partition(groups, records)
     if [[i for i, _ in g] for g in groups] != [r["indices"] for r in records]:
@@ -183,7 +199,7 @@ def select(model_path, archive):
     return list(zip(groups, records))
 
 
-def replay(model_path, archive, anchors=None, all_groups=False, keep=None):
+def replay(model_path, archive, anchors=None, all_groups=False, keep=None, compare=None):
     groups = select(model_path, archive)
     if anchors:
         found = {record["indices"][0] for _, record in groups}
@@ -202,13 +218,14 @@ def replay(model_path, archive, anchors=None, all_groups=False, keep=None):
         if not anchors and not all_groups and args[0]["kind"] == "Claim":
             continue
         print(f"Checking {record['indices']} {w.shape} {args[0]['kind']}", file=sys.stderr, flush=True)
+        actual = compare / str(anchor) if compare else None
         if keep:
             folder = keep / str(anchor)
             folder.mkdir(parents=True, exist_ok=False)
-            result = prove(folder, w, proof, args)
+            result = prove(folder, w, proof, args, actual)
         else:
             with tempfile.TemporaryDirectory() as tmp:
-                result = prove(Path(tmp), w, proof, args)
+                result = prove(Path(tmp), w, proof, args, actual)
         results.append(dict(indices=record["indices"], weights_sha256=record["weights_sha256"], **result))
     if not results:
         raise ValueError("no strict optima or infeasibility certificates found, use --anchors or --all")
@@ -223,6 +240,7 @@ def main():
     mode.add_argument("--anchors", type=int, nargs="+", help="only these group anchors")
     mode.add_argument("--all", action="store_true", help="also replay optima at the elementary bound")
     parser.add_argument("--keep", type=Path, help="new directory for weight literals and proof exports")
+    parser.add_argument("--compare", type=Path, help="also check raw .s8 files from orders.py --artifacts")
     args = parser.parse_args()
     keep = args.keep.resolve() if args.keep else None
     if keep and keep.exists():
@@ -230,7 +248,7 @@ def main():
     archive = json.loads(args.certificates.read_text(encoding="utf-8"))
     subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderPackedDual"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
-    result = replay(args.model, archive, args.anchors, args.all, keep)
+    result = replay(args.model, archive, args.anchors, args.all, keep, args.compare)
     print(json.dumps(result, indent=2))
 
 

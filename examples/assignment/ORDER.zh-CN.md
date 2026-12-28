@@ -205,5 +205,6 @@ ORDER_MODELS=/path/to/cache ORDER_BIG_MODELS=/path/to/cache \
 以及 MiniLM 每行有两个伙伴仍无完美匹配的切片，并证明后者仅用顶点价格无法证明无解。
 [CoverProof.lean](CoverProof.lean) 验证两张 Qwen3 切片的并集下界为二、分表最少为四。
 [ClauseProof.lean](ClauseProof.lean) 验证从 Helium 真实列拼出的两张小矩阵，需要额外借行，
-因而最少移动五项。以上小例由 Lean 内核与 Nanoda 重放。整模型数字来自**编译后的 Lean
-检查器**。
+因而最少移动五项。以上小例由 Lean 内核与 Nanoda 重放。表中数字来自编译后的 Lean 检查器。
+[完整矩阵的双内核重放](PACKED.zh-CN.md)另覆盖全部 13 个 Qwen 严格激活组、
+24 个 VNNI MiniLM 无解组及这些组中每张投影的全部列。

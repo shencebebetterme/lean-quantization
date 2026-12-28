@@ -267,4 +267,6 @@ Qwen3 slices with incompatible orders. Their union bound is two and their
 shared-table minimum is four. [ClauseProof.lean](ClauseProof.lean)
 checks two small matrices made of real Helium columns where a donor
 forces a fifth move. Lean's kernel and Nanoda replay these small instances.
-The large-model counts above use the **compiled Lean checker**.
+The tables use the compiled Lean checker. [Full-matrix kernel replay](PACKED.md)
+additionally covers all 13 strict Qwen activation groups and all 24
+infeasible VNNI MiniLM groups, including every column of each projection.

@@ -65,7 +65,14 @@ class Tests(unittest.TestCase):
     def test_replay_and_tamper(self):
         path, archive = make_model(self.directory)
         keep = self.directory / "proofs"
-        result = packed.replay(path, archive, all_groups=True, keep=keep)
+        actual = self.directory / "raw"
+        for i, (w, proof) in enumerate(examples()):
+            folder = actual / str(i)
+            folder.mkdir(parents=True)
+            w.tofile(folder / "original.s8")
+            if proof["scale"]:
+                w[orders.expand(len(w), proof["moves"])].tofile(folder / "rewritten.s8")
+        result = packed.replay(path, archive, all_groups=True, keep=keep, compare=actual)
         groups = result["groups"]
         self.assertEqual([g["kind"] for g in groups], ["Strict", "Impossible", "Claim"])
         self.assertEqual([g.get("moved") for g in groups], [3, None, 0])
@@ -73,6 +80,10 @@ class Tests(unittest.TestCase):
         w, proof = next(examples())
         candidate = w[[0, 3, 2, 4, 1, 5]]
         self.assertEqual(groups[0]["rewritten_sha256"], orders.digest(candidate))
+        self.assertTrue(all(g["artifacts_equal"] for g in groups))
+        w.tofile(actual / "0" / "rewritten.s8")
+        with self.assertRaisesRegex(ValueError, "rewritten.s8"):
+            packed.compare_buffers(actual / "0", w, candidate)
         with (keep / "0" / "export.jsonl").open("rb") as stream:
             export = Export(stream)
         wrong = w.copy()
