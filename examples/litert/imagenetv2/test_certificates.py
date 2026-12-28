@@ -6,8 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
-from certify import (ROOT, annotation, connect, fields, generate, nanoda, pack_score, parameters,
-                     replay_module, setup)
+from certify import (ROOT, annotation, connect, export_stem, fields, generate, nanoda, pack_score,
+                     parameters, replay_module, setup)
 from protocol import ALL, CPU, STEM, WIDTH, WITNESS
 from witnesses import COUNTS, Cases
 
@@ -61,6 +61,18 @@ class Certificates(unittest.TestCase):
                                 cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(expected, (result.stdout + result.stderr).lower())
+
+    def test_exported_stem_imports(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            export_stem(self.path, dest)
+            names = {p.stem for p in dest.glob("*.lean")}
+            self.assertTrue({"Cases", "Specialized", "Paired", "Rank"} <= names)
+            for name in names:
+                lines = (dest / f"{name}.lean").read_text(encoding="utf-8").splitlines()
+                for line in lines:
+                    if line.startswith("import ") and not line.startswith("import Quantization."):
+                        self.assertIn(line.split()[1], names, f"missing import in {name}")
 
     def test_incomplete_sweep(self):
         self.reject("batch < 52", "batch < 51", expected="omega", proof=self.sweep)

@@ -357,6 +357,12 @@ def setup(path, cpu=False, stem=False):
         replay_module(path, "Specialized")
 
 
+def export_stem(path, dest):
+    """Export the complete local import tree of Cases and Specialized."""
+    for module in (*PROOFS, *STEM_PROOFS, "Compiled", "Sweep", "Catalog", "Specialized"):
+        shutil.copyfile(path / f"{module}.lean", dest / f"{module}.lean")
+
+
 def certify(path, split, limit, modes, jobs):
     report = load(directory(modes) / f"{split}.json")
     rows = score_rows(directory(modes) / f"{split}.scores.xz", report["scores_sha256"], modes)
@@ -427,17 +433,13 @@ def main():
                 "Specialized.deployed", "Specialized.activation", "Specialized.suffix",
             ])
             if args.export:
-                for module in (*STEM_PROOFS, "Compiled", "Sweep", "Catalog", "Specialized"):
-                    shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")
+                export_stem(path, args.export)
         if args.cpu or args.laws:
             nanoda(path, "CPU", ["CPU." + x for x in CPU_THEOREMS])
             if args.export:
                 shutil.copyfile(path / "CPU.lean", args.export / "CPU.lean")
         if args.laws:
             nanoda(path, "Paired", THEOREMS)
-            if args.export:
-                for module in PROOFS:
-                    shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")
             return
         for name in SPLITS if args.split == "all" else [args.split]:
             certify(path, name, args.limit, CPU if args.cpu else STEM if args.stem else ALL, args.jobs)

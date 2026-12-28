@@ -168,7 +168,7 @@ python -S certify.py --split matched --jobs 4 --cpu
 python -S certify.py --split matched --jobs 4 --stem
 ```
 
-去掉 `--limit` 核验整组。即使只验证前缀，脚本仍然检查整份分数摘要。加 `--export DIR` 可把生成的 Lean 源码保存在新目录中。本机用四个进程重放 MatchedFrequency 参考路线约需四分钟。请预留数 GB 内存和临时空间。
+去掉 `--limit` 核验整组。即使只验证前缀，脚本仍然检查整份分数摘要。加 `--export DIR` 可把生成的 Lean 源码保存在新目录中。使用 `--stem` 时，顶层目录包含 `Cases.lean` 和 `Specialized.lean` 的全部本地依赖。每个分组子目录包含本组 `Observed.lean` 的全部本地依赖。两者都需要仓库的 Quantization 库。本机用四个进程重放 MatchedFrequency 参考路线约需四分钟。请预留数 GB 内存和临时空间。
 
 [Rank](Rank.lean) 证明打包并行排名及汉明距离等价于逐类别比较。[Paired](Paired.lean) 逐行检查赢家、真实标签排名、修正后向量与分数差异数量，再把分块定理合成一份覆盖整组顺序的定理。汇总涵盖 top‑1、top‑5 命中数、由对变错、由错变对、赢家切换总数和最终字节差异数。[Threshold](Threshold.lean) 证明两个相邻阈值足以在满足交错条件时完成修正。[Tables](Tables.lean) 对全部 32 个通道的参数验证该条件，累加器范围为 `[-2^30, 2^30)`。目标公式在 binary32 半个间隔的边界比较精确的二进制有理数。实测单字节差异也会按该公式重放。
 

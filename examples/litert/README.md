@@ -6,6 +6,8 @@ On a center crop of Grace Hopper, changing **one signed activation from 89 to 88
 
 The input is a selected example found while trying photos and preprocessing choices. This establishes a counterexample to bit equivalence. It gives no estimate of accuracy or how often predictions change in deployment.
 
+For a labeled comparison, see the [three ImageNetV2 splits](imagenetv2/README.md) and their [offline results](imagenetv2/index.html). On TopImages, two deployments both scored 73.45% top-1 accuracy while disagreeing on 293 of 10,000 predictions. The [synthetic probe](imagenetv2/index.html#probeTitle) tests all twelve possible rounding differences in a separate first-layer experiment.
+
 ## Explore the result offline
 
 Open [index.html](index.html) in a browser from a local checkout, or save the [raw file](https://raw.githubusercontent.com/shencebebetterme/lean-quantization/main/examples/litert/index.html). It includes the exact 224×224 crop, the 32 first-layer filters and biases, and the measurements. No server or package installation is needed. The page uses integer arithmetic to recompute all 401,408 first-layer activations and checks the complete list of differences. The downstream scores and layer traces come from the recorded experiments.

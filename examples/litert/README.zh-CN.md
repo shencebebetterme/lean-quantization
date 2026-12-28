@@ -6,6 +6,8 @@
 
 我们尝试过多张照片和多种预处理方法，选出了这个能说明问题的样例。它说明两种实现可能无法逐位等价。要估计部署中的精度或类别翻转率，仍需独立的代表性数据集。
 
+带标签的比较见 [ImageNetV2 三组实验](imagenetv2/README.zh-CN.md)和[离线结果页](imagenetv2/index.html?lang=zh)。在 TopImages 上，两条部署路径的 top‑1 准确率同为 73.45%，10,000 次预测中有 293 次首选类别不同。另一项首层实验还提供了覆盖 12 个可能舍入差异点的[合成探针](imagenetv2/index.html?lang=zh#probeTitle)。
+
 ## 离线查看
 
 从本地检出目录打开 [index.html](index.html)，或单独保存[原始文件](https://raw.githubusercontent.com/shencebebetterme/lean-quantization/main/examples/litert/index.html)。文件内含实际的 224×224 RGB 裁剪图、首层全部 32 个卷积核及偏置和实测记录，无需服务器或安装依赖。页面会在浏览器中用整数运算复算首层全部 401,408 个激活值，并核对完整的差异列表。后续分类得分和逐层结果来自实际运行记录。
