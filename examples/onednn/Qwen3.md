@@ -1,6 +1,6 @@
 # Folding 28 Qwen3 activation gathers into the producing weights
 
-[简体中文](Qwen3.zh-CN.md) · [Reproduction script](q3fold.py) · [Measurements](evidence/q3fold.json) · [Qwen2.5](Deployment.md) · [Layout theorem](Fold.lean)
+[简体中文](Qwen3.zh-CN.md) · [Deployment verifier](q3proof.py) · [Reproduction script](q3fold.py) · [Measurements](evidence/q3fold.json) · [Qwen2.5](Deployment.md) · [Layout theorem](Fold.lean)
 
 The [signed deployment plan](../deploy/plans/qwen3.json) for the [published Qwen3-0.6B INT8 export](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/blob/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx) uses four row permutations to keep adjacent U8×S8 products within the signed 16-bit range when added. The 3,072-channel table is private to the down projections in all 28 layers. Moving its permutation into the columns of 56 gate and up producers eliminates 28 activation gathers. ONNX Runtime then fuses dynamic quantization with all 28 down projections.
 
@@ -42,23 +42,32 @@ Prefill improved in both rounds, with paired medians of −4.51% and −3.93%. T
 
 The [timer](deploy.py) uses optimized, uninstrumented ORT sessions on one logical CPU of a shared AMD EPYC 9654. Each phase has two rounds with opposite construction orders, four warm-up pairs per round and 80 measured pairs in total. Calls alternate within pairs. Decode always feeds token 785 with the same 19-token cache. Percentage changes use each pair's explicit time as the denominator. Timing excludes model load and covers complete CPU inference, including logits and all KV outputs. The oneDNN and emulated runs measure correctness.
 
-## Reproduce
+## Export and verify a deployment artifact
 
 Use the repository toolchain, CPython 3.13 and a new output directory. The export step builds and runs both Lean checks. It fetches the [pinned files](../deploy/assets.json) and needs ORT to validate the extension graph.
 
 ```sh
-python -m pip install --only-binary=:all: -r requirements-model.txt \
-  onnxruntime==1.24.4 pyarrow==23.0.1 tokenizers==0.22.2
-python examples/onednn/q3fold.py --cache .work/qwen-cache \
-  --output .work/q3-export --export-only
+python -m pip install --only-binary=:all: -r requirements-model.txt onnxruntime==1.24.4
+python examples/onednn/q3proof.py --cache .work/qwen-cache --output .work/q3-export
+python examples/onednn/q3proof.py --cache .work/qwen-cache --offline \
+  --candidate .work/q3-export/folded.onnx --report .work/q3-accepted.json
 ```
+
+The [deployment verifier](q3proof.py) snapshots the supplied self-contained file, regenerates the explicit graph from the pinned source and four tables in a temporary directory, and checks nodes, interfaces, constants, weight rows and producer columns. It can check a file from another machine offline. Session creation resolves operators and types, with no custom library or inference needed. A negative test changed one bit of the final weight byte in the first gate projection and was rejected.
+
+## Reproduce inference and timing
 
 For the full recorded configuration, [build oneDNN](README.md) and follow the [QEMU setup](../mlas/README.md). Use a native AVX-512 VNNI host without AMX for these references.
 
 ```sh
+python -m pip install --only-binary=:all: pyarrow==23.0.1 tokenizers==0.22.2
 python examples/onednn/q3fold.py --cache .work/qwen-cache --output .work/q3-fold \
-  --onednn-prefix .work/dnnl/install --qemu /path/to/qemu-x86_64 --pairs 80
+  --onednn-prefix .work/onednn-3.15/install --qemu /path/to/qemu-x86_64 --pairs 80
+python examples/onednn/q3proof.py --cache .work/qwen-cache --offline --engine dnnl \
+  --candidate .work/q3-fold/dnnl.onnx --report .work/q3-dnnl-accepted.json
 ```
+
+The final command checks the oneDNN artifact separately. It requires all 196 projections to use the specified custom registration, rejects mixed registrations and restores the standard matmul registrations to verify the same folded graph. The runtime tests separately check execution of the plugin.
 
 Omit `--qemu` or `--onednn-prefix` to skip that backend. Use `--offline` after the Qwen3, WikiText and optional build inputs are cached. The output retains `explicit.onnx`, `folded.onnx`, proof records and raw timing pairs. With oneDNN it also contains `dnnl.onnx`, `kernel.so` and both verbose logs. The [formal scope](Deployment.md#formal-boundary) is shared with Qwen2.5. The generation checks above cover this prompt and WikiText block.
 

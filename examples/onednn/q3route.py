@@ -6,7 +6,6 @@ import json
 import onnx
 
 from check import require
-from deploy import bounds
 from fold import DOMAIN
 from assets import ROOT, digest
 
@@ -18,6 +17,7 @@ SHAPES = {(1024, 1024): 56, (1024, 3072): 56, (1024, 2048): 28,
 
 
 def route_dnnl(source, target):
+    from deploy import bounds
     model = onnx.load(source)
     model.opset_import.append(onnx.helper.make_opsetid(DOMAIN, 1))
     nodes = [n for n in model.graph.node if n.op_type == "MatMulInteger"]

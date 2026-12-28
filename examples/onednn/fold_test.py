@@ -95,6 +95,22 @@ class FoldTests(unittest.TestCase):
         self.assertEqual(outputs, run(model, [x]))
         verify(model, folded)
 
+    def test_extension_and_plugin_registration(self):
+        _, base = fixture()
+        base.opset_import.insert(1, h.make_opsetid("com.microsoft", 1))
+        actual = fold(base)
+        with self.assertRaisesRegex(ValueError, "plugin opset"):
+            restore_standard_ops(actual)
+        restore_standard_ops(actual, imports=2)
+        mixed = fold(base)
+        node = next(n for n in mixed.graph.node if n.op_type == "PairDnnl")
+        node.op_type = "MatMulInteger"
+        node.ClearField("domain")
+        with self.assertRaisesRegex(ValueError, "mixed matrix"):
+            restore_standard_ops(mixed, imports=2)
+        restore_standard_ops(base, imports=2)
+        self.assertEqual(actual, fold(base))
+
     def test_deployed_snapshot(self):
         _, base = fixture()
         model = fold(base)

@@ -1,6 +1,6 @@
 # 将 Qwen3 的 28 次激活重排折叠进上游权重
 
-[English](Qwen3.md) · [复现脚本](q3fold.py) · [实测记录](evidence/q3fold.json) · [Qwen2.5](Deployment.zh-CN.md) · [布局定理](Fold.lean)
+[English](Qwen3.md) · [部署检查器](q3proof.py) · [复现脚本](q3fold.py) · [实测记录](evidence/q3fold.json) · [Qwen2.5](Deployment.zh-CN.md) · [布局定理](Fold.lean)
 
 针对[已发布的 Qwen3-0.6B INT8 模型](https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/blob/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_int8.onnx)，这份[有符号权重部署方案](../deploy/plans/qwen3.json)使用四张行置换表，保证相邻 U8×S8 点积不会饱和。其中 3,072 通道的表由 28 层下投影专用。把同一置换移到上游 56 个门投影和上投影的权重列，就能删除 28 次激活 Gather。随后，ONNX Runtime 将动态量化与全部 28 个下投影融合。
 
@@ -42,23 +42,32 @@
 
 [计时程序](deploy.py)使用共享 AMD EPYC 9654 上的一个逻辑 CPU，运行已优化且未插桩的 ORT 会话。每个阶段有两轮，交换会话构建顺序，每轮预热四对，合计测量 80 对。每对内的调用顺序交替轮换。解码始终用同一份 19 词元缓存，输入词元 785。百分比以每一对中显式重排图的时间为分母。计时排除模型加载，覆盖完整的 CPU 推理，包括 logits 和所有 KV 输出。oneDNN 和模拟环境的实验用于核验正确性。
 
-## 复现
+## 导出与验证部署文件
 
 使用仓库工具链、CPython 3.13 和新输出目录。导出步骤构建并运行两项 Lean 检查，获取[固定版本的输入](../deploy/assets.json)，并使用 ORT 验证带扩展算子的计算图。
 
 ```sh
-python -m pip install --only-binary=:all: -r requirements-model.txt \
-  onnxruntime==1.24.4 pyarrow==23.0.1 tokenizers==0.22.2
-python examples/onednn/q3fold.py --cache .work/qwen-cache \
-  --output .work/q3-export --export-only
+python -m pip install --only-binary=:all: -r requirements-model.txt onnxruntime==1.24.4
+python examples/onednn/q3proof.py --cache .work/qwen-cache --output .work/q3-export
+python examples/onednn/q3proof.py --cache .work/qwen-cache --offline \
+  --candidate .work/q3-export/folded.onnx --report .work/q3-accepted.json
 ```
+
+[部署检查器](q3proof.py)先复制待验证的单文件模型，在临时目录中根据固定的上游模型和四张表重建显式重排图，再核对节点、接口、常量、权重行和生产者列。禁用网络后仍可验证另一台机器交付的文件。检查器只创建 ORT 会话来解析算子与类型，无需加载自定义库或运行推理。测试中，改动第一个门投影最后一个权重字节的最低位会被拒绝。
+
+## 复现运行与计时
 
 完整复现实测配置时，先[构建 oneDNN](README.zh-CN.md)，再按 [QEMU 说明](../mlas/README.zh-CN.md)准备模拟器。此处的对照使用支持 AVX-512 VNNI 且无 AMX 的原生主机。
 
 ```sh
+python -m pip install --only-binary=:all: pyarrow==23.0.1 tokenizers==0.22.2
 python examples/onednn/q3fold.py --cache .work/qwen-cache --output .work/q3-fold \
-  --onednn-prefix .work/dnnl/install --qemu /path/to/qemu-x86_64 --pairs 80
+  --onednn-prefix .work/onednn-3.15/install --qemu /path/to/qemu-x86_64 --pairs 80
+python examples/onednn/q3proof.py --cache .work/qwen-cache --offline --engine dnnl \
+  --candidate .work/q3-fold/dnnl.onnx --report .work/q3-dnnl-accepted.json
 ```
+
+最后一条命令单独核验 oneDNN 图。它要求 196 个投影全部使用指定的自定义算子，拒绝混合注册，再恢复标准矩阵乘的注册，核对同一份折叠图。插件的实际执行由下方实测检查。
 
 省略 `--qemu` 或 `--onednn-prefix` 即可跳过对应后端。缓存好 Qwen3、WikiText 和可选的构建输入后，可加 `--offline`。输出保留 `explicit.onnx`、`folded.onnx`、证明记录和原始计时对。启用 oneDNN 还会生成 `dnnl.onnx`、`kernel.so` 和两份详细日志。[形式化边界](Deployment.zh-CN.md#形式化边界)与 Qwen2.5 相同。上面的生成测试覆盖这个问题和这个 WikiText 片段。
 

@@ -176,10 +176,11 @@ def verify(source, target):
                 removed_index_bytes=order.nbytes, removed_u8_per_token=len(blocks)*len(order))
 
 
-def restore_standard_ops(model):
+def restore_standard_ops(model, *, imports=1):
     """Restore only the op registration so qorder can check exact graph serialization."""
-    validate(len(model.opset_import) == 2 and model.opset_import[-1].domain == DOMAIN
-             and model.opset_import[-1].version == 1, "wrong plugin opset")
+    validate(len(model.opset_import) == imports + 1
+             and model.opset_import[-1] == onnx.helper.make_opsetid(DOMAIN, 1), "wrong plugin opset")
+    validate(all(n.op_type != "MatMulInteger" for n in model.graph.node), "mixed matrix registrations")
     del model.opset_import[-1]
     for node in model.graph.node:
         if node.op_type == "PairDnnl":

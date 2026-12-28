@@ -12,72 +12,21 @@ import sys
 from tempfile import TemporaryDirectory
 
 import numpy as np
-import onnx
-import onnxruntime as ort
 import pyarrow.parquet as pq
 from tokenizers import Tokenizer
 
 from check import require
 from deploy import NAMES, dispatch, paired_times
-from fold import fold, verify
-from fold_proof import columns
+from q3proof import prepare
 from q3route import MLAS, PINS, SHAPES, SOURCE, route_dnnl
 from guest import check_cpu, launch, verify as check_outputs
 from portable import profile_graph
 from assets import ROOT, build, digest, fetch, write_json
-from decode import CAPITAL, WIKI, session
+from decode import CAPITAL, WIKI
 from qwen3 import encode
 from qworker import QWEN3, empty
 
-DEPLOY = ROOT / "examples/deploy"
 LAYOUT = (QWEN3.layers, QWEN3.heads, QWEN3.width)
-
-
-def prepare(args):
-    cache, out = args.cache, args.output
-    pins = json.loads((DEPLOY / "assets.json").read_text())
-    fetch(cache, {"qwen3"}, pins=pins, offline=args.offline)
-    source = cache / SOURCE
-    require(digest(source) == PINS["graphs"]["stock"], "wrong Qwen3 checkpoint")
-    subprocess.run(["lake", "--wfail", "build", "qorder", "qgreedy"], cwd=ROOT, check=True)
-    # Use the deployment gate in a separate process to check the source and all four tables.
-    candidate = out / "perm"
-    plan = DEPLOY / "plans/qwen3.json"
-    run = subprocess.run([sys.executable, DEPLOY / "check.py", "repair", source, "--require-all",
-                          "--ort-extensions", "--candidate", candidate, "--method", "order",
-                          "--plan", plan], check=True, stdout=subprocess.PIPE, text=True)
-    audit = json.loads(run.stdout)
-    (candidate / "report.json").rename(out / "layout.json")
-    explicit = out / "explicit.onnx"
-    (candidate / "model.onnx").rename(explicit)
-    candidate.rmdir()
-    require(audit["checked"] == 196 and audit["activation_groups"] == 112
-            and audit["candidate"]["model.onnx"]["sha256"] == digest(explicit) == PINS["graphs"]["perm"],
-            "unexpected signed layout")
-    target = out / "folded.onnx"
-
-    def ort_profile(model):
-        # The source already uses ORT's opset-14 SimplifiedLayerNormalization and GQA kernels.
-        onnx.save(model, target)
-        runtime = session(target, 1)
-        require(len(runtime.get_outputs()) == 57, "expected logits and all cache buffers")
-
-    base = onnx.load(explicit)
-    folded = fold(base, check_model=ort_profile)
-    graph = verify(base, folded)
-    del base, folded
-    require(graph["layout_gathers"] == [112, 84] and graph["blocks"] == 28, "wrong set of gathers")
-    graph.update(checkpoint_sha256=digest(source), explicit_sha256=digest(explicit),
-                 folded_sha256=digest(target), plan_sha256=digest(plan))
-    proof = columns(out, layers=28, hidden=1024, width=3072)
-    tables = audit["proof"]["tables"]
-    down, = (t for t in tables if t["k"] == 3072)
-    require(down["table"] == graph["order_sha256"] == proof["columns"]["table_sha256"]
-            and len(down["sites"]) == 28, "producer columns and down-projection rows differ")
-    require(len(tables) == 4 and all(t["accepted"] and t["remaining"] == 0 for t in tables)
-            and sum(t["n"]*t["k"] for t in tables) == 440401920, "bad row coverage")
-    proof["rows"] = [dict(t, sites=len(t["sites"])) for t in tables]
-    return dict(onnx=onnx.__version__, onnxruntime=ort.__version__, graph=graph, proof=proof)
 
 
 def inputs(cache, offline):
@@ -148,10 +97,11 @@ def run_backend(out, prefix, key, *, optimized=False, cap=None):
 
 def run(args):
     out = args.output
-    report = prepare(args)
+    report = prepare(args.cache, out, args.offline)
     write_json(out / "fold.json", report)
     if args.export_only:
         return
+    subprocess.run(["lake", "--wfail", "build", "qgreedy"], cwd=ROOT, check=True)
     data = inputs(args.cache, args.offline)
     write_json(out / "inputs.json", data)
     ids = data["prompt"]
