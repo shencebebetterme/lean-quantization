@@ -2,6 +2,7 @@
 """Replay full signed ONNX weight matrices and zero-risk order optima in Lean and Nanoda."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 from pathlib import Path
@@ -212,24 +213,44 @@ def select(model_path, archive):
     return list(zip(groups, records))
 
 
-def replay(model_path, archive, anchors=None, all_groups=False, keep=None, compare=None):
+def check_groups(groups, check, jobs):
+    """Start larger independent matrices first, then return results in archive order."""
+    if type(jobs) is not int or jobs <= 0:
+        raise ValueError("expected a positive worker count")
+    if jobs == 1:
+        return [check(i, group) for i, group in enumerate(groups)]
+    indices = sorted(range(len(groups)),
+                     key=lambda i: sum(t.dims[0] * t.dims[1] for _, t in groups[i]), reverse=True)
+    result = [None] * len(groups)
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        work = {pool.submit(check, i, groups[i]): i for i in indices}
+        try:
+            for future in as_completed(work):
+                result[work[future]] = future.result()
+        finally:
+            for future in work:
+                future.cancel()
+    return result
+
+
+def replay(model_path, archive, anchors=None, all_groups=False, keep=None, compare=None, jobs=1):
     groups = select(model_path, archive)
     if anchors:
         found = {record["indices"][0] for _, record in groups}
         if not set(anchors) <= found or len(set(anchors)) != len(anchors):
             raise ValueError("missing or repeated anchor node")
-    results = []
-    for group, record in groups:
+        groups = [(g, r) for g, r in groups if r["indices"][0] in anchors]
+
+    def check(i, group):
+        record = groups[i][1]
         anchor = record["indices"][0]
-        if anchors and anchor not in anchors:
-            continue
         w = orders.concatenate(group, model_path.parent)
         if orders.digest(w) != record["weights_sha256"]:
             raise ValueError(f"matrix bytes differ from the archive at node {anchor}")
         proof = record["proof"]
         args = parameters(w, proof)
         if not anchors and not all_groups and args[0]["kind"] == "Claim":
-            continue
+            return None
         print(f"Checking {record['indices']} {w.shape} {args[0]['kind']}", file=sys.stderr, flush=True)
         actual = compare / str(anchor) if compare else None
         if keep:
@@ -239,7 +260,10 @@ def replay(model_path, archive, anchors=None, all_groups=False, keep=None, compa
         else:
             with tempfile.TemporaryDirectory() as tmp:
                 result = prove(Path(tmp), w, proof, args, actual)
-        results.append(dict(indices=record["indices"], weights_sha256=record["weights_sha256"], **result))
+        return dict(indices=record["indices"], weights_sha256=record["weights_sha256"], **result)
+
+    reports = check_groups([g for g, _ in groups], check, jobs)
+    results = [r for r in reports if r is not None]
     if not results:
         raise ValueError("no strict optima or infeasibility certificates found, use --anchors or --all")
     return dict(model_sha256=archive["model_sha256"], group=archive["group"], groups=results)
@@ -254,14 +278,17 @@ def main():
     mode.add_argument("--all", action="store_true", help="also replay optima at the elementary bound")
     parser.add_argument("--keep", type=Path, help="new directory for weight literals and proof exports")
     parser.add_argument("--compare", type=Path, help="also check raw .s8 files from orders.py --artifacts")
+    parser.add_argument("--jobs", type=int, default=1, help="independent replay workers (default 1)")
     args = parser.parse_args()
     keep = args.keep.resolve() if args.keep else None
     if keep and keep.exists():
         parser.error("--keep requires a new directory")
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     archive = json.loads(args.certificates.read_text(encoding="utf-8"))
     subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderPackedDual"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
-    result = replay(args.model, archive, args.anchors, args.all, keep, args.compare)
+    result = replay(args.model, archive, args.anchors, args.all, keep, args.compare, args.jobs)
     print(json.dumps(result, indent=2))
 
 

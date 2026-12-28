@@ -72,7 +72,7 @@ class Tests(unittest.TestCase):
             w.tofile(folder / "original.s8")
             if proof["scale"]:
                 w[orders.expand(len(w), proof["moves"])].tofile(folder / "rewritten.s8")
-        result = packed.replay(path, archive, all_groups=True, keep=keep, compare=actual)
+        result = packed.replay(path, archive, all_groups=True, keep=keep, compare=actual, jobs=2)
         groups = result["groups"]
         self.assertEqual([g["kind"] for g in groups], ["Strict", "Impossible", "Claim"])
         self.assertEqual([g.get("moved") for g in groups], [3, None, 0])
@@ -100,6 +100,8 @@ class Tests(unittest.TestCase):
 
     def test_archive_checks(self):
         path, archive = make_model(self.directory)
+        with self.assertRaisesRegex(ValueError, "worker"):
+            packed.replay(path, archive, jobs=0)
         for bad in ([0, 0], [9]):
             with self.assertRaisesRegex(ValueError, "anchor"):
                 packed.replay(path, archive, anchors=bad)

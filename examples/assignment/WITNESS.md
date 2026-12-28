@@ -108,7 +108,9 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" --elide
 Use `--widths 1024` on Qwen3 to select just the difficult width.
 Add `--layouts` to also generate a kernel proof for **all weight
 bytes** of each selected site under its assigned order. This may take
-hours. `--keep NEW_DIRECTORY` retains sources, exports and Nanoda
+hours. `--layouts --jobs 4` processes up to four independent sites in
+parallel. The default is one worker. Allow several GiB of memory per
+worker on the larger inputs. `--keep NEW_DIRECTORY` retains sources, exports and Nanoda
 configs. Keep replay files local. They contain signed weight values,
 including whole matrices with `--layouts`.
 

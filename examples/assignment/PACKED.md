@@ -57,7 +57,10 @@ The default selection replays strict optima and refutations. Use
 `--anchors` for specific groups, identified by the first zero-based graph
 index, or `--all` to include optima at the elementary bound. Only selected
 groups have proof records. A full replay can take hours. Each group runs
-in a fresh directory. Add `--keep NEW_DIRECTORY` to retain the generated
+in a fresh directory. `--jobs 4` allows four independent proofs in
+parallel, with the larger groups first. The report keeps the archive
+order. Start with the default of one worker and budget several GiB of
+memory per worker on large groups. Add `--keep NEW_DIRECTORY` to retain the generated
 Lean sources, exports and Nanoda configuration. **These artifacts contain
 the model's weights.** Keep them local.
 

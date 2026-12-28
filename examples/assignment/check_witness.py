@@ -62,7 +62,8 @@ class Tests(unittest.TestCase):
     def check(self, name, cost, mode):
         path, archive = model(self.folder, name)
         keep = self.folder / "proofs"
-        report = witness.replay(path, archive, keep=keep, layouts=(mode == "family"))
+        report = witness.replay(path, archive, keep=keep, layouts=(mode == "family"),
+                                jobs=2 if mode == "family" else 1)
         self.assertEqual(report["lower_bound"], cost)
         self.assertEqual(report["minimum_nonidentity"], 2)
         if mode == "family":

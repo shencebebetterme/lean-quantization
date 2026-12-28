@@ -89,6 +89,8 @@ python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json" --elide
 
 对 Qwen3 添加 `--widths 1024` 可只重放最难的 K。添加 `--layouts` 会使用所分配的共享表，
 对每个选中站点的**全部权重字节**生成内核证明，这可能需要数小时。
+`--layouts --jobs 4` 可同时处理四个独立站点。默认只运行一个任务。
+大型输入下，每个任务应预留数 GiB 内存。
 `--keep 新目录` 保留源码、证明导出和 Nanoda 配置。重放文件含有实际权重，
 开启 `--layouts` 时还包含完整矩阵，请留在本地。
 

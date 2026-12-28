@@ -14,7 +14,7 @@ import onnx
 
 import ordercover
 import orders
-from packed import CONFIG, ROOT, confirm, layout, literal, run
+from packed import CONFIG, ROOT, check_groups, confirm, layout, literal, run
 from packed_export import Export, MODULE
 
 
@@ -473,21 +473,22 @@ def site_layout(w, entry, index, directory=None):
                 rewritten_sha256=orders.digest(w[order]), pieces=pieces)
 
 
-def check_layouts(sites, entry, base, target, directory=None):
-    records = []
-    costs = {}
-    for index, site in enumerate(sites):
+def check_layouts(sites, entry, base, target, directory=None, jobs=1):
+    def check(index, site):
         print(f"Checking full site {[i for i, _ in site]}", file=sys.stderr, flush=True)
-        record = site_layout(orders.concatenate(site, base), entry, index, directory)
+        return site_layout(orders.concatenate(site, base), entry, index, directory)
+
+    records = check_groups(sites, check, jobs)
+    costs = {}
+    for record in records:
         if costs.setdefault(record["owner"], record["moved"]) != record["moved"]:
             raise ValueError("inconsistent movement for shared table")
-        records.append(record)
     if len(costs) != len(entry["tables"]) or sum(costs.values()) != target:
         raise ValueError("assigned orders do not attain the lower bound")
     return records
 
 
-def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=False):
+def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=False, jobs=1):
     if archive["schema"] != ordercover.SCHEMA or archive["model_sha256"] != orders.file_hash(model_path):
         raise ValueError("unsupported or mismatched cover archive")
     unit = archive["unit"]
@@ -519,7 +520,7 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False, elide=Fal
                 result = prove(Path(tmp), groups[k], entry, model_path.parent, elide)
         if layouts:
             result["layouts"] = check_layouts(groups[k], entry, model_path.parent,
-                                               result["moved"], folder if keep else None)
+                                               result["moved"], folder if keep else None, jobs)
         results.append(result)
     counts = [result["minimum_nonidentity"] for result in results]
     totals = {}
@@ -540,14 +541,19 @@ def main():
                         help="also replay the full weight bytes for all assigned orders")
     parser.add_argument("--elide", action="store_true",
                         help="prove pointwise optimal use of identity on clean sites")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="independent site workers for --layouts (default 1)")
     args = parser.parse_args()
     keep = args.keep.resolve() if args.keep else None
     if keep and keep.exists():
         parser.error("--keep requires a new directory")
+    if args.jobs < 1 or (args.jobs > 1 and not args.layouts):
+        parser.error("--jobs must be positive and parallelism requires --layouts")
     archive = json.loads(args.certificates.read_text(encoding="utf-8"))
     subprocess.run(["lake", "--wfail", "build", "Quantization.Pair.OrderWitnessRoutes"],
                    cwd=ROOT, check=True, stdout=sys.stderr)
-    print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts, args.elide), indent=2))
+    print(json.dumps(replay(args.model, archive, args.widths, keep, args.layouts, args.elide,
+                            args.jobs), indent=2))
 
 
 if __name__ == "__main__":
