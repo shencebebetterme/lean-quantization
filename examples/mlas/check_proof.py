@@ -1,4 +1,4 @@
-"""Replay the Softmax and greedy decoding theorems in independent kernels."""
+"""Replay the Softmax, channel order and greedy theorems in independent kernels."""
 
 from pathlib import Path
 import sys
@@ -13,12 +13,18 @@ from replay import invoke
 def main():
     with tempfile.TemporaryDirectory(prefix="mlas-proof-") as tmp:
         path = Path(tmp)
-        invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
-               "-o", path / "Softmax.olean", HERE / "Softmax.lean")
-        for name in ("threshold", "captured_exact", "row_effect"):
-            print(replay_module("Softmax", f"Quantization.Mlas.{name}", path))
-        for name in ("check_iff", "offset_lt", "Verdict.argmax", "unique"):
-            print(replay_module("Quantization.Greedy", f"Quantization.Greedy.{name}", path))
+        for module in ("Softmax", "Adjacent"):
+            invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
+                   "-o", path / f"{module}.olean", HERE / f"{module}.lean")
+        for module, namespace, names in (
+            ("Softmax", "Mlas", ("threshold", "captured_exact", "row_effect")),
+            ("Adjacent", "Mlas.Adjacent", ("difference", "at_zero")),
+            ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes")),
+            ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),
+            ("Quantization.Greedy", "Greedy.Rows", ("rank_le", "read_eq", "offset_lt", "check_iff")),
+        ):
+            for name in names:
+                print(replay_module(module, f"Quantization.{namespace}.{name}", path), flush=True)
 
 
 if __name__ == "__main__":

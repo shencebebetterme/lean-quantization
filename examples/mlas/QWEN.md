@@ -79,6 +79,48 @@ are row-major little-endian float32, with key then value per layer from
 0 to 23. Aggregate hashes concatenate complete steps in order. The
 driver also checks finiteness and bitwise preservation of the old cache prefix.
 
+## Isolating one pair
+
+```bash
+"$PY" examples/mlas/qwen.py --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" \
+  --jobs 3 --guest-only --adjacent --audit
+```
+
+`--adjacent` tests two more standard ONNX graphs with graph optimization
+disabled. Swapping only channels **2247 and 2248** of layer 3's MLP down
+projection (zero-based) restores the Paris answer. The complementary
+experiment applies the shared tables to the other 167 projections and
+leaves this one untouched. Repetition returns. This comparison concerns
+the generated tokens for one prompt. The logit and KV hashes differ
+from the respective global runs.
+
+[qproj.py](qproj.py) reads the actual Gather indices and signed weights
+from the single-swap graph. [qorder](../../OrderMain.lean) certifies one
+unsafe pair before and none after. The two moved indices attain the
+minimum for this 4864 × 896 matrix. This is a bound on changed positions
+under a permutation, independent of the prompt.
+
+`--audit` exposes 96 quantized activation tensors, 96 zero points and
+168 integer projection outputs in diagnostic copies. It confirms that
+all original logits and KV tensors are bitwise preserved before checking
+every captured int32 cell against the centered dot plus the signed pair
+clipping correction. The two runs have different lengths.
+
+| Guest graph | Integer outputs | Clipped pairs | Cells with nonzero correction |
+|---|---:|---:|---:|
+| Original prefill | 7,907,328 | 218 | 71 |
+| Original subsequent steps | 4,561,920 | 318 | 105 |
+| Permuted, all steps | 10,036,224 | 0 | 0 |
+
+In the original prefill at positions 16 and 25, column 62 of the affected
+projection reads four activation bytes equal to the zero point 253.
+The weights are `[-7, -127, 3, 0]`. The first raw pair clips from −33,902
+to −32,768 even though the ideal centered four-term dot is zero. The
+full column gives 1,136 and 1,141 in place of 2 and 7 on these same inputs.
+[Adjacent.lean](Adjacent.lean) proves the local change of 1,134 with
+arbitrary surrounding pairs. It does not assume that earlier layers
+produce the same inputs when the entire graph is permuted.
+
 ## Exact greedy check
 
 [Greedy.lean](../../Quantization/Greedy.lean) proves that acceptance is

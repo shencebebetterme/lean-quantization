@@ -14,6 +14,7 @@ import numpy as np
 from tokenizers import Tokenizer
 
 from audit import check, check_trace
+from qproj import diagnose, local_graphs
 from qworker import EOS, HEADS, LAYERS, VOCAB, WIDTH
 from verify import HERE, check_cpu, launch, options, sha256
 
@@ -120,7 +121,7 @@ def summarize(job, work, out, data, tokenizer):
     result = dict(tokens=tokens, tokens_sha256=id_hash(tokens), trace=trace, eos=tokens[-1] in EOS,
                   logits_sha256=all_logits.hexdigest(), kv_sha256=all_kv.hexdigest(),
                   text=tokenizer.decode(tokens), greedy=verified, rows_sha256=sha256(rows))
-    if not job.prefill and "wiki" in data:
+    if "wiki" in expected and "wiki" in data:
         result["wiki"] = wiki(path / "wiki", data["wiki"], expected["wiki"])
     if job.name != job.reference:
         for value in path.iterdir():
@@ -136,6 +137,7 @@ def verify(args, work):
     check_cpu(work, guest, args.guest_only)
     tokenizer, data = inputs(args)
     write_json(work / "inputs.json", data)
+    write_json(work / "prompt.json", dict(prompt=data["prompt"]))
     batch = list(jobs(args))
     graphs = {}
     for key in sorted({job.model for job in batch}):
@@ -143,12 +145,20 @@ def verify(args, work):
         check(sha256(model) == PINS["graphs"][key], f"wrong {key} graph")
         graphs[key] = model
     library = args.output / "kernel.so"
-    report = dict(inputs=data, graphs={key: PINS["graphs"][key] for key in graphs},
-                  kernel_sha256=sha256(library) if args.custom else None)
-    subprocess.run(["lake", "--wfail", "build", "qgreedy"], cwd=ROOT, check=True)
+    report = dict(inputs=data, kernel_sha256=sha256(library) if args.custom else None)
+    targets = ["qgreedy"] + (["qorder"] if args.adjacent or args.audit else [])
+    subprocess.run(["lake", "--wfail", "build", *targets], cwd=ROOT, check=True)
+    if args.adjacent:
+        local, report["adjacent_order"] = local_graphs(graphs["stock"], graphs["perm"], work)
+        for key, model in local.items():
+            check(sha256(model) == PINS["graphs"][key], f"wrong {key} graph")
+            graphs[key] = model
+            batch.append(Job(key, key, key))
+    report["graphs"] = {key: PINS["graphs"][key] for key in graphs}
 
     def execute(job):
-        cmd = [HERE / "qworker.py", graphs[job.model], work / "inputs.json", work / job.name]
+        archive = "inputs.json" if "wiki" in PINS["outputs"][job.reference] else "prompt.json"
+        cmd = [HERE / "qworker.py", graphs[job.model], work / archive, work / job.name]
         if job.model in CUSTOM:
             cmd.extend(["--library", library])
         if job.prefill:
@@ -168,6 +178,8 @@ def verify(args, work):
     out = args.output / "mlas-qwen"
     out.mkdir(exist_ok=True)
     report["results"] = {job.name: summarize(job, work, out, data, tokenizer) for job in batch}
+    if args.audit:
+        report["integer_audit"] = diagnose(guest, graphs, work)
     write_json(out / "trace.json", report)
     print("PASS ", len(batch), "generation traces checked against complete FP32 rows")
 
@@ -178,6 +190,8 @@ if __name__ == "__main__":
                         help="concurrent ORT sessions, 4 intra-op threads each")
     parser.add_argument("--wiki", action="store_true", help="also check the first 128 WikiText positions")
     parser.add_argument("--switch", action="store_true", help="swap stock and perm after prefill")
+    parser.add_argument("--adjacent", action="store_true", help="test one swap and the other 167 projections")
+    parser.add_argument("--audit", action="store_true", help="audit every guest stock and perm integer dot")
     parser.add_argument("--exec-trace", action="store_true", help="verify QEMU block entries")
     with tempfile.TemporaryDirectory(prefix="mlas-qwen-") as tmp:
         verify(parser.parse_args(), Path(tmp))

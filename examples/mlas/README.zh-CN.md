@@ -126,7 +126,7 @@ OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/full.py 
 跨 CPU 的首批吻合不能推广到所有批次。在 VNNI 主机上，用同一张 `recode` 图复跑测试集第 544–559 行。
 
 ```bash
-lake --wfail build Quantization.Linear.Bounds Quantization.Rounding qgreedy
+lake --wfail build Quantization.Linear.Bounds Quantization.Rounding qgreedy qorder
 lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 "$PY" examples/mlas/drift.py --output "$OUT" --qemu "$QEMU"
 ```
@@ -140,4 +140,4 @@ lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 `row_effect` 证明，对于键位置 12 的 32 个值 `b`，无论其余 63 对相同的 U8 输入取何值，两侧独立分块后，原生结果减去虚拟 CPU 结果都等于 `b − 132 ≠ 0`。
 Python 复跑会将两组 64 项点积和全部 32 列差值与 Lean 导出值逐一比对。证明以实测 Softmax 输出为前提，未形式化浮点 Softmax 实现。
 
-独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact`、`row_effect` 及四个[贪婪解码定理](../../Quantization/Greedy.lean)的导出记录并重放依赖证明，无需加载模型。
+独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact`、`row_effect` 、局部配对和排列下界及[贪婪解码与流式检查定理](../../Quantization/Greedy.lean)的导出记录并重放依赖证明，无需加载模型。

@@ -13,14 +13,15 @@ BUDGET, EOS = 16, {151643, 151645}
 NAMES = [f"{layer}.{part}" for layer in range(LAYERS) for part in ("key", "value")]
 
 
-def step(s, ids, past, dest):
+def step(s, ids, past, dest, *, taps=False):
     n = past[0].shape[2]
     length = n + len(ids)
     feeds = dict(input_ids=np.array([ids], dtype="<i8"),
                  attention_mask=np.ones((1, length), dtype="<i8"),
                  position_ids=np.arange(n, length, dtype="<i8")[None, :])
     feeds.update({f"past_key_values.{name}": value for name, value in zip(NAMES, past, strict=True)})
-    logits, *present = s.run(None, feeds)
+    values = s.run(None, feeds)
+    logits, present = values[0], values[1:1 + len(NAMES)]
     if logits.shape != (1, len(ids), VOCAB) or logits.dtype != np.float32:
         raise ValueError("bad logits layout")
     if len(present) != 2 * LAYERS or any(
@@ -30,6 +31,8 @@ def step(s, ids, past, dest):
     with dest.with_suffix(".kv").open("wb") as stream:
         for a in present:
             a.tofile(stream)
+    if taps:
+        np.savez(dest.with_suffix(".npz"), *values[1 + len(NAMES):])
     return int(logits[0, -1].argmax()), present
 
 
@@ -37,9 +40,11 @@ def empty():
     return [np.empty((1, HEADS, 0, WIDTH), dtype="<f4") for _ in NAMES]
 
 
-def run(model, inputs, out, library=None, prefill=None):
+def run(model, inputs, out, library=None, prefill=None, taps=False):
     s = session(model, library, threads=4)
-    if [v.name for v in s.get_outputs()] != ["logits", *(f"present.{k}" for k in NAMES)]:
+    outputs = [v.name for v in s.get_outputs()]
+    expected = ["logits", *(f"present.{k}" for k in NAMES)]
+    if outputs[:len(expected)] != expected or len(outputs) != len(expected) + (360 if taps else 0):
         raise ValueError("unexpected Qwen output order")
     data = json.loads(inputs.read_text(encoding="utf-8"))
     ids = data["prompt"]
@@ -52,7 +57,7 @@ def run(model, inputs, out, library=None, prefill=None):
         ids = tokens.copy()
     out.mkdir()
     for i in range(len(tokens), BUDGET):
-        chosen, past = step(s, ids, past, out / str(i))
+        chosen, past = step(s, ids, past, out / str(i), taps=taps)
         tokens.append(chosen)
         if chosen in EOS:
             break
@@ -70,4 +75,5 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("--library", type=Path)
     parser.add_argument("--prefill", type=Path)
+    parser.add_argument("--taps", action="store_true", help="capture diagnostic projection outputs")
     run(**vars(parser.parse_args()))

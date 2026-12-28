@@ -172,7 +172,7 @@ First-batch agreement does not extend to all batches across CPU profiles.
 On a VNNI host, replay the same `recode` graph twice on test rows 544–559.
 
 ```bash
-lake --wfail build Quantization.Linear.Bounds Quantization.Rounding qgreedy
+lake --wfail build Quantization.Linear.Bounds Quantization.Rounding qgreedy qorder
 lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 "$PY" examples/mlas/drift.py --output "$OUT" --qemu "$QEMU"
 ```
@@ -200,5 +200,5 @@ the floating-point Softmax implementation.
 For an independent check, run `python3 examples/mlas/check_proof.py`
 with `leanchecker`, `leanexport` and `nanoda_bin` available under `lake env`.
 It checks the exported records for `threshold`, `captured_exact` and `row_effect`,
-plus the four [greedy decoding results](../../Quantization/Greedy.lean),
+the local pair and permutation bounds, and the [greedy and streaming theorems](../../Quantization/Greedy.lean),
 and replays their dependencies without loading either model.
