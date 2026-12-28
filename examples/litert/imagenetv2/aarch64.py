@@ -1,4 +1,4 @@
-"""Cross-compile four IREE partitions and replay a prepared panel on emulated Cortex-A76."""
+"""Cross-compile five IREE partitions and replay a prepared panel on emulated Cortex-A76."""
 
 import argparse
 from collections import Counter
@@ -13,6 +13,7 @@ import numpy as np
 
 import artifact
 import capture
+import sparse
 from arm64 import CPU, TRIPLE, Guest
 from audit import EVIDENCE, directory, load, write
 from corpus import SPLITS, check
@@ -60,13 +61,15 @@ def trace_summary(record):
 
 def evaluate(name, args, panel, original):
     rt = Runner(args.cache)
-    program = Partition(name, rt.q, rt.table).serialize([rt.layer], taps=True)
+    program = (sparse.program(rt) if name == "sparse" else
+               Partition(name, rt.q, rt.table).serialize([rt.layer], taps=True))
     digest = sha256(program).hexdigest()
-    for split in SPLITS:
-        pinned = load(directory(STEM) / f"{split}.json")
-        check(digest == pinned["tosa_sha256"][name], f"{name}: changed TOSA graph")
+    if name != "sparse":
+        for split in SPLITS:
+            pinned = load(directory(STEM) / f"{split}.json")
+            check(digest == pinned["tosa_sha256"][name], f"{name}: changed TOSA graph")
     root = args.export / name
-    expected = references(panel, name)
+    expected = original if name == "sparse" else references(panel, name)
     cuts = cut_data(panel) if name == "single" else [None] * len(panel)
     scores = args.export / f"{name}.u8"
     body_digest = sha256()
@@ -75,7 +78,10 @@ def evaluate(name, args, panel, original):
         # One private tool directory per guest so translation logs cannot clash.
         guest = Guest(Path(tmp) / "tools", args.cache / "aarch64", True)
         _, runners = compile_program(root, program, floating=(name == "mixed"))
-        artifact.verify(name, root, program)
+        if name == "sparse":
+            sparse.verify(root)
+        else:
+            artifact.verify(name, root, program)
         runners.append(compile_guest(root, guest))
         rows = zip(inputs(args.batch, panel), original, expected, cuts, strict=True)
         for raw, baseline, target, cut in rows:
@@ -96,7 +102,7 @@ def evaluate(name, args, panel, original):
                 n, _, _ = COUNTS.unpack_from(cut)
                 check(count == n and witness(rt.layer, rt.q, feed, measured, output) ==
                       cut[COUNTS.size:], "guest produced a different scalar discrepancy")
-            if name in ("mixed", "integer"):
+            if name in ("mixed", "integer", "sparse"):
                 equal(output, measured, "guest repair")
             value = invoke(rt.tail, 110, output).tobytes()
             check(value == target, f"{name}: rejoined scores changed")
@@ -123,9 +129,10 @@ def replay(args):
     args.export.mkdir(mode=0o700, parents=True)
     with ProcessPoolExecutor(max_workers=args.workers,
                              mp_context=multiprocessing.get_context("spawn")) as pool:
-        tasks = {name: pool.submit(evaluate, name, args, panel, original) for name in STEM[1:]}
+        tasks = {name: pool.submit(evaluate, name, args, panel, original) for name in (*STEM[1:], "sparse")}
         modules = {name: task.result() for name, task in tasks.items()}
-    check(modules["mixed"]["stem_sha256"] == modules["integer"]["stem_sha256"],
+    check(modules["mixed"]["stem_sha256"] == modules["integer"]["stem_sha256"] ==
+          modules["sparse"]["stem_sha256"],
           "repaired guest outputs differ")
     report = {
         "cpu": CPU, "target": TRIPLE, "emulator": "QEMU 7.2.22",
@@ -144,13 +151,13 @@ def main():
     parser.add_argument("--export", type=Path, required=True, help="fresh local export directory")
     parser.add_argument("--cache", type=Path, default=CACHE)
     parser.add_argument("--offline", action="store_true")
-    parser.add_argument("--workers", type=int, choices=range(1, 5), default=1)
+    parser.add_argument("--workers", type=int, choices=range(1, 6), default=1)
     args = parser.parse_args()
     report = replay(args)
     manifest = load(args.batch / "batch.json")
     if manifest["split"] == "all" and manifest["limit"] is None:
         check(report == load(EVIDENCE / "aarch64.json"), "guest report differs from published run")
-    print(f"Checked {report['count']} selected inputs on four Cortex-A76 modules under QEMU.")
+    print(f"Checked {report['count']} selected inputs on five Cortex-A76 modules under QEMU.")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import sparse_core
 from device import EVIDENCE, PIXELS, Record, compare, inputs, load, records, references
 from protocol import WIDTH
 
@@ -41,9 +42,14 @@ class Device(unittest.TestCase):
         self.assertEqual(guest["count"], len(panel))
         self.assertEqual(guest["input_bytes"], len(panel) * PIXELS)
         self.assertEqual(guest["stem_codes_per_module"], len(panel) * 112 * 112 * 32)
-        self.assertEqual(set(guest["modules"]), {"mixed", "single", "signed", "integer"})
+        self.assertEqual(set(guest["modules"]), {"mixed", "single", "signed", "integer", "sparse"})
         for name, module in guest["modules"].items():
-            expected = references(panel, name)
+            if name == "sparse":
+                self.assertEqual(module["tosa_sha256"], sparse_core.TOSA)
+                self.assertEqual(module["executable_sha256"], sparse_core.GUEST)
+                self.assertEqual(module["stem_sha256"], guest["modules"]["mixed"]["stem_sha256"])
+                self.assertEqual(module["stem_changes"], 0)
+            expected = baseline if name == "sparse" else references(panel, name)
             actual = compare(panel, baseline, BytesIO(b"".join(expected)))
             self.assertEqual(module["against_default"], actual)
             self.assertEqual(sum(row["runs"] for row in module["site_counts"]), len(panel))

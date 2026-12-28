@@ -27,6 +27,7 @@ class Certificates(unittest.TestCase):
         setup(cls.path, stem=True)
         cls.deployed = (cls.path / "Compiled.lean").read_text(encoding="utf-8")
         cls.catalog = (cls.path / "Catalog.lean").read_text(encoding="utf-8")
+        cls.sparse = (cls.path / "Specialized.lean").read_text(encoding="utf-8")
         source = cls.path / "Observed.lean"
         generate([sample(ALL)] * 101, source)
         cls.good = source.read_text(encoding="utf-8")
@@ -59,6 +60,15 @@ class Certificates(unittest.TestCase):
                                 cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(expected, (result.stdout + result.stderr).lower())
+
+    def test_omitted_rare_case(self):
+        self.reject("⟨31413, 1073741824, -1⟩", "⟨1073741824, 1073741824, 0⟩", proof=self.sparse)
+
+    def test_wrong_sparse_direction(self):
+        self.reject("⟨114082, 168773, 1⟩", "⟨114082, 168773, -1⟩", proof=self.sparse)
+
+    def test_spurious_sparse_hit(self):
+        self.reject("⟨66661, 1073741824, -1⟩", "⟨66661, 66662, -1⟩", proof=self.sparse)
 
     def test_missing_discrepancy(self):
         self.reject("(10, 31413)", "(10, 31414)", proof=self.catalog)

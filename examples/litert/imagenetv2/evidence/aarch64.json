@@ -332,6 +332,73 @@
       "stem_changes": 168,
       "stem_sha256": "4cb2c6716dd1656b87d53f0d64e0f14a7ba13d313c1605aba597c5d60a7a3598",
       "tosa_sha256": "df1eb2cd3e4465c1f580678c2849c30898dff6b90781cb18357d0dcccd52df15"
+    },
+    "sparse": {
+      "against_default": {
+        "codes": 171171,
+        "distinct_inputs": 128,
+        "errors": {
+          "absolute_sum": 0,
+          "changed": 0,
+          "largest_row_count": 0,
+          "maximum": 0,
+          "rows": 0,
+          "squared_sum": 0
+        },
+        "first_difference": null,
+        "first_winner_change": null,
+        "measured_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "reference_sha256": "0a0c7d107b730b0c1103da953f92d882d9ca94bdaa3af5b2161b4e45a2023e57",
+        "selected_rows": 171,
+        "top1": {
+          "both_correct": 48,
+          "both_wrong": 123,
+          "changed_set": 0,
+          "changed_untied": 0,
+          "classes_changed_set": 0,
+          "classes_net_gain": 0,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 122,
+          "correct": 48,
+          "gained": 0,
+          "guaranteed_correct": 34,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 54,
+          "tied_cutoff": 47
+        },
+        "top5": {
+          "both_correct": 104,
+          "both_wrong": 67,
+          "changed_set": 0,
+          "changed_untied": 0,
+          "classes_changed_set": 0,
+          "classes_net_gain": 0,
+          "classes_net_loss": 0,
+          "classes_no_net_change": 122,
+          "correct": 104,
+          "gained": 0,
+          "guaranteed_correct": 101,
+          "guaranteed_gained": 0,
+          "guaranteed_lost": 0,
+          "lost": 0,
+          "possibly_correct": 110,
+          "tied_cutoff": 55
+        }
+      },
+      "executable_sha256": "3b783f052a163a91c484d717c4c46828e4b342d986e16f2b731e83952cbf305f",
+      "site_counts": [
+        {
+          "runs": 171,
+          "smlal": 56,
+          "smlal2": 24,
+          "translated_sites": 883
+        }
+      ],
+      "stem_changes": 0,
+      "stem_sha256": "ebf3bfd52805026ce282b55ef8e40b60e6513b7ebd1d974b186f02dfc779e3ef",
+      "tosa_sha256": "bd55ab5e06fb6ccabeadc70f663e0d10f003305c0694f267b556a06e2bd0f305"
     }
   },
   "stem_codes_per_module": 68640768,

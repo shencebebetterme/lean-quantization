@@ -16,6 +16,7 @@ import catalog
 import corpus
 import report
 import run_catalog
+import sparse_core
 from metrics import Measurement, order
 from protocol import ALL, CPU, STEM, WIDTH, WITNESS, unpack
 from witnesses import Cases, COUNTS, lane_rows
@@ -82,6 +83,23 @@ class Catalogue(unittest.TestCase):
             self.assertEqual(catalog.dot(values, w, z), acc)
             self.assertNotEqual(self.ref[k*7168+channel], self.alt[k*7168+channel])
         self.assertEqual(sha256(run_catalog.source("single")).hexdigest(), run_catalog.SINGLE)
+
+    def test_sparse_lookup(self):
+        a, b, delta = sparse_core.constants()
+        self.assertEqual((a[4], b[4], delta[4]), (114082, 168773, 1))
+        self.assertEqual((a[10], b[10], delta[10]), (31413, 1 << 30, -1))
+        negative = len([d for d in delta if d < 0])
+        self.assertEqual((negative, delta.count(1)), (3, 8))
+        for k, (channel, x, _) in enumerate(self.trials):
+            index = 2 * k * 112 * 32 + channel
+            self.assertIn(x, (a[channel], b[channel]))
+            self.assertEqual((self.alt[index] + delta[channel]) & 255, self.ref[index])
+
+    def test_sparse_rejects_unsupported_rows(self):
+        for gaps in ([(0, 3, 1), (0, 4, -1)], [(0, 3, 1), (0, 4, 1), (0, 5, 1)]):
+            with self.subTest(gaps), patch("sparse_core.corrections", return_value=gaps):
+                with self.assertRaisesRegex(ValueError, "wider correction"):
+                    sparse_core.sparse([None] * 32, [])
 
     def test_unreachable_inside_band(self):
         with self.assertRaisesRegex(ValueError, "unreachable accumulator"):
