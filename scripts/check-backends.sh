@@ -5,6 +5,7 @@ export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-4}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 lake --wfail build
 python3 tests/models.py
+python3 tests/linear_models.py
 python3 tests/lowering.py
 python3 tests/measured.py
 # The native serializer repeats its version notice for every FlatBuffer.
