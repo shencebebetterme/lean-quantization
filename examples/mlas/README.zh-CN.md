@@ -177,5 +177,6 @@ Python 复跑会将两组 64 项点积和全部 32 列差值与 Lean 导出值�
 ### 独立内核重放
 
 独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。
-脚本核对 33 个根定理的导出记录，覆盖 `threshold`、`captured_exact`、`row_effect`、binary32 舍入、局部配对和排列下界、
-[实测投影列检查器](Projection.lean)、[单对截断误差](OnePair.lean)、[答案选项检查定理](Choices.lean)及[贪婪解码与流式检查定理](../../Quantization/Greedy.lean)，并重放依赖证明，无需加载模型。
+脚本核对 39 个根定理的导出记录，覆盖 `threshold`、`captured_exact`、`row_effect`、binary32 舍入、局部配对和排列下界、
+[实测投影列检查器](Projection.lean)、[单对截断误差](OnePair.lean)、[部分修正和单个整数单元的变化](Correction.lean)、
+[答案选项检查定理](Choices.lean)及[贪婪解码与流式检查定理](../../Quantization/Greedy.lean)，并重放依赖证明，无需加载模型。

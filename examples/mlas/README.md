@@ -250,9 +250,10 @@ and Python.
 
 For an independent check, run `python3 examples/mlas/check_proof.py`
 with `leanchecker`, `leanexport` and `nanoda_bin` available under `lake env`.
-The 33 exported roots cover `threshold`, `captured_exact`, `row_effect`,
+The 39 exported roots cover `threshold`, `captured_exact`, `row_effect`,
 binary32 rounding, the local pair and permutation bounds, the
-[captured column checker](Projection.lean), the [single-pair defect](OnePair.lean), the
+[captured column checker](Projection.lean), the [single-pair defect](OnePair.lean),
+[partial corrections and single-cell changes](Correction.lean),
 [answer-token selection proofs](Choices.lean) and the
 [greedy and streaming theorems](../../Quantization/Greedy.lean).
 The script replays their dependencies without loading any model.

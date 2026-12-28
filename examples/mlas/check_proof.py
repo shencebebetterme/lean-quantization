@@ -13,7 +13,7 @@ from replay import invoke
 def main():
     with tempfile.TemporaryDirectory(prefix="mlas-proof-") as tmp:
         path = Path(tmp)
-        for module in ("Softmax", "Adjacent", "Boundaries", "Projection", "Choices", "OnePair"):
+        for module in ("Softmax", "Adjacent", "Boundaries", "Projection", "Choices", "OnePair", "Correction"):
             invoke("lean", "-DwarningAsError=true", "--root=examples/mlas",
                    "-o", path / f"{module}.olean", HERE / f"{module}.lean")
         for module, namespace, names in (
@@ -23,6 +23,7 @@ def main():
             ("Projection", "Mlas.Projection", ("offsets", "sound")),
             ("Choices", "Mlas.Choices", ("offsets", "sound", "first", "swing")),
             ("OnePair", "Mlas.OnePair", ("spec", "minimum", "difference", "equal_iff")),
+            ("Correction", "Mlas.Correction", ("one_bound", "bounds", "remaining", "step", "support", "offsets")),
             ("Quantization.Pair.Order", "Order", ("permutation_lower", "accept_minimum", "from_bytes",
                                                  "from_clean_bytes")),
             ("Quantization.Greedy", "Greedy", ("check_iff", "offset_lt", "Verdict.argmax", "unique")),
