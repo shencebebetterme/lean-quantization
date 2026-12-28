@@ -35,23 +35,49 @@ coordinates fixed by this certificate. Other certificates might use
 fewer bytes. ONNX parsing, hash checks and the feasibility
 test for the supplied schedule still read every weight.
 
+## Number of tables
+
+The same orders minimize a second cost. Count each nonidentity table
+once, even if many sites use it, and allow the compiler to omit
+identity. The optimum applies across all assignments, including ones
+that move more entries.
+
+| Model and unit | Moved entries per table, grouped by K in the order above | Fewest nonidentity tables |
+|---|---|---:|
+| Qwen2.5, activation | 335 / 19 | 2 |
+| Qwen3, activation | (476, 2) / 127 / 34 | 4 |
+| Qwen3, projection | (476, 0) / 127 / 34 | 3 |
+| Helium, activation | (373, 2) / 7 | 3 |
+| Granite-3.0-2B-Instruct, activation | 0 / 0 | 0 |
+
+[OrderWitnessCount.lean](../../Quantization/Pair/OrderWitnessCount.lean)
+proves these bounds without extra weight coordinates. A positive
+movement lower bound forces at least one nonidentity table. If every
+possible partner of some row is forbidden in at least one site that
+cannot use identity, one nonidentity table cannot serve those sites.
+This applies at K = 1024 in Qwen3 by activation and K = 2560 in Helium.
+The count describes stored permutations. The number of executed gathers
+and their latency depend on the deployment.
+
 ## Run
 
 Use the [pinned model files](ORDER.md#independent-checks) and the same
 Lean, lean4export, Nanoda and Python setup as [packed.py](PACKED.md).
-No optimizer is needed. Helium's external tensor data must be beside
-the ONNX file.
+No optimizer is needed. Keep external tensor data beside its ONNX file
+for both Helium and Granite.
 
 ```sh
 A=examples/assignment
 Q=/path/to/qwen05/onnx/model_int8.onnx
 Q3=/path/to/Qwen3-0.6B-ONNX/onnx/model_int8.onnx
 H=/path/to/helium-1-preview-2b-ONNX/onnx/model_int8.onnx
+G=/path/to/granite-3.0-2b-instruct/onnx/model_int8.onnx
 python3 "$A/check_witness.py" -v
 python3 "$A/witness.py" "$Q" "$A/orders/cover-qwen-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
 python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
+python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
 ```
 
 Use `--widths 1024` on Qwen3 to select just the difficult width.
@@ -94,7 +120,10 @@ The generated `OrderReplay.checked` proves a lower bound for every
 collection of sites satisfying the sparse coordinate bindings.
 `OrderReplay.certified` names the proposed orders, verifies the sum
 of their costs, and proves optimality given those bindings and a valid
-schedule. Both roots are checked by Lean, leanchecker and Nanoda. The
+schedule. `OrderReplay.fewest` proves the minimum number of nonidentity
+tables using the same bindings and plans. For other archives the
+`minimum_nonidentity` field is null if this second result is unavailable.
+All generated roots are checked by Lean, leanchecker and Nanoda. The
 default run checks the supplied assignment in NumPy. With `--layouts`,
 separate Lean and Nanoda proofs also check each panel's signed bytes,
 permutation, movement and exact saturating-dot execution.

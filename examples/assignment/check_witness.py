@@ -64,6 +64,7 @@ class Tests(unittest.TestCase):
         keep = self.folder / "proofs"
         report = witness.replay(path, archive, keep=keep, layouts=(mode == "family"))
         self.assertEqual(report["lower_bound"], cost)
+        self.assertEqual(report["minimum_nonidentity"], 2)
         if mode == "family":
             layouts = report["groups"][0]["layouts"]
             self.assertEqual([r["moved"] for r in layouts], [3, 2])
@@ -76,6 +77,8 @@ class Tests(unittest.TestCase):
             export = witness.Reader(stream)
         with self.assertRaisesRegex(ValueError, "lower bound"):
             export.recover(dict(info, moved=cost + 1), extra)
+        with self.assertRaisesRegex(ValueError, "nonidentity"):
+            export.recover(dict(info, minimum_nonidentity=1), extra)
         with self.assertRaisesRegex(ValueError, "orders"):
             swapped = deepcopy(info)
             swapped["tables"][0][0][1] ^= 1
@@ -129,6 +132,15 @@ class Tests(unittest.TestCase):
         sites, _ = orders.jobs(onnx.load(path), "activation", {0})
         report = witness.prove(self.folder, sites, entry, self.folder)
         self.assertEqual((report["kind"], report["moved"]), ("base", 2))
+        self.assertEqual(report["minimum_nonidentity"], 1)
+
+    def test_identity(self):
+        w = np.array([[-127], [-1]], dtype=np.int8)
+        sites = [[(10, onnx.numpy_helper.from_array(w, "w"))]]
+        entry = dict(k=2, star=None, sites=[dict(indices=[10], weights_sha256=orders.digest(w))],
+                     tables=[[]], owners=[0])
+        report = witness.prove(self.folder, sites, entry, self.folder)
+        self.assertEqual((report["moved"], report["minimum_nonidentity"]), (0, 0))
 
 
 if __name__ == "__main__":

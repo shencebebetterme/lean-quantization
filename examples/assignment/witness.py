@@ -127,7 +127,13 @@ def collect(sites, entry, base):
         extra = None
     if info["forced"] != np.count_nonzero(base_records):
         raise ValueError("star does not attain the union bound")
-    info.update(kind=kind, depth=depth, tables=entry["tables"], table_costs=prices)
+    active_tables = sum(cost > 0 for cost in prices)
+    minimum = active_tables if active_tables <= 1 else None
+    if active_tables == 2 and (kind == "star" or any(
+            not c["restricted"] and len(c["chain"]) >= 2 for c in rules)):
+        minimum = 2
+    info.update(kind=kind, depth=depth, tables=entry["tables"], table_costs=prices,
+                minimum_nonidentity=minimum)
     return info, base_records, extra
 
 
@@ -166,8 +172,9 @@ theorem checked : Bound {m} {price} (Demands {m} demands) :=
         body = f"""
 noncomputable def star : Star :=
   ⟨{extra['center']}, {extra['row']}, {ties}, {active}, {stream(extra['blocked'])}⟩
+theorem validStar : star.check {m} demands = true := by decide +kernel
 theorem checked : Bound {m} {price} (star.BoundTo {m} demands) :=
-  Star.lower (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  Star.lower (by decide +kernel) validStar (by decide +kernel)
 """
     else:
         binding = f"(Family.BindsAll {m} demands families)"
@@ -187,17 +194,33 @@ theorem valid{i} : case{i}.check {m} demands = true := by decide +kernel
             names.insert(0, f"case{i}")
         body += f"""
 noncomputable def families : List Family := {literal(names)}
+theorem validFamilies : Family.Sound {m} demands families := {proof}
 theorem checked : Bound {m} {price} (Family.BindsAll {m} demands families) :=
   Family.lower (depth := {info['depth']}) (by decide +kernel) (by decide +kernel)
-    {proof} (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    validFamilies (by decide +kernel) (by decide +kernel) (by decide +kernel)
 """
     tables = literal([f"⟨{literal([tuple(pair) for pair in moves])}, {cost}⟩"
                       for moves, cost in zip(info["tables"], info["table_costs"])])
+    fewest = ""
+    count = info["minimum_nonidentity"]
+    if count is not None:
+        if count == 0:
+            proof = "none_needed"
+        elif count == 1:
+            proof = "checked.one (by decide +kernel)"
+        elif kind == "star":
+            proof = "Star.two_needed (by decide +kernel) validStar"
+        else:
+            proof = "Family.two_needed (by decide +kernel) validFamilies (by decide +kernel)"
+        fewest = f"""
+theorem fewest : Fewest {m} {count} {binding} plans :=
+  Needs.certify ({proof}) (by decide +kernel)
+"""
     return header + body + f"""
 noncomputable def plans : List Plan := {tables}
 theorem certified : Certified {m} {price} {binding} plans :=
   checked.certify (by decide +kernel)
-
+{fewest}
 end {MODULE}
 """
 
@@ -261,6 +284,11 @@ class Reader(Export):
         width, price, bound, plans = self.call(choice, NS + "Certified", 4)
         if [width, price, bound] != [m, target, binding]:
             raise ValueError("schedule theorem refers to different obligations")
+        if info["minimum_nonidentity"] is not None:
+            count = self.thms[MODULE + ".fewest"]
+            w, qty, b, ps = self.call(count, NS + "Fewest", 4)
+            if [w, b, ps] != [m, binding, plans] or self.nat(qty) != info["minimum_nonidentity"]:
+                raise ValueError("wrong nonidentity count or schedule")
         self.call(plans, MODULE + ".plans", 0)
         values = self.defs[MODULE + ".plans"]
         for i, p in enumerate(self.entries(values, len(info["tables"]))):
@@ -349,6 +377,8 @@ def prove(directory, sites, entry, base):
     config = directory / "nanoda.json"
     config.write_text(json.dumps(CONFIG), encoding="utf-8")
     roots = [MODULE + ".checked", MODULE + ".certified"]
+    if info["minimum_nonidentity"] is not None:
+        roots.append(MODULE + ".fewest")
     with (directory / "export.jsonl").open("w+b") as stream_out:
         run(directory, "leanexport", MODULE, "--", *roots, stdout=stream_out)
         stream_out.seek(0)
@@ -444,8 +474,10 @@ def replay(model_path, archive, widths=None, keep=None, layouts=False):
             result["layouts"] = check_layouts(groups[k], entry, model_path.parent,
                                                result["moved"], folder if keep else None)
         results.append(result)
+    counts = [result["minimum_nonidentity"] for result in results]
     return dict(model_sha256=archive["model_sha256"], unit=unit, groups=results,
-                lower_bound=sum(result["moved"] for result in results))
+                lower_bound=sum(result["moved"] for result in results),
+                minimum_nonidentity=sum(counts) if None not in counts else None)
 
 
 def main():

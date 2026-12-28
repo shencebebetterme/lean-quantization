@@ -57,29 +57,36 @@ private theorem tied (ok : w.tiesOK m = true)
   have both := sum_two (common s u) (List.mem_range.mpr i) (List.mem_range.mpr j) diff
   simpa only [common, si, ui, sj, uj, Bool.true_and, ↓reduceIte, count] using both
 
+theorem obstruction (ok : w.check m data = true) (h : w.BoundTo m data sites) :
+    Cover.blocked m sites w.row = true := by
+  obtain ⟨_, _, _, active, avoid⟩ := h
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+    Bool.or_eq_true, beq_iff_eq, member_iff] at ok
+  obtain ⟨⟨⟨⟨row, _⟩, activity⟩, _⟩, blocks⟩ := ok
+  simp only [Cover.blocked, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.mem_range, Bool.or_eq_true, beq_iff_eq, List.any_eq_true, List.mem_filter,
+    Bool.not_eq_true', beq_eq_false_iff_ne]
+  refine ⟨row, fun j hj => ?_⟩
+  by_cases same : w.row = j
+  · exact .inl same
+  obtain ⟨unsafePair, admitted⟩ := (blocks j hj).resolve_left same
+  obtain ⟨s, loc, bad⟩ := (avoid j hj same).unsafeAt unsafePair
+  obtain ⟨e, he, src⟩ := List.mem_map.mp admitted
+  obtain ⟨u, loc', need⟩ := (active e he).forced (activity e he).2
+  rw [src, loc, Option.some.injEq] at loc'
+  subst u
+  right
+  refine ⟨s, ⟨List.mem_of_getElem? loc, ?_⟩, bad⟩
+  exact List.any_eq_true.mpr ⟨e.1, List.mem_range.mpr (activity e he).1, need⟩
+
 theorem lower {r : Nat} (hk : m ≤ 8192) (ok : w.check m data = true)
     (eq : count m (mark data) + 2 = r) : Bound m r (w.BoundTo m data) := by
   intro sites h z hz tables cover
-  obtain ⟨center, base, ties, active, avoid⟩ := h
+  have block := obstruction ok h
+  obtain ⟨center, base, ties, _⟩ := h
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, beq_iff_eq, member_iff] at ok
-  obtain ⟨⟨⟨⟨row, links⟩, activity⟩, forced⟩, blocks⟩ := ok
-  have block : Cover.blocked m sites w.row = true := by
-    simp only [Cover.blocked, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-      List.mem_range, Bool.or_eq_true, beq_iff_eq, List.any_eq_true, List.mem_filter,
-      Bool.not_eq_true', beq_eq_false_iff_ne]
-    refine ⟨row, fun j hj => ?_⟩
-    by_cases same : w.row = j
-    · exact .inl same
-    obtain ⟨unsafePair, admitted⟩ := (blocks j hj).resolve_left same
-    obtain ⟨s, loc, bad⟩ := (avoid j hj same).unsafeAt unsafePair
-    obtain ⟨e, he, src⟩ := List.mem_map.mp admitted
-    obtain ⟨u, loc', need⟩ := (active e he).forced (activity e he).2
-    rw [src, loc, Option.some.injEq] at loc'
-    subst u
-    right
-    refine ⟨s, ⟨List.mem_of_getElem? loc, ?_⟩, bad⟩
-    exact List.any_eq_true.mpr ⟨e.1, List.mem_range.mpr (activity e he).1, need⟩
+  obtain ⟨⟨⟨⟨_, links⟩, _⟩, forced⟩, _⟩ := ok
   rw [← eq]
   apply Nat.le_trans _ ((clean_cover hk hz cover).star (List.getElem_mem center) block)
   apply Nat.add_le_add_right

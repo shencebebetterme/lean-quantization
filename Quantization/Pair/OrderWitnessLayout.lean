@@ -1,5 +1,4 @@
-import Quantization.Pair.OrderWitnessFamily
-import Quantization.Pair.OrderWitnessStar
+import Quantization.Pair.OrderWitnessCount
 import Quantization.Pair.OrderPackedDual
 
 /-!
@@ -54,17 +53,18 @@ theorem Represents.valid (h : Represents m s p) :
   rw [same _ (perm.lt (by omega : 2*i < 2*m)), same _ (perm.lt (by omega : 2*i+1 < 2*m))]
   exact (admissible_iff.mp (all panel mem).1).2.2 i hi t ht
 
-theorem Schedule.cost_eq (h : Schedule m sites plans) :
-    cost m (plans.map Plan.order) = (plans.map Plan.moves).sum := by
-  rw [cost, List.map_map]
-  apply congrArg List.sum
-  apply List.map_congr_left
-  intro p hp
+theorem Schedule.price (h : Schedule m sites plans) (p : Plan) (hp : p ∈ plans) :
+    moved m p.order = p.moves := by
   obtain ⟨s, hs, owner⟩ := h.1 p hp
   obtain ⟨q, lookup, valid⟩ := h.2 s hs
   rw [owner, Option.some.injEq] at lookup
   subst q
   exact valid.valid.2.2.1
+
+theorem Schedule.cost_eq (h : Schedule m sites plans) :
+    cost m (plans.map Plan.order) = (plans.map Plan.moves).sum := by
+  rw [cost, List.map_map]
+  exact congrArg List.sum (List.map_congr_left h.price)
 
 theorem Schedule.exact (h : Schedule m sites plans) {z : Int} (hz : U8 z) :
     ExactCover m sites (plans.map Plan.order) z := by
@@ -97,5 +97,16 @@ def Certified (m r : Nat) (binding : List Site → Prop) (plans : List Plan) : P
 theorem Bound.certify {binding : List Site → Prop} (lower : Bound m r binding)
     (price : (plans.map Plan.moves).sum = r) : Certified m r binding plans :=
   fun _ same schedule => optimal lower same schedule price
+
+/-- The supplied orders also attain a minimum number of tables that
+actually change at least one position. Identity tables are free here. -/
+def Fewest (m k : Nat) (binding : List Site → Prop) (plans : List Plan) : Prop :=
+  Needs m k binding ∧ ∀ sites, Schedule m sites plans → copies m (plans.map Plan.order) = k
+
+theorem Needs.certify {k : Nat} {binding : List Site → Prop} (low : Needs m k binding)
+    (qty : (plans.map fun p => changed p.moves).sum = k) : Fewest m k binding plans := by
+  refine ⟨low, fun sites h => ?_⟩
+  rw [copies, List.map_map, ← qty]
+  exact congrArg List.sum (List.map_congr_left fun p hp => congrArg changed (h.price p hp))
 
 end Quantization.Order.Cover.Witness

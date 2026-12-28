@@ -51,6 +51,8 @@ corrections under activation sharing.
 [Independent lower-bound replay](WITNESS.md) checks the sharing obstruction
 for Qwen3 using 2,338 distinct bytes at K = 1024 and for Helium using 8,710
 at K = 2560. It can also replay the assigned orders on complete matrices.
+All five schedules simultaneously minimize the number of nonidentity
+tables. The table count below includes identities, which can be elided.
 
 | Indivisible sites | Sites | Tables used | Minimum total moved, by K | Total |
 |---|---:|---:|---|---:|

@@ -28,21 +28,42 @@
 不同字节数按站点、行、列三元组去重。数字仅针对所给证书，其他证书可能更小。
 读取 ONNX、核验摘要和检查所选方案的可行性仍会访问全部权重。
 
+## 重排表张数
+
+同一批排列还使非恒等表张数达到最小。每张非恒等表只计一次，编译器可省略恒等表。
+即使允许增加总移动量，也无法再减少非恒等表。
+
+| 模型与单位 | 按上表 K 顺序列出的各表移动量 | 最少非恒等表张数 |
+|---|---|---:|
+| Qwen2.5，按激活 | 335 / 19 | 2 |
+| Qwen3，按激活 | (476, 2) / 127 / 34 | 4 |
+| Qwen3，按投影 | (476, 0) / 127 / 34 | 3 |
+| Helium，按激活 | (373, 2) / 7 | 3 |
+| Granite-3.0-2B-Instruct，按激活 | 0 / 0 | 0 |
+
+[OrderWitnessCount.lean](../../Quantization/Pair/OrderWitnessCount.lean)
+利用同一批权重坐标证明这些下界。若移动量下界为正，至少需要一张非恒等表。
+若存在一行，其每个候选伙伴都被某个无法使用恒等表的站点禁止，单张非恒等表就无法
+同时服务这些站点。这适用于 Qwen3 按激活时的 K = 1024 与 Helium 的 K = 2560。
+表张数描述需要存储的排列数，实际执行的 Gather 数及延迟取决于部署方式。
+
 ## 运行
 
 用[固定版本的模型文件](ORDER.zh-CN.md#独立复核)，环境与 [packed.py](PACKED.zh-CN.md)
-相同。重放无需优化器。Helium 的外部张量文件须与 ONNX 位于同一目录。
+相同。重放无需优化器。Helium 和 Granite 的外部张量文件须与各自的 ONNX 位于同一目录。
 
 ```sh
 A=examples/assignment
 Q=/path/to/qwen05/onnx/model_int8.onnx
 Q3=/path/to/Qwen3-0.6B-ONNX/onnx/model_int8.onnx
 H=/path/to/helium-1-preview-2b-ONNX/onnx/model_int8.onnx
+G=/path/to/granite-3.0-2b-instruct/onnx/model_int8.onnx
 python3 "$A/check_witness.py" -v
 python3 "$A/witness.py" "$Q" "$A/orders/cover-qwen-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-activation.json"
 python3 "$A/witness.py" "$Q3" "$A/orders/cover-qwen3-individual.json"
 python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
+python3 "$A/witness.py" "$G" "$A/orders/cover-granite-activation.json"
 ```
 
 对 Qwen3 添加 `--widths 1024` 可只重放最难的 K。添加 `--layouts` 会使用所分配的共享表，
@@ -76,7 +97,9 @@ python3 "$A/witness.py" "$H" "$A/orders/cover-helium-activation.json"
 生成的 `OrderReplay.checked` 对满足指定坐标约束的任意站点集合证明下界。
 `OrderReplay.certified` 的命题包含所提议的排列，验证成本之和，
 并在坐标约束和分配方案成立的条件下推出最优性。
-Lean、leanchecker 和 Nanoda 检查这两个定理根。默认由 NumPy 检查方案在原模型上的可行性。
+`OrderReplay.fewest` 对同一批坐标和排列证明最少非恒等表张数。其他证书若缺少此结论，
+`minimum_nonidentity` 字段为 null。Lean、leanchecker 和 Nanoda 检查全部生成的定理根。
+默认由 NumPy 检查方案在原模型上的可行性。
 开启 `--layouts` 后，Lean 与 Nanoda 还逐段核验有符号字节、排列、移动量和饱和点积的精确性。
 
 Python 读取器从导出的定理命题重建见证与重排表，再次读取站点矩阵并核对每个要求的坐标。
