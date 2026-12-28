@@ -12,6 +12,8 @@
 
 构建后运行 `lake env lean examples/digits/Cohort.lean`，即可由 Lean 内核从[每行的量化编码和标签](examples/digits/Cohort.lean)重算决策统计。训练、模型解析和执行由独立的实验复核。数据来自 E. Alpaydin 与 C. Kaynak 的 [UCI Optdigits](https://doi.org/10.24432/C50P49)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用并转换为分数和预测。
 
+[第 154 号样本的证明](examples/pipeline/Regression.lean)从 64 个像素特征和 2,600 字节的参数重算十个分数。类别 1 和 4 的原始得分分别为 862,231 和 881,269。直接转换将两者都舍入成 27，按首个最大值规则误选 1。修正后恢复为 4。[联合定理](examples/pipeline/Classifier.lean)还证明了固定形状、相同精确整数累加语义下，折叠权重转置和修正量化可以保留原始分类。运行 `python3.13 examples/pipeline/verify.py --all --digits --output /tmp/digits-run` 会生成对应的权重字节、改写证书与逐行比对结果。
+
 [跨库实验](examples/pipeline/README.md)从一个 Safetensors 文件出发，沿两次 Arrow 切片和 StableHLO 转置、重排找到原始字节。Lean 证明修正后的 RVV 数据路径与参考计算一致。复现需要另外三个私有仓库，常规构建独立运行。
 
 安装 [Elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。项目使用 Lean 4.35.0，无外部 Lean 包依赖。

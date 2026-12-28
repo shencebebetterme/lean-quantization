@@ -26,6 +26,8 @@ The two standards make different choices at a tie. The 25% figure counts distinc
 
 [Trace a changed byte across four libraries](examples/pipeline/README.md) from a Safetensors checkpoint through an Arrow slice and a StableHLO rewrite to an integer output. This optional experiment requires the three sibling repositories. The main package builds independently.
 
+For one [misclassified digit](examples/digits/README.md#from-checkpoint-bytes-to-a-decision), Lean recomputes all ten scores from the 64 input features and 2,600 parameter bytes. It proves the direct path switches the winner from 4 to 1 and the correction restores 4.
+
 ## Try it
 
 Install [Elan](https://github.com/leanprover/elan) and use the pinned Lean 4.35.0 toolchain. The Lean package has no external dependencies.

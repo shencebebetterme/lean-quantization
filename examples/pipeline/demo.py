@@ -45,11 +45,9 @@ def run(args, work, expected=0, env=None):
     return result.stdout
 
 
-def independent(work, env, toolchain):
-    roots = ["checked", *("Deployment.Source." + name for name in
-                          ("accepted", "address", "decode_eq", "deployment", "trace_mismatch"))]
+def independent(work, env, toolchain, modules, roots):
     tools = ["elan", "run", toolchain]
-    (work / "Joint.lean").write_text("import Pipeline\nimport LayoutCase\n")
+    (work / "Joint.lean").write_text("".join(f"import {mod}\n" for mod in modules))
     run([*tools, "lean", "-o", "Joint.olean", "Joint.lean"], work, env=env)
     config = work / "nanoda.json"
     config.write_text(json.dumps(CONFIG))
@@ -66,7 +64,7 @@ def independent(work, env, toolchain):
         print("Nanoda:", proc.stdout.strip().splitlines()[-1])
 
 
-def replay(root, work, build=True):
+def setup_lean(root, work, build):
     projects = (QUANT, *(root / name for name in SIBLINGS))
     toolchain = (QUANT / "lean-toolchain").read_text().strip()
     env = dict(os.environ)
@@ -79,6 +77,11 @@ def replay(root, work, build=True):
             subprocess.run(["lake", "build"], cwd=directory, env=env, check=True)
     env["LEAN_PATH"] = os.pathsep.join(map(str, [work, *(p / ".lake/build/lib/lean" for p in projects)]))
     dirs = [p / ".lake/build/bin" for p in projects]
+    return env, toolchain, dirs
+
+
+def replay(root, work, build=True):
+    env, toolchain, dirs = setup_lean(root, work, build)
     audit, safe, arrow, shlo = [d / bin_name for d, bin_name in zip(
         dirs, ("qaudit", "safetensors-check", "arrow-slice", "shlo-check"))]
     for src in ("Pipeline.lean", "Execute.lean", "layout.json"):
@@ -112,7 +115,9 @@ def replay(root, work, build=True):
         require("sorryAx" not in log, "unresolved proof obligation")
         print(log, end="")
     run(["elan", "run", toolchain, "leanchecker", "Pipeline", "LayoutCase"], work, env=env)
-    independent(work, env, toolchain)
+    roots = ["checked", *("Deployment.Source." + name for name in
+                          ("accepted", "address", "decode_eq", "deployment", "trace_mismatch"))]
+    independent(work, env, toolchain, ["Pipeline", "LayoutCase"], roots)
     table = json.loads(run([*lean, "--run", "Execute.lean", path], work, env=env))
     with (work / "trace.csv").open("w", newline="") as trace:
         writer = csv.writer(trace)

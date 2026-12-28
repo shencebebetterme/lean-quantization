@@ -88,8 +88,21 @@ python3.13 examples/pipeline/verify.py --all --digits --output /tmp/digit-suite
 
 The [integration script](../pipeline/digits.py) checks all 650 weights and biases against Rust Safetensors and the file ranges reported by Lean. It exports a JAX StableHLO dot, obtains a kernel-checked proof for folding the RHS transpose across 1,150,080 ordered products, and executes both MLIR programs with the reference interpreter. Adding the bias reproduces all 17,970 scores.
 
-It saves predictions as Parquet. Lean Arrow compares a sliced 15-chunk reference to the 8-chunk file columns. The first original/direct discrepancy is row 5 (3 → 9, true label 5), and the corrected column matches. Run `audit.sql` in DuckDB from the generated `digits/pipeline` directory to recompute the counts.
+It saves predictions as Parquet. Lean Arrow compares a sliced 15-chunk reference to the 8-chunk file columns. The first original/direct discrepancy is row 5 (3 → 9, true label 5). The comparison checks all 40 changed indices, then confirms the corrected column matches every row. Run `audit.sql` in DuckDB from the generated `digits/pipeline` directory to recompute the counts. The independent [array check](records.py) also rejects changes that preserve the first discrepancy and every summary count.
 
-The cohort theorem begins with the listed input codes and labels. Data acquisition, fitting, ONNX execution, file I/O, the connection between runtimes and MLIR translation are checked by reproducible experiments. The proof does not cover those processes or establish accuracy on other data.
+### From checkpoint bytes to a decision
+
+The joint run writes four Lean sources to `digits/pipeline/` and checks them with Lean, leanchecker and Nanoda. You can inspect the entire witness offline.
+
+| Source | What it establishes |
+|---|---|
+| `Checked.lean` | A certificate for the rewrite extracted from the actual JAX dot |
+| [Classifier.lean](../pipeline/Classifier.lean) | The two signed I32 readers agree on in-bounds words. For arbitrary images and complete parameter rows of this shape, the corrected decision equals the original dot's first winner under the same exact integer evaluator. |
+| `Observed.lean` | The 64 features of image 154 and the 2,600 bytes of weights and biases emitted by the [witness generator](../pipeline/classifier_proof.py) |
+| [Regression.lean](../pipeline/Regression.lean) | Lean recomputes ten scores and codes from this witness. For every batch matching image 154 at that index the original, direct and corrected winners are 4, 1 and 4. |
+
+To isolate the two competing classes, the script uses `safetensors-check --tensor weight --rows 1 1` and the corresponding queries for class 4 and both biases. Reading 2 × (256 + 4) bytes of the payload suffices to recover scores 862,231 and 881,269. The full ten-class proof checks every row of the parameter matrix. `audit.json` retains the file ranges, comparison results and proof roots.
+
+The cohort theorem begins with the listed input codes and labels. The byte-level case begins with the emitted bytes, image and dot request. Data acquisition, fitting, ONNX execution, file I/O, the connection between runtimes and MLIR translation are checked by reproducible experiments. The proofs do not cover those processes or establish accuracy on other data.
 
 **Dataset attribution.** E. Alpaydin & C. Kaynak (1998), [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This experiment fits a classifier and derives quantized scores and predictions from the published splits. See [NOTICE.txt](NOTICE.txt).

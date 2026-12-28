@@ -10,6 +10,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/digits"))
 from dataset import archive, fit
+from certificate import counts
+from records import check_arrays, labeled_codes
 from run import experiment
 
 
@@ -46,6 +48,20 @@ class ClassifierTest(unittest.TestCase):
             self.assertGreater(report["changed_codes"], 0)
             self.assertEqual(report["corrected_changed_codes"], 0)
             self.assertEqual(report["corrected_changed_decisions"], 0)
+            # Replace a later wrong prediction with a third wrong digit.
+            # Both the first mismatch and all eight totals stay the same.
+            with np.load(path / "io.npz", allow_pickle=False) as data:
+                arrays = dict(data)
+            rows = labeled_codes(path / "Cohort.lean")
+            check_arrays(arrays, rows)
+            labels, a, b, robust = (arrays[k] for k in ("labels", "onnx", "direct", "robust"))
+            old = counts(labels, a, b, robust)
+            i = int(np.flatnonzero((a != b) & (a != labels) & (b != labels))[-1])
+            self.assertGreater(i, np.flatnonzero(a != b)[0])
+            b[i] = min(set(range(10)) - {labels[i], a[i], b[i]})
+            self.assertEqual(counts(labels, a, b, robust), old)
+            with self.assertRaisesRegex(ValueError, rf"direct\({i},\)"):
+                check_arrays(arrays, rows)
             # Alter only the final aggregate. Both block lemmas still hold.
             cohort = path / "Cohort.lean"
             source = cohort.read_text(encoding="utf-8")

@@ -10,6 +10,9 @@ import sys
 import numpy as np
 
 from demo import QUANT, require
+from classifier_proof import prove
+sys.path.insert(0, str(QUANT / "examples/digits"))
+from records import check_arrays, labeled_codes
 
 
 def checkpoint(root, folder, arrays):
@@ -20,6 +23,7 @@ def checkpoint(root, folder, arrays):
     cli = root / "lean-safetensors/.lake/build/bin/safetensors-check"
     report = json.loads(subprocess.check_output([cli, "--json", "--list", path]))
     require(report["ok"] and report["tensor_count"] == len(tensors) == 2 and
+            sorted(t["name"] for t in report["tensors"]) == sorted(tensors) == ["bias", "weight"] and
             report["data_bytes"] == 2600, "unexpected checkpoint metadata")
     contents = path.read_bytes()
     for tensor in report["tensors"]:
@@ -30,6 +34,26 @@ def checkpoint(root, folder, arrays):
         actual = np.frombuffer(contents[begin:end], dtype="<i4").reshape(tensor["shape"])
         np.testing.assert_array_equal(actual, tensors[key], strict=True)
         np.testing.assert_array_equal(actual, arrays[key], strict=True)
+    # Independently recover the two competing scores for test row 154
+    # using only the selected rows of the weight and bias tensors.
+    report["selected_rows"] = {}
+    for k in (1, 4):
+        fields = {}
+        for key, width in (("bias", 4), ("weight", 256)):
+            result = json.loads(subprocess.check_output(
+                [cli, "--json", "--tensor", key, "--rows", str(k), "1", path]))
+            selection = result["tensors"][0]["rows"]
+            start, stop = selection["file_offsets"]
+            require(stop - start == width and selection["http_range"] == f"bytes={start}-{stop-1}"
+                    and selection["leading_bits"] == selection["trailing_bits"] == 0,
+                    f"wrong row slice for {key}[{k}]")
+            report["selected_rows"][f"{key}[{k}]"] = selection
+            with path.open("rb") as fp:
+                fp.seek(start)
+                fields[key] = np.frombuffer(fp.read(width), dtype="<i4")
+            np.testing.assert_array_equal(fields[key], np.atleast_1d(tensors[key][k]), strict=True)
+        score = arrays["x"][154].astype(np.int64) @ fields["weight"] + fields["bias"][0]
+        require(score == arrays["scores"][154, k], f"selected class {k} score differs")
     report["path"] = path.name
     return report, tensors
 
@@ -102,11 +126,15 @@ def predictions(root, folder, arrays, summary):
     values = np.pad(arrays["onnx"].astype(np.int8), (7, 2), constant_values=-1)
     chunks = pa.chunked_array([pa.array(values[i:i+127]) for i in range(0, len(values), 127)])
     require(chunks.num_chunks != read["direct"].num_chunks, "expected different chunk layouts")
-    comparisons = {key: check_candidate(chunks, [(7, n)], read[key], trace=True,
+    comparisons = {key: check_candidate(chunks, [(7, n)], read[key], trace=True, diff_limit=64,
                                         save=folder / f"{key}.json")
                    for key in ("direct", "corrected")}
     error = comparisons["direct"]["lean"]["error"]
     indices = np.flatnonzero(arrays["onnx"] != arrays["direct"])
+    for key, expected in (("direct", indices.tolist()), ("corrected", [])):
+        diff = comparisons[key]["lean"]["diff"]
+        require(diff == dict(expected_length=n, actual_length=n, rows=expected,
+                             mismatch_count=len(expected)), f"wrong {key} difference list")
     require(error["row"] == int(indices[0]) == 5 and error["expected"]["value"] == 3 and
             error["actual"]["value"] == 9 and comparisons["corrected"]["ok"],
             "unexpected first decision mismatch")
@@ -128,16 +156,21 @@ def main():
     root = args.workspace.resolve()
     case = args.case.resolve()
     summary = json.loads((case / "report.json").read_text())
+    with np.load(case / "io.npz", allow_pickle=False) as src:
+        arrays = dict(src)
+    require(summary["rows"] == 1797 and summary["first_scale"] == int(arrays["scale"]) == 16384
+            and summary["second_scale"] == 32768, "unexpected classifier calibration")
+    check_arrays(arrays, labeled_codes())
     folder = case / "pipeline"
     folder.mkdir()
-    with np.load(case / "io.npz", allow_pickle=False) as arrays:
-        metadata, tensors = checkpoint(root, folder, arrays)
-        report = {"safetensors": metadata, "stablehlo": fold(root, folder, arrays, tensors),
-                  "arrow": predictions(root, folder, arrays, summary)}
+    metadata, tensors = checkpoint(root, folder, arrays)
+    report = {"safetensors": metadata, "stablehlo": fold(root, folder, arrays, tensors),
+              "arrow": predictions(root, folder, arrays, summary)}
+    report["proof"] = prove(root, folder, arrays, metadata)
     (folder / "audit.json").write_text(json.dumps(report, indent=2) + "\n")
     print("650 signed weights and biases matched the Safetensors file ranges")
     print("1,150,080 ordered products preserved, all 17,970 scores agree with ONNX")
-    print("First direct discrepancy at row 5 (3 → 9). Corrected Parquet column matched all 1,797 rows")
+    print("All 40 changed row indices match. Corrected Parquet column matched all 1,797 rows")
     print(json.dumps(report["arrow"]["sql_counts"]))
 
 

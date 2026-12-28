@@ -13,6 +13,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from demo import QUANT, replay, require, run
+sys.path.insert(0, str(QUANT / "examples/digits"))
+from records import labeled_codes
 
 
 def cli(folder, binary, *args, status=0):
@@ -55,9 +57,7 @@ def read_profile(shift, iz, oz):
 
 def digit_report(old, case):
     """Replay the entire checked-in cohort with the compiled gate, keeping only changes."""
-    source = (QUANT / "examples/digits/Cohort.lean").read_text(encoding="utf-8")
-    rows = [(json.loads(row), int(label))
-            for row, label in re.findall(r"^  \(#v(\[[^\n]+?\]), (\d)\)", source, re.M)]
+    rows = labeled_codes()
     require(len(rows) == 1797 and all(len(row) == 10 for row, _ in rows), "invalid cohort")
     inputs = "".join(json.dumps(row) + "\n" for row, _ in rows)
     result = subprocess.run([QUANT / ".lake/build/bin/qaudit", "argmax", "1073741824", "31", "0", "0"],
