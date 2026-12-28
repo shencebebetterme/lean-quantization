@@ -2,6 +2,14 @@
 
 [English](README.md) · [可运行反例](repro.py) · [Lean 证明](../../Quantization/DivMul.lean) · [版本及实测记录](evidence/wheels.json)
 
+[本地修正及原生测试](NATIVE.md) · [修正后记录](evidence/guarded.json)
+
+本地编译 ORT 1.32.0 的[补丁](guard.patch)后，整数和形状变化均为零，144 张仍可融合的浮点图全部融合。
+其中 8 张的 1 ULP 差异仍保留。6 个专项测试通过，完整 `onnxruntime_test_all` 在
+2,943 项中通过 2,898 项，跳过 45 项。补丁仅供本地复核，未向上游提交。
+在下面的虚拟环境中安装 `cmake==3.31.10 ninja==1.13.2 setuptools wheel`，
+运行 `examples/divmul/build.sh .work/ort-rebuild` 可从新的源码目录重放。
+
 在选测的 **13 个 ONNX Runtime 发布版**中，CPU 优化器把
 `Mul(Div(1,d),x)` 改成 `Div(x,d)`。只要两个整数就能让严格获胜的类别改变。
 反例没有平局、除零和溢出，也不需要下载模型。

@@ -1,0 +1,149 @@
+{
+  "by_policy": {
+    "all": {
+      "integer": {
+        "changed": 0,
+        "errors": 0,
+        "fused": 0,
+        "graphs": 16,
+        "pairs": 1044480
+      },
+      "rank": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 56
+      },
+      "round": {
+        "changed": 8,
+        "fused": 8,
+        "graphs": 8
+      },
+      "safe": {
+        "changed": 0,
+        "fused": 136,
+        "graphs": 136
+      },
+      "winner": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 16
+      }
+    },
+    "basic": {
+      "integer": {
+        "changed": 0,
+        "errors": 0,
+        "fused": 0,
+        "graphs": 16,
+        "pairs": 1044480
+      },
+      "rank": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 56
+      },
+      "round": {
+        "changed": 8,
+        "fused": 8,
+        "graphs": 8
+      },
+      "safe": {
+        "changed": 0,
+        "fused": 136,
+        "graphs": 136
+      },
+      "winner": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 16
+      }
+    },
+    "off": {
+      "integer": {
+        "changed": 0,
+        "errors": 0,
+        "fused": 0,
+        "graphs": 16,
+        "pairs": 1044480
+      },
+      "rank": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 56
+      },
+      "round": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 8
+      },
+      "safe": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 136
+      },
+      "winner": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 16
+      }
+    },
+    "skip": {
+      "integer": {
+        "changed": 0,
+        "errors": 0,
+        "fused": 0,
+        "graphs": 16,
+        "pairs": 1044480
+      },
+      "rank": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 56
+      },
+      "round": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 8
+      },
+      "safe": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 136
+      },
+      "winner": {
+        "changed": 0,
+        "fused": 0,
+        "graphs": 16
+      }
+    }
+  },
+  "int32_opset14": {
+    "all": {
+      "int32_errors": 0,
+      "mask_sha256": "d5ebf1b7b54e7dc914c34c1b00390bb1e1bc3924914b03db78d47c687eb747fa",
+      "output_sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+    },
+    "basic": {
+      "int32_errors": 0,
+      "mask_sha256": "d5ebf1b7b54e7dc914c34c1b00390bb1e1bc3924914b03db78d47c687eb747fa",
+      "output_sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+    },
+    "off": {
+      "int32_errors": 0,
+      "mask_sha256": "d5ebf1b7b54e7dc914c34c1b00390bb1e1bc3924914b03db78d47c687eb747fa",
+      "output_sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+    },
+    "skip": {
+      "int32_errors": 0,
+      "mask_sha256": "d5ebf1b7b54e7dc914c34c1b00390bb1e1bc3924914b03db78d47c687eb747fa",
+      "output_sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+    }
+  },
+  "opsets": [
+    7,
+    13,
+    14,
+    20
+  ],
+  "trace_sha256": "f07b92789b83574852e503c6c20e42285e6d5bd10a80986fc5613803e3f7fb52"
+}

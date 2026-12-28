@@ -1,0 +1,57 @@
+diff --git a/onnxruntime/core/optimizer/div_mul_fusion.cc b/onnxruntime/core/optimizer/div_mul_fusion.cc
+index 0b72000..37813e0 100644
+--- a/onnxruntime/core/optimizer/div_mul_fusion.cc
++++ b/onnxruntime/core/optimizer/div_mul_fusion.cc
+@@ -60,18 +60,22 @@ bool DivMulFusion::SatisfyCondition(const Graph& graph, const Node& node, const
+         return false;
+       }
+       break;
+-    case ONNX_NAMESPACE::TensorProto_DataType_INT32:
+-      if (*div_A.data<int32_t>() != static_cast<int32_t>(1)) {
+-        return false;
+-      }
+-      break;
+-    case ONNX_NAMESPACE::TensorProto_DataType_INT64:
+-      if (*div_A.data<int64_t>() != static_cast<int64_t>(1)) {
+-        return false;
+-      }
+-      break;
+     default:
++      // Integer division truncates before multiplication, e.g. (1 / 2) * 3 != 3 / 2.
++      return false;
++  }
++
++  // A single element can still add leading dimensions through broadcasting.
++  // At least one surviving input must cover the initializer's rank.
++  const int rank = initializer->dims_size();
++  if (rank != 0) {
++    const auto& inputs = next_node.InputDefs();
++    const auto* other = inputs[0] == node.OutputDefs()[0] ? inputs[1] : inputs[0];
++    const auto* d_shape = node.InputDefs()[1]->Shape();
++    const auto* x_shape = other->Shape();
++    if ((!d_shape || d_shape->dim_size() < rank) && (!x_shape || x_shape->dim_size() < rank)) {
+       return false;
++    }
+   }
+
+   if (graph.NodeProducesGraphOutput(node)) {
+diff --git a/onnxruntime/test/optimizer/graph_transform_test.cc b/onnxruntime/test/optimizer/graph_transform_test.cc
+index 614a093..e5f4349 100644
+--- a/onnxruntime/test/optimizer/graph_transform_test.cc
++++ b/onnxruntime/test/optimizer/graph_transform_test.cc
+@@ -3285,7 +3285,14 @@ TEST_F(GraphTransformationTests, DivMulFusion) {
+
+   op_to_count = CountOpsInGraph(graph);
+   ASSERT_TRUE(op_to_count["Div"] == 5);
+-  ASSERT_TRUE(op_to_count["Mul"] == 2);
++  // Retain the INT64 pair, the shared Div and the Div producing a graph output.
++  // The FLOAT and FLOAT16 pairs should still fuse.
++  EXPECT_EQ(op_to_count["Mul"], 3);
++  for (const auto& node : graph.Nodes()) {
++    if (node.OpType() == "Mul") {
++      EXPECT_TRUE(node.Name() == "mul_3" || node.Name() == "mul_4" || node.Name() == "mul_5");
++    }
++  }
+ }
+
+ TEST_F(GraphTransformationTests, LabelEncoderFusion) {

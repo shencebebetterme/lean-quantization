@@ -1,0 +1,51 @@
+diff --git a/onnxruntime/test/optimizer/graph_transform_test.cc b/onnxruntime/test/optimizer/graph_transform_test.cc
+index 614a093..5d28406 100644
+--- a/onnxruntime/test/optimizer/graph_transform_test.cc
++++ b/onnxruntime/test/optimizer/graph_transform_test.cc
+@@ -10052,6 +10052,46 @@ TEST_F(GraphTransformationTests, MatMulAddFusionCurrentOpsetTest) {
+                                         ModelOptions{kAllowReleasedOpsetsOnly, /*strict_shape_type_inference*/ false}));
+ }
+
++// Div(1, 2) * 3 truncates to 0 for integers. Div(3, 2) would produce 1.
++template <typename T>
++static Status CheckDivMulRewrite(const logging::Logger& logger, const std::vector<int64_t>& one_shape,
++                                 bool reverse, bool expect_fusion) {
++  auto build = [&](ModelTestBuilder& builder) {
++    auto* d = builder.MakeInput<T>({2}, {2, -2});
++    auto* x = builder.MakeInput<T>({2}, {3, 3});
++    auto* one = builder.MakeInitializer<T>(one_shape, {1});
++    auto* div = builder.MakeIntermediate();
++    auto* result = builder.MakeOutput();
++    builder.AddNode("Div", {one, d}, {div});
++    builder.AddNode("Mul", {reverse ? x : div, reverse ? div : x}, {result});
++  };
++  auto check = [=](Graph& graph) {
++    auto count = CountOpsInGraph(graph);
++    EXPECT_EQ(count["Div"], 1);
++    EXPECT_EQ(count["Mul"], expect_fusion ? 0 : 1);
++    return Status::OK();
++  };
++  auto rules = std::make_unique<RuleBasedGraphTransformer>("DivMul");
++  ORT_RETURN_IF_ERROR(rules->Register(std::make_unique<DivMulFusion>()));
++  return TestGraphTransformer(build, 14, logger, std::move(rules), TransformerLevel::Level1, 1, nullptr, check);
++}
++
++TEST_F(GraphTransformationTests, DivMulFusion_IntegerDivision) {
++  for (bool reverse : {false, true}) {
++    ASSERT_STATUS_OK(CheckDivMulRewrite<int32_t>(*logger_, {}, reverse, false));
++    ASSERT_STATUS_OK(CheckDivMulRewrite<int64_t>(*logger_, {}, reverse, false));
++  }
++}
++
++TEST_F(GraphTransformationTests, DivMulFusion_BroadcastRank) {
++  for (bool reverse : {false, true}) {
++    // The rank-two initializer contributes a leading dimension to the output.
++    ASSERT_STATUS_OK(CheckDivMulRewrite<float>(*logger_, {1, 1}, reverse, false));
++    ASSERT_STATUS_OK(CheckDivMulRewrite<float>(*logger_, {1}, reverse, true));
++    ASSERT_STATUS_OK(CheckDivMulRewrite<float>(*logger_, {}, reverse, true));
++  }
++}
++
+ TEST_F(GraphTransformationTests, DivMulFusionCurrentOpsetTest) {
+   // 1/x * y -> y/x fusion
+   int current_opset = GetCurrentOnnxOpset();

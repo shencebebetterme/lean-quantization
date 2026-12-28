@@ -109,11 +109,13 @@ def main():
     expect([int(v.split(".")[1]) for v in versions] == list(range(20, 33)), "release coverage")
     fingerprints = sweep()
     validate(displayed["observations"], fingerprints, False)
+    validate(json.loads((EVIDENCE / "guarded.json").read_text()), fingerprints, True)
     verify_ov(json.loads((EVIDENCE / "ov_cpu.json").read_text()))
     if args.live:
         live()
     print("INT32 sweep: 32,257 / 65,280 changes. ArgMax 0 → 1. Shape [1, 1, 2] → [2].")
     print("Checked published counts and signed output fingerprints for", len(versions), "ORT releases.")
+    print("Local guard: 0 integer or shape changes. All 144 eligible floating cases still fuse.")
     print("OpenVINO CPU: 0 changes on 232 small-input graphs, 5 / 9 on the width probe.")
 
 

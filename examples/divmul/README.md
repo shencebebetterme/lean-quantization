@@ -2,6 +2,8 @@
 
 [中文版](README.zh-CN.md) · [Run a 2-element example](repro.py) · [Lean](../../Quantization/DivMul.lean) · [Recorded wheels](evidence/wheels.json)
 
+[Local fix and native regression results](NATIVE.md) · [Measured guarded build](evidence/guarded.json)
+
 The CPU optimizer in **13 sampled ONNX Runtime releases** replaced
 `Mul(Div(1,d),x)` with `Div(x,d)`. Two inputs suffice to make a strict
 classification decision change. No rounding tie, zero divisor,
