@@ -91,6 +91,24 @@ def concatenate(group, base="."):
     return w
 
 
+def partition(groups, records):
+    """Check that a recorded partition uses every eligible matrix exactly once."""
+    by_id = {i: tensor for group in groups for i, tensor in group}
+    planned = []
+    for entry in records:
+        group = []
+        for i in entry["indices"]:
+            if type(i) is not int or i not in by_id:
+                raise ValueError("repeated or unavailable projection")
+            group.append((i, by_id.pop(i)))
+        if len({t.dims[0] for _, t in group}) != 1:
+            raise ValueError("empty group or different K dimensions")
+        planned.append(group)
+    if by_id:
+        raise ValueError("partition omitted eligible projections")
+    return planned
+
+
 def costs(w):
     initial = 0
     bad = np.zeros(len(w) // 2, dtype=bool)
@@ -122,8 +140,9 @@ def verify(w, proof, directory, checker=CHECKER):
     scale = proof["scale"]
     if scale:
         order = expand(len(w), proof["moves"])
-        candidate = w[order]
-        candidate.tofile(dst)
+        with dst.open("wb") as stream:
+            for i in range(0, len(w), 64):
+                w[order[i:i + 64]].tofile(stream)
         args = [src, dst]
     else:
         args = ["--refute", src]
@@ -137,6 +156,7 @@ def verify(w, proof, directory, checker=CHECKER):
                     odd_cuts=len(proof["cuts"]), scaled_dual=dual,
                     permutation_bound=2 if bad == 1 else bad)
     if scale:
+        candidate = np.memmap(dst, mode="r", dtype=np.int8, shape=w.shape)
         moved = sum(i != j for i, j in enumerate(order))
         if costs(candidate) != (0, 0) or dual != scale*moved or moved < expected["permutation_bound"]:
             raise ValueError("inconsistent clean order or movement bound")
@@ -202,7 +222,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("plan", type=Path)
-    parser.add_argument("--group", choices=("activation", "individual", "width"), default="activation")
+    parser.add_argument("--group", choices=("activation", "individual", "width", "partition"),
+                        default="activation", help="partition replays explicit groups in an archive")
     parser.add_argument("--nodes", type=int, nargs="+", help="only these original ONNX graph node indices")
     parser.add_argument("--checker", type=Path, default=CHECKER)
     parser.add_argument("--artifacts", type=Path, help="keep matrices and certificates per group")
@@ -216,11 +237,16 @@ def main():
     nodes = set(args.nodes or [])
     header = dict(schema=SCHEMA, model_sha256=file_hash(args.model), group=args.group, nodes=sorted(nodes))
     model = onnx.load(args.model, load_external_data=False)
-    groups, skipped = jobs(model, args.group, nodes, args.model.parent)
+    if args.group == "partition" and not args.certificates:
+        parser.error("--group partition requires --certificates")
+    policy = "individual" if args.group == "partition" else args.group
+    groups, skipped = jobs(model, policy, nodes, args.model.parent)
     records = [None]*len(groups)
     if args.certificates:
         archive = json.loads(args.certificates.read_text(encoding="utf-8"))
         records = archive["groups"]
+        if args.group == "partition":
+            groups = partition(groups, records)
         if {k: archive[k] for k in header} != header or len(records) != len(groups):
             parser.error("certificate model, selection or group count differs")
     plan, checked = [], []

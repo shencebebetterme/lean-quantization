@@ -1,6 +1,6 @@
 # 有符号权重的行配对最优性证书
 
-[English](README.md)
+[English](README.md) · [零风险下的最少移动量](ORDER.zh-CN.md)
 
 ## 完整 MiniLM 模型
 
@@ -157,8 +157,8 @@ Lean 内核首先检查样本和最小性证明，随后脚本将证明中使用
 同一权重允许自由配对时，选取 (0,2)、(1,7)、(3,5)、(4,6) 成本为 **零**。
 [MiniLM.lean](MiniLM.lean) 也证明了这个反例，说明上述最优性仅适用于偶行和奇行之间的配对。
 
-仓库的 Nanoda 重放覆盖库定理。以下命令另用独立内核检查 MiniLM 样本与奇集示例
-中的八条具体定理。
+仓库的 Nanoda 重放覆盖库定理。以下命令另用独立内核重放所有内嵌样本，
+包括[多表共享的最优性证明](ORDER.zh-CN.md)。
 
 ```sh
 python3 examples/assignment/replay_examples.py

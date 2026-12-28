@@ -1,6 +1,6 @@
 # Certified row pairing for signed weights
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Minimum movement with zero risk](ORDER.md)
 
 ## Full MiniLM model
 
@@ -188,8 +188,7 @@ with cost **zero**. [MiniLM.lean](MiniLM.lean) also proves this counterexample
 to extending the even/odd optimum to arbitrary pairings.
 
 The repository-wide Nanoda replay covers the library. To independently
-check the eight concrete theorem records from the embedded MiniLM and
-odd-cut examples as well, run
+check the embedded examples, including the [shared-order proofs](ORDER.md), run
 
 ```sh
 python3 examples/assignment/replay_examples.py

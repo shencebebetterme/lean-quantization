@@ -304,7 +304,7 @@ def pulse (m : Nat) (p : Nat → Nat) (i : Nat) : ByteArray :=
 theorem pulse_size : (pulse m p i).size = 2*m := by
   simp [pulse, ByteArray.size]
 
-private theorem injective (perm : Permutation (2*m) p) {u v : Nat}
+theorem injective (perm : Permutation (2*m) p) {u v : Nat}
     (hu : u < 2*m) (hv : v < 2*m) : p u = p v ↔ u = v := by
   have nodup := perm.symm.nodup List.nodup_range
   have e := nodup.getElem_inj (i := u) (j := v)

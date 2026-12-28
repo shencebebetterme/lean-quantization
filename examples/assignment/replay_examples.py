@@ -17,6 +17,7 @@ CASES = {
     "OddCut": ("accepted", "minimum", "vertex_only"),
     "ZeroProof": ("rewritten", "strict", "minimum", "obstruction", "impossible", "needs_cut"),
     "CoverProof": ("accepted", "gap", "minimum"),
+    "ClauseProof": ("accepted", "gap", "minimum"),
 }
 
 

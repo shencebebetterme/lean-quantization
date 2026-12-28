@@ -50,7 +50,7 @@ def linked (m : Nat) (s : Site) (sites : List Site) : List Site :=
 
 variable {m i j : Nat} {s t : Site} {p q : Table} {sites : List Site} {tables : List Table}
 
-private theorem sum_mem {α : Type} (f : α → Nat) {x : α} {xs : List α}
+theorem sum_mem {α : Type} (f : α → Nat) {x : α} {xs : List α}
     (hx : x ∈ xs) : f x ≤ (xs.map f).sum := by
   induction xs with
   | nil => cases hx
@@ -60,7 +60,7 @@ private theorem sum_mem {α : Type} (f : α → Nat) {x : α} {xs : List α}
     · omega
     · exact Nat.le_add_left_of_le (ih h)
 
-private theorem sum_two {α : Type} (f : α → Nat) {x y : α} {xs : List α}
+theorem sum_two {α : Type} (f : α → Nat) {x y : α} {xs : List α}
     (hx : x ∈ xs) (hy : y ∈ xs) (ne : x ≠ y) : f x + f y ≤ (xs.map f).sum := by
   induction xs with
   | nil => cases hx
@@ -73,7 +73,7 @@ private theorem sum_two {α : Type} (f : α → Nat) {x y : α} {xs : List α}
       exact Nat.add_le_add_left (sum_mem f leftmem) _
     · exact Nat.le_add_left_of_le (ih leftmem rightmem)
 
-private theorem sum_le {f g : Nat → Nat} (h : ∀ r < m, f r ≤ g r) : count m f ≤ count m g := by
+theorem sum_le {f g : Nat → Nat} (h : ∀ r < m, f r ≤ g r) : count m f ≤ count m g := by
   induction m with
   | zero => exact Nat.le_refl _
   | succ m ih =>
@@ -81,7 +81,7 @@ private theorem sum_le {f g : Nat → Nat} (h : ∀ r < m, f r ≤ g r) : count 
     rw [List.range_succ, List.map_append, List.map_append, List.sum_append, List.sum_append]
     simpa using Nat.add_le_add (ih fun r hr => h r (by omega)) (h m (by omega))
 
-private theorem count_add (m : Nat) (f g : Nat → Nat) :
+theorem count_add (m : Nat) (f g : Nat → Nat) :
     count m (fun i => f i + g i) = count m f + count m g := by
   unfold count
   induction (List.range m) with
@@ -276,21 +276,19 @@ def Site.check (s : Site) (m : Nat) (tables : List Table) : Bool :=
   | some owner => (List.range m).all fun r =>
       pairEdge s.w s.n (owner (2*r)) (owner (2*r+1)) == 0
 
-def accept (m : Nat) (sites : List Site) (tables : List Table) (hint : Option Star) : Bool :=
+def primal (m : Nat) (sites : List Site) (tables : List Table) : Bool :=
   decide (0 < m ∧ m ≤ 8192 ∧ sites ≠ []) &&
   (tables.all fun p => ((List.range (2*m)).map p).isPerm (List.range (2*m))) &&
-  (sites.all fun s => s.check m tables) &&
-  (lower m sites hint == some (cost m tables))
+  (sites.all fun s => s.check m tables)
 
-theorem accept_spec {hint : Option Star} (h : accept m sites tables hint = true) :
+theorem primal_spec (h : primal m sites tables = true) :
     (0 < m ∧ m ≤ 8192 ∧ sites ≠ []) ∧
     (∀ s ∈ sites, 0 < s.n ∧ s.w.size = 2*m*s.n ∧
-      ∃ p, tables[s.owner]? = some p ∧ Permutation (2*m) p ∧ s.clean m p) ∧
-    ∀ others, Covers m sites others → cost m tables ≤ cost m others := by
-  simp only [accept, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    List.isPerm_iff, Site.check, beq_iff_eq] at h
-  obtain ⟨⟨⟨shape, perm⟩, selected⟩, bound⟩ := h
-  refine ⟨shape, ?_, fun _ others => lower_spec bound others⟩
+      ∃ p, tables[s.owner]? = some p ∧ Permutation (2*m) p ∧ s.clean m p) := by
+  simp only [primal, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.isPerm_iff, Site.check] at h
+  obtain ⟨⟨shape, perm⟩, selected⟩ := h
+  refine ⟨shape, ?_⟩
   intro s hs
   obtain ⟨⟨hn, size⟩, ok⟩ := selected _ hs
   cases lookup : tables[s.owner]? with
@@ -298,6 +296,18 @@ theorem accept_spec {hint : Option Star} (h : accept m sites tables hint = true)
   | some p =>
     simp only [lookup, List.all_eq_true, List.mem_range, beq_iff_eq, zero_iff] at ok
     exact ⟨hn, size, p, rfl, perm _ (List.mem_of_getElem? lookup), ok⟩
+
+def accept (m : Nat) (sites : List Site) (tables : List Table) (hint : Option Star) : Bool :=
+  primal m sites tables && (lower m sites hint == some (cost m tables))
+
+theorem accept_spec {hint : Option Star} (h : accept m sites tables hint = true) :
+    (0 < m ∧ m ≤ 8192 ∧ sites ≠ []) ∧
+    (∀ s ∈ sites, 0 < s.n ∧ s.w.size = 2*m*s.n ∧
+      ∃ p, tables[s.owner]? = some p ∧ Permutation (2*m) p ∧ s.clean m p) ∧
+    ∀ others, Covers m sites others → cost m tables ≤ cost m others := by
+  simp only [accept, Bool.and_eq_true, beq_iff_eq] at h
+  obtain ⟨shape, ok⟩ := primal_spec h.1
+  exact ⟨shape, ok, fun _ others => lower_spec h.2 others⟩
 
 /-- Each site gets its own choice of an exact order from the rival list. -/
 def ExactCover (m : Nat) (sites : List Site) (tables : List Table) (z : Int) : Prop :=

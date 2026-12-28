@@ -15,13 +15,14 @@ import orders
 SCHEMA = "order-cover-v1"
 
 
-def choose(sites, base):
-    """Build a proposal using only edges between rows of initially risky pairs.
+def choose(sites, base, depth=3):
+    """Start from the induced graph on initially risky pairs.
 
     This is sufficient for a table that moves exactly one slot of each
     such pair. A single bad pair needs a donor. Search isolated rows for
     a partition into two tables if all sites together are infeasible.
     """
+    import cover_search
     import zero_cost as z
 
     k = sites[0][0][1].dims[0]
@@ -30,12 +31,18 @@ def choose(sites, base):
         bad[i, z.bad_pairs(orders.concatenate(site, base))] = True
     forced = bad.any(axis=0)
     target = int(forced.sum())
+    if not target:
+        return dict(k=k, star=None, owners=[0]*len(sites), tables=[[]])
     vertices = np.flatnonzero(np.repeat(forced, 2))
     graph = np.empty((len(sites), len(vertices), len(vertices)), dtype=bool)
     for i, site in enumerate(sites):
         graph[i] = z.compatibility(orders.concatenate(site, base), vertices.tolist())
 
+    cache = {}
+
     def partners(row):
+        if row in cache:
+            return cache[row]
         legal = np.ones((len(sites), k), dtype=bool)
         for i, site in enumerate(sites):
             w = orders.concatenate(site, base)
@@ -43,9 +50,10 @@ def choose(sites, base):
                 b = w[t:t + 64].astype(np.int16)
                 legal[i, t:t + len(b)] = (np.abs(b + w[row]) <= 128).all(axis=1)
         legal[:, row] = False
+        cache[row] = legal
         return legal
 
-    def tight(mask):
+    def tight(mask, *, donor=False):
         need = bad[mask].any(axis=0)
         if not need.any():
             return list(range(k))
@@ -58,10 +66,27 @@ def choose(sites, base):
                     return z.orient(k, [(i, j), (i+1, j ^ 1)])
             return None
         hot = np.repeat(need[forced], 2)
-        edge = graph[mask].all(axis=0)[hot][:, hot]
-        if not edge.any(axis=1).all():
+        edge = np.logical_and.reduce(graph, where=mask[:, None, None], axis=0)[hot][:, hot]
+        rows = vertices[hot].tolist()
+        isolated = np.flatnonzero(~edge.any(axis=1))
+        if isolated.size:
+            if not donor:
+                return None
+            # Adding both rows of one otherwise safe pair can repair
+            # an isolated row without disturbing another required pair.
+            allowed = partners(rows[isolated[0]])[mask].all(axis=0)
+            for pair in np.unique(np.flatnonzero(allowed & ~np.repeat(need, 2)) // 2).tolist():
+                active_rows = rows + [2*pair, 2*pair + 1]
+                extended = np.empty((len(active_rows), len(active_rows)), dtype=bool)
+                extended[:-2, :-2] = edge
+                for i in (-2, -1):
+                    extended[i] = partners(active_rows[i])[mask].all(axis=0)[active_rows]
+                    extended[:, i] = extended[i]
+                matching = z.maximum(z.graph(active_rows, extended))
+                if 2*len(matching) == len(extended):
+                    return z.orient(k, matching)
             return None
-        matching = z.maximum(z.graph(vertices[hot].tolist(), edge))
+        matching = z.maximum(z.graph(rows, edge))
         return z.orient(k, matching) if 2*len(matching) == len(edge) else None
 
     def result(candidates, star=None):
@@ -84,25 +109,35 @@ def choose(sites, base):
 
     overlap = bad.astype(np.int32) @ bad.T >= 2
     centers = [i for i, neighbors in enumerate(overlap) if bad[neighbors].any(axis=0).sum() == target]
-    if centers:
-        for row in vertices[~graph[active].all(axis=0).any(axis=1)].tolist():
-            allowed = partners(row)
-            if allowed[active].all(axis=0).any():
+    active_graph = np.logical_and.reduce(graph, where=active[:, None, None], axis=0)
+    isolated = vertices[~active_graph.any(axis=1)].tolist()
+    for row in isolated:
+        allowed = partners(row)
+        if allowed[active].all(axis=0).any():
+            continue
+        # The main table may pair 'row' with v only if every site
+        # forbidding that edge is assigned to a separate table.
+        options = {tuple(np.flatnonzero(~allowed[:, v])) for v in range(k) if row != v}
+        for indices in sorted(options, key=lambda s: (len(s), s)):
+            other = np.zeros(len(sites), dtype=bool)
+            other[list(indices)] = True
+            costs = [int(bad[x].any(axis=0).sum()) for x in (other, ~other)]
+            if not all(costs) or sum(2 if r == 1 else r for r in costs) > target + depth:
                 continue
-            # The main table may pair 'row' with v only if every site
-            # forbidding that edge is assigned to a separate table.
-            options = {tuple(np.flatnonzero(~allowed[:, v])) for v in range(k) if row != v}
-            for indices in sorted(options, key=lambda s: (len(s), s)):
-                other = np.zeros(len(sites), dtype=bool)
-                other[list(indices)] = True
-                costs = [int(bad[x].any(axis=0).sum()) for x in (other, ~other)]
-                if sum(2 if r == 1 else r for r in costs) != target + 2:
-                    continue
-                main = tight(~other)
-                if main is not None:
-                    second = tight(other)
-                    if second is not None:
-                        return result([(~other, main), (other, second)], [centers[0], row])
+            main = tight(~other, donor=True)
+            second = tight(other, donor=True) if main is not None else None
+            if second is None:
+                continue
+            candidate = result([(~other, main), (other, second)])
+            extra = sum(map(len, candidate["tables"])) - target
+            if centers and extra == 2:
+                candidate["star"] = [centers[0], row]
+                return candidate
+            if 0 < extra <= depth:
+                evidence = cover_search.propose(bad, {v: partners(v) for v in isolated}, extra)
+                if evidence:
+                    candidate["clauses"] = evidence
+                    return candidate
     raise ValueError(f"no attaining partition found for K={k}, no optimality claim")
 
 
@@ -136,6 +171,10 @@ def verify_width(sites, certificate, base, checker, tmp):
     if certificate.get("sites", evidence) != evidence:
         raise ValueError("certificate site indices or matrix bytes differ")
     raw = dict(k=k, tables=certificate["tables"], star=certificate["star"], sites=sizes)
+    details = {}
+    if "clauses" in certificate:
+        depth, clauses = raw["clauses"] = certificate["clauses"]
+        details.update(depth=depth, clauses=len(clauses))
     orders.save(proof, raw)
     run = subprocess.run([checker, "--cover", source, proof], capture_output=True, text=True)
     if run.returncode or run.stderr:
@@ -143,11 +182,11 @@ def verify_width(sites, certificate, base, checker, tmp):
     out = json.loads(run.stdout)
     moved = [sum(i != j for i, j in enumerate(t)) for t in orders_by_table]
     if out != dict(k=k, status="optimal", sites=len(sites), orders=orders_by_table,
-                   moved=sum(moved), star=raw["star"] is not None):
+                   moved=sum(moved), star=raw["star"] is not None, **details):
         raise ValueError("Lean and Python reports differ")
     result = dict(k=k, star=raw["star"], sites=len(sites), tables=len(moved), moved=moved,
-                  minimum=sum(moved), weights=k*sum(n for n, owner in sizes))
-    return groups, result, dict(**certificate, sites=evidence) if "sites" not in certificate else certificate
+                  minimum=sum(moved), weights=k*sum(n for n, owner in sizes), **details)
+    return groups, result, {**certificate, "sites": evidence}
 
 
 def main():
@@ -155,6 +194,7 @@ def main():
     parser.add_argument("model", type=Path)
     parser.add_argument("plan", type=Path)
     parser.add_argument("--unit", choices=("activation", "individual"), default="activation")
+    parser.add_argument("--depth", type=int, default=3, help="maximum extra charges to search")
     parser.add_argument("--checker", type=Path, default=orders.CHECKER)
     parser.add_argument("--artifacts", type=Path, help="keep the checker inputs for each K")
     mode = parser.add_mutually_exclusive_group()
@@ -181,7 +221,7 @@ def main():
     plan, reports, checked = [], [], []
     for (k, bucket), entry in zip(buckets.items(), entries):
         if entry is None:
-            entry = choose(bucket, args.model.parent)
+            entry = choose(bucket, args.model.parent, args.depth)
         with tempfile.TemporaryDirectory() as directory:
             tmp = Path(directory)
             if args.artifacts:

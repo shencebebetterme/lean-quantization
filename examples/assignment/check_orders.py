@@ -23,6 +23,8 @@ import zero_cost as solve
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MODELS = {
+    "helium": "helium-1-preview-2b-ONNX/onnx/model_int8.onnx",
+    "granite": "granite-3.0-2b-instruct/onnx/model_int8.onnx",
     "qwen3": "Qwen3-0.6B-ONNX/onnx/model_int8.onnx",
     "qwen": "qwen05/onnx/model_int8.onnx",
     "mini": "mini/onnx/model_qint8_avx512_vnni.onnx",
@@ -281,6 +283,75 @@ class Tests(unittest.TestCase):
         rejected(dict(original, sites=original["sites"][:1]))
         data.write_bytes(data.read_bytes()[:-1])
         rejected(original)
+
+    def test_connected_clauses(self):
+        subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--run",
+                        HERE / "ClauseProof.lean", self.root], cwd=ROOT, check=True,
+                       capture_output=True, timeout=120)
+        a = np.fromfile(self.root / "first.s8", np.int8).reshape(6, 4)
+        b = np.fromfile(self.root / "second.s8", np.int8).reshape(6, 2)
+        self.assertIsNone(oracle(np.concatenate((a, b), axis=1)))
+        self.assertEqual((oracle(a), oracle(b)), (3, 2))
+        groups = [[(i, onnx.numpy_helper.from_array(w))] for i, w in enumerate((a, b))]
+        # Two conflicting sites force both shared demands to be paid twice.
+        # A third clause requires a move at a previously safe original pair.
+        clauses = [dict(row=3, restricted=False, labels=[i], chain=[0, 1]) for i in (0, 1)]
+        clauses.append(dict(row=3, restricted=True, labels=[], chain=[0]))
+        proof = dict(k=6, tables=[[[1, 4], [3, 1], [4, 3]], [[1, 3], [3, 1]]], owners=[0, 1],
+                     star=None, clauses=[3, clauses])
+        _, report, _ = ordercover.verify_width(groups, proof, ".", orders.CHECKER, self.root)
+        self.assertEqual((report["minimum"], report["depth"], report["clauses"]), (5, 3, 3))
+        chosen = ordercover.choose(groups, ".")
+        self.assertEqual(ordercover.verify_width(groups, chosen, ".", orders.CHECKER,
+                                                self.root)[1]["minimum"], 5)
+        for idx, field, val in [(0, "labels", [1]), (1, "chain", [1]), (0, "row", 6),
+                                (2, "restricted", False), (2, "chain", [2])]:
+            altered = deepcopy(proof)
+            altered["clauses"][1][idx][field] = val
+            with self.assertRaisesRegex(ValueError, "Lean rejected"):
+                ordercover.verify_width(groups, altered, ".", orders.CHECKER, self.root)
+        for shorter in (clauses[:-1], clauses[1:]):
+            with self.assertRaisesRegex(ValueError, "Lean rejected"):
+                ordercover.verify_width(groups, dict(proof, clauses=[3, shorter]),
+                                        ".", orders.CHECKER, self.root)
+        if os.getenv("ORDER_BIG_MODELS"):
+            src = Path(os.environ["ORDER_BIG_MODELS"]) / MODELS["helium"]
+            model = onnx.load(src, load_external_data=False)
+            sites, _ = orders.jobs(model, "activation", set(), src.parent)
+            projections = {s[0][0]: s for s in sites}
+            for columns, reference in (
+                ([(1583, 2386), (297, 2613), (1163, 721), (2318, 3436)], a),
+                ([(428, 297), (428, 3918)], b),
+            ):
+                weights = [orders.concatenate(projections[u], src.parent)[:, j] for u, j in columns]
+                actual = np.stack(weights, axis=1)[[358, 359, 824, 825, 1986, 1987]]
+                self.assertTrue(np.array_equal(actual, reference))
+
+    @unittest.skipUnless(os.getenv("ORDER_BIG_MODELS"), "set ORDER_BIG_MODELS for the 2B models")
+    def test_external_models(self):
+        base = Path(os.environ["ORDER_BIG_MODELS"])
+        for model, groups, sites, costs in (
+            ("helium", 97, 169, [[373, 2], [7]]), ("granite", 160, 280, [[0], [0]])
+        ):
+            with self.subTest(model=model):
+                src, plan = base / MODELS[model], self.root / "cover.json"
+                archive = HERE / "orders" / f"cover-{model}-activation.json"
+                run = subprocess.run([sys.executable, HERE / "ordercover.py", src, plan,
+                                      "--certificates", archive], capture_output=True, check=True)
+                summary = json.loads(run.stdout)
+                self.assertEqual((summary["groups"], summary["projections"]), (groups, sites))
+                self.assertEqual([r["moved"] for r in summary["widths"]], costs)
+                if model == "helium":
+                    logical = {i: g["order"] for g in json.loads(plan.read_bytes())["groups"]
+                               for i in g["indices"]}
+                    full = self.root / "tables.json"
+                    subprocess.run([sys.executable, HERE / "orders.py", src, full,
+                                    "--group", "partition", "--certificates",
+                                    HERE / "orders/helium-tables.json"], capture_output=True, check=True)
+                    actual = json.loads(full.read_bytes())["groups"]
+                    self.assertEqual([g["moved"] for g in actual], [373, 2, 7])
+                    self.assertEqual([g["permutation_bound"] for g in actual], [372, 2, 7])
+                    self.assertEqual(logical, {i: g["order"] for g in actual for i in g["indices"]})
 
     @unittest.skipUnless(os.getenv("ORDER_MODELS"), "set ORDER_MODELS to the model cache")
     def test_pinned_covers(self):
