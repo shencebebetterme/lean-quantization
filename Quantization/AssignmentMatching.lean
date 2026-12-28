@@ -231,4 +231,134 @@ theorem accept_reference (h : accept w k n s = true) (a : Linear.Params)
     Linear.reference a ((List.range k).map lane) := by
   exact Linear.reference_perm a ((accept_optimal h).1.map lane)
 
+/-- A general optimum cannot be worse than any even/odd pairing, including
+the unreordered baseline. -/
+theorem accept_le_split {m : Nat} (h : accept w (2*m) n s = true) {π : Nat → Nat}
+    (hp : Permutation m π) :
+    total (pairCost w n) s.pairs ≤ Assignment.total m (corrections w n) π := by
+  let split := (List.range m).map fun i => (2*i, 2*π i + 1)
+  have hs : Perfect (2*m) split := by
+    unfold Perfect endpoints split
+    rw [List.flatMap_map]
+    exact hp.order_perm
+  have he := (accept_optimal h).2 split hs
+  simpa only [total, split, List.map_map, Function.comp_def, Assignment.total, corrections] using he
+
+/-! ## Minimizing the number of nonzero residual entries -/
+
+/-- For rows x, y and column t, the repair subtracts the two residuals from
+the corresponding weights before the primary pair instruction. -/
+abbrev Residual := Nat → Nat → Nat → Int × Int
+
+def SafeBase (w : ByteArray) (n : Nat) (r : Residual) (p : Pairs) : Prop :=
+  ∀ e ∈ p, ∀ t, t < n →
+    Pair.Safe (weight w n e.1 t - (r e.1 e.2 t).1) (weight w n e.2 t - (r e.1 e.2 t).2)
+
+def support (n : Nat) (r : Residual) : Cost := fun x y =>
+  (List.range n).countP (fun t => decide ((r x y t).1 ≠ 0)) +
+  (List.range n).countP (fun t => decide ((r x y t).2 ≠ 0))
+
+def sparseResidual (w : ByteArray) (n : Nat) : Residual := fun x y t =>
+  (0, Pair.excess (weight w n x t) (weight w n y t))
+
+theorem sparse_safe (w : ByteArray) (n : Nat) (p : Pairs) : SafeBase w n (sparseResidual w n) p := by
+  intro e _ t _
+  have hs := Pair.repair_range (weight_s8 w n e.1 t) (weight_s8 w n e.2 t)
+  simpa only [sparseResidual, Int.sub_zero] using hs.2.2.1
+
+theorem support_sparse (w : ByteArray) (n : Nat) :
+    support n (sparseResidual w n) = pairCost w n := by
+  funext x y
+  have hz : (List.range n).countP (fun t => decide (((sparseResidual w n) x y t).1 ≠ 0)) = 0 := by
+    simp [sparseResidual]
+  rw [support, hz, Nat.zero_add, pairCost_excess]
+  rfl
+
+private theorem cover_count (xs : List Nat) (hit a b : Nat → Bool)
+    (h : ∀ t ∈ xs, hit t → a t ∨ b t) :
+    xs.countP hit ≤ xs.countP a + xs.countP b := by
+  induction xs with
+  | nil => simp
+  | cons t ts ih =>
+    rw [List.forall_mem_cons] at h
+    have ht := h.1
+    have hs := ih h.2
+    simp only [List.countP_cons]
+    by_cases hh : hit t
+    · rcases ht hh with ha | hb
+      · simp only [hh, ha, ↓reduceIte]; omega
+      · simp only [hh, hb, ↓reduceIte]; omega
+    · rw [ite_eq_right hh]; omega
+
+theorem SafeBase.support_lower {r : Residual} (hr : SafeBase w n r p) :
+    total (pairCost w n) p ≤ total (support n r) p := by
+  apply sum_map_le
+  intro e he
+  apply Int.ofNat_le.mpr
+  apply cover_count
+  intro t ht
+  have hs := hr e he t (List.mem_range.mp ht)
+  unfold Pair.Safe at hs
+  simp only [decide_eq_true_eq]
+  omega
+
+/-- Minimality over every row matching and every per-entry additive
+residual whose primary pair is safe. Both lanes may change in the rival
+repair. No signed-byte restriction on the rival residuals is needed. -/
+theorem accept_sparse_minimum (h : accept w k n s = true) (hq : Perfect k q)
+    {r : Residual} (hr : SafeBase w n r q) :
+    total (support n (sparseResidual w n)) s.pairs ≤ total (support n r) q := by
+  rw [support_sparse]
+  exact Int.le_trans ((accept_optimal h).2 q hq) hr.support_lower
+
+/-! ## Shared orders across projections -/
+
+/-- Two column blocks occupy the left and right parts of the same
+row-major matrix. These hypotheses describe the byte extraction boundary. -/
+structure Joined (k a b : Nat) (left right both : ByteArray) : Prop where
+  leftSize : left.size = k*a
+  rightSize : right.size = k*b
+  bothSize : both.size = k*(a+b)
+  first : ∀ i < k, ∀ j < a, weight both (a+b) i j = weight left a i j
+  second : ∀ i < k, ∀ j < b, weight both (a+b) i (a+j) = weight right b i j
+
+variable {a b : Nat} {left right both : ByteArray}
+
+theorem Joined.pair (h : Joined k a b left right both) {x y : Nat} (hx : x < k) (hy : y < k) :
+    pairCost both (a+b) x y = pairCost left a x y + pairCost right b x y := by
+  unfold pairCost
+  rw [List.range_add, List.countP_append, List.countP_map]
+  congr 1
+  · apply List.countP_congr
+    intro t ht
+    rw [h.first x hx t (List.mem_range.mp ht), h.first y hy t (List.mem_range.mp ht)]
+  · apply List.countP_congr
+    intro t ht
+    simp only [Function.comp_apply, h.second x hx t (List.mem_range.mp ht),
+      h.second y hy t (List.mem_range.mp ht)]
+
+theorem Joined.total_eq (h : Joined k a b left right both) (hp : Perfect k p) :
+    total (pairCost both (a+b)) p = total (pairCost left a) p + total (pairCost right b) p := by
+  unfold total
+  rw [← sum_map_add]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro e he
+  have ⟨hx, hy, _⟩ := hp.edge he
+  rw [h.pair hx hy, Int.natCast_add]
+
+/-- A single shared row order optimizes the sum of the query, key and
+value costs when the three matrices were joined along their output axis. -/
+theorem accept_qkv_minimum {c : Nat} {value joined : ByteArray}
+    (h : accept joined k (a+b+c) s = true)
+    (hqk : Joined k a b left right both) (hall : Joined k (a+b) c both value joined)
+    (hq : Perfect k q) :
+    total (pairCost left a) s.pairs + total (pairCost right b) s.pairs +
+      total (pairCost value c) s.pairs ≤
+    total (pairCost left a) q + total (pairCost right b) q + total (pairCost value c) q := by
+  have ho := accept_optimal h
+  have he := ho.2 q hq
+  rw [hall.total_eq ho.1, hall.total_eq hq, hqk.total_eq ho.1, hqk.total_eq hq] at he
+  exact he
+
 end Quantization.Assignment.Matching
