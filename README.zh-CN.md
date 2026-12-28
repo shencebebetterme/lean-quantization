@@ -2,6 +2,40 @@
 
 [English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean)
 
+**只检查准确率，能发现多少回归？** 同一个 Qwen3-0.6B 模型的两条 CPU 路径，在 2,376 道 ARC-Easy 题上都答对 918 道。逐题比对后，**1,052 道题的选项不同**。其中 334 道由对变错，334 道由错变对，另有 384 道换成了另一个错误答案。
+
+这个 Lean 4 项目把 INT8 算术证明、ONNX 图修复与模型逐题复核连在一起。[检查自己的模型](examples/deploy/README.zh-CN.md) · [只改变一个整数](examples/mlas/DIRECT.zh-CN.md) · [复核全部 ARC 记录](examples/arc/README.zh-CN.md)
+
+## 三种 Qwen 差异如何定位和修复
+
+| 改动环节 | 固定条件 | 实测结果与修复 |
+|---|---|---|
+| [权重转换](examples/reciprocal/README.zh-CN.md) | BF16 源、尺度、解码器、ORT 策略 | OpenVINO CPU 转换使 Qwen2.5 的 357,826,560 个投影字节中 **102 个变化**，3,548 道题中 1,967 道改选。用 16 字节查找表和 BF16 源文件逐字节恢复整份 ONNX。 |
+| [图优化](examples/arc/PASSES.zh-CN.md) | 同一份 Qwen2.5 INT8 文件和同一 CPU | ORT 1.24.4 全优化使 **1,860 道改选**。只关两条融合规则，全部 539,068,928 个末位置词表分数逐位恢复。 |
+| [整数累加](examples/onednn/Qwen3.zh-CN.md) | Qwen3 的权重、题目和评分规则 | 受控 oneDNN AVX2 配对饱和使 3,548 道题中 **1,607 道改选**。经过检查的通道重排恢复了全部末位置分数。[离线查看 970 次单点干预](examples/onednn/index.html)。 |
+
+三组实验的对照条件各自独立。[ARC 协议](examples/arc/README.zh-CN.md)每题按一个答案词元计分。Lean 在明示条件下证明算术与图变换性质，并从已记录的分数核对决策。模型执行、浮点传播、编译器分派和文件读写依赖外部实测。表中数字只适用于记录的配置。
+
+### 无需模型即可复核
+
+```sh
+python3 -S examples/reciprocal/check.py
+lake --wfail build Quantization.Choice
+lake env lean -DwarningAsError=true examples/arc/Example.lean
+python3 examples/arc/prove.py examples/arc/evidence/q3.bin --split easy
+```
+
+第一条命令只依赖 Python 标准库。最后一条从 2,376 对逐题分数重新生成 Lean 证明，并用 Nanoda 独立检查导出的定理。
+
+### 部署与编译器验证
+
+- [检查四份 ONNX 模型](examples/deploy/README.zh-CN.md)与[探测 CPU 内核](examples/census/README.zh-CN.md)。Qwen2.5、Qwen3、Helium、Granite 共覆盖 813 个投影。前三款模型从 305 个站点中[省去 60 处 Gather](examples/assignment/ELISION.zh-CN.md)，1,248,441,856 个实测分数仍逐字节一致。
+- [复现 13 个 ORT 版本的整数除法与广播反例](examples/divmul/README.zh-CN.md)，查看适用于 1.32.0 的[本地补丁和原生回归测试](examples/divmul/NATIVE.md)。也可[跟踪 Qwen 的逐词元解码和 KV 缓存](examples/qwen/README.zh-CN.md)。
+- [Whisper](examples/asr/repair/README.zh-CN.md)在 160 条保留语音上评估双投影修正。[MobileNetV2](examples/litert/imagenetv2/README.zh-CN.md)在 ImageNetV2 TopImages 上两路准确率同为 73.45%，仍有 293 张图的预测不同。[离线查看逐图对照](examples/litert/imagenetv2/index.html?lang=zh)。
+- 配套项目分别复核 [Safetensors 源权重](https://github.com/shencebebetterme/lean-safetensors/blob/9adc444ac367dd80419fa2e6f6e7a7c6ed957d66/docs/int8.zh-CN.md)、[StableHLO 经 XLA 和 IREE 编译的结果](https://github.com/shencebebetterme/lean-stablehlo/blob/db64c80055ae6ef6361fcb1b1563423958df63a0/docs/weights.zh-CN.md)与 [Arrow 多模型上线决策](https://github.com/shencebebetterme/lean-arrow/tree/3ca003cc149aeb91192aa7f0e026bbb938b7e6cb/examples/ort)。各库可以独立构建。
+
+## 从最小舍入例子开始
+
 把 ONNX 的有符号 int8 反量化、再量化替换为 TOSA 单次舍入的 RESCALE 时，编译器需要检查舍入差异。取输入与输出尺度之比为 1/2，两个零点都为 0。**256 个输入中有 64 个会改变，宽位修正后是 0 个**。Lean 内核验证了这个计数和修正定理。这里的 25% 衡量不同输入编码的比例，不能直接推断推理精度变化。
 
 ![半尺度舍入在 −3 和 1 处产生差异。输入分数 ［1, 2］ 的获胜下标由 1 变成 0，修正后回到 1。](docs/rounding-and-argmax.svg)

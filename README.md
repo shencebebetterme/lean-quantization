@@ -2,6 +2,40 @@
 
 [中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md)
 
+**Would your model pass a release check while changing 44% of its answers?** Two CPU paths for Qwen3-0.6B both answered 918 of 2,376 ARC-Easy questions correctly. They disagreed on **1,052** questions. A check of aggregate accuracy missed 334 lost answers, 334 gains and 384 changes between errors.
+
+This Lean 4 project checks INT8 arithmetic, repairs ONNX graphs and measures how changes reach model decisions. [Run a deployment check](examples/deploy/README.md) · [Inspect a single changed integer](examples/mlas/DIRECT.md) · [Replay the ARC evidence](examples/arc/README.md)
+
+## Three ways to reproduce a Qwen discrepancy
+
+| What changed | What stayed fixed | Observed effect and recovery |
+|---|---|---|
+| [Weight conversion](examples/reciprocal/README.md) | BF16 source, scales, decoder and ORT policy | OpenVINO CPU conversion changed **102 of 357,826,560** Qwen2.5 projection bytes. 1,967 of 3,548 choices changed. A 16-byte table and the BF16 source restored the entire ONNX file. |
+| [Graph optimization](examples/arc/PASSES.md) | Published Qwen2.5 INT8 file and CPU | ORT 1.24.4 full optimization changed **1,860 choices**. Disabling two passes restored all 539,068,928 final-position vocabulary scores bit for bit on this workload. |
+| [Integer accumulation](examples/onednn/Qwen3.md) | Qwen3 weights, questions and scoring | Controlled oneDNN AVX2 pair saturation changed **1,607 of 3,548** choices. A checked channel order restored all final-position scores. [Explore 970 single-site interventions offline](examples/onednn/index.html). |
+
+The three comparisons use different controls. The [ARC protocol](examples/arc/README.md) scores one answer token per question. Lean proves arithmetic and graph contracts under stated assumptions and checks decisions from recorded scores. Model execution, floating-point propagation, compiler dispatch and file I/O are measured separately. These counts describe the pinned configurations.
+
+### Replay without downloading a model
+
+```sh
+python3 -S examples/reciprocal/check.py
+lake --wfail build Quantization.Choice
+lake env lean -DwarningAsError=true examples/arc/Example.lean
+python3 examples/arc/prove.py examples/arc/evidence/q3.bin --split easy
+```
+
+The first command needs only the Python standard library. The last command regenerates a proof from 2,376 score pairs and checks the exported theorem with Nanoda.
+
+### Deployment and compiler work
+
+- [Inspect four ONNX exports](examples/deploy/README.md) and [probe an installed CPU kernel](examples/census/README.md). The checked plans cover 813 projections across Qwen2.5, Qwen3, Helium and Granite. [Removing 60 of 305 Gather sites](examples/assignment/ELISION.md) preserved all 1,248,441,856 captured scores on the three affected models.
+- [Reproduce integer division and broadcast regressions](examples/divmul/README.md) in 13 tested ORT versions. A [local patch and native regression tests](examples/divmul/NATIVE.md) target ORT 1.32.0. [Follow a Qwen decoder through the KV cache](examples/qwen/README.md).
+- [Whisper](examples/asr/repair/README.md) tests a two-projection correction on 160 held-out utterances. [MobileNetV2](examples/litert/imagenetv2/README.md) shows 293 changed predictions at identical 73.45% top-1 on ImageNetV2 TopImages. [Open the offline comparison](examples/litert/imagenetv2/index.html).
+- Independent companion checks cover [Safetensors source bytes](https://github.com/shencebebetterme/lean-safetensors/blob/9adc444ac367dd80419fa2e6f6e7a7c6ed957d66/docs/int8.md), [StableHLO through XLA and IREE](https://github.com/shencebebetterme/lean-stablehlo/blob/db64c80055ae6ef6361fcb1b1563423958df63a0/docs/weights.md) and [Arrow rollout decisions](https://github.com/shencebebetterme/lean-arrow/tree/3ca003cc149aeb91192aa7f0e026bbb938b7e6cb/examples/ort). Each project builds separately.
+
+## Start with the smallest rounding example
+
 **Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A corrected [TOSA graph](examples/tosa/half.mlir) restores all 256 outputs using a two-bit test on the original input. Lean proves the count and the arithmetic of the repair. The Arm reference model checks the serialized graph.
 
 ![Half-scale rounding differs at −3 and 1. The pair (1, 2) changes the winner from index 1 to index 0, then correction restores index 1.](docs/rounding-and-argmax.svg)
