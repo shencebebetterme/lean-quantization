@@ -1,0 +1,221 @@
+{
+  "observations": {
+    "by_policy": {
+      "all": {
+        "integer": {
+          "changed": 16,
+          "errors": 516112,
+          "fused": 16,
+          "graphs": 16,
+          "pairs": 1044480
+        },
+        "rank": {
+          "changed": 56,
+          "fused": 56,
+          "graphs": 56
+        },
+        "round": {
+          "changed": 8,
+          "fused": 8,
+          "graphs": 8
+        },
+        "safe": {
+          "changed": 0,
+          "fused": 136,
+          "graphs": 136
+        },
+        "winner": {
+          "changed": 16,
+          "fused": 16,
+          "graphs": 16
+        }
+      },
+      "basic": {
+        "integer": {
+          "changed": 16,
+          "errors": 516112,
+          "fused": 16,
+          "graphs": 16,
+          "pairs": 1044480
+        },
+        "rank": {
+          "changed": 56,
+          "fused": 56,
+          "graphs": 56
+        },
+        "round": {
+          "changed": 8,
+          "fused": 8,
+          "graphs": 8
+        },
+        "safe": {
+          "changed": 0,
+          "fused": 136,
+          "graphs": 136
+        },
+        "winner": {
+          "changed": 16,
+          "fused": 16,
+          "graphs": 16
+        }
+      },
+      "off": {
+        "integer": {
+          "changed": 0,
+          "errors": 0,
+          "fused": 0,
+          "graphs": 16,
+          "pairs": 1044480
+        },
+        "rank": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 56
+        },
+        "round": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 8
+        },
+        "safe": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 136
+        },
+        "winner": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 16
+        }
+      },
+      "skip": {
+        "integer": {
+          "changed": 0,
+          "errors": 0,
+          "fused": 0,
+          "graphs": 16,
+          "pairs": 1044480
+        },
+        "rank": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 56
+        },
+        "round": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 8
+        },
+        "safe": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 136
+        },
+        "winner": {
+          "changed": 0,
+          "fused": 0,
+          "graphs": 16
+        }
+      }
+    },
+    "int32_opset14": {
+      "all": {
+        "int32_errors": 32257,
+        "mask_sha256": "e0eeb94771d629d7e49c8e9c42e4f3612b51467011670d91d95f67e3c40e4425",
+        "output_sha256": "578243ab6a59ee941ac36b2637d87892ee03234558ce894f6bdc6ed5697129a6"
+      },
+      "basic": {
+        "int32_errors": 32257,
+        "mask_sha256": "e0eeb94771d629d7e49c8e9c42e4f3612b51467011670d91d95f67e3c40e4425",
+        "output_sha256": "578243ab6a59ee941ac36b2637d87892ee03234558ce894f6bdc6ed5697129a6"
+      },
+      "off": {
+        "int32_errors": 0,
+        "mask_sha256": "d5ebf1b7b54e7dc914c34c1b00390bb1e1bc3924914b03db78d47c687eb747fa",
+        "output_sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+      },
+      "skip": {
+        "int32_errors": 0,
+        "mask_sha256": "d5ebf1b7b54e7dc914c34c1b00390bb1e1bc3924914b03db78d47c687eb747fa",
+        "output_sha256": "a7ee7d92a1854f628d7e53c8d2a0b818a2fad6fc368ebc4de43365cdfcaf3986"
+      }
+    },
+    "numpy": "2.1.3",
+    "onnx": "1.24.0",
+    "opsets": [
+      7,
+      13,
+      14,
+      20
+    ],
+    "python": "3.13.2",
+    "trace_sha256": "b10dbce2c2f752eea119e7c84463d025be11ef498fde943c735bdfa9509313ac"
+  },
+  "wheels": [
+    {
+      "file": "onnxruntime-1.20.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "bda6aebdf7917c1d811f21d41633df00c58aff2bef2f598f69289c1f1dabc4b3",
+      "version": "1.20.1"
+    },
+    {
+      "file": "onnxruntime-1.21.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "0fea0d2b98eecf4bebe01f7ce9a265a5d72b3050e9098063bfe65fa2b0633a8e",
+      "version": "1.21.1"
+    },
+    {
+      "file": "onnxruntime-1.22.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "b0c37070268ba4e02a1a9d28560cd00cd1e94f0d4f275cbef283854f861a65fa",
+      "version": "1.22.1"
+    },
+    {
+      "file": "onnxruntime-1.23.2-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "8bace4e0d46480fbeeb7bbe1ffe1f080e6663a42d1086ff95c1551f2d39e7872",
+      "version": "1.23.2"
+    },
+    {
+      "file": "onnxruntime-1.24.4-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "e30c972bc02e072911aabb6891453ec73795386c0af2b761b65444b8a4c4745f",
+      "version": "1.24.4"
+    },
+    {
+      "file": "onnxruntime-1.25.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "98016a038b31160db23208706139fa3b99cd60bc1c5ffdade77aafd6a37a92ad",
+      "version": "1.25.1"
+    },
+    {
+      "file": "onnxruntime-1.26.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "c07af6fc6d5557835f2b6ee7a96d8b3235d0c57a8e230efdedaee106a8a3cbc6",
+      "version": "1.26.0"
+    },
+    {
+      "file": "onnxruntime-1.27.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "6872443f236a554921cda6f318c900e2d0c226792cf3534d00e5057c6926e5d2",
+      "version": "1.27.0"
+    },
+    {
+      "file": "onnxruntime-1.28.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "54fa221d669282bd8f582708ce4c96010a7e9fb0661f9006b37fe2fedafb73fe",
+      "version": "1.28.0"
+    },
+    {
+      "file": "onnxruntime-1.29.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "sha256": "e2128f31f449e922c62dbe5d8b6b7b079f0bcaf2d56a102fa203cb6e5bb5ab19",
+      "version": "1.29.0"
+    },
+    {
+      "file": "onnxruntime-1.30.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "sha256": "86f940afc801ea9681a4da8af84fbe95e1d9ea7d80903952cc1bfad54faad38f",
+      "version": "1.30.0"
+    },
+    {
+      "file": "onnxruntime-1.31.1-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "sha256": "74a6a52994616c4d18b33db1e13c226333a70a6ba07480a5cab9c2a50dff1430",
+      "version": "1.31.1"
+    },
+    {
+      "file": "onnxruntime-1.32.0-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "sha256": "02ea12a28c069ea8510093d95a7f6ff8126bfd9fc5c0d3381c03b80fb2b424ba",
+      "version": "1.32.0"
+    }
+  ]
+}

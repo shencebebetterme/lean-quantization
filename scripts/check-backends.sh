@@ -8,6 +8,7 @@ python3 tests/models.py
 python3 tests/linear_models.py
 python3 examples/avx2/test.py
 python3 examples/deploy/test.py
+python3 examples/divmul/check.py --live
 (
   probe_work=$(mktemp -d)
   trap 'rm -rf -- "$probe_work"' EXIT

@@ -15,4 +15,5 @@ import Quantization.ScoreStability
 import Quantization.Greedy
 import Quantization.Choice
 import Quantization.DivMul
+import Quantization.DivMulFloat
 import Quantization.Serving

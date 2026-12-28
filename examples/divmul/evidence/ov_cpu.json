@@ -1,0 +1,174 @@
+{
+  "counts": {
+    "integer": {
+      "changed": 0,
+      "errors": 0,
+      "graphs": 16,
+      "pairs": 1044480
+    },
+    "rank": {
+      "changed": 0,
+      "graphs": 56
+    },
+    "round": {
+      "changed": 0,
+      "graphs": 8
+    },
+    "safe": {
+      "changed": 0,
+      "graphs": 136
+    },
+    "winner": {
+      "changed": 0,
+      "graphs": 16
+    }
+  },
+  "int_opset14": {
+    "int32": [
+      [
+        "Input",
+        "unknown_i32"
+      ],
+      [
+        "Input",
+        "unknown_i32"
+      ],
+      [
+        "Const",
+        "unknown_i32"
+      ],
+      [
+        "Eltwise",
+        "jit_avx512_i32"
+      ],
+      [
+        "Output",
+        "unknown_i32"
+      ]
+    ],
+    "int64": [
+      [
+        "Input",
+        "unknown_i64"
+      ],
+      [
+        "Input",
+        "unknown_i64"
+      ],
+      [
+        "Const",
+        "unknown_i32"
+      ],
+      [
+        "Convert",
+        "unknown_i64"
+      ],
+      [
+        "Convert",
+        "unknown_i64"
+      ],
+      [
+        "Eltwise",
+        "jit_avx512_i32"
+      ],
+      [
+        "Convert",
+        "unknown_i32"
+      ],
+      [
+        "Output",
+        "unknown_i64"
+      ]
+    ]
+  },
+  "numpy": "2.1.3",
+  "onnx": "1.24.0",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "settings": {
+    "INFERENCE_NUM_THREADS": 1,
+    "INFERENCE_PRECISION_HINT": "f32"
+  },
+  "trace_sha256": "f9d60977ad73404d488eeaf87c11821b1260dbe5ae32362fb639f834636b79b0",
+  "width_probe": {
+    "agrees_with_i32": true,
+    "changes": 5,
+    "d": [
+      1,
+      2,
+      1,
+      1,
+      1,
+      17179869185,
+      17179869183,
+      -1,
+      1
+    ],
+    "expected": [
+      1,
+      0,
+      2147483647,
+      -2147483648,
+      17179869184,
+      0,
+      0,
+      -562949953421312,
+      -281474976710656
+    ],
+    "observed": [
+      1,
+      0,
+      2147483647,
+      -2147483648,
+      0,
+      1,
+      -1,
+      0,
+      0
+    ],
+    "plan": [
+      [
+        "Input",
+        "unknown_i64"
+      ],
+      [
+        "Input",
+        "unknown_i64"
+      ],
+      [
+        "Const",
+        "unknown_i32"
+      ],
+      [
+        "Convert",
+        "unknown_i64"
+      ],
+      [
+        "Convert",
+        "unknown_i64"
+      ],
+      [
+        "Eltwise",
+        "jit_avx512_i32"
+      ],
+      [
+        "Convert",
+        "unknown_i32"
+      ],
+      [
+        "Output",
+        "unknown_i64"
+      ]
+    ],
+    "x": [
+      1,
+      5,
+      2147483647,
+      -2147483648,
+      17179869184,
+      1,
+      1,
+      562949953421312,
+      -281474976710656
+    ]
+  }
+}

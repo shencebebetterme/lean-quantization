@@ -203,4 +203,48 @@ theorem preserves_iff (r : Nat) (d x : List Nat) :
 
 end Broadcast
 
+
+namespace Width
+
+/-- A wide interface with a narrower signed primitive, as in the measured CPU graph. -/
+def run (w : Nat) (x d : Int) : Int :=
+  (before (BitVec.ofInt w x) (BitVec.ofInt w d)).toInt
+
+def fits (w : Nat) (x : Int) : Prop := -2 ^ (w - 1) ≤ x ∧ x < 2 ^ (w - 1)
+
+theorem preserve {w : Nat} (hw : 1 < w) {x d : Int} (hx : fits w x) (hd : fits w d)
+    (nz : d ≠ 0) (ok : x ≠ -2 ^ (w - 1) ∨ d ≠ -1) :
+    run w x d = original x d := by
+  have h : fits w (original x d) := by
+    by_cases h : 1 < d.natAbs
+    · rw [original, reciprocal_zero h, Int.zero_mul]
+      have hp : (0 : Int) < 2 ^ (w - 1) := Int.pow_pos (by omega)
+      unfold fits
+      omega
+    rcases (show d = 1 ∨ d = -1 by omega) with rfl | rfl
+    · simpa [original] using hx
+    · simp [original, fits]
+      unfold fits at hx
+      omega
+  unfold run before
+  rw [← asWord, lift_one hw,
+      BitVec.toInt_ofInt_eq_self (by omega) hd.1 hd.2,
+      BitVec.toInt_ofInt_eq_self (by omega) hx.1 hx.2]
+  exact BitVec.toInt_ofInt_eq_self (by omega) h.1 h.2
+
+/-- All 65,280 promoted pairs in the sweep are safe under the 64→32 conversion. -/
+theorem sweep_safe (x d : Int) (hx : x ∈ inputs 128) (hd : d ∈ divisors 128) :
+    run 32 x d = original x d ∧ run 64 x d = original x d := by
+  rw [mem_inputs] at hx
+  rw [mem_divisors] at hd
+  constructor <;> apply preserve <;> first | decide | unfold fits; omega | omega
+
+/-- The final answer fits, but narrowing the denominator turns it into one. -/
+theorem alias :
+    original 1 (2^34 + 1) = 0 ∧ run 64 1 (2^34 + 1) = 0 ∧
+    run 32 1 (2^34 + 1) = 1 := by
+  decide +kernel
+
+end Width
+
 end Quantization.DivMul
