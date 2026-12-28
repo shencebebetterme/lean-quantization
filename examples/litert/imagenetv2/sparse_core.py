@@ -45,6 +45,7 @@ def generate(path):
     entries = ",\n  ".join(f"⟨{a}, {b}, {d}⟩" for a, b, d in zip(*constants(), strict=True))
     path.write_text(f"""import Sparse
 import Catalog
+import Sweep
 
 namespace MobileNet.ImageNetV2.Specialized
 

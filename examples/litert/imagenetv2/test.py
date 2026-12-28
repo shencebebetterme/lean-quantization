@@ -18,6 +18,7 @@ import corpus
 import report
 import run_catalog
 import sparse_core
+import sweep
 from metrics import Measurement, order
 from protocol import ALL, CPU, STEM, WIDTH, WITNESS, unpack
 from witnesses import Cases, COUNTS, lane_rows
@@ -48,6 +49,20 @@ class CompilerInputs(unittest.TestCase):
         self.assertEqual(sum(map(len, payloads["common"])), 992)
         self.assertEqual(rows[4][134], 114082)
         self.assertEqual(params[4][-1], 1028)
+
+    def test_rescale_sweep(self):
+        report = artifact.read(sweep.REPORT)
+        self.assertEqual(report["coverage"], [h-l+1 for *_, l, h in self.channels])
+        self.assertEqual(sum(report["coverage"]), report["distinct"])
+        self.assertEqual(len(report["changes"]), 12)
+        self.assertEqual(report["attainable"], list(sweep.attainable()))
+        self.assertEqual(sum(report["attainable"]), 6746856)
+        for name in sweep.MODES:
+            with self.subTest(name):
+                model = sweep.fragment(name)
+                self.assertNotIn(b"tosa.conv2d", model)
+                self.assertIn(b"%arg0: tensor<1x112x112x32xi32>", model)
+                self.assertEqual(sha256(model).hexdigest(), report["mlir_sha256"][name])
 
     def test_changed_filter_or_table(self):
         for original, other in (("0xE0C5", "0xDFC5"), ("0x000000C09D", "0x000000C09E"),

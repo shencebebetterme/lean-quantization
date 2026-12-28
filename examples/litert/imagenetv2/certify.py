@@ -349,6 +349,8 @@ def setup(path, cpu=False, stem=False):
     if stem:
         artifact.generate(path / "Compiled.lean")
         replay_module(path, "Compiled")
+        shutil.copyfile(HERE / "Sweep.lean", path / "Sweep.lean")
+        replay_module(path, "Sweep")
         catalog.generate(path / "Catalog.lean")
         replay_module(path, "Catalog")
         sparse_core.generate(path / "Specialized.lean")
@@ -419,12 +421,13 @@ def main():
                 *("Disagreements." + x for x in DISAGREEMENT_THEOREMS),
                 *("Sparse." + x for x in SPARSE_THEOREMS),
                 "Compiled.parameters", "Compiled.table", "Compiled.deployed",
+                "Sweep.size", "Sweep.unique", "Sweep.interval", "Sweep.exact_range", "Sweep.covered",
                 "Catalog.count", "Catalog.exhaustive", "Catalog.probe_inputs",
                 "Catalog.exact", "Catalog.packed", "Specialized.size", "Specialized.checked",
                 "Specialized.deployed", "Specialized.activation", "Specialized.suffix",
             ])
             if args.export:
-                for module in (*STEM_PROOFS, "Compiled", "Catalog", "Specialized"):
+                for module in (*STEM_PROOFS, "Compiled", "Sweep", "Catalog", "Specialized"):
                     shutil.copyfile(path / f"{module}.lean", args.export / f"{module}.lean")
         if args.cpu or args.laws:
             nanoda(path, "CPU", ["CPU." + x for x in CPU_THEOREMS])

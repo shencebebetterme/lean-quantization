@@ -236,6 +236,19 @@ The reachability result also yields a smaller [compiled program](evidence/stem/s
 
 VMFB sizes can vary with embedded paths. Instruction addresses are counted within the compiled executable segment under QEMU. Neither measure estimates throughput. The sparse implementation also runs in `census.py`. Its [per-split digests](evidence/stem/sparse.json) cover the ordered input and activation row hashes and the concatenated final score bytes. It matched the measured default-delegate output at all 4,014,080,000 signed first-layer bytes and, after rejoining the original CPU suffix, at all 10,010,000 score bytes **per split**. The sparse run is a separate cut experiment. The published five-way score certificates cover their original five modes.
 
+### Exhaust the compiled rescale paths
+
+Use [sweep.py](sweep.py) to test the compiler on **all 6,747,332 distinct channel and accumulator pairs in the 32 filter bounds**. The first command uses the small IREE environment. The second also needs the full environment and the AArch64 tools described below. Neither command needs images or the full model.
+
+```sh
+python sweep.py --offline --export /tmp/iv2-sweep
+python sweep.py --arm --export /tmp/iv2-sweep-arm
+```
+
+The script replaces the convolution by a signed int32 input and compiles the unchanged rescale operations of four programs. Every batch has 112 × 112 pixels and 32 channels. Each channel counts up from its lower bound. Slots past the upper bound repeat the last value and are checked but excluded from the counts and hashes. [Sweep](Sweep.lean) derives the bounds from the compiler literals. It proves that each integer in each band has exactly one active slot in the 52 batches, including **every** accumulator of the original convolution. A separate Python bitset calculation finds 6,746,856 pairs attainable by full signed patches. The other 476 are also tested. Lean proves reachability for the twelve disparities separately.
+
+The [pinned report](evidence/stem/sweep.json) records SHA-256 digests in batch, pixel, channel order for active int32 inputs and int8 outputs. IREE on x86-64, Arm TOSA and IREE for emulated Cortex-A76 agreed at all 20,873,216 positions per variant. Both integer corrections matched binary32 nearest-even and an independent exact threshold search. Uncorrected Q31 differed at just the twelve listed pairs. For this isolated test, Arm’s MLIR serializer emits TOSA 1.0.0 and reports a backward-compatibility warning. The original graphs use 1.0.2. The sweep compares bytes after recompiling each fragment. It does not test convolution fusion, count guest instructions or certify the compiler.
+
 ### Interleaved CPU measurements
 
 [benchmark.py](benchmark.py) first recompiles and checks all four partitions. It then runs `iree-benchmark-module` on the same synthetic input, one pinned logical processor, generic x86-64 and `local-sync`. Each block contains all four programs in a balanced order. Across four consecutive blocks each program occupies each position and follows each other program once. The schedule repeats three times. The configured warmup is 50 ms and the minimum timed interval is 200 ms per invocation of the benchmark tool.

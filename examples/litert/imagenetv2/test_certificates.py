@@ -27,6 +27,7 @@ class Certificates(unittest.TestCase):
         setup(cls.path, stem=True)
         cls.deployed = (cls.path / "Compiled.lean").read_text(encoding="utf-8")
         cls.catalog = (cls.path / "Catalog.lean").read_text(encoding="utf-8")
+        cls.sweep = (cls.path / "Sweep.lean").read_text(encoding="utf-8")
         cls.sparse = (cls.path / "Specialized.lean").read_text(encoding="utf-8")
         source = cls.path / "Observed.lean"
         generate([sample(ALL)] * 101, source)
@@ -60,6 +61,9 @@ class Certificates(unittest.TestCase):
                                 cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(expected, (result.stdout + result.stderr).lower())
+
+    def test_incomplete_sweep(self):
+        self.reject("batch < 52", "batch < 51", expected="omega", proof=self.sweep)
 
     def test_omitted_rare_case(self):
         self.reject("⟨31413, 1073741824, -1⟩", "⟨1073741824, 1073741824, 0⟩", proof=self.sparse)
