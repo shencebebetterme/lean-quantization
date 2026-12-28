@@ -92,20 +92,29 @@ def compare(mode, values, case, after_first, tail, labels):
     case.results[mode] = observe(values, scores, case.taps, case.scores["source"], labels)
 
 
+def stem_bytes(layers):
+    stem = layers[0].op
+    return stem.weights.tobytes() + stem.bias.astype("<i4").tobytes()
+
+
 def census(layers):
     kinds = Counter()
     channels = weights = macs = 0
+    layout = []
     for layer in layers:
         op = layer.op
         if isinstance(op, Conv):
-            kinds["DEPTHWISE_CONV_2D" if op.depthwise else "CONV_2D"] += 1
+            kind = "DEPTHWISE_CONV_2D" if op.depthwise else "CONV_2D"
             channels += len(op.scales)
             weights += op.weights.size
             macs += op.weights.size * layer.shape[1] * layer.shape[2]
         else:
-            kinds[{Add: "ADD", Mean: "MEAN"}[type(op)]] += 1
+            kind = {Add: "ADD", Mean: "MEAN"}[type(op)]
+        kinds[kind] += 1
+        layout.append([kind, *layer.shape[1:]])
     return {"operators": dict(kinds), "output_channels": channels,
-            "weights": weights, "dense_macs": macs}
+            "weights": weights, "dense_macs": macs, "stem_sha256": sha(stem_bytes(layers)),
+            "layout_columns": ["operator", "height", "width", "channels"], "layout": layout}
 
 
 def load(cache, offline):
@@ -128,6 +137,8 @@ def experiment(cache, offline, output: Path):
           "selected lane no longer the first NHWC difference")
     for name, case in cases.items():
         np.save(output / f"{name}.npy", case.feed, allow_pickle=False)
+    (output / "stem.bin").write_bytes(stem_bytes(layers))
+    (output / "crop.rgb").write_bytes(inputs["crop"].tobytes())
     for mode in MODES:
         print(f"Compiling {mode} with 64 returns and with logits only", flush=True)
         graph, module = compile_graph(output / f"{mode}-taps", layers, mode, True)
