@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 
+import margins
 from score_export import COUNTS, FILES, LISTS, ROOTS, confirm_inputs
 
 HERE = Path(__file__).resolve().parent
@@ -65,7 +66,7 @@ def snapshot(classes, files, summary):
 
 
 def sample(files):
-    ids = [1, 3, 93, 138]
+    ids = [1, 3, 93, 138, 305, 2231]
     extracted = {}
     for name in FILES:
         size = 77 * 8 if name.endswith(".scores.bin") else 1
@@ -82,7 +83,10 @@ def banking77(current, exact_bytes):
             continue
         if current["sha256"][name] != expected["sha256"][name]:
             raise ValueError(f"BANKING77 snapshot mismatch in {name}")
-    return current["sha256"] == expected["sha256"]
+    matched = current["sha256"] == expected["sha256"]
+    if matched and "stability" in current and current["stability"] != expected["stability"]:
+        raise ValueError("BANKING77 stability limits differ on the pinned score bytes")
+    return matched
 
 
 def concat(parts, op):
@@ -166,26 +170,34 @@ def run(directory, *cmd, stdin=None, stdout=subprocess.PIPE):
     return result.stdout
 
 
-def prove(directory, files, classes, records, summary):
+def prove(directory, files, classes, records, summary, stability=None):
     src = directory / f"{MODULE}.lean"
-    src.write_text(source(classes, records, summary), encoding="utf-8")
+    text = source(classes, records, summary)
+    roots = ROOTS
+    bounds = None
+    if stability is not None:
+        bounds, certs = stability
+        text = "import Quantization.ScoreStability\n" + text
+        text += margins.source(classes, bounds, certs, BLOCK, concat)
+        roots += margins.roots(bounds)
+    src.write_text(text, encoding="utf-8")
     run(directory, "lean", "-DwarningAsError=true", f"--root={directory}",
         "-o", src.with_suffix(".olean"), src)
     run(directory, "leanchecker", MODULE)
     config = directory / "nanoda.json"
     config.write_text(json.dumps(CONFIG), encoding="utf-8")
     with (directory / "export.jsonl").open("w+b") as stream:
-        run(directory, "leanexport", MODULE, "--", *ROOTS, stdout=stream)
+        run(directory, "leanexport", MODULE, "--", *roots, stdout=stream)
         stream.seek(0)
-        confirm(stream, ROOTS)
+        confirm(stream, roots)
         stream.seek(0)
-        confirm_inputs(stream, classes, files, summary)
+        confirm_inputs(stream, classes, files, summary, bounds)
         stream.seek(0)
         log = run(directory, "nanoda_bin", config, stdin=stream).decode()
     match = re.search(r"Checked ([0-9]+) declarations with no errors", log)
-    if not match or int(match[1]) < len(ROOTS):
+    if not match or int(match[1]) < len(roots):
         raise ValueError(f"incomplete Nanoda replay\n{log[-1000:]}")
-    return {"roots": ROOTS, "leanchecker": True, "exportBytesEqual": True,
+    return {"roots": roots, "leanchecker": True, "exportBytesEqual": True,
             "nanodaDeclarations": int(match[1])}
 
 
@@ -197,24 +209,30 @@ def main():
                         help="require the published labels, prediction bytes, counts and change IDs")
     parser.add_argument("--exact-bytes", action="store_true",
                         help="also require both score hashes from the BANKING77 run (implies --banking77)")
+    parser.add_argument("--stability", action="store_true",
+                        help="prove sharp rational and binary64 tolerances (at least two classes)")
     parser.add_argument("--keep", type=Path, help="new directory for source, export and Nanoda config")
     args = parser.parse_args()
     files = read_inputs(args.folder, args.classes)
     records = rows(files, args.classes)
     summary = summarize(0, records)
     result = snapshot(args.classes, files, summary)
+    stability = margins.propose(records) if args.stability else None
+    if stability is not None:
+        result["stability"] = stability[0]
     if args.banking77 or args.exact_bytes:
         result["banking77AllBytesMatch"] = banking77(result, args.exact_bytes)
         if result["banking77AllBytesMatch"]:
             if sample(files) != json.loads((HERE / "sample.json").read_text(encoding="utf-8")):
-                raise ValueError("the four checked-in sample rows differ from the full run")
+                raise ValueError("the checked-in sample rows differ from the full run")
     if args.keep and args.keep.exists():
         raise ValueError(f"--keep requires a new path, already exists: {args.keep}")
-    subprocess.run(["lake", "--wfail", "build", "Quantization.ScoreCohort"],
+    target = "Quantization.ScoreStability" if args.stability else "Quantization.ScoreCohort"
+    subprocess.run(["lake", "--wfail", "build", target],
                    cwd=ROOT, check=True, stdout=sys.stderr)
     with tempfile.TemporaryDirectory(prefix="score-replay-") as tmp:
         directory = Path(tmp)
-        result["proof"] = prove(directory, files, args.classes, records, summary)
+        result["proof"] = prove(directory, files, args.classes, records, summary, stability)
         if args.keep:
             args.keep.mkdir(parents=True)
             for name in (f"{MODULE}.lean", "export.jsonl", "nanoda.json"):

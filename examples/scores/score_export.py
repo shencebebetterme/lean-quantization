@@ -24,7 +24,7 @@ class Export:
         self.names = {0: ""}
         self.expr = {}
         self.defs = {}
-        self.checked = None
+        self.thms = {}
         for raw in stream:
             entry = json.loads(raw)
             if "in" in entry:
@@ -49,10 +49,13 @@ class Export:
                     if name in self.defs:
                         raise ValueError(f"duplicate declaration {name}")
                     self.defs[name] = decl["value"]
-            if "thm" in entry and self.names[entry["thm"]["name"]] == "ScoreReplay.checked":
-                if self.checked is not None:
-                    raise ValueError("duplicate checked theorem")
-                self.checked = entry["thm"]["type"]
+            if "thm" in entry:
+                decl = entry["thm"]
+                name = self.names[decl["name"]]
+                if name and name.startswith("ScoreReplay."):
+                    if name in self.thms:
+                        raise ValueError(f"duplicate theorem {name}")
+                    self.thms[name] = decl["type"]
 
     def spine(self, i):
         """Decompose a curried application into a constant and its arguments."""
@@ -111,9 +114,9 @@ class Export:
 
     def recover(self, classes):
         """Follow the statement, including offsets and block order, back to bytes."""
-        if self.checked is None:
+        if "ScoreReplay.checked" not in self.thms:
             raise ValueError("missing checked theorem")
-        nc, start, rows, summary = self.call(self.checked, "Quantization.Score.Checked", 4)
+        nc, start, rows, summary = self.call(self.thms["ScoreReplay.checked"], "Quantization.Score.Checked", 4)
         if self.nat(nc) != classes or self.nat(start) != 0:
             raise ValueError("unexpected class count or starting offset")
         self.call(rows, "ScoreReplay.items", 0)
@@ -130,11 +133,62 @@ class Export:
             result[key] = [self.nat(x) for x in self.elements(i, "Nat")]
         return out, result
 
+    def stability(self, classes):
+        """Read exact dyadics, extremal coordinates and finite adversarial words."""
+        ns = "Quantization.Score.Margin."
 
-def confirm_inputs(stream, classes, files, expected):
-    recovered, observed = Export(stream).recover(classes)
+        def dyadic(i):
+            numerator, power = self.call(i, ns + "dyadic", 2)
+            exp = self.nat(power)
+            if exp > 1074:
+                raise ValueError("out-of-range dyadic exponent")
+            return dict(numerator=self.nat(numerator), denominatorPower=exp)
+
+        def spot(i):
+            return [self.nat(arg) for arg in self.call(i, ns + "Spot.mk", 3)]
+
+        def dimensions(n, items):
+            self.call(items, "ScoreReplay.items", 0)
+            if self.nat(n) + 1 != classes:
+                raise ValueError("wrong width in stability theorem")
+
+        result = {}
+        for path in ("recode", "raw"):
+            i = self.thms[f"ScoreReplay.{path}Sharp"]
+            n, items, side, limits, gap_at, fail_at, u, v = self.call(i, ns + "Sharp", 8)
+            dimensions(n, items)
+            self.call(side, ns + "Path." + path, 0)
+            name = f"ScoreReplay.{path}Limits"
+            self.call(limits, name, 0)
+            gap, earlier, failure = self.call(self.defs[name], ns + "Limits.mk", 3)
+            flag, args = self.spine(earlier)
+            if args or flag not in ("Bool.true", "Bool.false"):
+                raise ValueError("invalid tie flag in stability theorem")
+            delta = dyadic(gap)
+            radius = dict(numerator=delta["numerator"], inclusive=flag == "Bool.false",
+                          denominatorPower=delta["denominatorPower"] + int(delta["numerator"] != 0))
+            result[path] = dict(gap=delta, earlier=flag == "Bool.true", gapAt=spot(gap_at),
+                                rationalRadius=radius,
+                                failure=dyadic(failure), failureAt=spot(fail_at),
+                                replacements=[f"0x{self.nat(x):016x}" for x in (u, v)])
+        root = "ScoreReplay.oneMillionth"
+        result["oneMillionth"] = root in self.thms
+        if root in self.thms:
+            n, items, summary, scale, units = self.call(self.thms[root], ns + "PreservesTo", 5)
+            dimensions(n, items)
+            self.call(summary, "ScoreReplay.result", 0)
+            if self.nat(scale) != 1_000_000 or dyadic(units) != dict(numerator=1, denominatorPower=0):
+                raise ValueError("incorrect scale in one-millionth theorem")
+        return result
+
+
+def confirm_inputs(stream, classes, files, expected, stability=None):
+    proof = Export(stream)
+    recovered, observed = proof.recover(classes)
     for name in FILES:
         if recovered[name] != files[name]:
             raise ValueError(f"exported theorem does not cover the exact bytes of {name}")
     if observed != expected:
         raise ValueError("exported theorem does not contain the expected summary")
+    if stability is not None and proof.stability(classes) != stability:
+        raise ValueError("exported stability theorem differs from the proposed limits or witnesses")
