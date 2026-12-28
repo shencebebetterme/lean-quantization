@@ -39,6 +39,8 @@ python3 -S examples/onednn/switch_records.py
 python3 -S examples/onednn/switch_site.py
 ```
 
+若有固定版本的 Lean、leanexport 和 Nanoda，再运行 `python3 -S examples/onednn/paired_proof.py switch --lean`。无需模型或推理运行时。[成对证明](evidence/switch-proof.json)覆盖 970 次改动，核对导出项中全部 42,680 个输入字节和 462 个改答位置。其中 325 次从正确变为错误，116 次由错误变为正确，21 次从一个错误答案变到另一个。通用证明格式中的 `recode` 和 `raw` 在这里分别表示原答案和切换后的答案。
+
 真实模型实验需先按 [Qwen3 文档](Qwen3.zh-CN.md) 构建模型和插件，并准备 [ARC 数据](../arc/README.zh-CN.md)。使用尚不存在的输出目录。第二条命令约写入 3 GiB 数据及额外日志。每个进程都会加载完整诊断图，内存较少时指定单个进程。
 
 ```sh

@@ -19,6 +19,7 @@ import arc_capture
 import arc_replay
 import switch_records
 import switch_site
+import solo_replay
 from certificate import prove, reconstruct, source
 from threshold_test import ThresholdTests as ThresholdTests
 from check import (DECODE_SHA, DOWN_SHA, LAYOUTS, PREFILL_SHA, Q_SHA, check_layout, compare,
@@ -52,6 +53,40 @@ def balanced():
 
 
 class ArcCaptureTests(unittest.TestCase):
+    def test_solo_archive(self):
+        results = solo_replay.replay(EVIDENCE)
+        self.assertEqual([results[k]["avx2"]["baseline"] for k in ("10", "14")], ["B", "B"])
+        self.assertEqual([results[k]["guest"] for k in ("10", "14")], ["A", "B"])
+        self.assertEqual((results["14"]["adjacent"], results["14"]["perm"]), ("C", "D"))
+        self.assertEqual(sum(len(r["zeros"]) for r in results.values()), 42)
+        self.assertEqual(sum(r["guest_differences"] for r in results.values()), 8)
+        info = json.loads((EVIDENCE / "solo.json").read_text())
+        self.assertEqual(sum(r["guest_bytes"] for r in info["integers"].values()), 11769600)
+        self.assertEqual(info["runs"]["avx2"]["dispatch"]["calls"], 109*168)
+        self.assertEqual(info["runs"]["native"]["dispatch"]["implementations"],
+                         {"brg_matmul:avx512_core_vnni": 109*168})
+        data = (EVIDENCE / "solo.bin").read_bytes()
+        rows = solo_replay.unpack(data, info["runs"])
+        self.assertEqual(sha256(data).hexdigest(), "6a6fcbd2ff2573be4553e73d27cd01a008e938d0ee59db5b9cec8ce5b38c4c27")
+        for question, position, expected, token in (("10", "44", 1, 425), ("14", "12", 2, 356),
+                                                    ("14", "37", 2, 356)):
+            tested = rows[question]["avx2"][position]
+            self.assertEqual((tested["answer"], tested["top"]), (expected, token))
+        for bad in (data[:-1], data+b"x", data[:-1]+bytes([data[-1] ^ 1])):
+            with self.assertRaises(ValueError):
+                solo_replay.analyze(info, bad)
+        info["runs"]["native"]["cases"]["14"]["correction"] *= -1
+        with self.assertRaisesRegex(ValueError, "wrong zero-row"):
+            solo_replay.analyze(info, data)
+
+    def test_paired_decisions(self):
+        import paired_proof
+        for key, expected in (("switch", (970, 462, 325, 116, 21)), ("solo", (84, 49, 20, 15, 14))):
+            result = paired_proof.check(EVIDENCE, key, lean=False)
+            self.assertEqual(tuple(result["totals"][k] for k in ("rows", "changed", "lost", "gained", "switched")),
+                             expected)
+            self.assertGreater(int(result["radius_units"]), 0)
+
     def test_switch_archive(self):
         records = switch_records.replay(EVIDENCE)
         info = json.loads((EVIDENCE / "q3switch.json").read_text())

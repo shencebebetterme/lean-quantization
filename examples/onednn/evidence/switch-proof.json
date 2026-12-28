@@ -1,0 +1,30 @@
+{
+  "changed_sha256": "f3c8bd57cde0187a4cf034d914d4c06b320996d70b0df2277928c89c5bc968e6",
+  "first_limit": {
+    "challenger": 0,
+    "gap_units": "2776704114074857861861136796643228605480960",
+    "path": "raw",
+    "sample_id": 98,
+    "winner": 1
+  },
+  "lean_sha256": "b806a5541f6352ff87cdf42b73b968ddc145905ed65f6dd5b95d5d579f7a472b",
+  "offset": 0,
+  "proof": {
+    "declarations": 2626,
+    "exported_bytes_and_positions": true,
+    "root": "ArcTrial.result"
+  },
+  "radius": 0.00194549560546875,
+  "radius_units": "1388352057037428930930568398321614302740479",
+  "records_sha256": "ba5b6e84aec5821dc5523596879c28ca0d6a316efef1be59bf43408cc6326e11",
+  "rows": 970,
+  "totals": {
+    "changed": 462,
+    "gained": 116,
+    "lost": 325,
+    "raw": 313,
+    "recode": 522,
+    "rows": 970,
+    "switched": 21
+  }
+}

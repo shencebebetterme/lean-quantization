@@ -39,6 +39,8 @@ python3 -S examples/onednn/switch_records.py
 python3 -S examples/onednn/switch_site.py
 ```
 
+With the pinned versions of Lean, leanexport and Nanoda, run `python3 -S examples/onednn/paired_proof.py switch --lean`. This requires neither a model nor an inference runtime. The [paired proof](evidence/switch-proof.json) covers all 970 comparisons and rechecks the 42,680 input bytes and 462 changed positions in the export. Among these changes 325 lost a correct answer, 116 gained one and 21 switched to another wrong answer. The proof format labels the baseline and the intervention `recode` and `raw`, respectively.
+
 For the real model, first build the graphs and the plugin as in [Qwen3](Qwen3.md#reproduce-inference-and-timing) and cache the [ARC inputs](../arc/README.md). Use fresh output directories. The second command writes about 3 GiB plus verbose logs. Each worker loads the complete hybrid graph. Use one worker on memory-limited hosts.
 
 ```sh
