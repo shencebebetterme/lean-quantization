@@ -22,6 +22,13 @@ def span(code, zero):
     return max(abs(lo), abs(hi), abs(lo - zero[1]), abs(hi - zero[0]))
 
 
+def save_tensor(directory, filename, array):
+    path = directory / filename
+    raw = array.tobytes(order="C")
+    path.write_bytes(raw)
+    return {"path": filename, "size": len(raw), "sha256": sha256(raw).hexdigest()}
+
+
 def bind_columns(layer, directory, bz):
     """Write the normalized matrix plus a native i32 table in four column groups."""
     width = 4 * ((layer.n + 3) // 4)
@@ -34,10 +41,7 @@ def bind_columns(layer, directory, bz):
     table = packed.reshape(-1, 4).T.astype("<i4")
     files = {}
     for name, array in [("weights", w), ("zeros", z), ("table", table)]:
-        path = directory / "columns" / f"{layer.index}.{name}.bin"
-        path.write_bytes(array.tobytes(order="C"))
-        files[name] = {"path": str(path.relative_to(directory)), "size": path.stat().st_size,
-                       "sha256": sha256(path.read_bytes()).hexdigest()}
+        files[name] = save_tensor(directory, f"columns/{layer.index}.{name}.bin", array)
     return {"width": width, "files": files, "theorem": f"LinearPacked.layer_{layer.index}"}
 
 
@@ -109,8 +113,19 @@ def entry(r):
             f"{n}, {bands}⟩, {r['limit']}⟩")
 
 
+def literals(module, namespace):
+    template = Path(__file__).with_name("linear_literal.lean").read_text(encoding="utf-8")
+    return template.replace("Quantization.Linear.Pack", module).replace("namespace LinearPacked", f"namespace {namespace}")
+
+
+def conjunction(proofs):
+    statement = " ∧ ".join(p[0] for p in proofs)
+    proof = "⟨" + ", ".join(p[1] for p in proofs) + "⟩" if len(proofs) > 1 else proofs[0][1]
+    return f"theorem checked : {statement} := {proof}"
+
+
 def packed_certificate(records):
-    lines = [Path(__file__).with_name("linear_literal.lean").read_text(encoding="utf-8")]
+    lines = [literals("Quantization.Linear.Pack", "LinearPacked")]
     proofs = []
     for r in records:
         if "pack" not in r:
@@ -125,10 +140,7 @@ def packed_certificate(records):
         lines.append(f"theorem layer_{i} : p{i}.Correct := Pack.sound (by decide +kernel)\n")
         proofs.append((f"p{i}.Correct", f"layer_{i}"))
     require(proofs, "no static columns with fixed zero points to bind")
-    statement = " ∧ ".join(p[0] for p in proofs)
-    proof = "⟨" + ", ".join(p[1] for p in proofs) + "⟩" if len(proofs) > 1 else proofs[0][1]
-    lines += [f"theorem checked : {statement} := {proof}",
-              "#print axioms checked", "end LinearPacked", ""]
+    lines += [conjunction(proofs), "#print axioms checked", "end LinearPacked", ""]
     return "\n".join(lines)
 
 
@@ -169,9 +181,9 @@ def check_proof(directory, proof, name="Proof", independent=None):
             raise ValueError(f"Lean rejected certificate: {diag[:2000]}")
         if independent is not None:
             from linear_replay import replay_module
-            ns = "LinearPacked" if name == "Packed" else "LinearAudit"
+            ns = {"Packed": "LinearPacked", "Proof": "LinearAudit", "Recode": "LinearRecode"}[name]
             independent.append(replay_module(name, f"{ns}.checked", Path(tmp)))
-    (directory / ("lean.log" if name == "Proof" else "packed.log")).write_bytes(process.stdout)
+    (directory / ("lean.log" if name == "Proof" else f"{name.lower()}.log")).write_bytes(process.stdout)
     return sha256(path.read_bytes()).hexdigest()
 
 
@@ -211,12 +223,11 @@ def generate(source, directory, request, independent=None):
     return report
 
 
-def audit(source, output, request, independent=None):
+def evidence(output, verify, build):
     """Only freshly rendered numerical certificates go through Lean."""
-    if request is None:
-        expected = json.loads((output / "report.json").read_bytes(), object_pairs_hook=unique_keys)
+    if verify:
         with tempfile.TemporaryDirectory() as temp:
-            result = generate(source, Path(temp), expected["request"], independent)
+            result = build(Path(temp))
             for item in Path(temp).rglob("*"):
                 if item.is_file() and item.suffix != ".log":
                     rel = item.relative_to(temp)
@@ -227,9 +238,17 @@ def audit(source, output, request, independent=None):
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         work = Path(temp) / "evidence"
         work.mkdir()
-        result = generate(source, work, request)
+        result = build(work)
         work.rename(output)
         return result
+
+
+def audit(source, output, request, independent=None):
+    verify = request is None
+    if verify:
+        expected = json.loads((output / "report.json").read_bytes(), object_pairs_hook=unique_keys)
+        request = expected["request"]
+    return evidence(output, verify, lambda dest: generate(source, dest, request, independent))
 
 
 def main():

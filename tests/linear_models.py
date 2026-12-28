@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from linear import analyze, audit, certificate, check_proof
 from linear_input import Graph, raw_layer
+from linear_recode import pairs
 
 MATRIX = np.array([[-3, 10], [7, 10], [4, 1]], dtype=np.int8)
 INPUTS = np.array([[0, 2, 23], [12, 45, 0]], dtype=np.uint8)
@@ -249,6 +250,75 @@ class Linear(unittest.TestCase):
                 raw_layer(json.dumps({**spec, **update}), self.root)
         with self.assertRaises(ValueError):
             raw_layer(json.dumps(spec)[:-1] + ', "k": 2}', self.root)
+
+
+class Recode(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.out = self.root / "comparison"
+        self.a = self.root / "source.onnx"
+        self.b = self.root / "target.onnx"
+        self.source = fixture("MatMulInteger")
+        self.target = fixture("MatMulInteger")
+        for tensor in self.target.graph.initializer:
+            if tensor.name in ("b", "bz"):
+                unsigned = (N.to_array(tensor).astype(np.int16) + 128).astype(np.uint8)
+                tensor.CopyFrom(N.from_array(unsigned, name="new_" + tensor.name))
+        self.target.graph.node[0].input[1] = "new_b"
+        self.target.graph.node[0].input[3] = "new_bz"
+
+    def compare(self, expected=0, *extra):
+        self.a.write_bytes(self.source.SerializeToString())
+        self.b.write_bytes(self.target.SerializeToString())
+        run = subprocess.run([sys.executable, ROOT / "scripts/linear_recode.py", self.a,
+                              self.b, self.out, *extra], timeout=120, text=True, capture_output=True)
+        self.assertEqual(run.returncode, expected, run.stderr + run.stdout)
+        if expected == 2:
+            return run.stderr
+        report = json.loads((self.out / "report.json").read_bytes())
+        self.assertEqual(report["target_sha256"], sha256(self.b.read_bytes()).hexdigest())
+        return json.loads(run.stdout)
+
+    def test_affine_source_and_native_runtime(self):
+        expected, = run_cpu(self.source, {"a": INPUTS})
+        actual, = run_cpu(self.target, {"a": INPUTS})
+        np.testing.assert_array_equal(expected, actual)
+        self.assertEqual(self.compare(), {"status": "proved", "weights": 6, "zero_points": 1, "layers": 1})
+        self.assertEqual(self.compare(0, "--verify")["layers"], 1)
+        # Altered bytes on disk must be detected even if the supplied Lean text is replaced.
+        (self.out / "Recode.lean").write_text("import Std")
+        self.assertIn("replay mismatch", self.compare(2, "--verify"))
+
+    def test_code_mismatch_has_a_kernel_witness(self):
+        t = next(v for v in self.target.graph.initializer if v.name == "new_b")
+        t.raw_data = t.raw_data[:-1] + bytes([130])
+        result = self.compare(1)
+        self.assertEqual(result["mismatch"], {"index": 0, "buffer": "B", "offset": 5,
+                                              "source": 1, "target": 130, "expected": 129})
+
+    def test_zp_mismatch_has_a_kernel_witness(self):
+        t = next(v for v in self.target.graph.initializer if v.name == "new_bz")
+        t.raw_data = bytes([126])
+        result = self.compare(1, "--nanoda")
+        self.assertEqual(result["mismatch"]["buffer"], "Z")
+        self.assertEqual(result["nanoda"][0]["root"], "LinearRecode.checked")
+
+    def test_graph_context_must_be_unchanged(self):
+        t = next(v for v in self.target.graph.initializer if v.name == "az")
+        t.raw_data = bytes([6])
+        with self.assertRaisesRegex(ValueError, "changed outside"):
+            list(pairs(self.source.SerializeToString(), self.target.SerializeToString()))
+
+    def test_vector_zero_points_and_activation_shape(self):
+        t = next(v for v in self.target.graph.initializer if v.name == "new_bz")
+        t.CopyFrom(N.from_array(np.array([125, 125], np.uint8), name=t.name))
+        with self.assertRaisesRegex(ValueError, "zero point shape"):
+            list(pairs(self.source.SerializeToString(), self.target.SerializeToString()))
+        old = next(v for v in self.source.graph.initializer if v.name == "bz")
+        old.CopyFrom(N.from_array(np.array([-3, -3], np.int8), name=old.name))
+        self.assertEqual(self.compare()["zero_points"], 2)
 
 
 if __name__ == "__main__":

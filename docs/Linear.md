@@ -88,6 +88,40 @@ The theorem starts from the literal integers read into the proof. File
 acquisition, the choice of buffers and the elaborator remain separate
 trust boundaries. The independent kernel rechecks those literal integers.
 
+## Audit an S8 to U8 graph rewrite
+
+Changing both the signed weight and its zero point by +128 keeps the
+centered term unchanged. Compare two self-contained ONNX files with
+
+```sh
+python scripts/linear_recode.py original.onnx recoded.onnx comparison
+python scripts/linear_recode.py original.onnx recoded.onnx comparison --verify --nanoda
+```
+
+The script selects every MatMulInteger with a signed B initializer in
+the source. The target must supply matching unsigned B and B zero-point
+initializers at the same node indices. A scalar or length-N zero point
+is allowed, including nonzero signed offsets. It requires positive K and N,
+K ≤ 33,025 and explicit fixed B zero points. A can be dynamic.
+Only flat, standard-domain graphs without initializer overrides, local
+functions or training metadata are supported. The Python check removes
+the selected links and their otherwise unused initializers from both
+models, then requires the remaining protobufs to agree.
+
+[Recode.lean](../Quantization/Linear/Recode.lean) proves that equality
+after XOR with the repeated high-bit mask is equivalent to adding 128
+to **every** signed byte. `LinearRecode.checked` proves this on the saved
+weight and zero-point buffers. It also proves unchanged prepacked column
+sums and that both widened kernels implement the original dot, even with
+different tile schedules. This addresses the integer projections. Graph
+extraction, floating-point operators and runtime instruction selection
+remain outside the theorem. The comparison directory contains weights.
+
+Exit 0 means the complete recoding passed. Exit 1 saves a negative
+certificate with a differing byte and index. That refutes this specific
+recoding rule. It need not change a prediction. Exit 2 indicates a graph
+or tool error, including changes outside the intended rewrite.
+
 ## Feed normalized weights directly
 
 This example is independent of the ONNX parser.
@@ -177,3 +211,8 @@ QGemm，证明范围截至整数累加与可选整数偏置。浮点缩放、模
 加 `--bind-columns` 可把静态权重与零点的实际字节绑定到预打包 i32
 补偿表，每个列和都经内核验证。输出包含完整权重，注意保密。
 `verify` 时加 `--nanoda` 可用独立内核再检查两组证明。
+
+对 S8→U8 重编码，用 `scripts/linear_recode.py` 对比源图和目标图。
+它核验每一项权重和零点增加 128，预打包补偿表不变，并证明新旧
+分块内核产生相同的整数点积。若单字节不符，保存精确索引及反例证明。
+图骨架一致性由 Python 单独校验。

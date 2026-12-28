@@ -53,3 +53,14 @@ example : ({signedPack with zeros := 0x100, table := 0x6c0000007f0000007cffffff7
 
 #print axioms Pack.sound
 #print axioms Pack.Correct.fromBytes
+
+-- A scalar signed zero point of -3 is recoded to 125.
+def shifted : Recode :=
+  ⟨17, .u8, 2, 2, 1, 0x7f0080ff, 0xfd, 0xff80007f, 0x7d⟩
+example : shifted.Correct := Recode.sound (by decide +kernel)
+example : ({shifted with unsignedZ := 0x7e} : Recode).valid = false := by decide +kernel
+example : ¬SignFlip.Exact 4 0x7f0080ff 0xfe80007f :=
+  SignFlip.reject (i := 3) (by decide +kernel) (by decide +kernel)
+
+#print axioms SignFlip.flip_iff
+#print axioms Recode.sound

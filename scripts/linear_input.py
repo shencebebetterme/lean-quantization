@@ -113,6 +113,7 @@ class Graph:
         require(not any((f.domain, f.name) in OPS for f in model.functions),
                 "operator shadowed by a local function")
         graph = onnx.shape_inference.infer_shapes(model, check_type=True, strict_mode=True).graph
+        self.model = model
         self.nodes = graph.node
         self.constants = read_constants(graph)
         self.types = {v.name: v.type.tensor_type for v in
