@@ -8,6 +8,10 @@
 
 [下游 ArgMax 实验](examples/argmax/README.md)把舍入差异追到最终决策。输入 `[1, 2]` 在 ONNX 中得到 `[0, 1]`，直接 TOSA 得到 `[1, 1]`。并列时取第一项，胜出下标从 1 变成 0。全部 65,536 个有序输入对中恰好 191 对改变决策。Lean 证明了完整反例集合，ONNX Runtime 和 Arm TOSA 模型逐对核对，修正后全部一致。
 
+**只比较准确率会漏掉什么？** [UCI 手写数字实验](examples/digits/README.md)从 3,823 条训练数据拟合最近类中心分类器。在 1,797 条独立测试样本上，直接转换让准确率从 88.43% 升到 89.09%，同时改变了 **40** 个预测。其中 24 个由错变对，12 个由对变错，4 个变成另一种错误。加入修正后，17,970 个分数和 1,797 个预测都与 ONNX 一致。这里的数字只描述这一模型和数据划分。
+
+构建后运行 `lake env lean examples/digits/Cohort.lean`，即可由 Lean 内核从[每行的量化编码和标签](examples/digits/Cohort.lean)重算决策统计。训练、模型解析和执行由独立的实验复核。数据来自 E. Alpaydin 与 C. Kaynak 的 [UCI Optdigits](https://doi.org/10.24432/C50P49)，依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用并转换为分数和预测。
+
 [跨库实验](examples/pipeline/README.md)从一个 Safetensors 文件出发，沿两次 Arrow 切片和 StableHLO 转置、重排找到原始字节。Lean 证明修正后的 RVV 数据路径与参考计算一致。复现需要另外三个私有仓库，常规构建独立运行。
 
 安装 [Elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。项目使用 Lean 4.35.0，无外部 Lean 包依赖。

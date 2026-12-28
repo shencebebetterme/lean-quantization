@@ -4,6 +4,8 @@ Output coordinate **[7, 13]** reads file byte **259** (zero-based). Its signed v
 
 [Download the bilingual offline lab](showcase/README.md) to follow a selected byte through the four libraries and try the individual counterexamples.
 
+[Try the same four projects on a labeled classifier](../digits/README.md) to check weight ranges, a JAX transpose fold, ONNX and TOSA decisions and the saved Parquet predictions. The cohort proof covers all 1,797 rows, including the 12 previously correct predictions lost under direct lowering.
+
 ## Run the four libraries together
 
 Place this repository next to [lean-safetensors](https://github.com/shencebebetterme/lean-safetensors), [lean-arrow](https://github.com/shencebebetterme/lean-arrow) and [lean-stablehlo](https://github.com/shencebebetterme/lean-stablehlo). Access to each checkout is required. They share Lean 4.35.0. This optional example adds no cross-repository dependency to the main Lake package or CI.
@@ -63,9 +65,10 @@ python3 examples/pipeline/verify.py
 On Linux x86-64 with CPython 3.13 use the following for the backend comparisons, RISC-V emulator, DuckDB and live model metadata. Choose a new directory for each saved run.
 
 ```sh
-python3.13 examples/pipeline/verify.py --all --hub --output /tmp/lean-standards-run
+python3.13 examples/pipeline/verify.py --all --digits --hub --output /tmp/lean-standards-run
 ```
 
 - `--all` builds isolated Python environments under `$XDG_CACHE_HOME/lean-factory/ai-standards` (default `~/.cache/lean-factory/ai-standards`). The first run downloads wheels and requires Python venv support. It prefers existing RISC-V binutils and QEMU. Otherwise it uses `ar`, GNU tar and xz to unpack [checksum-pinned Debian amd64 packages](runtime_env.py) in the cache. This fallback assumes a compatible Linux runtime with glibc 2.34+, libjansson4, zlib and libzstd. No root access is used. Pass `--cache DIR` to change the location.
 - `--hub` separately enables the [Qwen2.5-7B-Instruct metadata check](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/hub.md). No weights are requested. Omit the switch when offline.
+- `--digits` requires `--all`. It downloads the checksum-pinned [UCI archive](https://doi.org/10.24432/C50P49), or uses a local ZIP with `--archive FILE`. It trains the classifier, checks its graphs, replays the labeled score certificate and checks the same run across the four projects. Models, reports and replayable evidence are retained under `digits/` when `--output` is set.
 - `--output DIR` retains per-step logs, source revisions and the fixture under `trace/`. With `--all` it also writes the [ArgMax graphs and 191 changed decisions](../argmax/README.md) under `argmax/`. The completion report is written only after all requested steps pass. Existing output directories are never overwritten.

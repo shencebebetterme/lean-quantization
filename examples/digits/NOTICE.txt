@@ -1,0 +1,10 @@
+E. Alpaydin & C. Kaynak (1998). Optical Recognition of Handwritten Digits.
+UCI Machine Learning Repository. https://doi.org/10.24432/C50P49
+Dataset license CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Source archive https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip
+SHA-256 0d7b054fea010270e9b3f06411c654c5e59547732ad626381980baffe0a23fb0
+
+The official training rows were aggregated into fixed-point class centroids
+and used for calibration. The test features were reshaped, scored, quantized
+and compared with the original labels. This experiment, its models, predictions
+and proofs were produced independently of the dataset authors.

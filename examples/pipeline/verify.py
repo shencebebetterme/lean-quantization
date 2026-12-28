@@ -70,6 +70,14 @@ def verify(args, output):
         if args.output:
             check("argmax-export", QUANT, quant, quant["PYTHON"], "examples/argmax/check.py",
                   "--output", output / "argmax")
+        if args.digits:
+            data_args = ["--archive", args.archive.resolve()] if args.archive else ["--download"]
+            print("  Checking all 1,797 labeled digit rows in the Lean kernel")
+            check("classifier", QUANT, quant, quant["PYTHON"], "examples/digits/run.py",
+                  *data_args, "--output", output / "digits")
+            summary = check("classifier-pipeline", QUANT, data, data["PYTHON"], HERE / "digits.py",
+                            output / "digits", "--workspace", root)
+            print(summary.strip())
     lab_args = [sys.executable, HERE / "showcase/refresh.py", "--check", "--case", case,
                 "--workspace", root]
     if args.hub:
@@ -84,7 +92,8 @@ def verify(args, output):
     require(versions == {path.name: revision(path) for path in projects},
             "A checkout changed during verification. Repeat on stable revisions.")
     manifest = {"toolchain": (QUANT / "lean-toolchain").read_text().strip(),
-                "projects": versions, "steps": steps, "backends": args.all, "hub": args.hub}
+                "projects": versions, "steps": steps, "backends": args.all, "hub": args.hub,
+                "digits": args.digits}
     (output / "report.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print(f"Passed {len(steps)} steps across four projects")
     if args.output:
@@ -99,10 +108,17 @@ def main():
     parser.add_argument("--all", action="store_true",
                         help="install missing optional runtimes in a user cache and run backend tests")
     parser.add_argument("--hub", action="store_true", help="add the live Qwen header/index test")
+    parser.add_argument("--digits", action="store_true",
+                        help="with --all, run the UCI classifier using a pinned download or --archive")
+    parser.add_argument("--archive", type=Path, help="use this UCI ZIP for --digits without fetching it")
     cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
     parser.add_argument("--cache", type=Path, default=cache / "lean-factory/ai-standards",
                         help="directory for optional backend environments and RISC-V tools")
     args = parser.parse_args()
+    if args.digits and not args.all:
+        parser.error("--digits requires --all")
+    if args.archive and not args.digits:
+        parser.error("--archive requires --digits")
     if args.output:
         args.output.mkdir(parents=True)
         verify(args, args.output.resolve())

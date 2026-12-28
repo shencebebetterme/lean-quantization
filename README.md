@@ -22,6 +22,8 @@ The two standards make different choices at a tie. The 25% figure counts distinc
 
 **Can one code change a decision?** For `[1, 2]`, the [first-index ArgMax](examples/argmax/README.md) changes from 1 to 0. Lean proves that exactly **191 of 65,536 ordered pairs** change. ONNX Runtime and the Arm TOSA reference model agree with the full witness list. The corrected graph preserves every decision.
 
+**Would an accuracy gate notice?** On [1,797 labeled handwritten digits](examples/digits/README.md), the direct graph gets 12 more right overall while changing **40** predictions. It fixes 24 errors, breaks 12 correct predictions and switches between wrong classes 4 times. The repaired graph matches ONNX on every score and prediction. [Replay the cohort proof](examples/digits/Cohort.lean) offline from the quantized scores and labels, or regenerate the model and run both graph runtimes.
+
 [Trace a changed byte across four libraries](examples/pipeline/README.md) from a Safetensors checkpoint through an Arrow slice and a StableHLO rewrite to an integer output. This optional experiment requires the three sibling repositories. The main package builds independently.
 
 ## Try it
