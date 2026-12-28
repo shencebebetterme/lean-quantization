@@ -59,10 +59,14 @@ binary32 缓存值，其中 12,108,201 个不同。[干预实测表](cross-evide
 对照关系，第二条命令重放主表的最小编辑证明，第三条运行全部证明和反例测试。
 
 ```sh
-python3 examples/asr/evidence.py
+python3 examples/asr/evidence.py --uid 6930-81414-0019
 python3 examples/asr/proof.py
 examples/asr/check.sh
 ```
+
+还可以在独立环境安装 `jiwer==4.0.0 rapidfuzz==4.0.1`，运行
+`python examples/asr/evidence.py --jiwer`。这一常用 ASR 指标工具复现了三张表
+共 80 条路径的词编辑总数与 WER。直接对本地归一化字符串复核也得到了相同结果。
 
 若 Lake 路径中有 `leanexport` 和 `nanoda_bin`，可在脚本或证明命令后加
 `--nanoda`。生成的 Lean 源码位于 `.work/asr/replay`。

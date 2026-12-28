@@ -70,10 +70,15 @@ The first two commands verify the main table. The shell script also checks
 both interventions, links their controls, and tests rejection of false claims.
 
 ```sh
-python3 examples/asr/evidence.py
+python3 examples/asr/evidence.py --uid 6930-81414-0019
 python3 examples/asr/proof.py
 examples/asr/check.sh
 ```
+
+For a conventional ASR metric, install `jiwer==4.0.0 rapidfuzz==4.0.1` in
+a separate environment and run `python examples/asr/evidence.py --jiwer`.
+It independently reproduced the edit totals and WER for all 80 paths across
+the three tables. The same check on the local normalized strings agreed.
 
 Pass `--nanoda` to the script or proof command when `leanexport` and
 `nanoda_bin` are on the Lake path. Each run generates readable Lean source

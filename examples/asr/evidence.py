@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from hashlib import sha256
 from itertools import combinations
+import argparse
 import json
 import math
 from pathlib import Path
@@ -215,9 +216,9 @@ def audit_release(root):
     main = root / "evidence"
     records, counts = load(main)
     metadata = read(main / "result.json")["metadata"]
-    interventions, _ = load(root / "cross-evidence")
+    interventions, cache_counts = load(root / "cross-evidence")
     cross = read(root / "cross-evidence/result.json")["metadata"]
-    (cell,), _ = load(root / "cell-evidence")
+    (cell,), cell_counts = load(root / "cell-evidence")
     extra = read(root / "cell-evidence/result.json")["metadata"]
     require(metadata["pins"] == {k: p["sha256"] for k, p in read(root / "assets.json").items()},
             "source pins changed")
@@ -277,6 +278,47 @@ def audit_release(root):
     require(lo == locator["rank"] and hi == lo+1, "invalid bisection endpoint")
     print("Three matched ASR experiments,", len(records), "paired utterances,", cell["uid"], "cell control")
 
+    return {"main": (records, counts), "cache": (interventions, cache_counts),
+            "cell": ([cell], cell_counts)}
+
+
+def score_with_jiwer(rows, summary):
+    """Optional independent ASR metric, evaluated per utterance on local word labels."""
+    import jiwer
+
+    def words(xs):
+        return " ".join(map(str, xs))
+
+    refs = [words(r["reference"]) for r in rows]
+    for key, target in summary["systems"].items():
+        hyps = [words(r["streams"][r["route"][key]]["words"]) for r in rows]
+        metric = jiwer.process_words(refs, hyps)
+        require(metric.insertions + metric.deletions + metric.substitutions == target["minimum_edits"]
+                and round(100*metric.wer, 6) == target["wer_percent"], f"{key} JiWER mismatch")
+
+
+def show(rows, summary, uid):
+    t = next((r for r in rows if r["uid"] == uid), None)
+    if t is None:
+        raise ValueError("unknown utterance ID")
+    print(uid, len(t["reference"]), "reference words. Steps are zero based.")
+    print("path     decisions  edits  first different step vs recode")
+    for name in sorted(summary["systems"]):
+        x = t["streams"][t["route"][name]]
+        first = first_change(x["tokens"], t["streams"][0]["tokens"])
+        step = "-" if first is None else str(first)
+        print(f"{name:8} {len(x['tokens']):9} {distance(t['reference'], x['words']):6}  {step}")
+
 
 if __name__ == "__main__":
-    audit_release(HERE)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--uid", help="show a main-table utterance without revealing transcript strings")
+    p.add_argument("--jiwer", action="store_true", help="also require JiWER to agree on all three tables")
+    args = p.parse_args()
+    results = audit_release(HERE)
+    if args.uid:
+        show(*results["main"], args.uid)
+    if args.jiwer:
+        for key, (rows, counts) in results.items():
+            score_with_jiwer(rows, counts)
+            print(key, len(rows), "utterances,", len(counts["systems"]), "paths matched JiWER")
