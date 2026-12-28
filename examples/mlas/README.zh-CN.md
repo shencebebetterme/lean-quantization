@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+自回归生成见 [Qwen2.5 的 KV 缓存实验](QWEN.zh-CN.md)。
+
 同一个[有符号 INT8 MiniLM 模型](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/blob/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_qint8_avx512_vnni.onnx)分别在 AMD EPYC 9654 和
 [QEMU Linux 用户态模拟器](https://www.qemu.org/docs/master/user/main.html)的 Haswell-v2 虚拟 CPU 上运行。两者均使用未改动的 ORT 1.24.4 Linux x86-64 wheel。
 发布者为该模型指定了 AVX-512 VNNI。把它部署在只有 AVX2 和 FMA 的环境中，会暴露
@@ -10,7 +12,7 @@ QEMU 动态翻译 wheel 内的 MLAS 代码。本实验验证这组输入上的�
 
 ## 复现
 
-从仓库根目录执行。需要 Linux x86-64、Bash、GCC/G++、binutils、XZ、curl、CPython 3.13 和仓库固定的 Lean 工具链。
+从仓库根目录执行。需要支持 AVX2 的 Linux x86-64、Bash、GCC/G++、binutils、XZ、curl、CPython 3.13 和仓库固定的 Lean 工具链。
 参照机支持 AVX-512 VNNI，无 AMX。其他机器可为 `verify.py` 加上 `--guest-only`，单独的跨 CPU 见证需要两种执行路径。
 
 ```bash
@@ -80,12 +82,51 @@ QEMU=$T/usr/bin/qemu-x86_64
 对每种标准修正，脚本逐个检查实际发出的 48 或 84 个 MatMulInteger，以原始权重复算 36 个合并后的投影，并比对原图 144 个动态输入输出张量的联合摘要。
 这些实测只覆盖给定输入。[Lean 结果](../../Quantization/Pair)证明算术约定，导入、图执行、汇编、模拟和张量提取仍依赖实验核对。
 
+## 全部 3,080 条测试样本
+
+```bash
+OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/full.py \
+  --cache "$CACHE" --output "$OUT" --qemu "$QEMU" --custom --jobs 7 \
+  --streams "$T/streams" --exact-head
+```
+
+完整运行需数个 CPU 小时。小型主机可调低 `--jobs`，每个子进程使用 3 个算子内线程。
+可选的 `--streams` 为每张图和 CPU 的组合保留 303,562,752 字节。再次运行时，脚本先检查固定的 SHA-256，再复用这些文件。
+若要重新推理，请使用新目录。含 `--exact-head` 在内的全部十组对照，在模型之外约需 4 GB 空间。
+
+[full.py](full.py) 按测试集顺序为固定大小的 193 批数据计算摘要。最后一批用最后一条真实样本重复补齐 8 行。
+隐藏状态的摘要覆盖所有 FP32 值，包括补齐行和掩码位置。向量和分类统计只使用真实样本。
+在该虚拟 CPU 上，原图和 `raw` 逐字节相同，三种标准修正也与 `split`、`sparse` 逐字节相同。
+
+| CPU | 模型 | SHA-256 前缀 | 3,080 条中的正确数 |
+|---|---|---|---:|
+| 虚拟 | 原图、`raw` | `734b2319aace4a81` | 2,610 |
+| 虚拟 | `recode`、`halves`、`residual`、`split`、`sparse` | `c0179bca907794e6` | 2,606 |
+| 原生 | 原图、`recode` | `c6b805d3286e5b54` | 2,606 |
+| 原生 | `raw` | `31828ca6a633acad` | 2,610 |
+
+分类器使用掩码均值池化和 L2 归一化，在原生 `recode` 路径上用 10,003 条训练样本建立并冻结 77 个类别中心。
+对虚拟 CPU 的原图和重编码图，`--exact-head` 用 [Lean](../../Quantization/Pair/Head.lean) 从存储的 binary32 隐藏状态和 binary64 中心，复核全部 6,160 个分类结果。
+它精确计算掩码求和，再对全部类别分数取第一个最大值。平均和归一化产生的正比例因子对各类别相同。
+
+| 对照 | 有差异的批数 | 改变的未掩码 FP32 单元 | 改变的向量 | 平均余弦相似度 | 改变的预测 |
+|---|---:|---:|---:|---:|---:|
+| 虚拟 CPU 的 `recode` → 原图 | 193 | 17,800,314 | 3,080 | 0.991463 | 54 |
+| 同一 `recode`，原生 → 虚拟 | 18 | 856,997 | 179 | 0.999982 | 0 |
+| 同一 `raw`，原生 → 虚拟 | 15 | 773,042 | 160 | 0.999955 | 0 |
+
+54 个改变中有 15 个由对变错、19 个由错变对，另有 20 个从一种错误变成另一种错误。
+这说明输出语义发生变化。准确率差值仅针对固定分类器和这份测试集。
+
+`$OUT/mlas/evaluation.json` 保存逐批摘要和对照结果。NPZ 包含向量、标签和批次摘要。启用分类器时还会记录预测，并另存带样本 ID 的 Parquet。
+`--guest-only` 可跳过原生推理和分类。若还要分类，可用 `--prototypes FILE` 加载原生运行生成并固定摘要的 `mlas/prototypes.npy`。
+
 ## 另一种浮点差异
 
 跨 CPU 的首批吻合不能推广到所有批次。在 VNNI 主机上，用同一张 `recode` 图复跑测试集第 544–559 行。
 
 ```bash
-lake --wfail build Quantization.Linear.Bounds Quantization.Rounding
+lake --wfail build Quantization.Linear.Bounds Quantization.Rounding qgreedy
 lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 "$PY" examples/mlas/drift.py --output "$OUT" --qemu "$QEMU"
 ```
@@ -94,9 +135,9 @@ lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 第 4 层只有一个量化编码不同，位于测试样本 545、注意力头 10、查询位置 14、键位置 12，索引均从 0 开始且未被掩码。
 对相同尺度 `0x3b7f5fa1`，相邻的 binary32 值 `0x3d378cbb` 与 `0x3d378cbc` 分别得到编码 11 和 12。后续 U8×U8 的第 0 列点积分别为 1,492 和 1,516。全部 32 列均发生变化。右侧输入矩阵及其零点 132 在两次运行中逐位相同。
 
-[Softmax.lean](Softmax.lean) 从采集到的位模式出发，检查精确比值取最近偶数，以及先将商正确舍入到 binary32 再取最近偶数的结果。
+[Softmax.lean](Softmax.lean) 先用[分类器的 binary32 解码器](../../Quantization/Pair/Head.lean)核对三个有限数的位模式，再检查精确比值取最近偶数，以及先将商正确舍入到 binary32 再取最近偶数的结果。
 它证明两组 64 项点积在任意分块和排列下均得到上述结果，且所有 int32 部分和安全。
 `row_effect` 证明，对于键位置 12 的 32 个值 `b`，无论其余 63 对相同的 U8 输入取何值，两侧独立分块后，原生结果减去虚拟 CPU 结果都等于 `b − 132 ≠ 0`。
 Python 复跑会将两组 64 项点积和全部 32 列差值与 Lean 导出值逐一比对。证明以实测 Softmax 输出为前提，未形式化浮点 Softmax 实现。
 
-独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact` 和 `row_effect` 的导出记录并重放依赖证明，无需加载模型。
+独立内核复查可执行 `python3 examples/mlas/check_proof.py`，需能在 `lake env` 下调用 `leanchecker`、`leanexport` 和 `nanoda_bin`。脚本核对 `threshold`、`captured_exact`、`row_effect` 及四个[贪婪解码定理](../../Quantization/Greedy.lean)的导出记录并重放依赖证明，无需加载模型。

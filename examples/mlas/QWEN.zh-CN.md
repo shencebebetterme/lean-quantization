@@ -1,0 +1,83 @@
+# 在原版 ORT CPU 执行提供程序上运行 Qwen2.5 贪婪生成
+
+[English](QWEN.md) · [MiniLM 实验和环境配置](README.zh-CN.md)
+
+在 QEMU 的 Haswell-v2 虚拟 CPU 上，我们向 [ONNX Community 导出的 Qwen2.5-0.5B-Instruct INT8 模型](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct)
+提问 “What is the capital of France?”。原图开始重复问题中的短语。使用两张共享通道重排表的图回答 “The capital of France is Paris.”。
+两者都保留有符号权重，执行日志均显示进入了原版 ORT 1.24.4 wheel 的 AVX2 U8×S8 指令块。
+原图在原生 AVX-512 VNNI 主机上同样回答 Paris。
+
+## 运行
+
+按[环境配置](README.zh-CN.md#复现)准备固定版本的依赖和 QEMU，可跳过 MiniLM 模型准备。
+请从仓库根目录运行。[Qwen 准备步骤](../qwen/)使用单独输出目录和[固定版本的公开资源](../avx2/assets.json)。
+
+```bash
+QOUT="$T/qwen"
+"$PY" examples/qwen/run.py prepare --cache "$CACHE" --output "$QOUT"
+OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/qwen.py \
+  --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" --jobs 3 --custom --switch --wiki
+```
+
+[运行脚本](qwen.py)默认运行 `stock`、`perm`、`recode` 三张标准图。`--guest-only` 可跳过原生对照。
+内存有限时可用 `--jobs 1` 串行运行。每个进程加载约 512 MB 的模型，使用 4 个算子内线程和 1 个算子间线程，关闭算子内自旋和图优化。
+`--custom` 另用独立进程执行本地 AVX2 算子作对照。三张标准图均不加载自定义算子库。
+
+如需核对实际执行的指令块，可另行运行以下命令，避免同时跟踪 WikiText。此命令会重写报告。
+
+```bash
+"$PY" examples/mlas/qwen.py --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" \
+  --guest-only --exec-trace --jobs 3
+```
+
+脚本对照 QEMU 的指令翻译字节和指令块入口事件，在 `stock`、`perm` 上观测到 U8×S8，在 `recode` 上观测到 U8×U8。
+这能识别内核类型，不能据此推断每条指令执行了多少次，也未证明指令语义。
+
+## 词元选择和缓存
+
+[26 个输入词元和输出摘要](qwen.json)固定了系统消息、角色标记和助手开头。贪婪解码使用每次输出的最后一行 logits，
+上限 16 步，停止 ID 为 151643 和 151645。无采样、温度或额外惩罚。预填充一次处理全部输入，后续每一步都读取上一步的获胜词元和返回的 48 个键值张量。
+
+| 虚拟 CPU 执行路径 | 生成的 ID，含实际输出的停止 ID |
+|---|---|
+| `stock`、`raw` | `785 6722 315 9625 374 279 6722 315 9625 374 279 6722 315 9625 374 279` |
+| `perm`、`recode`、`safe`、`sparse` | `785 6722 315 9625 374 12095 13 151645` |
+
+第 6 个生成词元第一次出现差异。原图对 ` the` 和 ` Paris` 的分数分别为 15.45148 和 12.49669，重排后分别为 11.84575 和 20.81867。
+同一行内的所有模型，每一步的 **全部 logits 和 KV 张量**都逐字节一致，包含预填充时的 26 个位置。即使生成词元相同，原生与虚拟 CPU 的浮点摘要也有差异。
+
+`--switch` 固定首个词元 785 和预填充缓存，在后续步骤换用另一张图。原图预填充、重排图续写，仍会重复。
+重排图预填充、原图续写，仍会回答 Paris。两次切换后的各步 logits 和 KV 均与未切换时不同。
+这说明在这条提示词下，预填充状态会影响之后的词元序列。
+
+报告保存在 `$QOUT/mlas-qwen/trace.json`，包含逐步输入 ID、输出 ID、前五名分数，以及每一步的词元、logits 和缓存的 SHA-256。
+词元以小端 int64 编码。logits 和 KV 使用行优先的小端 float32，按第 0–23 层的顺序先键后值。总摘要按推理顺序拼接完整步骤。
+脚本还检查数值有限，以及旧缓存前缀逐位保持不变。
+
+## 贪婪解码的精确复核
+
+[Greedy.lean](../../Quantization/Greedy.lean) 证明，检查器接受当且仅当文件尺寸正确、全部 binary32 值有限、每一步取第一个最大值，并恰好在首个停止 ID 或达到步数上限时结束。
+它还证明给定字节只能接受一个输出序列。运行脚本保存每一步最后一个位置的整行 logits，并用 `qgreedy` 核对每次选择的全部 151,936 个分数。
+
+```bash
+lake --wfail build qgreedy
+python3 examples/mlas/test_greedy.py
+.lake/build/bin/qgreedy "$QOUT/mlas-qwen/perm.logits.f32" 785 6722 315 9625 374 12095 13 151645
+```
+
+证明从采集到的 logits 出发。ORT 执行、KV 传递、文件采集及模型转换仍依赖实验核对。
+
+## 固定的 WikiText 数据块
+
+`--wiki` 将 [WikiText-2 raw 测试集](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1)
+的各行用两个换行符连接，再分词，不额外添加特殊词元。使用空缓存，将最前面的 128 个词元作为输入，预测索引 1 到 128 的词元。
+从 FP32 logits 读取后，交叉熵使用 float64 计算。
+
+| CPU | 模型 | 128 个位置中的首选命中数 | 困惑度 |
+|---|---|---:|---:|
+| 虚拟 | `stock`、`raw` | 23 | 767.92 |
+| 虚拟 | `perm`、`recode`、`safe`、`sparse` | 46 | 47.53 |
+| 原生 | `raw` | 25 | 807.60 |
+| 原生 | `stock`、`perm`、`recode`、`safe`、`sparse` | 50 | 44.55 |
+
+这些数值只对应这一个数据块，不能用于估计整份语料上的质量或物理 Haswell 机器上的性能。

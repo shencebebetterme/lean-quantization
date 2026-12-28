@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md)
 
+For autoregressive generation, see the [Qwen2.5 KV-cache experiment](QWEN.md).
+
 The same [signed INT8 MiniLM graph](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/blob/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/onnx/model_qint8_avx512_vnni.onnx)
 runs in the unmodified ORT 1.24.4 Linux x86-64 wheel on an AMD EPYC 9654
 and under [QEMU Linux user mode](https://www.qemu.org/docs/master/user/main.html)
@@ -13,7 +15,7 @@ Haswell performance.
 
 ## Reproduce
 
-Run from the repository root on Linux x86-64 with Bash, GCC/G++, binutils,
+Run from the repository root on Linux x86-64 with AVX2, Bash, GCC/G++, binutils,
 XZ, curl, CPython 3.13 and the pinned Lean toolchain. The reference host
 has AVX-512 VNNI and no AMX. Add `--guest-only` to `verify.py` on other
 hosts. Only the separate cross-CPU witness requires both paths.
@@ -110,13 +112,67 @@ with the native run. These are finite checks. The [Lean results](../../Quantizat
 concern the arithmetic contracts. Import, graph execution, assembly,
 emulation and tensor extraction remain empirical.
 
+## All 3,080 test rows
+
+```bash
+OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/full.py \
+  --cache "$CACHE" --output "$OUT" --qemu "$QEMU" --custom --jobs 7 \
+  --streams "$T/streams" --exact-head
+```
+
+The full run costs several CPU hours. Reduce `--jobs` on smaller hosts.
+Each child uses three intra-op threads. The optional stream directory
+retains 303,562,752 bytes per graph and CPU profile. Subsequent runs
+reuse files only after checking the pinned SHA-256. Use a fresh directory
+to repeat inference. The full ten-run comparison with `--exact-head`
+needs about 4 GB beyond the models.
+
+[full.py](full.py) hashes all 193 fixed-size batches in test order,
+including the final eight copies of the last real row. Embeddings and
+labels exclude those copies. The hashes cover every FP32 hidden value,
+including masked positions. On this guest, the stock graph matches
+`raw` byte for byte. All three standard repairs match `split` and `sparse`
+byte for byte.
+
+| CPU | Graphs | SHA-256 prefix | Correct out of 3,080 |
+|---|---|---|---:|
+| Guest | Original, `raw` | `734b2319aace4a81` | 2,610 |
+| Guest | `recode`, `halves`, `residual`, `split`, `sparse` | `c0179bca907794e6` | 2,606 |
+| Native | Original, `recode` | `c6b805d3286e5b54` | 2,606 |
+| Native | `raw` | `31828ca6a633acad` | 2,610 |
+
+The classifier uses masked mean pooling, L2 normalization and 77 frozen
+centroids derived from 10,003 training rows on native `recode`. For the
+guest original and recode graphs, `--exact-head` also checks all 6,160
+predicted IDs using [Lean](../../Quantization/Pair/Head.lean) on the stored
+binary32 hidden states and binary64 centroids. The check recomputes an
+exact masked sum and a first-index maximum. Both positive normalization
+factors are common to all class scores.
+
+| Comparison | Batches with a differing bit | Changed unmasked FP32 cells | Changed embeddings | Mean cosine | Changed predictions |
+|---|---:|---:|---:|---:|---:|
+| Guest `recode` → guest original | 193 | 17,800,314 | 3,080 | 0.991463 | 54 |
+| Native → guest, same `recode` | 18 | 856,997 | 179 | 0.999982 | 0 |
+| Native → guest, same `raw` | 15 | 773,042 | 160 | 0.999955 | 0 |
+
+Of those 54 changes, 15 lose a correct prediction, 19 gain one and
+20 switch between two incorrect labels. The example establishes a change
+in semantics. The accuracy difference is specific to this frozen head and split.
+
+`$OUT/mlas/evaluation.json` contains the per-batch hashes and comparisons.
+The NPZ files contain embeddings, labels and batch hashes. With a head,
+they also contain predictions, exported separately as ID-keyed Parquet.
+Use `--guest-only` to skip native execution and classification, or combine
+it with `--prototypes FILE` to load the pinned `mlas/prototypes.npy`
+from a native run.
+
 ## A separate floating-point effect
 
 First-batch agreement does not extend to all batches across CPU profiles.
 On a VNNI host, replay the same `recode` graph twice on test rows 544–559.
 
 ```bash
-lake --wfail build Quantization.Linear.Bounds Quantization.Rounding
+lake --wfail build Quantization.Linear.Bounds Quantization.Rounding qgreedy
 lake env lean -DwarningAsError=true examples/mlas/Softmax.lean
 "$PY" examples/mlas/drift.py --output "$OUT" --qemu "$QEMU"
 ```
@@ -129,7 +185,8 @@ key 12 (zero-based). With scale `0x3b7f5fa1` the adjacent binary32 values
 column 0 gives 1,492 and 1,516. All 32 columns change. The other input
 matrix and its zero point 132 are bitwise identical across the two runs.
 
-[Softmax.lean](Softmax.lean) starts at those captured bits. It checks both
+[Softmax.lean](Softmax.lean) checks the three finite bit patterns against
+the [classifier's binary32 decoder](../../Quantization/Pair/Head.lean). It checks both
 exact-ratio rounding and correctly rounded binary32 division followed by
 round-to-nearest-even, then proves the resulting two dots and absence of
 int32 overflow for every tiling and permutation of each 64-lane input.
@@ -142,5 +199,6 @@ the floating-point Softmax implementation.
 
 For an independent check, run `python3 examples/mlas/check_proof.py`
 with `leanchecker`, `leanexport` and `nanoda_bin` available under `lake env`.
-It checks the exported records for `threshold`, `captured_exact` and `row_effect`
-and replays their dependencies without loading the model.
+It checks the exported records for `threshold`, `captured_exact` and `row_effect`,
+plus the four [greedy decoding results](../../Quantization/Greedy.lean),
+and replays their dependencies without loading either model.

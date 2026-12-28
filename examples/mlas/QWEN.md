@@ -1,0 +1,114 @@
+# Greedy Qwen2.5 generation on the unmodified ORT CPU provider
+
+[简体中文](QWEN.zh-CN.md) · [MiniLM experiment and environment](README.md)
+
+We asked the [ONNX Community Qwen2.5-0.5B-Instruct INT8 export](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct)
+“What is the capital of France?” on an emulated Haswell-v2 CPU.
+The original graph repeated the question fragment. The graph with
+two shared channel permutations returned “The capital of France is Paris.”
+Both used signed weights and entered an AVX2 U8×S8 block in the unmodified
+ORT 1.24.4 wheel. The original graph on the native AVX-512 VNNI host
+also returned Paris.
+
+## Run
+
+Use the pinned environment and QEMU binary from the
+[setup instructions](README.md#reproduce). MiniLM preparation can be skipped.
+Run from the repository root. The [Qwen preparation step](../qwen/)
+uses a separate output directory and the [pinned public files](../avx2/assets.json).
+
+```bash
+QOUT="$T/qwen"
+"$PY" examples/qwen/run.py prepare --cache "$CACHE" --output "$QOUT"
+OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$PY" examples/mlas/qwen.py \
+  --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" --jobs 3 --custom --switch --wiki
+```
+
+The [driver](qwen.py) runs the three standard graphs `stock`, `perm` and
+`recode`. Add `--guest-only` to skip the native comparison. Use `--jobs 1`
+for one process at a time. Each process loads a roughly 512 MB model,
+uses four intra-op threads, one inter-op thread, no intra-op spinning
+and disabled graph optimizations. The optional `--custom` adds local
+AVX2 controls in separate processes. The `stock`, `perm` and `recode`
+runs never load the custom library.
+
+For dynamic instruction evidence, run the following command separately
+to avoid tracing the extra WikiText pass. It writes a fresh report.
+
+```bash
+"$PY" examples/mlas/qwen.py --cache "$CACHE" --output "$QOUT" --qemu "$QEMU" \
+  --guest-only --exec-trace --jobs 3
+```
+
+QEMU logs match translated instruction bytes and an observed block entry
+for U8×S8 on both `stock` and `perm`, and U8×U8 on `recode`. This witnesses
+the kernel family. It does not count every instruction or prove its semantics.
+
+## Token decisions and cache
+
+The [26 prompt IDs and output hashes](qwen.json) fix the input including
+the system message, role markers and final assistant prefix. Greedy
+decoding uses the final row of each logit tensor, a budget of 16 and stop
+IDs 151643 and 151645. There is no sampling, temperature or penalty.
+Prefill processes all prompt tokens together. Each following invocation
+consumes the previous winner and all 48 returned key and value tensors.
+
+| Guest route | Generated IDs including any stop ID |
+|---|---|
+| `stock`, `raw` | `785 6722 315 9625 374 279 6722 315 9625 374 279 6722 315 9625 374 279` |
+| `perm`, `recode`, `safe`, `sparse` | `785 6722 315 9625 374 12095 13 151645` |
+
+The sixth decision is the first changed token. On the guest the stock
+scores for ` the` and ` Paris` are 15.45148 and 12.49669. The permuted
+scores are 11.84575 and 20.81867. The outputs within each table row
+agree byte for byte across **every logit and KV tensor**, including
+the 26 prefill positions. Native and guest outputs have different
+floating-point hashes even where their generated tokens agree.
+
+`--switch` holds the first token (785) and prefill cache fixed while
+changing the decoder used for the remaining steps. Original prefill and
+permuted decoding still repeat. Permuted prefill and original decoding
+still answer Paris. The subsequent logits and KV tensors differ from
+their respective unswitched runs. This isolates a dependence of the
+token sequence on the prefill state for this prompt.
+
+The report is `$QOUT/mlas-qwen/trace.json`. It includes the input IDs,
+token IDs, five highest logits and SHA-256 of the token, logits and cache
+at each step. Token bytes are little-endian int64. Logits and KV values
+are row-major little-endian float32, with key then value per layer from
+0 to 23. Aggregate hashes concatenate complete steps in order. The
+driver also checks finiteness and bitwise preservation of the old cache prefix.
+
+## Exact greedy check
+
+[Greedy.lean](../../Quantization/Greedy.lean) proves that acceptance is
+equivalent to a well-sized trace, finite binary32 rows, earliest maxima
+and stopping exactly at the first stop ID or budget. It proves uniqueness
+for fixed bytes. The driver saves the final vocabulary row from every
+step and runs `qgreedy` on the full 151,936 scores per decision.
+
+```bash
+lake --wfail build qgreedy
+python3 examples/mlas/test_greedy.py
+.lake/build/bin/qgreedy "$QOUT/mlas-qwen/perm.logits.f32" 785 6722 315 9625 374 12095 13 151645
+```
+
+The proof starts at the captured logits. Correct execution of ORT, the
+KV handoff, file capture and model conversion are empirical checks.
+
+## Fixed WikiText block
+
+`--wiki` tokenizes the [WikiText-2 raw test split](https://huggingface.co/datasets/Salesforce/wikitext/tree/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1)
+joined with two newlines between rows and no added special tokens.
+The first 128 inputs predict tokens 1 through 128 with a fresh cache.
+Cross-entropy uses float64 arithmetic after reading the FP32 logits.
+
+| CPU | Graphs | Top-1 matches out of 128 | Perplexity |
+|---|---|---:|---:|
+| Guest | `stock`, `raw` | 23 | 767.92 |
+| Guest | `perm`, `recode`, `safe`, `sparse` | 46 | 47.53 |
+| Native | `raw` | 25 | 807.60 |
+| Native | `stock`, `perm`, `recode`, `safe`, `sparse` | 50 | 44.55 |
+
+These are single-block measurements. They do not estimate whole-corpus
+quality or performance on physical Haswell hardware.

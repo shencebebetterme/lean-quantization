@@ -1,0 +1,183 @@
+"""Verify Qwen2.5 greedy generation and KV reuse on the stock ORT CPU provider."""
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+import filecmp
+from hashlib import sha256 as digest
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+from tokenizers import Tokenizer
+
+from audit import check, check_trace
+from qworker import EOS, HEADS, LAYERS, VOCAB, WIDTH
+from verify import HERE, check_cpu, launch, options, sha256
+
+sys.path.insert(0, str(HERE.parent / "qwen"))
+from decode import CAPITAL, MODEL, WIKI, encode, read_wiki
+from assets import write_json
+
+ROOT = HERE.parents[1]
+PINS = json.loads((HERE / "qwen.json").read_text(encoding="utf-8"))
+STANDARD = ("stock", "perm", "recode")
+CUSTOM = ("raw", "safe", "sparse")
+
+
+@dataclass(frozen=True)
+class Job:
+    name: str
+    model: str
+    reference: str
+    native: bool = False
+    prefill: str | None = None
+
+
+def jobs(args):
+    models = STANDARD + (CUSTOM if args.custom else ())
+    for key in models:
+        yield Job(key, key, "stock" if key in ("stock", "raw") else "perm")
+    if not args.guest_only:
+        for key in models:
+            reference = "native-raw" if key == "raw" else "native-stock"
+            yield Job(f"native-{key}", key, reference, native=True)
+
+
+def inputs(args):
+    for name, expected in PINS["assets"].items():
+        if name != WIKI or args.wiki:
+            check(sha256(args.cache / name) == expected, f"unexpected {name}")
+    tokenizer = Tokenizer.from_file(str(args.cache / "qwen05/tokenizer.json"))
+    data = dict(prompt=encode(tokenizer, CAPITAL))
+    check(data["prompt"] == PINS["prompt"], "prompt differs from the 26-token fixture")
+    if args.wiki:
+        data["wiki"] = read_wiki(args.cache)[:129]
+        check(id_hash(data["wiki"]) == PINS["wiki_ids_sha256"], "unexpected WikiText IDs")
+    return tokenizer, data
+
+
+def id_hash(ids):
+    return digest(np.asarray(ids, dtype="<i8")).hexdigest()
+
+
+def tensors(path, count, length):
+    logits = np.fromfile(path.with_suffix(".logits"), dtype="<f4").reshape(count, VOCAB)
+    kv = np.fromfile(path.with_suffix(".kv"), dtype="<f4").reshape(2 * LAYERS, 1, HEADS, length, WIDTH)
+    check(np.isfinite(logits).all() and np.isfinite(kv).all(), f"nonfinite values in {path}")
+    return logits, kv
+
+
+def wiki(path, ids, expected):
+    logits, kv = tensors(path, 128, 128)
+    check(digest(logits).hexdigest() == expected["logits_sha256"] and
+          digest(kv).hexdigest() == expected["kv_sha256"], "WikiText output mismatch")
+    top = logits.argmax(1)
+    targets = ids[1:]
+    maximum = logits.max(1).astype(np.float64)
+    shifted = logits - maximum[:, None]
+    np.exp(shifted, out=shifted)
+    loss = np.log(shifted.sum(1)) + maximum - logits[np.arange(128), targets]
+    return dict(**expected, top=top.tolist(), correct=int(np.count_nonzero(top == targets)),
+                mean_nll=float(loss.mean()), perplexity=float(np.exp(loss.mean())))
+
+
+def summarize(job, work, out, data, tokenizer):
+    path = work / job.name
+    tokens = json.loads((path / "tokens.json").read_text(encoding="utf-8"))
+    expected = PINS["outputs"][job.reference]
+    check(tokens == expected["tokens"], f"unexpected token sequence in {job.name}")
+    trace = []
+    all_logits, all_kv = digest(), digest()
+    previous, length = None, 0
+    rows = out / f"{job.name}.logits.f32"
+    with rows.open("wb") as stream:
+        for i, token in enumerate(tokens):
+            current = data["prompt"] if i == 0 else [tokens[i - 1]]
+            length += len(current)
+            part = work / job.prefill if job.prefill and i == 0 else path
+            logits, kv = tensors(part / str(i), len(current), length)
+            if previous is not None:
+                check(np.array_equal(kv[:, :, :, :-1].view("<u4"), previous.view("<u4")),
+                      f"cache prefix changed at {job.name} step {i}")
+            previous = kv
+            scores = logits[-1]
+            top = np.argsort(-scores, kind="stable")[:5]
+            check(token == top[0], f"wrong winner at {job.name} step {i}")
+            scores.tofile(stream)
+            all_logits.update(logits)
+            all_kv.update(kv)
+            trace.append(dict(pos=i, length=length, input_ids=current, token=token,
+                              token_sha256=id_hash([token]), top=top.tolist(), logits=scores[top].tolist(),
+                              logits_sha256=digest(logits).hexdigest(), kv_sha256=digest(kv).hexdigest()))
+    check(all_logits.hexdigest() == expected["logits_sha256"], f"{job.name} logits mismatch")
+    check(all_kv.hexdigest() == expected["kv_sha256"], f"{job.name} KV mismatch")
+    verified = json.loads(subprocess.check_output(
+        [ROOT / ".lake/build/bin/qgreedy", rows, *map(str, tokens)], text=True))
+    check(verified["accepted"] and verified["tokens"] == tokens, f"Lean rejected {job.name}")
+    result = dict(tokens=tokens, tokens_sha256=id_hash(tokens), trace=trace, eos=tokens[-1] in EOS,
+                  logits_sha256=all_logits.hexdigest(), kv_sha256=all_kv.hexdigest(),
+                  text=tokenizer.decode(tokens), greedy=verified, rows_sha256=sha256(rows))
+    if not job.prefill and "wiki" in data:
+        result["wiki"] = wiki(path / "wiki", data["wiki"], expected["wiki"])
+    if job.name != job.reference:
+        for value in path.iterdir():
+            check(filecmp.cmp(value, work / job.reference / value.name, shallow=False),
+                  f"byte mismatch for {job.name} and {job.reference} at {value.name}")
+        result["byte_equal_to"] = job.reference
+    print(job.name, result["text"], result["logits_sha256"], flush=True)
+    return result
+
+
+def verify(args, work):
+    guest = [args.qemu, "-cpu", "Haswell-v2"]
+    check_cpu(work, guest, args.guest_only)
+    tokenizer, data = inputs(args)
+    write_json(work / "inputs.json", data)
+    batch = list(jobs(args))
+    graphs = {}
+    for key in sorted({job.model for job in batch}):
+        model = args.cache / MODEL if key == "stock" else args.output / f"{key}.onnx"
+        check(sha256(model) == PINS["graphs"][key], f"wrong {key} graph")
+        graphs[key] = model
+    library = args.output / "kernel.so"
+    report = dict(inputs=data, graphs={key: PINS["graphs"][key] for key in graphs},
+                  kernel_sha256=sha256(library) if args.custom else None)
+    subprocess.run(["lake", "--wfail", "build", "qgreedy"], cwd=ROOT, check=True)
+
+    def execute(job):
+        cmd = [HERE / "qworker.py", graphs[job.model], work / "inputs.json", work / job.name]
+        if job.model in CUSTOM:
+            cmd.extend(["--library", library])
+        if job.prefill:
+            cmd.extend(["--prefill", work / job.prefill])
+        trace = work / f"{job.name}.blocks" if args.exec_trace and job.name in STANDARD else None
+        launch([] if job.native else guest, cmd, trace=trace, dynamic=bool(trace))
+        if trace:
+            check_trace(trace, {"U8U8" if job.name == "recode" else "U8S8"}, dynamic=True)
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        list(pool.map(execute, batch))
+        if args.switch:
+            mixed = [Job("stock-then-perm", "perm", "stock-then-perm", prefill="stock"),
+                     Job("perm-then-stock", "stock", "perm-then-stock", prefill="perm")]
+            list(pool.map(execute, mixed))
+            batch.extend(mixed)
+    out = args.output / "mlas-qwen"
+    out.mkdir(exist_ok=True)
+    report["results"] = {job.name: summarize(job, work, out, data, tokenizer) for job in batch}
+    write_json(out / "trace.json", report)
+    print("PASS ", len(batch), "generation traces checked against complete FP32 rows")
+
+
+if __name__ == "__main__":
+    parser = options(__doc__)
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1,
+                        help="concurrent ORT sessions, 4 intra-op threads each")
+    parser.add_argument("--wiki", action="store_true", help="also check the first 128 WikiText positions")
+    parser.add_argument("--switch", action="store_true", help="swap stock and perm after prefill")
+    parser.add_argument("--exec-trace", action="store_true", help="verify QEMU block entries")
+    with tempfile.TemporaryDirectory(prefix="mlas-qwen-") as tmp:
+        verify(parser.parse_args(), Path(tmp))

@@ -1,0 +1,64 @@
+{
+  "prompt": [151644, 8948, 198, 2610, 525, 264, 10950, 17847, 13, 151645, 198, 151644, 872, 198, 3838, 374, 279, 6722, 315, 9625, 30, 151645, 198, 151644, 77091, 198],
+  "wiki_ids_sha256": "f731530f626536e21afa82b5a5155fec2b04f53ec627802d8d313f8752a6b3d4",
+  "graphs": {
+    "raw": "e33977e2068d5f9260f152b0790ab3acdcc48e1720a1c627d5b4ca73bea21a8b",
+    "safe": "7528c628e3196ed55c7aedf9ac9e31276a8b2b9f32933ea941e5e03dbbf4dffe",
+    "sparse": "189e73e84e28107ef3a3f502e85b6b46928f6f1788531c218387ac6b2c8bf19c",
+    "perm": "f61d60c24759a3e10e814e873fc44601f9364bf41fc06cec486ac2285a127ef6",
+    "recode": "4d62ad3e0fd295d008a673724cbe444f60e72cbce4c183266dfc361b527c60e3",
+    "stock": "41834041ab1b29eff9fc592f1a29a1844133aea35832ea9fa91682be13016100"
+  },
+  "assets": {
+    "qwen05/tokenizer.json": "a8506e7111b80c6d8635951a02eab0f4e1a8e4e5772da83846579e97b16f61bf",
+    "wiki/wikitext-2-raw-v1/test-00000-of-00001.parquet": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  },
+  "outputs": {
+    "stock": {
+      "tokens": [785, 6722, 315, 9625, 374, 279, 6722, 315, 9625, 374, 279, 6722, 315, 9625, 374, 279],
+      "logits_sha256": "5e71bdf0a40650b44a181fa1bf79b71aaea7b51c9b4df1613028a58d7e1bd073",
+      "kv_sha256": "36df329c492e57e71ef4fb02c5e9fc33abc2a97f1de9351843b7d1e4221da9d0",
+      "wiki": {
+        "logits_sha256": "2762bdf8321e605685e6ac04428f7a7b51922eb0e3b8bc318c7a52df8a0be62b",
+        "kv_sha256": "cec1005c0d8b4532f4e890d39e9688b067c646a982c759bc87c213e65db76791"
+      }
+    },
+    "perm": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "e977dab4e17b864ea237f0e2d45c281de3a3c3a38a71602e1bdbf1fc537376c8",
+      "kv_sha256": "63c73b4908eebaebded6be0db54014b3b99a0ac8c8c905680340ced264eb85d1",
+      "wiki": {
+        "logits_sha256": "f3f78f6fffa98c96314c61d7320238fd93073530dba26b9e50e5ab939195e0b9",
+        "kv_sha256": "a7072ef815bcbda768ff5d222870867da03012d7da80749cff31545cbf46be99"
+      }
+    },
+    "native-stock": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "c96d7286b5398eefeb969c1d5d16dffdc2c65341f2f39575c31c3d1b62fb6494",
+      "kv_sha256": "05ea046ebb3d6e026b01e78364f06e33d6f8974566e0b1664ecefa69d9640bbb",
+      "wiki": {
+        "logits_sha256": "e07b46bea5eb0cc0e9c8edc545150cb0a2921a5fd8241c7b0f9113e133347111",
+        "kv_sha256": "d013152ff74c77ff2a8bf642144c5f58df7315d70f5f02743728b3ac5655ad73"
+      }
+    },
+    "native-raw": {
+      "tokens": [785, 6722, 315, 9625, 374, 279, 6722, 315, 9625, 374, 279, 6722, 315, 9625, 374, 279],
+      "logits_sha256": "bea5b42a1f82b04b2aa1778b87de8c2af072d6f3265cdfa13482d00b26eeaafe",
+      "kv_sha256": "149f10eb543046d68cd72da15592407471598fd2eb4c8b0d0fbe02f1424cd778",
+      "wiki": {
+        "logits_sha256": "4af6d04cc8ce5db8f4db5b967d6ce5707d9dbda6a842f6915e402d8585a24495",
+        "kv_sha256": "3ec32a0f21264fa0050e6f1963c925774e134c4c200a2a17d298fcd87b7241a1"
+      }
+    },
+    "stock-then-perm": {
+      "tokens": [785, 6722, 315, 9625, 374, 279, 6722, 315, 9625, 374, 279, 6722, 315, 9625, 374, 279],
+      "logits_sha256": "521a3c7b15d28fbfb4e7ee3aba3599eb9b431ba217e3a4c7dd87ab2369486837",
+      "kv_sha256": "d0e5ca8f53db2b0844fff5a7099e9759d8cb609a8e19cc6012ee5aaa2fcfa8c2"
+    },
+    "perm-then-stock": {
+      "tokens": [785, 6722, 315, 9625, 374, 12095, 13, 151645],
+      "logits_sha256": "ef32e0ce24b804b62402ff9a20d83a7e4f469c8cfa2a2bbdfcb585076918709f",
+      "kv_sha256": "d1d2c6536592c996835e82fede6c2065b93cfcabf39a9c4907669ca38e7b36f1"
+    }
+  }
+}
