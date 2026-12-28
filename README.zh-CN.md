@@ -1,0 +1,33 @@
+# lean-quantization
+
+[English](README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean)
+
+把 ONNX 的有符号 int8 反量化、再量化替换为 TOSA 单次舍入的 RESCALE 时，编译器需要检查舍入差异。取输入与输出尺度之比为 1/2，两个零点都为 0。**256 个输入中有 64 个会改变，宽位修正后是 0 个**。Lean 内核验证了这个计数和修正定理。这里的 25% 衡量不同输入编码的比例，不能直接推断推理精度变化。
+
+安装 [Elan](https://github.com/leanprover/elan) 后，在仓库根目录运行以下命令。项目使用 Lean 4.35.0，无外部 Lean 包依赖。
+
+```sh
+lake build
+.lake/build/bin/qaudit
+.lake/build/bin/qaudit scan 1073741824 31 0 0
+.lake/build/bin/qaudit rows 1073741824 31 0 0 > /tmp/half.csv
+./scripts/check.sh
+```
+
+参数依次是乘数、右移位数、输入零点、输出零点。尺度比必须精确等于 `m / 2^s`。`scan` 输出 JSON，按升序列出全部反例。`rows` 输出逐输入 CSV。`check` 可接入 CI，返回 0 表示全部合法输入的输出值相同，1 表示存在反例，2 表示参数不合法。输入按完整 [-128,127] 取值，减去零点后还要满足 TOSA 对移位量的限制。
+
+### 何时会改变输出
+
+令 `n=(x-iz)*m`，`d=2^s`，`q=floor(n/d)`，`r=n-q*d`。当且仅当同时满足以下三个条件，TOSA 的输出比 ONNX 大 1。
+
+1. `2*r=d`，恰好落在两个整数中间。
+2. `q` 为偶数，ONNX 选择较低的整数。
+3. `-128 ≤ q+oz < 127`，饱和裁剪没有消除差异。
+
+[半尺度证明](Quantization/Half.lean)把判据化成 `x mod 4 = 1`。例如 −3 会得到 −2 和 −1。输出零点为 0 时，改变输入零点会平移反例分布，计数仍为 64。输出零点改成 127、输入零点保持 0，恰有 32 个差异被饱和掩盖。
+
+[低位判据](Quantization/Rvv.lean)只需检查乘积的最低 `s+1` 位是否等于 `2^(s-1)`。成立时先在宽寄存器内减 1，再加输出零点，最后饱和到 int8。先饱和再减 1 会在边界产生新错误。也可以直接选择 RVV 的 RNE 实现最近偶数舍入，RNU 则匹配此处的 TOSA 语义。
+
+### 证据边界
+
+[ONNX 算子版本 23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23)采用精确中间值假设。[TOSA 1.0.2](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)只处理 `scale32=true`、`SINGLE_ROUND`、有符号字节输入输出。Lean 证明了 64 位乘加移位、饱和判据、修正和判定器的正确性。脚本还用 Python 3.10+ 的有理数和算术右移独立核对 66 组参数的每个输入。浮点误差、图解析、编译器整体正确性和真实硬件仍须单独验证。

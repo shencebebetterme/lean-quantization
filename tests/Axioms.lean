@@ -1,0 +1,25 @@
+import Lean
+import Quantization
+
+open Lean
+#print axioms Quantization.half_count_shifted
+#print axioms Quantization.Params.accept_iff
+#print axioms Quantization.Params.repaired_eq
+#print axioms Quantization.wordScale32_exact
+#print axioms Quantization.roundoff_eq
+
+-- Scan the imported project modules, including private declarations and
+-- dependencies of definitions. Unused *public* axioms must fail the scan too.
+run_cmd do
+  let env ← getEnv
+  let mut count : Nat := 0
+  for (name, _) in env.constants.toList do
+    let some idx := env.getModuleIdxFor? name | continue
+    if (`Quantization).isPrefixOf env.header.moduleNames[idx.toNat]! then
+      let axioms ← Lean.collectAxioms name
+      for ax in axioms do
+        unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+          throwError "disallowed axiom {ax} in {name}"
+      count := count + 1
+  if count == 0 then throwError "no project declarations inspected"
+  logInfo m!"Axiom allowlist passed for {count} declarations (including generated names)"

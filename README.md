@@ -1,0 +1,96 @@
+# lean-quantization
+
+[中文说明](README.zh-CN.md) · [Rounding proofs](Quantization/Rounding.lean) · [Decision procedure](Quantization/Audit.lean)
+
+**Can a compiler replace a signed int8 dequantize–quantize pair with a single TOSA rescale?** At an exact scale ratio of 1/2 and zero offsets, the direct lowering changes **64 of 256** input codes. A correction on the wide product restores all 256 outputs. Both claims are checked by the Lean kernel.
+
+| Input | ONNX nearest even | TOSA single round | With correction |
+|---:|---:|---:|---:|
+| −3 | −2 | −1 | −2 |
+| −1 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 0 |
+| 3 | 2 | 2 | 2 |
+| 5 | 2 | 3 | 2 |
+
+The two standards make different choices at a tie. The 25% figure counts distinct input codes in this example. Quantifying a model's accuracy impact requires that model's activation distribution and evaluation data.
+
+## Try it
+
+Install [Elan](https://github.com/leanprover/elan) and use the pinned Lean 4.35.0 toolchain. The Lean package has no external dependencies.
+
+```sh
+lake build
+.lake/build/bin/qaudit
+.lake/build/bin/qaudit scan 1073741824 31 0 0
+.lake/build/bin/qaudit rows 1073741824 31 0 0 > /tmp/half.csv
+```
+
+Arguments are `M SHIFT INPUT_ZP OUTPUT_ZP`. Use the exact ratio of the input and output scales, `M / 2^SHIFT`. The first witness in ascending signed-byte order is `x = -127`, giving −64 versus −63. The JSON includes every differing input, corrections, RVV comparisons and the number of differences hidden by saturation.
+
+### Use it as a compiler gate
+
+```sh
+# Ratio 1 passes
+.lake/build/bin/qaudit check 1073741824 30 0 0
+# Ratio 1/2 fails with status 1
+.lake/build/bin/qaudit check 1073741824 31 0 0
+```
+
+| Command | Output | Exit status |
+|---|---|---|
+| `scan` | JSON report | 0 on a legal profile |
+| `check` | Same JSON | 0 on equivalence, 1 on a value mismatch |
+| `rows` | CSV with 256 signed-byte rows | 0 on a legal profile |
+
+All three return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
+
+## What the proofs buy
+
+For an input `x`, input offset `iz`, output offset `oz`, multiplier `m` and shift `s`, write
+
+```text
+n = (x - iz) * m
+d = 2^s
+q = floor(n / d)
+r = n - q*d
+```
+
+The signed int8 outputs differ **if and only if** all three conditions hold.
+
+1. `2*r = d` (a tie).
+2. `q` is even (the lower integer wins under nearest even).
+3. `-128 ≤ q + oz < 127` (clipping preserves the difference).
+
+In that case TOSA returns exactly one more. [The general theorem](Quantization/Rounding.lean) works for arbitrary positive denominators, signed inputs, zero points and clipping intervals. [The half-scale corollary](Quantization/Half.lean) yields `x mod 4 = 1` with both offsets zero. **Every** signed-byte input zero point still produces 64 mismatches when the output zero point is zero.
+
+The low `s+1` bits of a 64-bit product suffice to spot the exceptional tie. On a wide signed lane, using a 64-bit unsigned mask,
+
+```text
+rounded = (n + (1 << (s - 1))) >> s
+tie     = (n & ((1 << (s + 1)) - 1)) == (1 << (s - 1))
+output  = clamp(rounded - int(tie) + oz, -128, 127)
+```
+
+Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2 the correct result is 127. Subtracting one after clipping yields 126.
+
+| Lean result | Engineering use |
+|---|---|
+| [`Params.onnx_of_ratio`, `quantize_dequantize`](Quantization/Rescale.lean) | Change scale representation exactly and cancel matching DQ/Q operations |
+| [`wordScale32_exact`, `result_bounds`](Quantization/Tosa.lean) | Justify the fixed-width signed multiply, bias and arithmetic shift, and bound the rounded result |
+| [`evenTie_mask`, `roundoff_eq`](Quantization/Rvv.lean) | Derive the mask and relate RVV guard, sticky and retained bits to RNU and RNE |
+| [`Params.repaired_eq`, `Params.rvv_rne`, `Params.rvv_rnu`](Quantization/Rescale.lean) | Restore the ONNX result or choose the RVV mode for the intended semantics |
+| [`Params.accept_iff`, `first_witness`, `map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
+
+## Check the evidence
+
+```sh
+./scripts/check.sh
+```
+
+The script builds with warnings treated as failures, checks regression examples and audits imported project declarations for axioms outside `propext`, `Classical.choice` and `Quot.sound`. Python 3.10+ independently compares the executable with `Fraction` and signed shift arithmetic for 66 profiles × 256 inputs, including both zero-point extremes and the maximum shift. Tests exercise the compiled program. The theorems cover definitions and proof terms, including the actual `Params.accept` gate.
+
+## Standards and scope
+
+- [ONNX QuantizeLinear-23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23) rounds the quotient before adding the output zero point. [DequantizeLinear-23](https://onnx.ai/onnx/operators/onnx__DequantizeLinear.html#dequantizelinear-23) supplies the centered input and input scale. The source model assumes exact intermediate arithmetic. Floating-point approximation, subnormal handling and NaNs are outside the proofs.
+- [TOSA 1.0.2 §§2.13.2 and 4.5.5](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) specify RESCALE and its helpers. The target is signed int8→int8 with `scale32=true` and `SINGLE_ROUND`. We interpret the signed input extension in §2.13.2 as reading the tensor element `in_value`. The displayed pseudocode uses `value` before assignment in that branch. DOUBLE_ROUND, INEXACT_ROUND and other dtype combinations are outside this gate.
+- [RISC-V V 1.0 §30.1.3.8, table 5](https://docs.riscv.org/reference/isa/v20260120/unpriv/v-st-ext.html) defines the rounding increments. The proofs compare signed active-lane values after the effective shift has been selected. Graph parsing, shape validation, compiler code generation and execution hardware are independent trust boundaries.

@@ -1,0 +1,30 @@
+import Quantization
+
+open Quantization
+
+-- Signed ties and a benign tie on the opposite parity.
+example : (half 0 0).onnx (-3) = -2 ∧ (half 0 0).tosa (-3) = -1 := by decide
+example : (half 0 0).onnx (-1) = 0 ∧ (half 0 0).tosa (-1) = 0 := by decide
+
+-- Zero points must be applied on the correct side of rounding.
+example : (half 0 1).onnx 1 = 1 ∧ nearestEven (1 + 2) 2 = 2 := by decide
+example : (half 1 0).onnx 2 = 0 ∧ (half 1 0).tosa 2 = 1 := by decide
+
+-- Subtracting one *after* saturation is unsound at the high boundary.
+example : (half 0 127).repaired 1 = 127 ∧ (half 0 127).tosa 1 - 1 = 126 := by decide
+
+-- The same shift can be legal or illegal for the full signed-byte domain.
+example : (Params.mk 1 8 0 0).valid = true := by decide
+example : (Params.mk 1 8 1 0).valid = false := by decide
+
+-- Full int32 endpoints are allowed at this high shift. Test both signs.
+example : Valid32 (-2147483648) 2147483647 62 := by decide
+example : Valid32 2147483647 2147483647 62 := by decide
+example : ¬ Valid32 1073741824 1 31 := by decide
+example : (wordScale32 (-2147483648) 2147483647 62).toInt = -1 := by decide
+example : (wordScale32 2147483647 2147483647 62).toInt = 1 := by decide
+
+-- The kernel checks a useful downstream corollary from the executable gate.
+example (x : Int) (hx : Int8Value x) :
+    (Params.mk 1073741824 30 0 0).onnx x = (Params.mk 1073741824 30 0 0).tosa x := by
+  exact ((Params.accept_iff _).mp (by decide +kernel)).2 x hx

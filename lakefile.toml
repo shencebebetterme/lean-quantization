@@ -1,0 +1,10 @@
+name = "lean-quantization"
+version = "0.1.0"
+defaultTargets = ["Quantization", "qaudit"]
+
+[[lean_lib]]
+name = "Quantization"
+
+[[lean_exe]]
+name = "qaudit"
+root = "Main"
