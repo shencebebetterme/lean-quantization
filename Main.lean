@@ -4,9 +4,10 @@ import Lean.Data.Json
 open Quantization Lean
 
 private def usage : String :=
-  "qaudit [demo | scan M SHIFT INPUT_ZP OUTPUT_ZP | check M SHIFT INPUT_ZP OUTPUT_ZP | rows M SHIFT INPUT_ZP OUTPUT_ZP]\n" ++
+  "qaudit [demo | scan M SHIFT INPUT_ZP OUTPUT_ZP | check M SHIFT INPUT_ZP OUTPUT_ZP | check-rvv M SHIFT INPUT_ZP OUTPUT_ZP | rows M SHIFT INPUT_ZP OUTPUT_ZP]\n" ++
   "  signed int8 DQ -> Q vs. TOSA scale32 SINGLE_ROUND, exact ratio M / 2^SHIFT\n" ++
   "  scan prints JSON, check also exits 1 on any mismatch, rows prints CSV\n" ++
+  "  check-rvv compares RNE and RNU bytes and sticky vxsat, exit 1 on a difference\n" ++
   "  1 <= M <= 2147483647, 2 <= SHIFT <= 62, signed-byte zero points\n" ++
   "  all centered inputs must fit the TOSA shift-dependent domain"
 
@@ -49,6 +50,30 @@ private def report (p : Params) : Json :=
     ("rvv_rne_vs_onnx_mismatches", toJson rne.length),
     ("rvv_rnu_vs_tosa_mismatches", toJson rnu.length)]
 
+private def flagWitness (p : Params) (x : Int) : Json :=
+  let b := BitVec.ofInt 8 x
+  let e := RvvPipeline.lane p .rne b
+  let u := RvvPipeline.lane p .rnu b
+  Json.mkObj [
+    ("x", toJson x), ("rne", toJson e.fst.toInt), ("rnu", toJson u.fst.toInt),
+    ("rne_saturated", toJson e.snd), ("rnu_saturated", toJson u.snd)]
+
+private def flagReport (p : Params) : Json :=
+  let diffs := RvvPipeline.witnesses p
+  let sticky (path : RvvPipeline.Path) :=
+    (RvvPipeline.run p path false (bytes.map (BitVec.ofInt 8))).snd
+  Json.mkObj [
+    ("observations", toJson ["signed_int8", "vxsat"]),
+    ("multiplier", toJson p.m), ("shift", toJson p.s),
+    ("input_zero_point", toJson p.iz), ("output_zero_point", toJson p.oz),
+    ("input_count", toJson bytes.length), ("equivalent", toJson (RvvPipeline.accept p)),
+    ("byte_equivalent", toJson p.accept),
+    ("mismatches", toJson diffs.length), ("mismatch_inputs", toJson diffs),
+    ("first_mismatch", toJson (diffs.head?.map (flagWitness p))),
+    ("vxsat_after_sweep", Json.mkObj [
+      ("rne", toJson (sticky .rne)), ("rnu", toJson (sticky .rnu)),
+      ("repaired", toJson (sticky .repaired))])]
+
 private def demo : IO Unit := do
   let p := half 0 0
   IO.println "signed int8 | exact scale ratio 1/2 | both zero points 0"
@@ -66,12 +91,15 @@ def main (args : List String) : IO UInt32 := do
   | [] | ["demo"] => demo; return 0
   | ["-h"] | ["--help"] => IO.println usage; return 0
   | [cmd, m, s, iz, oz] =>
-    if cmd != "scan" && cmd != "check" && cmd != "rows" then
+    if cmd != "scan" && cmd != "check" && cmd != "check-rvv" && cmd != "rows" then
       IO.eprintln usage
       return 2
     match parse m s iz oz with
     | .error err => IO.eprintln s!"qaudit: {err}"; return 2
     | .ok p =>
+      if cmd == "check-rvv" then
+        IO.println (flagReport p).compress
+        return if RvvPipeline.accept p then 0 else 1
       if cmd == "rows" then
         IO.println header
         for x in bytes do

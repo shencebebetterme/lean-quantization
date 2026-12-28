@@ -7,6 +7,10 @@ open Lean
 #print axioms Quantization.Params.repaired_eq
 #print axioms Quantization.wordScale32_exact
 #print axioms Quantization.roundoff_eq
+#print axioms Quantization.RvvPipeline.mismatch_with_flag
+#print axioms Quantization.RvvPipeline.repair_preserves_flag
+#print axioms Quantization.RvvPipeline.accept_iff
+#print axioms Quantization.RvvPipeline.flagCase_verdict
 
 -- Scan the imported project modules, including private declarations and
 -- dependencies of definitions. Unused *public* axioms must fail the scan too.

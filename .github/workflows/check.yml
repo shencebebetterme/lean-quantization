@@ -19,3 +19,8 @@ jobs:
           auto-config: "false"
           use-github-cache: "false"
       - run: ./scripts/check.sh
+      - name: Compare RVV lane values and vxsat under QEMU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y binutils-riscv64-linux-gnu qemu-user
+          python3 examples/rvv/check.py
