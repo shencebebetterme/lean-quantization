@@ -16,9 +16,10 @@ python3 examples/assignment/check.py
 lake env lean -DwarningAsError=true examples/tosa/Half.lean
 lake env lean -DwarningAsError=true tests/Axioms.lean
 lake env lean -DwarningAsError=true examples/argmax/Rows.lean
-lake env leanchecker Quantization Main FitMain HeadMain
+lake env leanchecker Quantization Main FitMain HeadMain OrderMain
 python3 tests/reference.py
 python3 tests/probes.py
 python3 tests/decisions.py
 python3 tests/fit.py
 python3 tests/head.py
+python3 tests/order.py

@@ -1,6 +1,6 @@
 name = "lean-quantization"
 version = "0.1.0"
-defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool", "qgreedy"]
+defaultTargets = ["Quantization", "qaudit", "qfit", "qassign", "qpool", "qgreedy", "qorder"]
 
 [[lean_lib]]
 name = "Quantization"
@@ -25,3 +25,7 @@ root = "HeadMain"
 name = "qgreedy"
 srcDir = "examples/mlas"
 root = "GreedyMain"
+
+[[lean_exe]]
+name = "qorder"
+root = "OrderMain"
