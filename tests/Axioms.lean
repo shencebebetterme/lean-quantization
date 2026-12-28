@@ -4,6 +4,8 @@ import Quantization
 open Lean
 #print axioms Quantization.half_count_shifted
 #print axioms Quantization.ArgMax.robust_iff
+#print axioms Quantization.ArgMax.audit_spec
+#print axioms Quantization.ArgMax.robust_same
 #print axioms Quantization.ArgMax.mem_changedPairs
 #print axioms Quantization.ArgMax.changedPairs_count
 #print axioms Quantization.Params.accept_iff

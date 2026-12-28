@@ -10,6 +10,24 @@ Consider a classifier with two integer scores and a common positive output scale
 
 [ONNX ArgMax](https://onnx.ai/onnx/operators/onnx__ArgMax.html#argmax-13) with `select_last_index=0` and [TOSA 1.0.2 §2.3.1](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) both prefer the earlier index on ties. The first component rounds differently, creating a tie on just one path.
 
+## Check your own rows
+
+Pass the **input codes** just before DQ → Q, as one nonempty JSON array of signed byte integers per line. All classes share a profile. Rows may have different lengths.
+
+```sh
+lake build
+printf '[1,2]\n[2,3,7]\n' | .lake/build/bin/qaudit argmax 1073741824 31 0 0
+```
+
+| Row | ONNX | TOSA | Corrected | Changed scores | Winner changed | Robust |
+|---:|---:|---:|---:|---:|---|---|
+| 0 | 1 | 0 | 1 | 1 | true | false |
+| 1 | 2 | 2 | 2 | 0 | false | true |
+
+Each JSON output row gives zero-based indices, `class_count`, `mismatching_codes`, `winner_changed` and `robust`. Status 1 means at least one winner changed. Status 0 means all winners in the input stream matched, even if individual scores differ. Empty input or any malformed row returns 2. Check the exit status before accepting a stream because rows are emitted immediately.
+
+[`audit_spec`](../../Quantization/Decisions.lean) ties the linear scan to the first-maximum specification and proves the meaning of `robust`. A robust row keeps its winner under every independent 0/+1 perturbation. A false value allows some such perturbation, which can be impossible under the actual rounding rule. For example, `[0, 0]` is non-robust but both graphs choose index 0. The [regression test](../../tests/decisions.py) compares against exact fractions and all perturbations of short rows and also exercises a row of 65,536 classes.
+
 ## Reproduce every change
 
 Run from the repository root. The first command after the build needs only Lean.

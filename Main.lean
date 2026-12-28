@@ -4,10 +4,11 @@ import Lean.Data.Json
 open Quantization Lean
 
 private def usage : String :=
-  "qaudit [demo | scan M SHIFT INPUT_ZP OUTPUT_ZP | check M SHIFT INPUT_ZP OUTPUT_ZP | check-rvv M SHIFT INPUT_ZP OUTPUT_ZP | rows M SHIFT INPUT_ZP OUTPUT_ZP]\n" ++
+  "qaudit [demo | (scan | check | check-rvv | rows | argmax) M SHIFT INPUT_ZP OUTPUT_ZP]\n" ++
   "  signed int8 DQ -> Q vs. TOSA scale32 SINGLE_ROUND, exact ratio M / 2^SHIFT\n" ++
   "  scan prints JSON, check also exits 1 on any mismatch, rows prints CSV\n" ++
   "  check-rvv compares RNE and RNU bytes and sticky vxsat, exit 1 on a difference\n" ++
+  "  argmax reads one nonempty JSON array of signed bytes per line, exit 1 on a changed winner\n" ++
   "  1 <= M <= 2147483647, 2 <= SHIFT <= 62, signed-byte zero points\n" ++
   "  all centered inputs must fit the TOSA shift-dependent domain"
 
@@ -74,6 +75,47 @@ private def flagReport (p : Params) : Json :=
       ("rne", toJson (sticky .rne)), ("rnu", toJson (sticky .rnu)),
       ("repaired", toJson (sticky .repaired))])]
 
+private def decision (p : Params) (row : Nat) (line : String) : Except String (Json × Bool) := do
+  -- Only integer tokens are accepted. Avoid exponent expansion on untrusted input.
+  unless line.toList.all (fun c => c.isDigit || c.isWhitespace || "[],-".contains c) do
+    throw "expected a JSON array of signed byte integers"
+  let xs : Array Int ← fromJson? (← Json.parse line)
+  unless xs.all (fun x => decide (Int8Value x)) do
+    throw "score outside [-128, 127]"
+  match h : xs.size with
+  | 0 => throw "expected at least one class"
+  | n + 1 =>
+    let input := fun i : Fin (n + 1) => xs[i.val]'(by omega)
+    let a := ArgMax.audit p input
+    let changed := a.direct != a.reference
+    let mismatches := xs.foldl (fun count x =>
+        if p.onnx x != p.tosa x then count + 1 else count) 0
+    return (Json.mkObj [
+      ("row", toJson row), ("class_count", toJson xs.size),
+      ("onnx", toJson a.reference.val), ("tosa", toJson a.direct.val),
+      ("corrected", toJson a.corrected.val), ("robust", toJson a.robust),
+      ("winner_changed", toJson changed), ("mismatching_codes", toJson mismatches)], changed)
+
+private def decisions (p : Params) : IO UInt32 := do
+  let stdin ← IO.getStdin
+  let mut index := 0
+  let mut anyChanged := false
+  repeat
+    let line ← stdin.getLine
+    if line.isEmpty then break
+    match decision p index line with
+    | .error e =>
+      IO.eprintln s!"qaudit: row {index}: {e}"
+      return 2
+    | .ok (entry, changed) =>
+      IO.println entry.compress
+      anyChanged := anyChanged || changed
+      index := index + 1
+  if index == 0 then
+    IO.eprintln "qaudit: no score rows on stdin"
+    return 2
+  return if anyChanged then 1 else 0
+
 private def demo : IO Unit := do
   let p := half 0 0
   IO.println "signed int8 | exact scale ratio 1/2 | both zero points 0"
@@ -91,12 +133,13 @@ def main (args : List String) : IO UInt32 := do
   | [] | ["demo"] => demo; return 0
   | ["-h"] | ["--help"] => IO.println usage; return 0
   | [cmd, m, s, iz, oz] =>
-    if cmd != "scan" && cmd != "check" && cmd != "check-rvv" && cmd != "rows" then
+    unless ["scan", "check", "check-rvv", "rows", "argmax"].contains cmd do
       IO.eprintln usage
       return 2
     match parse m s iz oz with
     | .error err => IO.eprintln s!"qaudit: {err}"; return 2
     | .ok p =>
+      if cmd == "argmax" then return ← decisions p
       if cmd == "check-rvv" then
         IO.println (flagReport p).compress
         return if RvvPipeline.accept p then 0 else 1

@@ -51,9 +51,10 @@ Arguments are `M SHIFT INPUT_ZP OUTPUT_ZP`. Use the exact ratio of the input and
 | `scan` | JSON report | 0 on a legal profile |
 | `check` | Same JSON | 0 on equivalence, 1 on a value mismatch |
 | `check-rvv` | JSON with signed-byte and saturation-event witnesses | 0 on equivalence, 1 on a byte or flag mismatch |
+| [`argmax`](examples/argmax/README.md#check-your-own-rows) | Read score rows as JSON Lines, emit winners and robustness | 0 for matching winners on this stream, 1 on any changed winner |
 | `rows` | CSV with 256 signed-byte rows | 0 on a legal profile |
 
-All four return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
+All commands return 2 for invalid arguments or profiles. A legal profile has a positive signed-int32 multiplier, shift in 2…62, signed-byte zero points, and every centered input in the TOSA helper's interval `[-2^(s-1), 2^(s-1))`. For shift 8 only an input zero point of zero meets the last condition.
 
 ### Search for a single operation
 
@@ -109,6 +110,7 @@ Apply the adjustment **before clipping**. With `x=1, iz=0, oz=127` and ratio 1/2
 | [`Params.accept_iff`, `Params.first_witness`, `Params.map_eq_iff`, `channels_safe`](Quantization/Audit.lean) | Decide equality on the full byte domain, produce counterexamples, or use a proven smaller input set and a shared channel mapping |
 | [`RvvPipeline.policy_safe_iff`, `ma_witness`](Quantization/MaskPolicy.lean) | Prove the mask policy needed when an unmasked instruction consumes the result of a masked correction |
 | [`ArgMax.changes_iff`, `ArgMax.robust_iff`, `ArgMax.repair_preserves`](Quantization/ArgMax.lean) | Decide whether a one-unit discrepancy can change an integer ArgMax and prove the repair preserves its winner |
+| [`ArgMax.audit_spec`, `ArgMax.robust_same`](Quantization/Decisions.lean) | Relate the compiled linear scan to the first-index specification and interpret its robustness flag |
 | [`Fit.solve_iff`, `Fit.candidate_none_iff`](Quantization/Fit.lean) | Find every feasible positive multiplier and shift, or prove that no such pair works |
 | [`MaskPlan.detects_tie`, `MaskPlan.lower_eq`](Quantization/MaskPlan.lean) | Use at most nine input bits to repair a TOSA graph without exposing the 64-bit product |
 | [`RvvPipeline.lane_eq`, `repair_preserves_flag`, `accept_iff`](Quantization/RvvPipeline.lean) | Check staged narrowing, sticky saturation and replacement on any finite active input list |
