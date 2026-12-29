@@ -88,7 +88,7 @@ def verify(args, output):
         return text
 
     for path in projects:
-        name = path.name.removeprefix("lean-")
+        name = "arrow" if path.name == "lean-apache-arrow" else path.name.removeprefix("lean-")
         env = quant if path == QUANT else data
         extra = []
         if args.all and path != QUANT:
