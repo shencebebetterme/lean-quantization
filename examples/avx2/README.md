@@ -138,7 +138,7 @@ done
 
 `recode.parquet` uses ordered i8 predictions. `raw.parquet` and
 `sparse.parquet` use shuffled i32 predictions with stable i64 sample IDs.
-From a sibling [lean-arrow](https://github.com/shencebebetterme/lean-arrow)
+From a sibling [lean-apache-arrow](https://github.com/shencebebetterme/lean-apache-arrow)
 checkout with its Python requirements installed, run the following two checks.
 The first should exit 1 with exactly 54 differences and the second 0.
 

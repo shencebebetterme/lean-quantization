@@ -92,7 +92,7 @@ It saves predictions as Parquet. Lean Arrow compares a sliced 15-chunk reference
 
 ### Matching the saved columns to the model
 
-The two [Arrow certificates](https://github.com/shencebebetterme/lean-arrow/blob/main/docs/protocol.md#comparison-certificates)
+The two [Arrow certificates](https://github.com/shencebebetterme/lean-apache-arrow/blob/main/docs/protocol.md#comparison-certificates)
 in `direct-proof/` and `corrected-proof/` recheck the literal buffers after
 the Parquet read, the validity of every view, the source slice and the complete
 difference lists. The [joint proof](../pipeline/PredictionAudit.lean) goes further.

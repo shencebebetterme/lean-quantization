@@ -32,7 +32,7 @@ python3 examples/arc/prove.py examples/arc/evidence/q3.bin --split easy
 - [检查四份 ONNX 模型](examples/deploy/README.zh-CN.md)与[探测 CPU 内核](examples/census/README.zh-CN.md)。Qwen2.5、Qwen3、Helium、Granite 共覆盖 813 个投影。前三款模型从 305 个站点中[省去 60 处 Gather](examples/assignment/ELISION.zh-CN.md)，1,248,441,856 个实测分数仍逐字节一致。
 - [复现 13 个 ORT 版本的整数除法与广播反例](examples/divmul/README.zh-CN.md)，查看适用于 1.32.0 的[本地补丁和原生回归测试](examples/divmul/NATIVE.md)。也可[跟踪 Qwen 的逐词元解码和 KV 缓存](examples/qwen/README.zh-CN.md)。
 - [Whisper](examples/asr/repair/README.zh-CN.md)在 160 条保留语音上评估双投影修正。[MobileNetV2](examples/litert/imagenetv2/README.zh-CN.md)在 ImageNetV2 TopImages 上两路准确率同为 73.45%，仍有 293 张图的预测不同。[离线查看逐图对照](examples/litert/imagenetv2/index.html?lang=zh)。
-- 配套项目分别复核 [Safetensors 源权重](https://github.com/shencebebetterme/lean-safetensors/blob/9adc444ac367dd80419fa2e6f6e7a7c6ed957d66/docs/int8.zh-CN.md)、[StableHLO 经 XLA 和 IREE 编译的结果](https://github.com/shencebebetterme/lean-stablehlo/blob/db64c80055ae6ef6361fcb1b1563423958df63a0/docs/weights.zh-CN.md)与 [Arrow 多模型上线决策](https://github.com/shencebebetterme/lean-arrow/tree/3ca003cc149aeb91192aa7f0e026bbb938b7e6cb/examples/ort)。各库可以独立构建。
+- 配套项目分别复核 [Safetensors 源权重](https://github.com/shencebebetterme/lean-safetensors/blob/9adc444ac367dd80419fa2e6f6e7a7c6ed957d66/docs/int8.zh-CN.md)、[StableHLO 经 XLA 和 IREE 编译的结果](https://github.com/shencebebetterme/lean-stablehlo/blob/db64c80055ae6ef6361fcb1b1563423958df63a0/docs/weights.zh-CN.md)与 [Arrow 多模型上线决策](https://github.com/shencebebetterme/lean-apache-arrow/tree/3ca003cc149aeb91192aa7f0e026bbb938b7e6cb/examples/ort)。各库可以独立构建。
 
 ## 从最小舍入例子开始
 

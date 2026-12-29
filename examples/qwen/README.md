@@ -208,7 +208,7 @@ on different machines.
 
 The generated files deliberately reverse the candidate rows and store
 17 examples per Parquet row group. In a checkout of
-[lean-arrow](https://github.com/shencebebetterme/lean-arrow) using its
+[lean-apache-arrow](https://github.com/shencebebetterme/lean-apache-arrow) using its
 Python environment, keep the same absolute `OUT` and run the following.
 The proof reconstructs list values by key and checks the first differing
 token, even across different list lengths.

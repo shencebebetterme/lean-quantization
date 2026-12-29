@@ -16,7 +16,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 QUANT = HERE.parents[1]
-SIBLINGS = ("lean-safetensors", "lean-arrow", "lean-stablehlo")
+SIBLINGS = ("lean-safetensors", "lean-apache-arrow", "lean-stablehlo")
 sys.path.insert(0, str(QUANT / "scripts"))
 from replay import CONFIG, confirm
 
@@ -47,9 +47,9 @@ def run(args, work, expected=0, env=None):
 
 
 def arrow_certificate(root, snapshot, diff):
-    """Independently recheck the complete physical comparison in lean-arrow."""
+    """Independently recheck the complete physical comparison in lean-apache-arrow."""
     folder = snapshot.with_name(snapshot.stem + "-proof")
-    project = root / "lean-arrow"
+    project = root / "lean-apache-arrow"
     cmd = [sys.executable, project / "scripts/certify.py", snapshot, "--output", folder]
     report = json.loads(run(cmd, project, expected=int(bool(diff["mismatch_count"]))))
     require(report == json.loads((folder / "report.json").read_text(encoding="utf-8")) and

@@ -106,7 +106,7 @@ def predictions(root, folder, arrays, summary):
     import duckdb
     import pyarrow as pa
     import pyarrow.parquet as pq
-    sys.path.insert(0, str(root / "lean-arrow/scripts"))
+    sys.path.insert(0, str(root / "lean-apache-arrow/scripts"))
     from audit import check_candidate
 
     n = len(arrays["onnx"])

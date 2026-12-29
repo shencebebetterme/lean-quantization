@@ -103,7 +103,7 @@ def verify(args, output):
     if args.all:
         check("onnx-tosa", QUANT, quant, "./scripts/check-backends.sh")
         check("rvv", QUANT, rvv, sys.executable, "examples/rvv/check.py")
-        check("duckdb", root / "lean-arrow", data, data["PYTHON"], "scripts/duckdb_demo.py")
+        check("duckdb", root / "lean-apache-arrow", data, data["PYTHON"], "scripts/duckdb_demo.py")
         check("joint-runtimes", QUANT, data, data["PYTHON"], HERE / "runtimes.py", case,
               "--workspace", root, "--quant-python", quant["PYTHON"])
         # Keep the portable models and exact changed decision list for inspection.
@@ -158,7 +158,7 @@ def main():
                         help="with --all, run the UCI classifier using a pinned download or --archive")
     parser.add_argument("--archive", type=Path, help="use this UCI ZIP for --digits without fetching it")
     cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-    parser.add_argument("--cache", type=Path, default=cache / "lean-factory/ai-standards",
+    parser.add_argument("--cache", type=Path, default=cache / "lean-portfolio/ai-standards",
                         help="directory for optional backend environments and RISC-V tools")
     args = parser.parse_args()
     if args.digits and not args.all:

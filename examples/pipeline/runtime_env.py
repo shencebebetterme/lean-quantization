@@ -97,8 +97,8 @@ def setup(quant, root, cache, env):
     data_env = wheels(cache, "data", [
         root / "lean-stablehlo/requirements-mlir.txt",
         root / "lean-safetensors/tests/requirements.txt",
-        root / "lean-arrow/requirements-pyarrow.txt",
-        root / "lean-arrow/requirements-duckdb.txt",
+        root / "lean-apache-arrow/requirements-pyarrow.txt",
+        root / "lean-apache-arrow/requirements-duckdb.txt",
     ], env)
     quant_env = wheels(cache, "quant", [
         quant / "requirements-model.txt", quant / "requirements-backends.txt",

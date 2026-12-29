@@ -36,7 +36,7 @@ def tables(_, folder):
 
 
 def dictionary(root, folder):
-    sys.path.insert(0, str(root / "lean-arrow/scripts"))
+    sys.path.insert(0, str(root / "lean-apache-arrow/scripts"))
     from dictionary_demo import demonstrate, read
     from audit import check_array, check_candidate
 

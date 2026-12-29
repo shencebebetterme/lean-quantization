@@ -10,7 +10,7 @@ The classifier also has a [proof starting from the model bytes](Classifier.lean)
 
 ## Run the four libraries together
 
-Place this repository next to [lean-safetensors](https://github.com/shencebebetterme/lean-safetensors), [lean-arrow](https://github.com/shencebebetterme/lean-arrow) and [lean-stablehlo](https://github.com/shencebebetterme/lean-stablehlo). Access to each checkout is required. They share Lean 4.35.0. This optional example adds no cross-repository dependency to the main Lake package or CI.
+Place this repository next to [lean-safetensors](https://github.com/shencebebetterme/lean-safetensors), [lean-apache-arrow](https://github.com/shencebebetterme/lean-apache-arrow) and [lean-stablehlo](https://github.com/shencebebetterme/lean-stablehlo). Access to each checkout is required. They share Lean 4.35.0. This optional example adds no cross-repository dependency to the main Lake package or CI.
 
 From the lean-quantization root on Linux with Elan and Python installed, run
 
@@ -48,7 +48,7 @@ python3.13 -m venv .venv/data
 python3.13 -m venv .venv/quant
 .venv/data/bin/python -m pip install --only-binary=:all: \
   -r ../lean-safetensors/tests/requirements.txt \
-  -r ../lean-arrow/requirements-pyarrow.txt \
+  -r ../lean-apache-arrow/requirements-pyarrow.txt \
   -r ../lean-stablehlo/requirements-mlir.txt
 .venv/quant/bin/python -m pip install --only-binary=:all: -r requirements-backends.txt
 .venv/data/bin/python examples/pipeline/runtimes.py run-1 --quant-python .venv/quant/bin/python
@@ -70,7 +70,7 @@ On Linux x86-64 with CPython 3.13 use the following for the backend comparisons,
 python3.13 examples/pipeline/verify.py --all --digits --hub --output /tmp/lean-standards-run
 ```
 
-- `--all` builds isolated Python environments under `$XDG_CACHE_HOME/lean-factory/ai-standards` (default `~/.cache/lean-factory/ai-standards`). The first run downloads wheels and requires Python venv support. It prefers existing RISC-V binutils and QEMU. Otherwise it uses `ar`, GNU tar and xz to unpack [checksum-pinned Debian amd64 packages](runtime_env.py) in the cache. This fallback assumes a compatible Linux runtime with glibc 2.34+, libjansson4, zlib and libzstd. No root access is used. Pass `--cache DIR` to change the location.
+- `--all` builds isolated Python environments under `$XDG_CACHE_HOME/lean-portfolio/ai-standards` (default `~/.cache/lean-portfolio/ai-standards`). The first run downloads wheels and requires Python venv support. It prefers existing RISC-V binutils and QEMU. Otherwise it uses `ar`, GNU tar and xz to unpack [checksum-pinned Debian amd64 packages](runtime_env.py) in the cache. This fallback assumes a compatible Linux runtime with glibc 2.34+, libjansson4, zlib and libzstd. No root access is used. Pass `--cache DIR` to change the location.
 - `--hub` separately enables the [Qwen2.5-7B-Instruct metadata check](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/hub.md). It records the index, four prefixes and headers plus the reported file sizes in `qwen.headers.json`, checks the recording digest and recomputes the range of embedding row 42 offline. No weights are requested. On a later run, replace `--hub` with `--hub-capture /path/to/qwen.headers.json` to repeat both checks without contacting the Hub.
 - Either Hub option also verifies a [concrete shard certificate](https://github.com/shencebebetterme/lean-safetensors/blob/main/docs/certificates.md) with Lean and Nanoda. See `qwen/Checkpoint.lean` for the 339 bindings and `qwen/QwenRows.lean` for ownership and minimality over all 152,064 embedding rows.
 - `--digits` requires `--all`. It downloads the checksum-pinned [UCI archive](https://doi.org/10.24432/C50P49), or uses a local ZIP with `--archive FILE`. It trains the classifier, checks its graphs, replays the labeled score certificate and checks the same run across the four projects. Models, reports and replayable evidence are retained under `digits/` when `--output` is set. Without `--digits`, `--all` replays the checked-in cohort proof offline using Lean and Nanoda.
@@ -96,9 +96,9 @@ Replay an individual artifact from a sibling checkout after building it.
 run=/tmp/lean-standards-run
 lake env lean "$run/tables/float/Proof.lean"
 (cd ../lean-stablehlo && lake env lean "$run/rewrites/convolution/Checked.lean")
-(cd ../lean-arrow && lake env lean "$run/dictionary/stale-proof/Proof.lean")
+(cd ../lean-apache-arrow && lake env lean "$run/dictionary/stale-proof/Proof.lean")
 # Expected exit 1 on the stale dictionary, with the first three differing indices
-../lean-arrow/.lake/build/bin/arrow-slice --diff-limit 3 --trace < "$run/dictionary/stale.json"
+../lean-apache-arrow/.lake/build/bin/arrow-slice --diff-limit 3 --trace < "$run/dictionary/stale.json"
 ```
 
 With `--digits`, inspect `digits/pipeline/direct-proof/Proof.lean` and

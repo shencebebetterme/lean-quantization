@@ -74,7 +74,7 @@ done
 - 编译出的 [qpool](../../Quantization/Pair/Head.lean) 对保存的隐藏状态、二值掩码和固定中心做二进制有理数计算，比较除以公共正范数前的点积。另一份[分数证书](../scores/) 核对两组共 474,320 个实测双精度分数、所有首个最大值和全部变化 ID。
 - 证明边界之外包括 ONNX 解析、编译、浮点执行、类别中心的来源和数据集标注。[oneDNN 重放](../onednn/) 提供 JIT 指令证据。
 
-在相邻 [lean-arrow](https://github.com/shencebebetterme/lean-arrow) 仓库使用其 Python 环境，按 ID 还原打乱的预测行序并检查跨行组比较。保留 `OUT` 的绝对路径。原始路径应返回 1，报告 54 处差异。修正路径应返回 0。
+在相邻 [lean-apache-arrow](https://github.com/shencebebetterme/lean-apache-arrow) 仓库使用其 Python 环境，按 ID 还原打乱的预测行序并检查跨行组比较。保留 `OUT` 的绝对路径。原始路径应返回 1，报告 54 处差异。修正路径应返回 0。
 
 ```sh
 python scripts/keyed.py "$OUT/recode.parquet" --id sample_id --column prediction \

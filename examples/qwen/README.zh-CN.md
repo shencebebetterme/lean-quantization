@@ -113,7 +113,7 @@ python examples/qwen/report.py --full --cache "$CACHE" --output "$OUT" "$OUT/rep
 
 ### 核对乱序的 Parquet 输出
 
-刻意反转候选表的行序，每个 Parquet 行组 17 条。在 [lean-arrow](https://github.com/shencebebetterme/lean-arrow) 仓库中使用其 Python 环境，保留相同的绝对路径 `OUT`。
+刻意反转候选表的行序，每个 Parquet 行组 17 条。在 [lean-apache-arrow](https://github.com/shencebebetterme/lean-apache-arrow) 仓库中使用其 Python 环境，保留相同的绝对路径 `OUT`。
 
 ```sh
 python scripts/generation_demo.py --input "$OUT" --trace --certify --output "$OUT/arrow-proof"

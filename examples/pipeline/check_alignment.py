@@ -27,7 +27,7 @@ def swap(chunks, start):
 
 def check_alignment(root, folder, work, env, toolchain):
     """Use the already compiled batch and predictions. Leave positive evidence intact."""
-    arrow = root / "lean-arrow/.lake/build/bin/arrow-slice"
+    arrow = root / "lean-apache-arrow/.lake/build/bin/arrow-slice"
     tools = ["elan", "run", toolchain, "lean", "-DwarningAsError=true"]
     with TemporaryDirectory() as tmp:
         other = Path(tmp)
