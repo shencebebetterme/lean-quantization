@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light">
-<title>Lean Portfolio · AI 标准验证实验室</title>
+<title>LeanFactory · AI 标准验证实验室</title>
 <style>
 :root {
   --bg:#f3f5f3; --paper:#fff; --ink:#102d30; --muted:#4e6869; --light:#617678;
@@ -340,7 +340,7 @@ footer {border-top:1px solid var(--border);display:flex;justify-content:space-be
         <path d="M9 8v16h14" fill="none" stroke="#fff" stroke-width="3.2"/>
         <path d="M14 14l3.6 3.6L24.8 9" fill="none" stroke="#75e1bb" stroke-width="3.1"/>
       </svg>
-      Lean Portfolio<span id="brand"></span>
+      LeanFactory<span id="brand"></span>
     </div>
     <div class="flex"><span id="offline" class="muted"></span><button id="lang" type="button"></button></div>
   </div>
@@ -416,7 +416,7 @@ function refs(detail,proof,proofLabel,cmd,extra,extraLabel,exit=0){
 }
 function render(){
   document.documentElement.lang=t("zh-CN","en");
-  document.title = 'Lean Portfolio · '+t('AI 标准验证实验室','AI Standards Lab');
+  document.title = 'LeanFactory · '+t('AI 标准验证实验室','AI Standards Lab');
   $('brand').textContent=t('AI 标准验证实验室','AI Standards Lab');
   $('offline').textContent=t('离线样本  /  Lean 4.35.0','Offline evidence  /  Lean 4.35.0');
   $('lang').textContent=t('English','简体中文');

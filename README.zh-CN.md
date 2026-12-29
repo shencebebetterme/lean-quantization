@@ -1,10 +1,10 @@
 # Lean Quantization · 量化推理
 
-[English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
-
-**只检查准确率，能发现多少回归？** 同一个 Qwen3-0.6B 模型的两条 CPU 路径，在 2,376 道 ARC-Easy 题上都答对 918 道。逐题比对后，**1,052 道题的选项不同**。其中 334 道由对变错，334 道由错变对，另有 384 道换成了另一个错误答案。
+[English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
 
 这个 Lean 4 项目把 INT8 算术证明、ONNX 图修复与模型逐题复核连在一起。[检查自己的模型](examples/deploy/README.zh-CN.md) · [只改变一个整数](examples/mlas/DIRECT.zh-CN.md) · [复核全部 ARC 记录](examples/arc/README.zh-CN.md)
+
+[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization)
 
 ## 三种 Qwen 差异如何定位和修复
 
@@ -33,6 +33,10 @@ python3 examples/arc/prove.py examples/arc/evidence/q3.bin --split easy
 - [复现 13 个 ORT 版本的整数除法与广播反例](examples/divmul/README.zh-CN.md)，查看适用于 1.32.0 的[本地补丁和原生回归测试](examples/divmul/NATIVE.md)。也可[跟踪 Qwen 的逐词元解码和 KV 缓存](examples/qwen/README.zh-CN.md)。
 - [Whisper](examples/asr/repair/README.zh-CN.md)在 160 条保留语音上评估双投影修正。[MobileNetV2](examples/litert/imagenetv2/README.zh-CN.md)在 ImageNetV2 TopImages 上两路准确率同为 73.45%，仍有 293 张图的预测不同。[离线查看逐图对照](examples/litert/imagenetv2/index.html?lang=zh)。
 - 配套项目分别复核 [Safetensors 源权重](https://github.com/shencebebetterme/lean-safetensors/blob/9adc444ac367dd80419fa2e6f6e7a7c6ed957d66/docs/int8.zh-CN.md)、[StableHLO 经 XLA 和 IREE 编译的结果](https://github.com/shencebebetterme/lean-stablehlo/blob/db64c80055ae6ef6361fcb1b1563423958df63a0/docs/weights.zh-CN.md)与 [Arrow 多模型上线决策](https://github.com/shencebebetterme/lean-apache-arrow/tree/3ca003cc149aeb91192aa7f0e026bbb938b7e6cb/examples/ort)。各库可以独立构建。
+
+## 准确率相同，答案不同
+
+**只检查准确率，能发现多少回归？** 同一个 Qwen3-0.6B 模型的两条 CPU 路径，在 2,376 道 ARC-Easy 题上都答对 918 道。逐题比对后，**1,052 道题的选项不同**。其中 334 道由对变错，334 道由错变对，另有 384 道换成了另一个错误答案。
 
 ## 从最小舍入例子开始
 

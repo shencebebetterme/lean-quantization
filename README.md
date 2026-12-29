@@ -1,10 +1,10 @@
 # Lean Quantization
 
-[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
-
-**Would your model pass a release check while changing 44% of its answers?** Two CPU paths for Qwen3-0.6B both answered 918 of 2,376 ARC-Easy questions correctly. They disagreed on **1,052** questions. A check of aggregate accuracy missed 334 lost answers, 334 gains and 384 changes between errors.
+[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
 This Lean 4 project checks INT8 arithmetic, repairs ONNX graphs and measures how changes reach model decisions. [Run a deployment check](examples/deploy/README.md) · [Inspect a single changed integer](examples/mlas/DIRECT.md) · [Replay the ARC evidence](examples/arc/README.md)
+
+[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization)
 
 ## Three ways to reproduce a Qwen discrepancy
 
@@ -33,6 +33,10 @@ The first command needs only the Python standard library. The last command regen
 - [Reproduce integer division and broadcast regressions](examples/divmul/README.md) in 13 tested ORT versions. A [local patch and native regression tests](examples/divmul/NATIVE.md) target ORT 1.32.0. [Follow a Qwen decoder through the KV cache](examples/qwen/README.md).
 - [Whisper](examples/asr/repair/README.md) tests a two-projection correction on 160 held-out utterances. [MobileNetV2](examples/litert/imagenetv2/README.md) shows 293 changed predictions at identical 73.45% top-1 on ImageNetV2 TopImages. [Open the offline comparison](examples/litert/imagenetv2/index.html).
 - Independent companion checks cover [Safetensors source bytes](https://github.com/shencebebetterme/lean-safetensors/blob/9adc444ac367dd80419fa2e6f6e7a7c6ed957d66/docs/int8.md), [StableHLO through XLA and IREE](https://github.com/shencebebetterme/lean-stablehlo/blob/db64c80055ae6ef6361fcb1b1563423958df63a0/docs/weights.md) and [Arrow rollout decisions](https://github.com/shencebebetterme/lean-apache-arrow/tree/3ca003cc149aeb91192aa7f0e026bbb938b7e6cb/examples/ort). Each project builds separately.
+
+## Equal accuracy, different answers
+
+**Would your model pass a release check while changing 44% of its answers?** Two CPU paths for Qwen3-0.6B both answered 918 of 2,376 ARC-Easy questions correctly. They disagreed on **1,052** questions. A check of aggregate accuracy missed 334 lost answers, 334 gains and 384 changes between errors.
 
 ## Start with the smallest rounding example
 
