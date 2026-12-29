@@ -1,6 +1,6 @@
-# lean-quantization
+# Lean Quantization · 量化推理
 
-[English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean)
+[English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean) · [Lean 项目目录](https://github.com/shencebebetterme/lean-portfolio/blob/main/README.zh-CN.md)
 
 **只检查准确率，能发现多少回归？** 同一个 Qwen3-0.6B 模型的两条 CPU 路径，在 2,376 道 ARC-Easy 题上都答对 918 道。逐题比对后，**1,052 道题的选项不同**。其中 334 道由对变错，334 道由错变对，另有 384 道换成了另一个错误答案。
 

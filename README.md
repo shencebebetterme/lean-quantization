@@ -1,6 +1,6 @@
-# lean-quantization
+# Lean Quantization
 
-[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md)
+[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [Lean Portfolio](https://github.com/shencebebetterme/lean-portfolio)
 
 **Would your model pass a release check while changing 44% of its answers?** Two CPU paths for Qwen3-0.6B both answered 918 of 2,376 ARC-Easy questions correctly. They disagreed on **1,052** questions. A check of aggregate accuracy missed 334 lost answers, 334 gains and 384 changes between errors.
 
