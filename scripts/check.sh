@@ -36,5 +36,6 @@ python3 tests/reference.py
 python3 tests/probes.py
 python3 tests/decisions.py
 python3 tests/fit.py
+python3 -S tests/measured_replay.py
 python3 tests/head.py
 python3 tests/order.py

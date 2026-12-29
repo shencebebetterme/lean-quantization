@@ -3,7 +3,7 @@ import Quantization.RvvPipeline
 import Quantization.Probes
 import Quantization.MaskPlan
 import Quantization.FitExamples
-import Quantization.Measured
+import Quantization.MeasuredTrace
 import Quantization.ArgMax
 import Quantization.Decisions
 import Quantization.Impact

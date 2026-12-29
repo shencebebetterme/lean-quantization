@@ -19,6 +19,9 @@ open Lean
 #print axioms Quantization.Measured.solution_of_table
 #print axioms Quantization.Measured.word_matches
 #print axioms Quantization.Measured.conflict_sound
+#print axioms Quantization.Measured.Trace.coverage
+#print axioms Quantization.Measured.Trace.word_at
+#print axioms Quantization.Measured.Trace.impossible
 #print axioms Quantization.Params.repaired_eq
 #print axioms Quantization.wordScale32_exact
 #print axioms Quantization.roundoff_eq

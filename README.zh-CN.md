@@ -106,12 +106,31 @@ printf '[1,2]\n[2,3,7]\n' | .lake/build/bin/qaudit argmax 1073741824 31 0 0
 ```sh
 python -m pip install --only-binary=:all: -r requirements-backends.txt
 python scripts/measure_onnx.py model.onnx audit --edge y
-lake env lean -DwarningAsError=true audit/Proof.lean
 ```
 
 在固定版本的 Linux x86-64 环境中，尺度 0.125 和 0.375 的实测表可以用一次 RESCALE 实现。取 float32 尺度 0.1 和 16，输入 80 实测为 0，按存储的尺度比只舍入一次则得到 1。改用 0.1 和 1 时，−15 映到 −2、5 映到 0 这两行就能排除原零点下的全部合法乘数和移位。
 
 只有 Lean 内核逐字节核验候选参数、TOSA 1.0.2 实际序列化图也全部匹配时才返回 0 并输出 `target.tosa`。返回 1 时查看 `report.json`，无解时有 Lean 反证，运行时分歧或数值警告会阻止拟合。参数不支持或执行失败返回 2。证明始于记录的表，浮点实现、图提取和部署环境仍须实测。
+
+### 离线核验完整实测记录
+
+执行 `lake build` 后，仅用 Python 标准库即可复验[两个实测样例](examples/measured/)。每份记录覆盖正向和反向扫描共 512 个位置，样例里的源 ONNX 文件和隔离探针逐字节相同。
+
+```sh
+tmp=$(mktemp -d)
+python3 -S scripts/replay_measured.py examples/measured/fit.json --certificate "$tmp/Fit.lean"
+python3 -S scripts/replay_measured.py examples/measured/fit.json \
+  --source examples/measured/fit.onnx --probe examples/measured/fit.onnx \
+  --target examples/measured/fit.tosa --require-certificate "$tmp/Fit.lean"
+python3 -S scripts/replay_measured.py examples/measured/conflict.json \
+  --certificate "$tmp/Conflict.lean" || test "$?" = 1
+```
+
+返回 0 时，[Lean 定理](Quantization/MeasuredTrace.lean)从乘数区间推导全部 int8 编码的单次 RESCALE 解，并证明每个实测位置的 ONNX 参考解释器、两种 ORT CPU 优化模式和 TOSA 参考模型都与 64 位运算结果相符。返回 1 时，证书给出固定零点下无解的证明，或运行时分歧的具体位置和值。无效输入、复验失败或证书错配返回 2。
+
+`--certificate` 创建证书，若已存在则逐字节比对。`--require-certificate` 要求已有证书。复验器从记录重建证明，仅执行本地生成的 Lean。原 JSON 只追加换行也会改变证书中的 SHA-256。提供 `--source`、`--probe`、`--target` 后还会检查相应文件的摘要。
+
+[这项 L5 证据](docs/Measured.md#offline-certificates)限于完整采集的记录。实测工具在拟合成功或证明无解时，对秩不超过 32、正反向总计不超过 2,048 个位置的探针保存 `capture.json`。更大的探针仍有首轮 256 个值的 `Proof.lean`。图提取、采集真实性和哈希计算属于可信边界，结论不外推到其他设备或融合图。
 
 ### 直接生成 TOSA 图
 

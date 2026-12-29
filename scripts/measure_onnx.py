@@ -26,6 +26,7 @@ from onnx import TensorProto, helper
 from compare_backends import onnx_runners
 from inspect_onnx import direct_edges, edge_operands
 from make_example import make_model
+from measured_record import MAX_POSITIONS, record
 from observed_table import DOMAIN, fit, ideal_outputs
 from sweep_tosa import observe, probes
 from tosa_graph import tosa_graph
@@ -159,6 +160,9 @@ def audit(folder, raw, output_name, limit):
             report["status"] = "no_single_rescale"
         else:
             report.update(replay_target(folder, frames, outputs, edge, candidate))
+    if (report["status"] in ("measured_fit", "no_single_rescale")
+            and frames.size <= MAX_POSITIONS and len(edge["shape"]) <= 32):
+        (folder / "capture.json").write_bytes(record(report, frames, outputs))
     with (folder / "rows.csv").open("w", newline="") as fp:
         writer = csv.writer(fp)
         writer.writerow(["x", "exact_ratio", *outputs])

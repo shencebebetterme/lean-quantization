@@ -60,6 +60,25 @@ class Measured(unittest.TestCase):
             self.assertFalse((self.out / "target.tosa").exists())
         return report, rows
 
+    def replay_capture(self, status, fixture=None):
+        capture = self.out / "capture.json"
+        args = [sys.executable, "-S", ROOT / "scripts/replay_measured.py", capture,
+                "--source", self.source, "--probe", self.out / "probe.onnx"]
+        if status == 0:
+            args += ["--target", self.out / "target.tosa"]
+        run = subprocess.run(args, text=True, capture_output=True, timeout=150)
+        self.assertEqual(run.returncode, status, run.stderr)
+        report = json.loads(run.stdout)
+        self.assertTrue(report["kernel_replay"])
+        if fixture is not None:
+            saved = ROOT / "examples/measured" / fixture
+            self.assertEqual(saved.with_suffix(".json").read_bytes(), capture.read_bytes())
+            self.assertEqual(saved.with_suffix(".onnx").read_bytes(), self.source.read_bytes())
+            if status == 0:
+                self.assertEqual(saved.with_suffix(".tosa").read_bytes(),
+                                 (self.out / "target.tosa").read_bytes())
+        return report
+
     def reject_edited_proof(self, old, new):
         text = (self.out / "Proof.lean").read_text()
         self.assertIn(old, text)
@@ -84,6 +103,7 @@ class Measured(unittest.TestCase):
         model = make_model(0.1, 16)
         self.assertIn("inexact", inspect_model(model)["edges"][0]["unsupported"])
         report, rows = self.run_case(model, 0)
+        self.assertEqual(self.replay_capture(0, "fit")["candidate"], report["candidate"])
         self.assertEqual(report["edge"]["input_scale_bits"], "0x3dcccccd")
         self.assertEqual(report["stored_scale_ratio"], "13421773/2147483648")
         self.assertEqual(report["reference_vs_exact_ratio_inputs"], [-80, 80])
@@ -97,6 +117,7 @@ class Measured(unittest.TestCase):
     def test_conflict_certificate(self):
         report, _ = self.run_case(make_model(0.1, 1), 1)
         self.assertEqual(report["status"], "no_single_rescale")
+        self.assertEqual(self.replay_capture(1, "conflict")["conflict_rows"], report["conflict_rows"])
         self.assertTrue(report["kernel_replay"])
         self.assertEqual(len(report["reference_vs_exact_ratio_inputs"]), 14)
         self.assertEqual(report["conflict_rows"], [{"x": -15, "y": -2}, {"x": 5, "y": 0}])
@@ -138,6 +159,7 @@ class Measured(unittest.TestCase):
         self.assertEqual(report["edge"]["input"], "codes")
         self.assertEqual(report["edge"]["shape"], [1, 3, 4, 5])
         self.assertEqual((report["frames"], report["positions_per_runtime"]), (10, 600))
+        self.assertEqual(self.replay_capture(0)["positions"], 600)
         self.assertIn("tensor<1x3x4x5xi8>", (self.out / "target.mlir").read_text())
         nodes = onnx.load(self.out / "probe.onnx").graph.node
         self.assertEqual([n.op_type for n in nodes], ["DequantizeLinear", "QuantizeLinear"])

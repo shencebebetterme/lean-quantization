@@ -74,10 +74,8 @@ def certificate(table, iz, oz, ratio, differences, candidate, conflict):
     return "\n".join(lines + ["", "#print axioms checked", "end Observed", ""])
 
 
-def fit(folder, table, iz, oz, ratio, differences):
-    """Recheck the proposed solution or conflict independently of the solver."""
+def solve(table, iz, oz):
     body = " ".join(map(str, table)) + "\n"
-    (folder / "table.txt").write_text(body)
     proc = subprocess.run([ROOT / ".lake/build/bin/qfit", "table", str(iz), str(oz)],
                           input=body, text=True, capture_output=True, timeout=30)
     if proc.returncode not in (0, 1):
@@ -89,6 +87,13 @@ def fit(folder, table, iz, oz, ratio, differences):
     if candidate is not None:
         candidate = {k: int(candidate[k]) for k in ("multiplier", "shift")}
     conflict = conflict_inputs(table, iz, oz) if candidate is None else []
+    return result, candidate, conflict
+
+
+def fit(folder, table, iz, oz, ratio, differences):
+    """Recheck the proposed solution or conflict independently of the solver."""
+    (folder / "table.txt").write_text(" ".join(map(str, table)) + "\n")
+    result, candidate, conflict = solve(table, iz, oz)
     proof = folder / "Proof.lean"
     text = certificate(table, iz, oz, ratio, differences, candidate, conflict)
     proof.write_text(text, encoding="utf-8")
