@@ -47,3 +47,8 @@ run_cmd do
       count := count + 1
   if count == 0 then throwError "no project declarations inspected"
   logInfo m!"Axiom allowlist passed for {count} declarations (including generated names)"
+
+#print axioms Quantization.QAxis.Layout.Valid.coverage
+#print axioms Quantization.QAxis.Plan.aligned_iff
+#print axioms Quantization.QAxis.Trace.sound
+#print axioms Quantization.QAxis.Trace.check_iff

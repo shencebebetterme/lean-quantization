@@ -4,7 +4,7 @@
 
 这个 Lean 4 项目把 INT8 算术证明、ONNX 图修复与模型逐题复核连在一起。[检查自己的模型](examples/deploy/README.zh-CN.md) · [只改变一个整数](examples/mlas/DIRECT.zh-CN.md) · [复核全部 ARC 记录](examples/arc/README.zh-CN.md)
 
-[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization)
+[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization) · [核对转置后的量化轴](examples/axis/README.zh-CN.md)
 
 ## 三种 Qwen 差异如何定位和修复
 
@@ -167,3 +167,17 @@ lake env lean "$demo/target/Proof.lean"
 ### 证据边界
 
 [ONNX 算子版本 23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23)采用精确中间值假设。[TOSA 1.0.2](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)只处理 `scale32=true`、`SINGLE_ROUND`、有符号字节输入输出。Lean 证明了 64 位乘加移位、饱和判据、修正和判定器的正确性。脚本还用 Python 3.10+ 的有理数和算术右移独立核对 66 组参数的每个输入。另可执行 `python3 scripts/replay.py`，使用独立的 Nanoda 检查器重放公开定理。浮点误差、图解析、编译器整体正确性和真实硬件仍须单独验证。
+
+## 转置后的量化尺度属于哪个通道？
+
+把逐轴 INT8 QDQ 从 NCHW 移到 NHWC 时，通道尺度可能悄悄绑到高度维。[这组 ONNX CPU 实验](examples/axis/README.zh-CN.md)中，两维长度都是 3。漏写目标轴让 **18 个量化编码中的 12 个发生变化**，校准反量化值却全部相同。换一组输入就有七个值变化。把两个算子的轴都指定为 −1 即可恢复正确映射。
+
+```sh
+lake --wfail build Quantization.QAxis
+out=$(mktemp -d)
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --write "$out/Axis.lean"
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --verify "$out/Axis.lean"
+python3 -S scripts/qdq_axis.py examples/axis/omitted.json
+```
+
+最后一条命令返回 1，给出 `axis_mismatch`。[Lean](Quantization/QAxis.lean)核对地址双射、通道身份和任意精确网格输入的 Q/DQ 结果，并核对 ONNX 参考解释器和 ORT CPU 开关全部图优化时的实测记录。有界 L5 证书覆盖静态秩 2–6、最多 64 个元素，信任图构造、解析和数据采集。[复验两份通过记录和一份拒绝记录，或采集自己的方案](examples/axis/README.zh-CN.md#离线复验)。

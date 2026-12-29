@@ -39,3 +39,6 @@ python3 tests/fit.py
 python3 -S tests/measured_replay.py
 python3 tests/head.py
 python3 tests/order.py
+lake env lean --trust=0 -DwarningAsError=true tests/QAxis.lean
+python3 -S tests/axis_replay.py
+python3 -S tests/axis_pair.py

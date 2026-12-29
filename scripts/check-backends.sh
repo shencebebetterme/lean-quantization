@@ -24,3 +24,4 @@ stdbuf -oL python3 -u scripts/compare_backends.py | awk '
 '
 python3 examples/argmax/check.py
 python3 tests/classifier.py
+python3 tests/axis_backends.py

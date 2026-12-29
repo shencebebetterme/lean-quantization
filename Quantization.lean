@@ -17,3 +17,4 @@ import Quantization.Choice
 import Quantization.DivMul
 import Quantization.DivMulFloat
 import Quantization.Serving
+import Quantization.QAxis

@@ -4,7 +4,7 @@
 
 This Lean 4 project checks INT8 arithmetic, repairs ONNX graphs and measures how changes reach model decisions. [Run a deployment check](examples/deploy/README.md) · [Inspect a single changed integer](examples/mlas/DIRECT.md) · [Replay the ARC evidence](examples/arc/README.md)
 
-[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization)
+[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization) · [Check a transposed QDQ axis](examples/axis/README.md)
 
 ## Three ways to reproduce a Qwen discrepancy
 
@@ -204,3 +204,17 @@ The [optional backend suite](docs/ONNX.md#run-three-independent-implementations)
 - [ONNX QuantizeLinear-23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23) rounds the quotient before adding the output zero point. [DequantizeLinear-23](https://onnx.ai/onnx/operators/onnx__DequantizeLinear.html#dequantizelinear-23) supplies the centered input and input scale. The source model assumes exact intermediate arithmetic. Floating-point approximation, subnormal handling and NaNs are outside the proofs.
 - [TOSA 1.0.2 §§2.13.2 and 4.5.5](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) specify RESCALE and its helpers. The target is signed int8→int8 with `scale32=true` and `SINGLE_ROUND`. We interpret the signed input extension in §2.13.2 as reading the tensor element `in_value`. The displayed pseudocode uses `value` before assignment in that branch. DOUBLE_ROUND, INEXACT_ROUND and other dtype combinations are outside this gate.
 - [RISC-V V 1.0 §30.1.3.8, table 5](https://docs.riscv.org/reference/isa/v20260120/unpriv/v-st-ext.html) defines the rounding increments. The proofs compare signed active-lane values after the effective shift has been selected. Graph parsing, shape validation, compiler code generation and execution hardware are independent trust boundaries.
+
+## Check which channel owns a scale after Transpose
+
+Moving per-axis INT8 QDQ from NCHW to NHWC can silently attach the channel scales to height. Both dimensions in this [ONNX CPU example](examples/axis/README.md) have length three. Omitting the destination axis changes **12 of 18 quantized codes** while every dequantized calibration value agrees. A different input changes seven values. Specifying axis −1 on both nodes restores the intended mapping.
+
+```sh
+lake --wfail build Quantization.QAxis
+out=$(mktemp -d)
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --write "$out/Axis.lean"
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --verify "$out/Axis.lean"
+python3 -S scripts/qdq_axis.py examples/axis/omitted.json
+```
+
+The last command returns 1 with `axis_mismatch`. [Lean](Quantization/QAxis.lean) checks the address bijection, channel identity and Q/DQ pairs for arbitrary inputs in the exact grid model. It also checks the recorded ONNX ReferenceEvaluator and ORT CPU runs with optimizations off and on. The bounded L5 certificate covers static rank 2–6 and at most 64 elements. It trusts graph construction, parsing and capture. [Replay both successful records and the refusal, or capture your own plan](examples/axis/README.md#replay-offline).
