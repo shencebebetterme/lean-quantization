@@ -105,7 +105,7 @@ def digit_report(old, case):
 
 
 def snapshot(root, case, qwen):
-    safe, arrow, stable = (root / ("lean-" + n) for n in ("safetensors", "arrow", "stablehlo"))
+    safe, arrow, stable = (root / ("lean-" + n) for n in ("safetensors", "apache-arrow", "stablehlo"))
     profiles = [read_profile(*p) for p in ((31, 0, 0), (31, 0, 127), (38, -1, 127))]
     require([p["different"] for p in profiles] == [64, 32, 0], "unexpected profiles")
     require(profiles[2]["events"] == [127], "unexpected vxsat witness")

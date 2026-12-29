@@ -405,11 +405,12 @@ function slider(id,label,val){
     <span class="slide"><span>−128</span><input type="range" id="${id}" min="-128" max="127" value="${val}" step="1"><span>127</span></span></label>`;
 }
 function refs(detail,proof,proofLabel,cmd,extra,extraLabel,exit=0){
-  const repo = root+names[state.tab], tree = repo+'/blob/main/';
+  const slug = names[state.tab] === 'arrow' ? 'apache-arrow' : names[state.tab];
+  const repo = root+slug, tree = repo+'/blob/main/';
   const link = (url,label) => `<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
   $('evidence-links').innerHTML = `<div><h3>${t('证明范围','What is proved')}</h3><p>${detail}</p>
     <div class="links">${link(tree+proof,proofLabel)} ${link(extra.startsWith('https://')?extra:tree+extra,extraLabel)} ${link(repo,'GitHub')}</div></div>
-    <div><h3>${t('在仓库根目录复现','Reproduce from the repository root')} · <span class="mono">lean-${names[state.tab]}</span></h3>
+    <div><h3>${t('在仓库根目录复现','Reproduce from the repository root')} · <span class="mono">lean-${slug}</span></h3>
     ${exit===1?'<p>'+t('预期退出码为 1，表示检出了差异。','Expected exit 1 when a difference is detected.')+'</p>':''}<div class="cmd"><code id="command"></code>${btn('copy',0,t('复制','Copy'))}</div></div>`;
   $('command').textContent = cmd;
 }
