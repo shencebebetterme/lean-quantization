@@ -1,12 +1,49 @@
 # Lean Quantization · 量化推理
 
-[English](README.md) · [中英文离线实验室](examples/pipeline/showcase/README.md) · [量化证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+检查 INT8 舍入和 ONNX 图改写，跟踪量化编码的差异如何影响模型输出。
 
-这个 Lean 4 项目把 INT8 算术证明、ONNX 图修复与模型逐题复核连在一起。[检查自己的模型](examples/deploy/README.zh-CN.md) · [只改变一个整数](examples/mlas/DIRECT.zh-CN.md) · [复核全部 ARC 记录](examples/arc/README.zh-CN.md)
+[English](README.md) · [逐轴量化实验](examples/axis/README.zh-CN.md) · [交互实验室](examples/pipeline/showcase/README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
 
-[复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization) · [核对转置后的量化轴](examples/axis/README.zh-CN.md)
+> **转置后漏写量化轴，18 个 INT8 编码变了 12 个，反量化后的校准值却全部相同。**
+
+将 ONNX 的量化和反量化算子（QDQ）移到 `Transpose` 之后，要核对每个输出位置是否仍用原通道的尺度和零点。本例换一组输入就有 7 个反量化值发生变化。
+
+## 转置后的量化尺度属于哪个通道？
+
+在仓库根目录运行。装好 [Lean 4.35.0](lean-toolchain) 和 Python 3.10+ 后即可离线复验，无需安装 ONNX。
+
+```sh
+lake --wfail build Quantization.QAxis
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json
+
+# 反例，预期退出码 1
+python3 -S scripts/qdq_axis.py examples/axis/omitted.json
+```
+
+| [检查器](scripts/qdq_axis.py)读取的记录 | 校准编码变化 | 校准值变化 | 探测值变化 | 退出码 |
+| --- | ---: | ---: | ---: | --- |
+| [显式指定 `axis=-1`](examples/axis/nchw.json) | 0 | 0 | 0 | `0` |
+| [省略目标轴](examples/axis/omitted.json) | 12 | 0 | 7 | `1` · `axis_mismatch` |
+
+这次转置将 NCHW 的 `[1,3,3,2]` 变为 NHWC 的 `[1,3,2,3]`。高度和通道数都是 3，默认轴 1 指向高度，形状检查也能通过。**将目标图中 `QuantizeLinear` 和 `DequantizeLinear` 的轴都设为 `-1`（即轴 3）**即可恢复正确映射。
+
+两份报告中的 `runtime_mismatches` 都为 0，说明 ONNX 参考解释器和 ONNX Runtime CPU（优化开启及关闭）的实测值分别符合各自的图。在探测输出的第 1 个位置（从 0 开始），原图按步长 1/4 将 1/8 舍入为 0。选错轴后步长变为 1/8，反量化后仍是 1/8。
+
+对通过检查的改写，[Lean](Quantization/QAxis.lean#L194) 从[轴和通道参数的对应关系](Quantization/QAxis.lean#L41)证明地址一一对应，任意 1/16 网格输入的编码和反量化值都相同。以下命令将通过的证书保存到新路径并复验。
+
+```sh
+out=$(mktemp -d)
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --write "$out/Axis.lean"
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --verify "$out/Axis.lean"
+```
+
+这条有界 L5 路径限静态秩 2–6、最多 64 个元素及指定的二次幂尺度，信任图构造、解析和采集。输入有误、证书不匹配或内核复验失败时退出码为 `2`。
+
+[复验拒绝证书或采集自己的图](examples/axis/README.zh-CN.md#离线复验) · [项目复验命令与证明](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization)
 
 ## 三种 Qwen 差异如何定位和修复
+
+[检查自己的模型](examples/deploy/README.zh-CN.md) · [追踪一个整数的变化](examples/mlas/DIRECT.zh-CN.md) · [复核全部 ARC 记录](examples/arc/README.zh-CN.md)
 
 | 改动环节 | 固定条件 | 实测结果与修复 |
 |---|---|---|
@@ -39,6 +76,8 @@ python3 examples/arc/prove.py examples/arc/evidence/q3.bin --split easy
 **只检查准确率，能发现多少回归？** 同一个 Qwen3-0.6B 模型的两条 CPU 路径，在 2,376 道 ARC-Easy 题上都答对 918 道。逐题比对后，**1,052 道题的选项不同**。其中 334 道由对变错，334 道由错变对，另有 384 道换成了另一个错误答案。
 
 ## 从最小舍入例子开始
+
+[量化算术证明](Quantization/Rescale.lean) · [可执行判定器](Quantization/Audit.lean)
 
 把 ONNX 的有符号 int8 反量化、再量化替换为 TOSA 单次舍入的 RESCALE 时，编译器需要检查舍入差异。取输入与输出尺度之比为 1/2，两个零点都为 0。**256 个输入中有 64 个会改变，宽位修正后是 0 个**。Lean 内核验证了这个计数和修正定理。这里的 25% 衡量不同输入编码的比例，不能直接推断推理精度变化。
 
@@ -167,17 +206,3 @@ lake env lean "$demo/target/Proof.lean"
 ### 证据边界
 
 [ONNX 算子版本 23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23)采用精确中间值假设。[TOSA 1.0.2](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)只处理 `scale32=true`、`SINGLE_ROUND`、有符号字节输入输出。Lean 证明了 64 位乘加移位、饱和判据、修正和判定器的正确性。脚本还用 Python 3.10+ 的有理数和算术右移独立核对 66 组参数的每个输入。另可执行 `python3 scripts/replay.py`，使用独立的 Nanoda 检查器重放公开定理。浮点误差、图解析、编译器整体正确性和真实硬件仍须单独验证。
-
-## 转置后的量化尺度属于哪个通道？
-
-把逐轴 INT8 QDQ 从 NCHW 移到 NHWC 时，通道尺度可能悄悄绑到高度维。[这组 ONNX CPU 实验](examples/axis/README.zh-CN.md)中，两维长度都是 3。漏写目标轴让 **18 个量化编码中的 12 个发生变化**，校准反量化值却全部相同。换一组输入就有七个值变化。把两个算子的轴都指定为 −1 即可恢复正确映射。
-
-```sh
-lake --wfail build Quantization.QAxis
-out=$(mktemp -d)
-python3 -S scripts/qdq_axis.py examples/axis/nchw.json --write "$out/Axis.lean"
-python3 -S scripts/qdq_axis.py examples/axis/nchw.json --verify "$out/Axis.lean"
-python3 -S scripts/qdq_axis.py examples/axis/omitted.json
-```
-
-最后一条命令返回 1，给出 `axis_mismatch`。[Lean](Quantization/QAxis.lean)核对地址双射、通道身份和任意精确网格输入的 Q/DQ 结果，并核对 ONNX 参考解释器和 ORT CPU 开关全部图优化时的实测记录。有界 L5 证书覆盖静态秩 2–6、最多 64 个元素，信任图构造、解析和数据采集。[复验两份通过记录和一份拒绝记录，或采集自己的方案](examples/axis/README.zh-CN.md#离线复验)。

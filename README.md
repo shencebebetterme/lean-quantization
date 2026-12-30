@@ -1,12 +1,49 @@
 # Lean Quantization
 
-[中文说明](README.zh-CN.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Check an ONNX file](docs/ONNX.md) · [Fit a multiplier](docs/Fit.md) · [Generate TOSA MLIR](examples/tosa/README.md) · [RVV probe](examples/rvv/README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+Check INT8 rounding and ONNX graph rewrites, then trace a changed code to the model’s output.
 
-This Lean 4 project checks INT8 arithmetic, repairs ONNX graphs and measures how changes reach model decisions. [Run a deployment check](examples/deploy/README.md) · [Inspect a single changed integer](examples/mlas/DIRECT.md) · [Replay the ARC evidence](examples/arc/README.md)
+[中文说明](README.zh-CN.md) · [Per-axis QDQ guide](examples/axis/README.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
-[Replay a proof](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization) · [Check a transposed QDQ axis](examples/axis/README.md)
+> **Omitting the axis after a transpose changed 12 of 18 INT8 codes. Every dequantized calibration value still matched.**
+
+Before moving ONNX quantization and dequantization (QDQ) past `Transpose`, check that each output still uses the intended channel’s scale and zero point. In this example, a second input exposes seven changed dequantized values.
+
+## Check which channel owns a scale after Transpose
+
+Run from the repository root with [Lean 4.35.0](lean-toolchain) and Python 3.10+. Replay runs offline with the Python standard library and needs no ONNX installation.
+
+```sh
+lake --wfail build Quantization.QAxis
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json
+
+# Counterexample, expected exit 1
+python3 -S scripts/qdq_axis.py examples/axis/omitted.json
+```
+
+| [Checker](scripts/qdq_axis.py) input | Changed calibration codes | Changed calibration values | Changed probe values | Exit |
+| --- | ---: | ---: | ---: | --- |
+| [Explicit `axis=-1`](examples/axis/nchw.json) | 0 | 0 | 0 | `0` |
+| [Destination axis omitted](examples/axis/omitted.json) | 12 | 0 | 7 | `1` · `axis_mismatch` |
+
+The transpose takes NCHW `[1,3,3,2]` to NHWC `[1,3,2,3]`. Height and channel count are both 3, so the default axis 1 selects height and still passes shape checking. **Set `axis=-1` (axis 3) on both `QuantizeLinear` and `DequantizeLinear`** in the destination graph.
+
+Both reports show `runtime_mismatches` of 0. ONNX ReferenceEvaluator and ONNX Runtime CPU with optimizations off and on matched each graph’s own predictions. At probe index 1, the source rounds 1/8 to 0 with a step of 1/4. The wrong axis selects a step of 1/8 and preserves the input.
+
+For an accepted rewrite, [Lean](Quantization/QAxis.lean#L194) uses [axis and parameter alignment](Quantization/QAxis.lean#L41) to prove a bijection of addresses and identical codes and values for every input on the 1/16 grid. Save and replay the passing certificate with a fresh path.
+
+```sh
+out=$(mktemp -d)
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --write "$out/Axis.lean"
+python3 -S scripts/qdq_axis.py examples/axis/nchw.json --verify "$out/Axis.lean"
+```
+
+This bounded L5 check covers static ranks 2–6, at most 64 elements and specified power-of-two scales. It trusts graph construction, parsing and capture. Exit `2` indicates an input error, certificate mismatch or failed kernel replay.
+
+[Replay the refusal or capture your own graphs](examples/axis/README.md#replay-offline) · [Project proof replays](https://github.com/shencebebetterme/LeanFactory/blob/main/PROJECTS.md#lean-quantization)
 
 ## Three ways to reproduce a Qwen discrepancy
+
+[Check a deployment](examples/deploy/README.md) · [Trace a single changed integer](examples/mlas/DIRECT.md) · [Replay the ARC evidence](examples/arc/README.md)
 
 | What changed | What stayed fixed | Observed effect and recovery |
 |---|---|---|
@@ -204,17 +241,3 @@ The [optional backend suite](docs/ONNX.md#run-three-independent-implementations)
 - [ONNX QuantizeLinear-23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23) rounds the quotient before adding the output zero point. [DequantizeLinear-23](https://onnx.ai/onnx/operators/onnx__DequantizeLinear.html#dequantizelinear-23) supplies the centered input and input scale. The source model assumes exact intermediate arithmetic. Floating-point approximation, subnormal handling and NaNs are outside the proofs.
 - [TOSA 1.0.2 §§2.13.2 and 4.5.5](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) specify RESCALE and its helpers. The target is signed int8→int8 with `scale32=true` and `SINGLE_ROUND`. We interpret the signed input extension in §2.13.2 as reading the tensor element `in_value`. The displayed pseudocode uses `value` before assignment in that branch. DOUBLE_ROUND, INEXACT_ROUND and other dtype combinations are outside this gate.
 - [RISC-V V 1.0 §30.1.3.8, table 5](https://docs.riscv.org/reference/isa/v20260120/unpriv/v-st-ext.html) defines the rounding increments. The proofs compare signed active-lane values after the effective shift has been selected. Graph parsing, shape validation, compiler code generation and execution hardware are independent trust boundaries.
-
-## Check which channel owns a scale after Transpose
-
-Moving per-axis INT8 QDQ from NCHW to NHWC can silently attach the channel scales to height. Both dimensions in this [ONNX CPU example](examples/axis/README.md) have length three. Omitting the destination axis changes **12 of 18 quantized codes** while every dequantized calibration value agrees. A different input changes seven values. Specifying axis −1 on both nodes restores the intended mapping.
-
-```sh
-lake --wfail build Quantization.QAxis
-out=$(mktemp -d)
-python3 -S scripts/qdq_axis.py examples/axis/nchw.json --write "$out/Axis.lean"
-python3 -S scripts/qdq_axis.py examples/axis/nchw.json --verify "$out/Axis.lean"
-python3 -S scripts/qdq_axis.py examples/axis/omitted.json
-```
-
-The last command returns 1 with `axis_mismatch`. [Lean](Quantization/QAxis.lean) checks the address bijection, channel identity and Q/DQ pairs for arbitrary inputs in the exact grid model. It also checks the recorded ONNX ReferenceEvaluator and ORT CPU runs with optimizations off and on. The bounded L5 certificate covers static rank 2–6 and at most 64 elements. It trusts graph construction, parsing and capture. [Replay both successful records and the refusal, or capture your own plan](examples/axis/README.md#replay-offline).
