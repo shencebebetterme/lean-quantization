@@ -2,7 +2,7 @@
 
 检查 INT8 舍入和 ONNX 图改写，跟踪量化编码的差异如何影响模型输出。
 
-[English](README.md) · [逐轴量化实验](examples/axis/README.zh-CN.md) · [交互实验室](examples/pipeline/showcase/README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
+[English](README.md) · [逐轴量化实验](examples/axis/README.zh-CN.md) · [交互实验室](examples/pipeline/showcase/README.md) · [Hexagon 论文](https://hexagonmath.org/2612.12388v1) · [BibTeX](#引用) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory/blob/main/README.zh-CN.md)
 
 > **转置后漏写量化轴，18 个 INT8 编码变了 12 个，反量化后的校准值却全部相同。**
 
@@ -206,3 +206,24 @@ lake env lean "$demo/target/Proof.lean"
 ### 证据边界
 
 [ONNX 算子版本 23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23)采用精确中间值假设。[TOSA 1.0.2](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html)只处理 `scale32=true`、`SINGLE_ROUND`、有符号字节输入输出。Lean 证明了 64 位乘加移位、饱和判据、修正和判定器的正确性。脚本还用 Python 3.10+ 的有理数和算术右移独立核对 66 组参数的每个输入。另可执行 `python3 scripts/replay.py`，使用独立的 Nanoda 检查器重放公开定理。浮点误差、图解析、编译器整体正确性和真实硬件仍须单独验证。
+
+## 引用
+
+Ce Shen，[《Optimal Repairs for Saturating Byte Dot Products with lean-quantization and lean-quant-audit》](https://hexagonmath.org/2612.12388v1)，Hexagon，2026 年。
+
+[PDF](https://hexagonmath.org/pdf/2612.12388v1) · [下载 BibTeX](https://hexagonmath.org/api/bibtex/2612.12388v1)
+
+```bibtex
+@misc{hexagon:2612.12388v1,
+  title={{Optimal Repairs for Saturating Byte Dot Products
+          with lean-quantization and lean-quant-audit}},
+  author={{Ce Shen}},
+  key={hexagon:2612.12388v1},
+  howpublished={Hexagon preprint hexagon:2612.12388v1},
+  year={2026},
+  note={Contributor credit: Ce Shen. Text origin: Primarily AI-generated.
+        All parts of this contribution have been checked and understood by a human.
+        Declared AI tools: OpenAI generative AI tool (AI)},
+  url={https://hexagonmath.org/2612.12388v1}
+}
+```

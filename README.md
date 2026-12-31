@@ -2,7 +2,7 @@
 
 Check INT8 rounding and ONNX graph rewrites, then trace a changed code to the model’s output.
 
-[中文说明](README.zh-CN.md) · [Per-axis QDQ guide](examples/axis/README.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
+[中文说明](README.zh-CN.md) · [Per-axis QDQ guide](examples/axis/README.md) · [Interactive lab](examples/pipeline/showcase/README.md) · [Hexagon paper](https://hexagonmath.org/2612.12388v1) · [BibTeX](#citation) · [LeanFactory](https://github.com/shencebebetterme/LeanFactory)
 
 > **Omitting the axis after a transpose changed 12 of 18 INT8 codes. Every dequantized calibration value still matched.**
 
@@ -241,3 +241,24 @@ The [optional backend suite](docs/ONNX.md#run-three-independent-implementations)
 - [ONNX QuantizeLinear-23](https://onnx.ai/onnx/operators/onnx__QuantizeLinear.html#quantizelinear-23) rounds the quotient before adding the output zero point. [DequantizeLinear-23](https://onnx.ai/onnx/operators/onnx__DequantizeLinear.html#dequantizelinear-23) supplies the centered input and input scale. The source model assumes exact intermediate arithmetic. Floating-point approximation, subnormal handling and NaNs are outside the proofs.
 - [TOSA 1.0.2 §§2.13.2 and 4.5.5](https://www.mlplatform.org/tosa/tosa_spec_1_0_2.html) specify RESCALE and its helpers. The target is signed int8→int8 with `scale32=true` and `SINGLE_ROUND`. We interpret the signed input extension in §2.13.2 as reading the tensor element `in_value`. The displayed pseudocode uses `value` before assignment in that branch. DOUBLE_ROUND, INEXACT_ROUND and other dtype combinations are outside this gate.
 - [RISC-V V 1.0 §30.1.3.8, table 5](https://docs.riscv.org/reference/isa/v20260120/unpriv/v-st-ext.html) defines the rounding increments. The proofs compare signed active-lane values after the effective shift has been selected. Graph parsing, shape validation, compiler code generation and execution hardware are independent trust boundaries.
+
+## Citation
+
+Ce Shen. [Optimal Repairs for Saturating Byte Dot Products with lean-quantization and lean-quant-audit](https://hexagonmath.org/2612.12388v1). Hexagon, 2026.
+
+[PDF](https://hexagonmath.org/pdf/2612.12388v1) · [Download BibTeX](https://hexagonmath.org/api/bibtex/2612.12388v1)
+
+```bibtex
+@misc{hexagon:2612.12388v1,
+  title={{Optimal Repairs for Saturating Byte Dot Products
+          with lean-quantization and lean-quant-audit}},
+  author={{Ce Shen}},
+  key={hexagon:2612.12388v1},
+  howpublished={Hexagon preprint hexagon:2612.12388v1},
+  year={2026},
+  note={Contributor credit: Ce Shen. Text origin: Primarily AI-generated.
+        All parts of this contribution have been checked and understood by a human.
+        Declared AI tools: OpenAI generative AI tool (AI)},
+  url={https://hexagonmath.org/2612.12388v1}
+}
+```
